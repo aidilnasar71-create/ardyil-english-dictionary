@@ -71,6 +71,20 @@ jobs:
             DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$ASSET_DIR/media/$film.mp4")
             test "$DURATION" = "300.000000"
           done
+      - name: Export native activity source for bridge validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p native-diagnostic
+          find "$PROJECT_DIR/app/src/main" -type f \\( -name 'MainActivity.kt' -o -name 'MainActivity.java' \\) -print -exec cp --parents {} native-diagnostic/ \\;
+          find native-diagnostic -type f -maxdepth 10 -print
+      - name: Upload native activity source
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARDYIL-50-Native-Source-Diagnostic
+          path: native-diagnostic/**
+          retention-days: 3
+
       - name: Build debug APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
       - name: Package APK
