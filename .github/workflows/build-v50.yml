@@ -43,7 +43,9 @@ jobs:
           test -s ardyil50-offline.html
           mkdir project
           unzip -q ARDYIL_50_Online_Android_Project_Source.zip -d project
-          PROJECT_DIR=$(find project -type f -name 'settings.gradle*' -printf '%h\\n' | head -n 1)
+          SETTINGS_FILE=$(find project -type f -name 'settings.gradle*' | head -n 1)
+          test -n "$SETTINGS_FILE"
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           test -n "$PROJECT_DIR"
           ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
           test -d "$ASSET_DIR"
