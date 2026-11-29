@@ -1,0 +1,45 @@
+name: Build ARDYIL 50 Online APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ARDYIL_50_Online_Android_Project_Source.zip'
+      - '.github/workflows/build-v50.yml'
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Extract ARDYIL v50 project
+        run: |
+          mkdir project
+          unzip -q ARDYIL_50_Online_Android_Project_Source.zip -d project
+          PROJECT_DIR=$(find project -type f -name 'settings.gradle*' -printf '%h\n' | head -n 1)
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      - name: Build debug APK
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
+      - name: Package APK
+        run: |
+          mkdir -p apk-output
+          APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/debug/*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" apk-output/ARDYIL-50-Online-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARDYIL-50-Online-APK
+          path: apk-output/ARDYIL-50-Online-debug.apk
+          retention-days: 14
