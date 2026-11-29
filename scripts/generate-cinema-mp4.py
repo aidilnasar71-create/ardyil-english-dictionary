@@ -483,7 +483,12 @@ def make_audio(story,out_path,index):
     combined=np.clip(music*.65+voice,-.95,.95)
     # Soft fade at the very end.
     fade=int(2*SR);combined[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
-    stereo=np.column_stack((combined,combined)).astype("<i2")
+    peak=float(np.max(np.abs(combined)))
+    rms=float(np.sqrt(np.mean(combined*combined)))
+    if peak < 0.05 or rms < 0.0005:
+        raise RuntimeError(f"Generated audio is too quiet: peak={peak:.5f}, rms={rms:.5f}")
+    print(f"Audio level check for {story['slug']}: peak={peak:.3f}, RMS={rms:.4f}", flush=True)
+    stereo=np.clip(np.column_stack((combined,combined))*32767.0,-32768,32767).astype("<i2")
     with wave.open(str(out_path),"wb") as w:
         w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes(stereo.tobytes())
 
@@ -504,7 +509,7 @@ def render_movie(story,index):
          "-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-",
          "-i",str(audio),"-vf","scale=1280:720:flags=lanczos,format=yuv420p",
          "-t",str(DURATION),"-r","15","-c:v","libx264","-preset","veryfast",
-         "-profile:v","baseline","-level","3.1","-b:v","950k","-maxrate","1050k","-bufsize","2100k",
+         "-profile:v","baseline","-level","3.1","-b:v","780k","-maxrate","860k","-bufsize","1720k",
          "-g","30","-keyint_min","30","-sc_threshold","0","-c:a","aac","-b:a","96k",
          "-ar","44100","-ac","2","-movflags","+faststart",str(final)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)

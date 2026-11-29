@@ -49,6 +49,68 @@ async function startRecording(){
 function stopRecording(){if(window.ArdyilNative&&typeof window.ArdyilNative.stopRecording==='function'){window.ArdyilNative.stopRecording();return;}if(recorder&&recorder.state!=='inactive'){recorder.stop();$('startRecord').disabled=false;$('stopRecord').disabled=true;$('grantMic').disabled=false;}}
 """
 s=replace_between(s,"function updateMicCapability(){","function pickRandom(arr){",mic+"\n")
+
+s=s.replace('<title>ARDYIL English Dictionary 2.0 — Offline</title>','<title>ARDYIL Word Studio — Offline</title>')
+s=s.replace('ARDYIL ENGLISH DICTIONARY','ARDYIL ENGLISH ACADEMY')
+s=s.replace('<div class="brandmark">A</div>','<div class="brandmark premium-brandmark"><img src="ardyil-logo.svg" alt="ARDYIL logo"/></div>')
+premium_css=r"""
+:root{--ink:#211d2d;--muted:#787181;--paper:#f4f0e7;--card:#fffdf8;--line:#e8e0d2;--violet:#72518f;--violet2:#a58a6d;--mint:#b99a61;--rose:#ba8790;--navy:#171427;--soft:#f1eadc;--shadow:0 13px 34px rgba(31,24,45,.09);--radius:22px}
+body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radial-gradient(ellipse at 100% 25%,#ebe3ef 0,transparent 32%),var(--paper);color:var(--ink)}
+.topbar{border-bottom:1px solid #e5dccd;padding-top:15px}
+.brandmark.premium-brandmark{overflow:hidden;width:44px;height:44px;border-radius:15px;background:#171427;border:1px solid #d5b56d;box-shadow:0 7px 17px #251a3133;padding:0}
+.brandmark.premium-brandmark img{width:100%;height:100%;object-fit:cover;display:block}
+.brandname{letter-spacing:.09em;font-weight:950;color:#211b30}.brandtag{color:#927a57;letter-spacing:.15em}
+.offline-pill{background:#f7f0df;color:#8a6a30;border-color:#dfc98f}
+.iconbtn{background:#fffdf8;border-color:#e6dccb;box-shadow:0 4px 12px #211a2a0b}
+.hero{background:radial-gradient(circle at 90% 10%,#9d83ad55,transparent 28%),linear-gradient(125deg,#171427,#352744 62%,#5d4a60);border:1px solid #80694e;box-shadow:0 12px 30px #241a3326}
+.hero:after{color:#e2c98916}.hero-kicker{color:#ead49b;border-color:#d5b56d65;background:#e5c77d14}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:#fff8e8}
+.hero p{color:#e9dfd3}.hero-stat{background:#ffffff13;border-color:#e3cb8b4d;color:#f1e7d3}.hero-stat b{color:#f2d99c}
+.tabs{background:#f4f0e7f2;border-bottom:1px solid #e6ddcf}
+.tab{color:#85798b}.tab.active{background:linear-gradient(135deg,#2a203b,#4a3857);color:#f4e0ac;border-color:#c6a66a;box-shadow:0 5px 16px #2c20361c}
+.search-panel,.practice-card,.sidecard,.pattern-card,.entry,.quiz-box{background:linear-gradient(145deg,#fffefa,#f8f3e9);border-color:#e7ddca;box-shadow:0 10px 27px rgba(38,28,48,.06)}
+.searchbar{background:#fffdf8;border-color:#d8c8a8}.searchbar .magnify{color:#a17d43}.searchbar input{color:#292238}
+.quick-label,.field label{color:#927a57}.quickchip{background:#f5efe3;border-color:#e3d7c2;color:#6d5635}
+.field select,.field input,.settings-inline select{background:#fffdf8;border-color:#e5dccd;color:#292238}
+.letter{background:#fffdf8;border-color:#e7dfd2;color:#756d7d}
+.letter.active{background:linear-gradient(145deg,#d7bd7b,#a17c49);border-color:#b68f52;color:#251d2b;box-shadow:0 4px 10px #a8834650}
+.result-title{color:#2a2337}.result-count{background:#eee6d6;color:#82653a}
+.entry{border-radius:20px}.entry-en{color:#272036}.entry-id{color:#716879}.entry-tag{background:#f0e8d9;color:#81653e}
+.smallbtn{background:#fffdf8;border-color:#e7dece;color:#695f6d}.smallbtn.primary{background:#30253f;color:#f0dca7;border-color:#9f8052}
+.smallbtn.saved{background:#f6ebeb;border-color:#dfbdba;color:#995c5e}
+.variant-list{background:#f5efe6}.variant-row span{color:#796f7b}.variant-row b{color:#31283d}
+.morebtn{background:#fffdf8;color:#755b36;border-color:#d8c6a2}
+.practice-card h3,.sidecard h3{color:#2a2337}
+.practice-input{background:#fffdf8;border-color:#e4d7bf;color:#292239}
+.translation-box{background:#edf1e8;border-color:#d6dfc8}.translation-box small{color:#71815d}.translation-box strong{color:#536d47}
+.actionbtn{background:#efe8d9;color:#725432;border:1px solid #e0d0b3}
+.actionbtn.dark{background:linear-gradient(125deg,#2b203d,#55415e);color:#f3dfad;border-color:#846b4d}
+.actionbtn.soft{background:#f4eee5;color:#706578;border:1px solid #e8dfd2}
+.sidecard{background:linear-gradient(145deg,#fffdf7,#f3eee7)}
+.sidecard .note{background:#efe8f0;color:#6e5a7a}
+.mic-permission{background:linear-gradient(135deg,#f5efe4,#f0eaf1);border-color:#e4d8c5}
+.mic-icon{background:linear-gradient(145deg,#30263f,#78618a);color:#f1dba6}
+.mic-help{background:#fff6e9;border-color:#e7d5b5;color:#826039}
+.rate-control input{accent-color:#a98950}
+.quiz-box{border-radius:24px}.quiz-badge{background:#eee5d6;color:#86683d}
+.quiz-progress{background:#ede5d9}.quiz-progress span{background:linear-gradient(90deg,#b8995e,#ead7a2)}
+.quiz-option{background:#fffdf8;border-color:#e5dccd;color:#2b2538}
+.quiz-option.correct{background:#edf2e7;border-color:#a8bd91;color:#4e6847}
+.quiz-option.wrong{background:#f7ebea;border-color:#d7aaa5;color:#985657}
+.quiz-score{color:#8c6a40}
+.pattern-number{color:#9c7843}.pattern-card .pattern-example{color:#5e4771}
+.pattern-meaning{color:#726878}.pattern-hint{color:#9b8b75}
+.fav-clear{background:#f8eded;border-color:#e9ceca;color:#9d5b61}
+.footer{border-color:#e5dccd;color:#9a8d7c}.footer b{color:#806844}
+.modal-back{background:#171427a6}.modal{background:#fffdf8;border:1px solid #d8c396}
+.modal-close{background:#f1eadd;color:#6f5838}.modal-note{background:#f3ede5;color:#776b7f}
+.toast{background:#241b31;color:#f7e9ca;border:1px solid #947548}
+@media(max-width:720px){.hero{border-radius:23px}.entry{border-radius:19px}.tabs{backdrop-filter:blur(13px)}}
+"""
+idx=s.rfind("</style>")
+if idx<0: raise SystemExit("Kamus CSS closing style not found")
+s=s[:idx]+premium_css+s[idx:]
+
 if "window.ArdyilNative.speak" not in s or "window.ArdyilNative.startRecording" not in s:raise SystemExit("native bridge patch validation failed")
 p.write_text(s,encoding="utf-8")
 print("Dictionary native audio bridge patch applied.")

@@ -105,6 +105,13 @@ jobs:
             TOTAL_BYTES=$((TOTAL_BYTES + BYTES))
           done
           echo "Offline cinema total: $((TOTAL_BYTES / 1048576)) MiB"
+          for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
+            AUDIO_LOG=$(ffmpeg -hide_banner -i "$ASSET_DIR/media/$film.mp4" -af volumedetect -f null - 2>&1)
+            echo "$AUDIO_LOG" | grep -E "mean_volume|max_volume" | tail -n 2
+            MAX_VOLUME=$(echo "$AUDIO_LOG" | sed -n 's/.*max_volume: *\\([-0-9.]*\\) dB.*/\\1/p' | tail -n 1)
+            test -n "$MAX_VOLUME"
+            awk -v v="$MAX_VOLUME" 'BEGIN { if (v < -35.0) exit 1 }'
+          done
           test "$TOTAL_BYTES" -gt 75000000
       - name: Build release APK variant
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
