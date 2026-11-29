@@ -61,6 +61,8 @@ jobs:
           sed 's/package com.ardyil.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > "$ACTIVITY_DIR/MainActivity.java"
           grep -q 'android.permission.RECORD_AUDIO' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'ArdyilNativeBridge' "$ACTIVITY_DIR/MainActivity.java"
+          sed -i 's/ARDYIL 50 Online/ARDYIL 50 Offline/g' "$PROJECT_DIR/app/src/main/AndroidManifest.xml" || true
+          find "$PROJECT_DIR/app/src/main/res" -type f -name strings.xml -exec sed -i 's/ARDYIL 50 Online/ARDYIL 50 Offline/g' {} +
           echo "Installed native Android Text-to-Speech and microphone bridge."
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Applied redesigned offline ARDYIL 50 interface."
