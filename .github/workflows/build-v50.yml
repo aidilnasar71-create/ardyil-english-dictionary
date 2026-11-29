@@ -58,7 +58,7 @@ jobs:
           test -n "$ACTIVITY_FILE"
           ACTIVITY_DIR=$(dirname "$ACTIVITY_FILE")
           rm -f "$ACTIVITY_DIR/MainActivity.kt" "$ACTIVITY_DIR/MainActivity.java"
-          sed 's/^package com\\.ardyil\\.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > "$ACTIVITY_DIR/MainActivity.java"
+          sed 's/package com.ardyil.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > "$ACTIVITY_DIR/MainActivity.java"
           grep -q 'android.permission.RECORD_AUDIO' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'ArdyilNativeBridge' "$ACTIVITY_DIR/MainActivity.java"
           echo "Installed native Android Text-to-Speech and microphone bridge."
