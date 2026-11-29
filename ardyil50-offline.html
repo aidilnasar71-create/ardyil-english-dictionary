@@ -66,12 +66,38 @@
 .darkmode .adventure-intro{background:linear-gradient(110deg,#243b38,#302b48)}.darkmode .adventure-intro b{color:#f5f1ff}.darkmode .adventure-intro small{color:#bcb6d0}
 @media(max-width:430px){.dictionary-overview{padding:13px;gap:9px}.dictionary-orb{width:48px;height:48px;flex-basis:48px}.dictionary-overview-copy b{font-size:11px}.dictionary-stat{padding-left:8px}.dictionary-stat b{font-size:17px}.academy-banner{padding:16px}.academy-banner h2{font-size:22px}.adventure-intro{padding:12px}.studio-banner{padding:12px;gap:9px}.studio-banner-icon{width:48px;height:48px;flex-basis:48px}.studio-banner b{font-size:12px}.profile-identity{gap:9px;padding:12px}.profile-avatar{width:48px;height:48px;flex-basis:48px}}
 
+
+.bottomnav{left:50%;right:auto;bottom:calc(9px + var(--safe));transform:translateX(-50%);width:calc(100% - 24px);max-width:860px;padding:7px 5px 8px;border:1px solid #e9e5f3;border-radius:24px;background:#ffffffed;box-shadow:0 12px 36px #251e4a24;backdrop-filter:blur(18px);gap:2px}
+.navbtn{min-height:59px;border-radius:17px;padding:4px 2px 3px;gap:3px;transition:background .18s,transform .18s;color:#918da2}
+.navbtn .nicon{width:39px;height:29px;border-radius:11px;display:grid;place-items:center;font-size:0;background:transparent;transition:all .18s}
+.navbtn .nicon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.navbtn .nav-label{font-size:9px;letter-spacing:.015em;font-weight:850}
+.navbtn.active{background:transparent;color:#6249d7;transform:translateY(-2px)}
+.navbtn.active .nicon{background:linear-gradient(145deg,#7359e8,#9d7ff4);color:#fff;box-shadow:0 5px 12px #7359e849}
+.navbtn.active .nav-label{color:#6249d7}
+.navbtn:active{transform:scale(.96)}
+#page-studio .story-quest-panel{margin-top:14px;padding:16px;border:1px solid #e7e2f1;border-radius:22px;background:linear-gradient(145deg,#f6f2ff,#effbf7)}
+.story-quest-top{display:flex;justify-content:space-between;gap:8px;color:#6a54d6;font-size:9px;font-weight:950;letter-spacing:.1em}
+.story-quest-top b{color:#278f76}
+.story-quest-panel h3{font-size:17px;margin:11px 0 4px}
+.story-quest-panel>p{font-size:11px;color:#77718a;margin:0 0 10px}
+.story-choices{display:grid;grid-template-columns:1fr;gap:8px}
+.story-choice{width:100%;text-align:left;border:1px solid #e6e1f0;background:#fff;border-radius:13px;padding:11px 12px;font-size:12px;font-weight:850;color:#2a2641}
+.story-choice.correct{border-color:#74cba9;background:#e8fff4;color:#167b61}.story-choice.wrong{border-color:#ec9cae;background:#fff0f3;color:#a43e58}.story-choice:disabled{opacity:1}
+.story-feedback{padding:9px 10px;border-radius:12px;background:#fff;font-size:11px!important;margin:10px 0!important}.story-feedback.good{background:#e4faef;color:#17775e}.story-feedback.retry{background:#fff5e5;color:#8b6724}
+.story-vocabulary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:11px;padding:9px 10px;background:#ffffffbb;border-radius:12px}
+.story-vocabulary span{font-size:8px;font-weight:950;letter-spacing:.11em;color:#837b9c}.story-vocabulary b{font-size:13px;color:#5d49ca}.story-vocabulary small{font-size:10px;color:#79738b}
+#nextScene:disabled{opacity:.5;filter:grayscale(.4)}
+#page-belajar .lesson-card{min-height:90px}#page-belajar .lesson-card .lesson-icon{width:57px;height:57px;flex:0 0 57px;font-size:29px}
+.darkmode .bottomnav{background:#211f34f4;border-color:#3c3657}.darkmode .story-quest-panel{background:linear-gradient(145deg,#2c2945,#203a38);border-color:#40395a}.darkmode .story-choice{background:#302d49;border-color:#48415f;color:#f2efff}.darkmode .story-feedback{background:#33304b;color:#e5defa}.darkmode .story-vocabulary{background:#33304b}
+@media(max-width:430px){.bottomnav{width:calc(100% - 18px);padding:6px 3px 7px;border-radius:21px}.navbtn{min-height:57px}.navbtn .nicon{width:36px;height:28px}.navbtn .nicon svg{width:20px;height:20px}.navbtn .nav-label{font-size:8px}.story-quest-panel{padding:13px}.story-quest-panel h3{font-size:15px}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE LEARNING 50.0</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE LANGUAGE ACADEMY</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 
@@ -79,13 +105,13 @@
 <section class="page active" id="page-home">
  <div class="home-v2">
   <div class="home-v2-top">
-   <div><div class="eyebrow" style="color:#a9f0d9">YOUR PERSONAL LEARNING SPACE</div><div class="home-chip">✦ ARDYIL 50 · OFFLINE EDITION</div></div>
+   <div><div class="eyebrow" style="color:#a9f0d9">YOUR PERSONAL LEARNING SPACE</div><div class="home-chip">✦ ARDYIL · OFFLINE EDITION</div></div>
    <div class="streak home-streak"><span class="fire">🔥</span><b id="streakValue">1</b><small>HARI RAJIN</small></div>
   </div>
   <h1>Bangun kemampuan English-mu, satu langkah setiap hari.</h1>
   <p class="home-lead">Belajar lewat kata, pola kalimat, latihan bicara, kuis, dan cerita. Semua materi utama bisa dibuka tanpa internet.</p>
   <div class="home-progress-card">
-   <div class="home-progress-left"><span class="home-progress-icon">🧭</span><div><small>LEARNING JOURNEY</small><b id="homeProgressMeta">0 / 10 pelajaran</b></div></div>
+   <div class="home-progress-left"><span class="home-progress-icon">🧭</span><div><small>LEARNING JOURNEY</small><b id="homeProgressMeta">0 / 20 pelajaran</b></div></div>
    <div class="progress"><i id="homeProgress" style="width:0"></i></div>
    <div class="home-progress-actions"><button class="btn white" data-go="belajar">Lanjutkan belajar <span>→</span></button><button class="btn glass" data-go="jelajah">Peta belajar</button></div>
   </div>
@@ -99,7 +125,7 @@
  <div class="sectionhead"><h2>Ruang belajar</h2><span>PILIH AKTIVITAS</span></div>
  <div class="home-action-grid">
   <button class="home-action home-action-purple" data-go="kamus"><span>🔤</span><b>Word Explorer</b><small>Kamus lokal lengkap</small><i>BUKA KAMUS →</i></button>
-  <button class="home-action home-action-mint" data-go="belajar"><span>🎓</span><b>Learning Academy</b><small>10 pelajaran terarah</small><i>MULAI BELAJAR →</i></button>
+  <button class="home-action home-action-mint" data-go="belajar"><span>🎓</span><b>Learning Academy</b><small>20 pelajaran bertahap</small><i>MULAI BELAJAR →</i></button>
   <button class="home-action home-action-peach" data-go="belajar" data-mode="quiz"><span>⚡</span><b>Brain Challenge</b><small>Kuis dan evaluasi</small><i>UJI KEMAMPUAN →</i></button>
   <button class="home-action home-action-blue" data-go="studio"><span>🎬</span><b>Story & Media Lab</b><small>Cerita dan film offline</small><i>JELAJAH STUDIO →</i></button>
  </div>
@@ -151,7 +177,16 @@
 
 <section class="page" id="page-studio">
  <div class="eyebrow">CREATIVE LANGUAGE LAB · MEDIA ZONE</div><h1 class="page-title">Studio & Story Universe 🎬</h1><p class="page-intro">Tempat latihan suara, menjelajahi cerita, dan menonton film edukasi yang tersimpan di dalam aplikasi.</p><div class="studio-banner"><div class="studio-banner-icon">🎬</div><div><span>ARDYIL MEDIA STUDIO</span><b>Listen. Speak. Watch. Explore.</b><small>4 offline films · interactive stories · voice practice</small></div><div class="studio-film-count"><b>04</b><small>FILMS</small></div></div>
- <div class="surface"><div class="sectionhead" style="margin:0 0 12px"><h2>📚 Story Quest</h2><span>CERITA OFFLINE</span></div><select class="field" id="storySelect"><option value="clock">The Clocktower Mystery</option><option value="library">The Cloud Library</option><option value="bridge">The Paper Bridge</option><option value="kindness">A Map of Kindness</option></select><div class="storybox" style="margin-top:12px"><div class="scene" id="storyScene"><div class="moon"></div><div class="tower"></div><div class="character">🧒</div><div class="scene-label" id="sceneLabel">SCENE 1 · NIGHT</div><div class="caption"><b id="sceneEnglish">The clock stopped at midnight.</b><p id="sceneIndo">Jam itu berhenti tepat tengah malam.</p></div></div><div class="actions"><button class="btn glass" id="prevScene">← Sebelumnya</button><button class="btn glass" id="speakStory">🔊 Narasi</button><button class="btn white" id="nextScene">Berikutnya →</button></div></div><label class="setting"><span>Tampilkan terjemahan Indonesia</span><input type="checkbox" class="switch" id="showTranslation" checked></label></div>
+ <div class="surface"><div class="sectionhead" style="margin:0 0 12px"><h2>📚 Story Quest</h2><span>CERITA OFFLINE</span></div><select class="field" id="storySelect"><option value="clock">The Clocktower Mystery</option><option value="library">The Cloud Library</option><option value="bridge">The Paper Bridge</option><option value="kindness">A Map of Kindness</option></select><div class="storybox" style="margin-top:12px"><div class="scene" id="storyScene"><div class="moon"></div><div class="tower"></div><div class="character">🧒</div><div class="scene-label" id="sceneLabel">SCENE 1 · NIGHT</div><div class="caption"><b id="sceneEnglish">The clock stopped at midnight.</b><p id="sceneIndo">Jam itu berhenti tepat tengah malam.</p></div></div><div class="actions"><button class="btn glass" id="prevScene">← Sebelumnya</button><button class="btn glass" id="speakStory">🔊 Narasi</button><button class="btn white" id="nextScene">Berikutnya →</button></div></div>
+ <div class="story-quest-panel" id="storyQuestPanel">
+  <div class="story-quest-top"><span>🎯 STORY CHECKPOINT</span><b id="storySceneCount">SCENE 1 / 3</b></div>
+  <h3 id="storyQuestion">Pahami adegannya</h3>
+  <p id="storyQuestionHint">Pilih jawaban yang paling tepat berdasarkan cerita.</p>
+  <div class="story-choices" id="storyChoices"></div>
+  <p class="story-feedback" id="storyFeedback">Jawab pertanyaan untuk membuka adegan berikutnya.</p>
+  <div class="story-vocabulary" id="storyVocabulary"></div>
+ </div>
+ <label class="setting"><span>Tampilkan terjemahan Indonesia</span><input type="checkbox" class="switch" id="showTranslation" checked></label></div>
  <div class="surface"><h3>🎙️ Speaking Studio</h3><p class="muted" style="font-size:12px">Tulis kalimat, dengarkan jika suara perangkat tersedia, lalu rekam latihanmu. Rekaman hanya berada di perangkat/sesi ini.</p><textarea class="field textarea" id="speakingText">I am learning English every day. Small steps make me better.</textarea><div class="actions"><button class="btn primary" id="speakText">▶ Dengarkan</button><button class="btn soft" id="speakSlow">🐢 Lebih lambat</button><button class="btn ghost" id="stopSpeak">■ Hentikan</button></div><div class="surface" style="background:#f8f6ff"><b style="font-size:12px">Latihan rekaman suara</b><p id="recordStatus" class="muted" style="font-size:11px">Tekan mulai rekam, ucapkan kalimat, lalu dengarkan hasilnya.</p><div class="recordbar"><button class="btn mint" id="startRecord">● Mulai rekam</button><button class="btn danger" id="stopRecord" disabled>■ Berhenti</button><button class="btn soft" id="testMic">🎤 Tes mikrofon</button></div><audio id="recordPlayer" controls style="width:100%;margin-top:10px;display:none"></audio></div></div>
  <div class="surface"><h3>🎞️ Bioskop Offline ARDYIL</h3><p class="muted" style="font-size:12px">Empat film edukasi orisinal tersimpan langsung di dalam APK. Setelah terpasang, film dapat diputar tanpa internet dan tanpa streaming.</p><div class="two-grid" id="offlineFilmGrid"><button class="feature" data-film="the-paper-bridge"><span class="big">🌉</span><b>The Paper Bridge</b><p>Kerja sama dan kreativitas · 5 menit</p></button><button class="feature" data-film="little-music-makers"><span class="big">🎵</span><b>Little Music Makers</b><p>Musik dan persahabatan · 5 menit</p></button><button class="feature" data-film="the-cloud-library"><span class="big">☁️</span><b>The Cloud Library</b><p>Imajinasi dan membaca · 5 menit</p></button><button class="feature" data-film="a-map-of-kindness"><span class="big">💛</span><b>A Map of Kindness</b><p>Kebaikan dan kepedulian · 5 menit</p></button></div><video id="offlineVideo" controls playsinline preload="metadata" style="display:none;width:100%;margin-top:14px;border-radius:16px;background:#111"></video><p id="offlineVideoStatus" class="muted" style="font-size:11px;margin:8px 0 0">Pilih film untuk mulai memutar. Video disimpan di perangkat.</p><div class="two-grid" style="margin-top:12px"><div class="feature"><span class="big">📖</span><b>4 cerita interaktif</b><p>Teks Inggris dan terjemahan.</p></div><div class="feature"><span class="big">🔊</span><b>Latihan pelafalan</b><p>Suara perangkat bila tersedia.</p></div></div></div>
 </section>
@@ -168,12 +203,12 @@
 </div>
 
 <nav class="bottomnav" aria-label="Navigasi utama">
- <button class="navbtn active" data-page="home"><span class="nicon">🏠</span>Beranda</button>
- <button class="navbtn" data-page="kamus"><span class="nicon">🔤</span>Kamus</button>
- <button class="navbtn" data-page="belajar"><span class="nicon">🧩</span>Belajar</button>
- <button class="navbtn" data-page="jelajah"><span class="nicon">🧭</span>Jelajah</button>
- <button class="navbtn" data-page="studio"><span class="nicon">🎬</span>Studio</button>
- <button class="navbtn" data-page="profil"><span class="nicon">👤</span>Profil</button>
+ <button class="navbtn active" data-page="home"><span class="nicon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span><span class="nav-label">Beranda</span></button>
+ <button class="navbtn" data-page="kamus"><span class="nicon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span><span class="nav-label">Kamus</span></button>
+ <button class="navbtn" data-page="belajar"><span class="nicon"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="M5 10v6c4 3 10 3 14 0v-6M21 8v7"/></svg></span><span class="nav-label">Belajar</span></button>
+ <button class="navbtn" data-page="jelajah"><span class="nicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.4 5.1-4.6 2 2-4.7z"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="nav-label">Jelajah</span></button>
+ <button class="navbtn" data-page="studio"><span class="nicon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="nav-label">Studio</span></button>
+ <button class="navbtn" data-page="profil"><span class="nicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nav-label">Profil</span></button>
 </nav>
 <div class="modalwrap" id="modalWrap"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Detail pelajaran</h2><button class="close" id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -188,14 +223,14 @@ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...initial,..
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Penyimpanan penuh. Ekspor progres sebagai cadangan.')}renderStats();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function visitDay(){const now=todayKey();if(state.lastDay!==now){state.streak=state.lastDay?state.streak+1:1;state.lastDay=now;state.energy=5;save();}}
+function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDay){const prev=new Date(state.lastDay+'T00:00:00');const cur=new Date(now+'T00:00:00');const diff=Math.round((cur-prev)/86400000);state.streak=diff===1?state.streak+1:1;}else state.streak=1;state.lastDay=now;state.energy=5;save();}}
 function level(){return Math.floor(state.xp/100)+1}
 function award(xp,coins=0){state.xp+=xp;state.coins+=coins;save();toast('+'+xp+' XP'+(coins?' · +'+coins+' koin':''))}
 function go(page,mode){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='profil')renderProfile();if(page==='home')renderStats();}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
-function renderStats(){const lv=level(),done=state.completed.length,progress=Math.min(100,done/10*100);$('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 10 pelajaran';$('homeProgress').style.width=progress+'%';$('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=state.favorites.length;$('profileBadges').textContent=Math.floor(state.xp/100);$('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,state.favorites.length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,state.favorites.length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+(state.favorites.length>=3?1:0))+' dari 3 tantangan selesai.';}
+function renderStats(){const lv=level(),done=state.completed.length,progress=Math.min(100,done/20*100);$('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 20 pelajaran';$('homeProgress').style.width=progress+'%';$('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=state.favorites.length;$('profileBadges').textContent=Math.floor(state.xp/100);$('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,state.favorites.length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,state.favorites.length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+(state.favorites.length>=3?1:0))+' dari 3 tantangan selesai.';}
 const lessons=[
 {id:'l1',icon:'🌱',title:'Perkenalan & kalimat sederhana',cat:'Dasar',time:'8 menit',desc:'Kenalkan diri dan susun kalimat dasar dengan percaya diri.',body:'Mulailah dengan pola sederhana: I am + nama/kondisi. Contoh: “I am Ardyil.” berarti “Saya Ardyil.” Untuk menyebut kegiatan, gunakan Subject + Verb + Object: “I learn English.” = “Saya belajar bahasa Inggris.”',examples:['I am a student. — Saya seorang pelajar.','I like English. — Saya suka bahasa Inggris.','I learn every day. — Saya belajar setiap hari.'],xp:15},
 {id:'l2',icon:'🔤',title:'Kata kerja yang sering dipakai',cat:'Vocabulary',time:'10 menit',desc:'Kenali kata kerja inti untuk aktivitas sehari-hari.',body:'Kata kerja menjelaskan tindakan. Pelajari kata kerja bentuk dasar: learn (belajar), make (membuat), take (mengambil), bring (membawa), choose (memilih), dan improve (meningkatkan). Setelah can, must, should, dan will, gunakan bentuk dasar kata kerja.',examples:['I can swim. — Saya bisa berenang.','You should study. — Kamu sebaiknya belajar.','We will practice. — Kita akan berlatih.'],xp:15},
@@ -206,7 +241,17 @@ const lessons=[
 {id:'l7',icon:'🌈',title:'Kata penghubung',cat:'Dasar',time:'8 menit',desc:'Gabungkan dua ide dengan lebih alami.',body:'And menambahkan ide, but menunjukkan pertentangan, because memberi alasan, so menunjukkan hasil, although berarti meskipun, dan when berarti ketika.',examples:['I study because I want to improve. — Saya belajar karena ingin berkembang.','It is hard, but I will try. — Ini sulit, tetapi saya akan mencoba.','I was tired, so I rested. — Saya lelah, jadi saya beristirahat.'],xp:15},
 {id:'l8',icon:'🎯',title:'Adverbs: really, very, quite',cat:'Vocabulary',time:'9 menit',desc:'Perkuat makna kalimat dengan kata keterangan.',body:'Very berarti sangat dan menguatkan adjective/adverb. Really bisa berarti benar-benar atau sangat dalam percakapan. Quite berarti cukup/agak, bergantung konteks.',examples:['It is really interesting. — Ini benar-benar menarik.','She is very helpful. — Dia sangat suka menolong.','The test was quite easy. — Ujiannya cukup mudah.'],xp:15},
 {id:'l9',icon:'🎙️',title:'Speaking: kalimat harian',cat:'Speaking',time:'10 menit',desc:'Latih pengucapan melalui kalimat praktis.',body:'Berlatihlah per kalimat pendek. Dengarkan contoh bila suara perangkat tersedia, ulangi dengan tempo nyaman, kemudian rekam untuk mendengar kembali latihanmu.',examples:['Could you help me? — Bisakah kamu membantuku?','What do you mean? — Apa maksudmu?','That sounds amazing. — Kedengarannya luar biasa.'],xp:15},
-{id:'l10',icon:'🏁',title:'Menyusun kalimat lebih panjang',cat:'Dasar',time:'12 menit',desc:'Satukan pola kalimat dan kata penghubung.',body:'Susun kalimat dari bagian kecil: subjek + kata kerja + objek + keterangan. Tambahkan alasan atau kontras dengan because, and, but, atau although.',examples:['I practice English every night because I want to speak confidently. — Saya berlatih bahasa Inggris setiap malam karena ingin berbicara dengan percaya diri.','Although it is difficult, I keep learning. — Meskipun sulit, saya terus belajar.'],xp:25}
+{id:'l10',icon:'🏁',title:'Menyusun kalimat lebih panjang',cat:'Dasar',time:'12 menit',desc:'Satukan pola kalimat dan kata penghubung.',body:'Susun kalimat dari bagian kecil: subjek + kata kerja + objek + keterangan. Tambahkan alasan atau kontras dengan because, and, but, atau although.',examples:['I practice English every night because I want to speak confidently. — Saya berlatih bahasa Inggris setiap malam karena ingin berbicara dengan percaya diri.','Although it is difficult, I keep learning. — Meskipun sulit, saya terus belajar.'],xp:25},
+{id:'l11',icon:'🕰️',title:'Simple Past Tense',cat:'Grammar',time:'12 menit',desc:'Ceritakan peristiwa yang sudah terjadi.',body:'Gunakan bentuk kedua kata kerja untuk kejadian lampau. Kata kerja regular biasanya mendapat -ed; irregular memiliki bentuk khusus. Negatif memakai did not + verb dasar.',examples:['I watched a film yesterday. — Saya menonton film kemarin.','She went to school. — Dia pergi ke sekolah.','We did not stay long. — Kami tidak tinggal lama.'],xp:20},
+{id:'l12',icon:'🔮',title:'Future with will & going to',cat:'Grammar',time:'10 menit',desc:'Bicarakan keputusan dan rencana.',body:'Will + verb dasar sering untuk keputusan spontan atau prediksi. Be going to + verb dasar sering dipakai untuk rencana atau niat yang sudah ada.',examples:['I will help you. — Saya akan membantumu.','We are going to practice. — Kami akan berlatih.','It will be fine. — Semuanya akan baik-baik saja.'],xp:20},
+{id:'l13',icon:'🏃',title:'Present Continuous',cat:'Grammar',time:'10 menit',desc:'Jelaskan kegiatan yang sedang berlangsung.',body:'Pola: Subject + am/is/are + verb-ing. Gunakan untuk tindakan yang sedang berlangsung sekarang atau situasi sementara.',examples:['I am reading now. — Saya sedang membaca sekarang.','They are learning English. — Mereka sedang belajar bahasa Inggris.','She is talking to her teacher. — Dia sedang berbicara dengan gurunya.'],xp:20},
+{id:'l14',icon:'❓',title:'Membuat pertanyaan',cat:'Dasar',time:'9 menit',desc:'Susun pertanyaan dengan do, does, did, dan be.',body:'Pertanyaan simple present memakai Do/Does + subject + verb dasar. Pertanyaan lampau memakai Did + subject + verb dasar. Jika menggunakan to be, pindahkan am/is/are ke depan subjek.',examples:['Do you like music? — Apakah kamu suka musik?','Does she work here? — Apakah dia bekerja di sini?','Are they ready? — Apakah mereka siap?'],xp:20},
+{id:'l15',icon:'⚖️',title:'Comparative & Superlative',cat:'Grammar',time:'11 menit',desc:'Bandingkan dua atau lebih hal.',body:'Adjective pendek sering memakai -er dan -est. Adjective panjang biasanya memakai more dan most. Gunakan than untuk menyebut pembanding.',examples:['This book is cheaper than that one. — Buku ini lebih murah daripada yang itu.','She is the most confident speaker. — Dia pembicara paling percaya diri.'],xp:20},
+{id:'l16',icon:'🧭',title:'Prepositions of place & time',cat:'Vocabulary',time:'9 menit',desc:'Gunakan in, on, at, under, dan between.',body:'In menunjukkan ruang atau periode; on untuk permukaan atau hari/tanggal; at untuk titik waktu/lokasi tertentu. Under berarti di bawah dan between berarti di antara dua hal.',examples:['The keys are on the table. — Kuncinya ada di atas meja.','I study at night. — Saya belajar pada malam hari.','The shop is between two banks. — Toko itu berada di antara dua bank.'],xp:18},
+{id:'l17',icon:'🧠',title:'Phrasal verbs sehari-hari',cat:'Vocabulary',time:'12 menit',desc:'Pahami kata kerja gabungan yang sering dipakai.',body:'Phrasal verb menggabungkan verb dengan particle seperti up, out, off, atau on. Maknanya kadang berbeda dari arti kata penyusunnya.',examples:['Wake up — bangun tidur.','Find out — mencari tahu.','Carry on — melanjutkan.','Turn off — mematikan.'],xp:20},
+{id:'l18',icon:'🎙️',title:'Intonasi & word stress',cat:'Speaking',time:'10 menit',desc:'Latih penekanan kata dan irama kalimat.',body:'Dalam bahasa Inggris, suku kata yang mendapat tekanan terdengar lebih kuat dan jelas. Kata isi seperti noun, main verb, adjective, dan adverb sering lebih ditekankan dibandingkan kata fungsi.',examples:['I REALLY want to LEARN English. — Tekankan really, want, dan learn.','Could you HELP me, please? — Tekankan help untuk menonjolkan permintaan.'],xp:20},
+{id:'l19',icon:'🪞',title:'Passive Voice dasar',cat:'Grammar',time:'12 menit',desc:'Fokus pada penerima tindakan.',body:'Passive voice dasar memakai be + past participle (V3). Gunakan ketika pelaku tidak diketahui atau bukan fokus utama.',examples:['The room is cleaned every day. — Ruangan dibersihkan setiap hari.','The letter was written yesterday. — Surat itu ditulis kemarin.'],xp:22},
+{id:'l20',icon:'🌦️',title:'First Conditional',cat:'Grammar',time:'11 menit',desc:'Bicarakan kemungkinan yang realistis.',body:'Pola umum: If + simple present, will + verb dasar. Gunakan untuk hasil yang mungkin terjadi di masa depan jika syarat terpenuhi.',examples:['If you practice, you will improve. — Jika kamu berlatih, kamu akan berkembang.','If it rains, we will stay home. — Jika hujan, kami akan tinggal di rumah.'],xp:22}
 ];
 let lessonFilter='Semua';
 function renderLessons(){const root=$('lessonList');root.innerHTML='';lessons.filter(l=>lessonFilter==='Semua'||l.cat===lessonFilter).forEach(l=>{const done=state.completed.includes(l.id);const b=document.createElement('button');b.className='lesson-card';b.innerHTML='<span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+l.icon+'</span><span class="lesson-text"><b>'+l.title+'</b><small>'+l.desc+' · '+l.time+'</small><small style="color:'+(done?'#239b73':'#8b879a')+';font-weight:900">'+(done?'✓ SELESAI':'+'+l.xp+' XP · '+l.cat.toUpperCase())+'</small></span><span class="go">›</span>';b.addEventListener('click',()=>openLesson(l.id));root.appendChild(b)})}
@@ -228,18 +273,20 @@ let currentPattern=patterns[0];
 function drawPattern(){ $('patternFrame').textContent=currentPattern.frame;$('patternTranslation').textContent=currentPattern.translation;$('patternEnding').value=currentPattern.ending;updatePatternResult()}
 function updatePatternResult(){const end=$('patternEnding').value.trim()||'...';const p=currentPattern;let en=p.id==='must'?'I must be able to '+end+'.':p.id==='better'?'You had better '+end+'.':p.id==='should'?'You should '+end+'.':p.id==='seem'?'It seems '+end+'.':p.id==='because'?'I learn English because '+end+'.':'I want to '+end+'.';$('patternResult').textContent=en;const id=p.id==='must'?'Saya harus mampu '+end+'.':p.id==='better'?'Lebih baik kamu '+end+'.':p.id==='should'?'Kamu sebaiknya '+end+'.':p.id==='seem'?'Sepertinya itu '+end+'.':p.id==='because'?'Saya belajar bahasa Inggris karena '+end+'.':'Saya ingin '+end+'.';$('patternResultId').textContent=id}
 $('patternEnding').addEventListener('input',updatePatternResult);$('patternPicker').innerHTML=patterns.map((p,i)=>'<button class="pill '+(!i?'active':'')+'" data-p="'+p.id+'">'+p.id+'</button>').join('');$('patternPicker').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{currentPattern=patterns.find(p=>p.id===b.dataset.p);$('patternPicker').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));drawPattern()}));drawPattern();
-function speak(text,rate=0.85){
- const phrase=String(text||'').trim(); if(!phrase)return;
- if(window.ArdyilNative && typeof window.ArdyilNative.speak==='function'){window.ArdyilNative.speak(phrase,'en-US',rate,1);return;}
- if(!('speechSynthesis'in window)){toast('Text-to-Speech tidak tersedia. Pada APK Android diperlukan layanan suara perangkat.');return}
+function speak(text,rate=0.85,repeats=1){
+ const phrase=String(text||'').trim();if(!phrase)return;
+ if(window.ArdyilNative&&typeof window.ArdyilNative.speak==='function'){window.ArdyilNative.speak(phrase,'en-US',rate,repeats);return;}
+ if(!('speechSynthesis'in window)){toast('Suara membutuhkan layanan Text-to-Speech pada perangkat.');return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)
 }
 function stopArdyilSpeech(){if(window.ArdyilNative&&typeof window.ArdyilNative.stopSpeech==='function')window.ArdyilNative.stopSpeech();if('speechSynthesis'in window)speechSynthesis.cancel()}
-window.ardyilNativeSpeechError=function(message){toast(message||'Suara tidak tersedia.')};
-window.ardyilNativeMicReady=function(){ $('recordStatus').textContent='Izin mikrofon sudah aktif. Tekan Mulai rekam untuk merekam latihan.'; };
-window.ardyilNativeRecordStarted=function(){ $('recordStatus').textContent='Sedang merekam melalui mikrofon Android. Ucapkan kalimatmu.'; $('startRecord').disabled=true; $('stopRecord').disabled=false; };
-window.ardyilNativeRecordComplete=function(url){ $('recordPlayer').src=url; $('recordPlayer').style.display='block'; $('recordStatus').textContent='Rekaman selesai. Tekan Putar untuk mendengarkan hasilnya.'; $('startRecord').disabled=false; $('stopRecord').disabled=true; };
-window.ardyilNativeRecordError=function(message){ $('recordStatus').textContent=message||'Rekaman gagal. Periksa izin mikrofon.'; $('startRecord').disabled=false; $('stopRecord').disabled=true; };
+function forwardNativeToDictionary(name,value){try{const frame=$('dictionaryFrame');const win=frame&&frame.contentWindow;if(win&&typeof win[name]==='function')win[name](value||'');}catch(e){}}
+window.ardyilNativeSpeechError=function(message){toast(message||'Suara tidak tersedia.');forwardNativeToDictionary('ardyilNativeSpeechError',message)};
+window.ardyilNativeMicReady=function(message){if($('recordStatus'))$('recordStatus').textContent='Izin mikrofon sudah aktif. Tekan Mulai rekam untuk merekam latihan.';forwardNativeToDictionary('ardyilNativeMicReady',message)};
+window.ardyilNativeRecordStarted=function(message){if($('recordStatus'))$('recordStatus').textContent='Sedang merekam melalui mikrofon Android. Ucapkan kalimatmu.';if($('startRecord'))$('startRecord').disabled=true;if($('stopRecord'))$('stopRecord').disabled=false;forwardNativeToDictionary('ardyilNativeRecordStarted',message)};
+window.ardyilNativeRecordComplete=function(url){if($('recordPlayer')){$('recordPlayer').src=url;$('recordPlayer').style.display='block'}if($('recordStatus'))$('recordStatus').textContent='Rekaman selesai. Tekan Putar untuk mendengarkan hasilnya.';if($('startRecord'))$('startRecord').disabled=false;if($('stopRecord'))$('stopRecord').disabled=true;forwardNativeToDictionary('ardyilNativeRecordComplete',url)};
+window.ardyilNativeRecordError=function(message){if($('recordStatus'))$('recordStatus').textContent=message||'Rekaman gagal. Periksa izin mikrofon.';if($('startRecord'))$('startRecord').disabled=false;if($('stopRecord'))$('stopRecord').disabled=true;forwardNativeToDictionary('ardyilNativeRecordError',message)};
+
 
 $('speakPattern').addEventListener('click',()=>speak($('patternResult').textContent));
 const questions=[
@@ -252,7 +299,17 @@ const questions=[
 {q:'“Meskipun” dalam bahasa Inggris adalah…',a:['although','therefore','instead','besides'],c:0,why:'Although berarti meskipun.'},
 {q:'They ___ happy today.',a:['is','am','are','be'],c:2,why:'They berpasangan dengan are.'},
 {q:'I must be able to ___ clearly.',a:['speaks','speaking','speak','spoke'],c:2,why:'Setelah able to, gunakan kata kerja dasar.'},
-{q:'“Lebih baik kamu bertanya” dapat diterjemahkan…',a:['You better asks.','You had better ask.','You had better to ask.','You should asking.'],c:1,why:'Pola had better + verb dasar: You had better ask.'}
+{q:'“Lebih baik kamu bertanya” dapat diterjemahkan…',a:['You better asks.','You had better ask.','You had better to ask.','You should asking.'],c:1,why:'Pola had better + verb dasar: You had better ask.'},
+{q:'Yesterday, we ___ a new lesson.',a:['start','started','starting','starts'],c:1,why:'Yesterday menandakan simple past: started.'},
+{q:'She is ___ a book right now.',a:['read','reads','reading','readed'],c:2,why:'Present continuous memakai is + verb-ing.'},
+{q:'I ___ call you tomorrow.',a:['will','am','did','was'],c:0,why:'Will + verb dasar menyatakan masa depan.'},
+{q:'___ you understand this question?',a:['Does','Do','Are','Did be'],c:1,why:'Do dipakai untuk pertanyaan present dengan you.'},
+{q:'The keys are ___ the table.',a:['on','at','between','during'],c:0,why:'On dipakai untuk sesuatu di atas permukaan.'},
+{q:'“Find out” paling dekat artinya…',a:['mematikan','mencari tahu','bangun tidur','melanjutkan'],c:1,why:'Find out berarti mencari tahu atau menemukan informasi.'},
+{q:'This exercise is ___ than the last one.',a:['easy','easier','easiest','more easy'],c:1,why:'Comparative dari easy adalah easier.'},
+{q:'If you practice, you ___ improve.',a:['will','did','are','was'],c:0,why:'First conditional: if + present, will + verb.'},
+{q:'The classroom ___ cleaned every morning.',a:['is','are','be','were'],c:0,why:'Passive present memakai is + past participle untuk singular.'},
+{q:'Choose the correct sentence.',a:['He can swims.','He can to swim.','He can swim.','He cans swim.'],c:2,why:'Modal can diikuti verb dasar tanpa to dan tanpa -s.'}
 ];
 let quizSet=[],quizIndex=0,quizScore=0,quizAnswered=false;
 function startQuiz(){quizSet=[...questions].sort(()=>Math.random()-.5).slice(0,5);quizIndex=0;quizScore=0;quizAnswered=false;drawQuestion()}
@@ -279,9 +336,39 @@ library:[['A small cloud floated above the quiet library.','Awan kecil melayang 
 bridge:[['A village needed a bridge after the heavy rain.','Sebuah desa membutuhkan jembatan setelah hujan deras.','SCENE 1 · THE VILLAGE','🌧️'],['Children folded strong paper shapes and worked together.','Anak-anak melipat bentuk kertas yang kuat dan bekerja bersama.','SCENE 2 · TEAMWORK','🧒'],['Their paper bridge connected two happy sides of the river.','Jembatan kertas mereka menghubungkan dua sisi sungai yang bahagia.','SCENE 3 · SUCCESS','🌈']],
 kindness:[['Leo found a map with no names on it.','Leo menemukan peta tanpa nama tempat.','SCENE 1 · THE MAP','🗺️'],['He followed the path and helped people along the way.','Dia mengikuti jalan dan membantu orang-orang di sepanjang perjalanan.','SCENE 2 · THE JOURNEY','🤝'],['At the end, he learned that kindness was the real treasure.','Pada akhirnya, dia belajar bahwa kebaikan adalah harta yang sesungguhnya.','SCENE 3 · THE TREASURE','💛']]
 };
-let storyIndex=0,sceneIndex=0;
-function drawScene(){const id=$('storySelect').value;const a=stories[id];const s=a[sceneIndex];$('sceneEnglish').textContent=s[0];$('sceneIndo').textContent=s[1];$('sceneIndo').hidden=!$('showTranslation').checked;$('sceneLabel').textContent=s[2];$('storyScene').querySelector('.character').textContent=s[3];}
-$('storySelect').addEventListener('change',()=>{sceneIndex=0;drawScene()});$('showTranslation').addEventListener('change',drawScene);$('prevScene').addEventListener('click',()=>{sceneIndex=(sceneIndex+2)%3;drawScene()});$('nextScene').addEventListener('click',()=>{sceneIndex=(sceneIndex+1)%3;drawScene();if(sceneIndex===2)award(1)});$('speakStory').addEventListener('click',()=>{const s=stories[$('storySelect').value][sceneIndex];speak(s[0])});drawScene();
+const storyChallenges={
+ clock:[{q:'What stopped at midnight?',hint:'Look at the first scene.',options:['The old clock','The library door','The train'],correct:0,why:'The clock stopped at midnight.',word:'midnight',meaning:'tengah malam'},{q:'What did Mira find?',hint:'Remember the object beside the tower.',options:['A paper map','A silver key','A music box'],correct:1,why:'She found a tiny silver key.',word:'key',meaning:'kunci'},{q:'What was inside the room?',hint:'Read the final line again.',options:['A room full of stars','A quiet classroom','A garden'],correct:0,why:'The room was full of stars.',word:'discover',meaning:'menemukan sesuatu'}],
+ library:[{q:'Where did the cloud float?',hint:'Look at the opening scene.',options:['Above the library','Inside a train','Under the bridge'],correct:0,why:'A small cloud floated above the quiet library.',word:'float',meaning:'melayang'},{q:'What did every book carry?',hint:'Think about the pages.',options:['A ticket','A story','A map'],correct:1,why:'Every book carried a story from another world.',word:'carry',meaning:'membawa'},{q:'What did the librarian invite the cloud to do?',hint:'Choose the activity.',options:['Read','Run','Sing'],correct:0,why:'The librarian invited the cloud to read.',word:'invite',meaning:'mengundang'}],
+ bridge:[{q:'What did the village need?',hint:'Look at the first sentence.',options:['A bridge','A new school','A music room'],correct:0,why:'The village needed a bridge after the rain.',word:'bridge',meaning:'jembatan'},{q:'How did the children work?',hint:'Find the teamwork clue.',options:['Alone','Together','In silence'],correct:1,why:'The children folded paper shapes and worked together.',word:'together',meaning:'bersama-sama'},{q:'What did the bridge connect?',hint:'Think about the result.',options:['Two sides of the river','Two libraries','Two classrooms'],correct:0,why:'Their bridge connected two sides of the river.',word:'connect',meaning:'menghubungkan'}],
+ kindness:[{q:'What did Leo find?',hint:'Look at the first scene.',options:['A map','A camera','A key'],correct:0,why:'Leo found a map with no names on it.',word:'map',meaning:'peta'},{q:'What did Leo do along the way?',hint:'Look for the helpful action.',options:['He helped people','He hid the map','He went to sleep'],correct:0,why:'He helped people along the way.',word:'along the way',meaning:'di sepanjang perjalanan'},{q:'What was the real treasure?',hint:'Think about the lesson.',options:['A golden coin','Kindness','A crown'],correct:1,why:'He learned that kindness was the real treasure.',word:'kindness',meaning:'kebaikan'}]
+};
+let storyIndex=0,sceneIndex=0,storyAnswered=false,storyChoiceLocked=false;
+function drawStoryChoices(){
+ const id=$('storySelect').value;const q=storyChallenges[id][sceneIndex];
+ $('storySceneCount').textContent='SCENE '+(sceneIndex+1)+' / 3';$('storyQuestion').textContent=q.q;$('storyQuestionHint').textContent=q.hint;
+ $('storyVocabulary').innerHTML='<span>WORD SPOTLIGHT</span><b>'+q.word+'</b><small>'+q.meaning+'</small>';
+ $('storyFeedback').textContent='Pilih jawaban untuk membuka adegan berikutnya.';$('storyFeedback').className='story-feedback';
+ $('storyChoices').innerHTML=q.options.map((v,i)=>'<button class="story-choice" data-story-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('');
+ $('storyChoices').querySelectorAll('[data-story-choice]').forEach(b=>b.addEventListener('click',()=>answerStoryChoice(Number(b.dataset.storyChoice))));
+ storyAnswered=false;storyChoiceLocked=false;$('nextScene').disabled=true;$('nextScene').textContent=sceneIndex===2?'Selesaikan cerita →':'Adegan berikutnya →';
+}
+function answerStoryChoice(choice){
+ if(storyChoiceLocked)return;storyChoiceLocked=true;const id=$('storySelect').value;const q=storyChallenges[id][sceneIndex];const correct=choice===q.correct;
+ $('storyChoices').querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===q.correct)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});
+ $('storyFeedback').textContent=(correct?'Benar! +5 XP · +2 koin. ':'Belum tepat. ')+q.why;$('storyFeedback').className='story-feedback '+(correct?'good':'retry');
+ storyAnswered=true;$('nextScene').disabled=false;if(correct)award(5,2);
+ if(correct&&!state.favorites.includes(q.word)){state.favorites.push(q.word);save();}
+}
+function drawScene(){const id=$('storySelect').value;const a=stories[id];const s=a[sceneIndex];$('sceneEnglish').textContent=s[0];$('sceneIndo').textContent=s[1];$('sceneIndo').hidden=!$('showTranslation').checked;$('sceneLabel').textContent=s[2];$('storyScene').querySelector('.character').textContent=s[3];drawStoryChoices();}
+function advanceStory(){
+ if(!storyAnswered){toast('Jawab checkpoint cerita dahulu, kak.');return;}
+ if(sceneIndex<2){sceneIndex++;drawScene();return;}
+ const id=$('storySelect').value;state.storyCompleted=state.storyCompleted||[];
+ if(!state.storyCompleted.includes(id)){state.storyCompleted.push(id);award(15,8);save();}
+ openModal('Cerita berhasil diselesaikan!','<div style="text-align:center;padding:14px"><div style="font-size:48px">🏆</div><h3>Story Quest Complete</h3><p class="muted" style="font-size:12px">Kamu menyelesaikan tiga checkpoint, mempelajari kosakata, dan membuka hadiah cerita.</p><span class="tag">+15 XP · +8 koin</span><p><button class="btn primary" id="replayStory">Ulangi cerita</button></p></div>');
+ $('replayStory').addEventListener('click',()=>{closeModal();sceneIndex=0;drawScene()});
+}
+$('storySelect').addEventListener('change',()=>{sceneIndex=0;drawScene()});$('showTranslation').addEventListener('change',drawScene);$('prevScene').addEventListener('click',()=>{sceneIndex=Math.max(0,sceneIndex-1);drawScene()});$('nextScene').addEventListener('click',advanceStory);$('speakStory').addEventListener('click',()=>{const s=stories[$('storySelect').value][sceneIndex];speak(s[0])});drawScene();
 $('speakText').addEventListener('click',()=>speak($('speakingText').value));$('speakSlow').addEventListener('click',()=>speak($('speakingText').value,.65));$('stopSpeak').addEventListener('click',stopArdyilSpeech);
 let recorder=null,stream=null,chunks=[];
 $('startRecord').addEventListener('click',async()=>{

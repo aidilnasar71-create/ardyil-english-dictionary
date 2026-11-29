@@ -51,6 +51,7 @@ jobs:
           test -d "$ASSET_DIR"
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
+          python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
           ACTIVITY_FILE=$(find "$PROJECT_DIR/app/src/main/java" -type f -name 'MainActivity.kt' | head -n 1)
           if [ -z "$ACTIVITY_FILE" ]; then
