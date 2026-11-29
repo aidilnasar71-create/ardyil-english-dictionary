@@ -504,7 +504,7 @@ def render_movie(story,index):
          "-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-",
          "-i",str(audio),"-vf","scale=1280:720:flags=lanczos,format=yuv420p",
          "-t",str(DURATION),"-r","15","-c:v","libx264","-preset","veryfast",
-         "-profile:v","baseline","-level","3.1","-b:v","800k","-maxrate","880k","-bufsize","1760k",
+         "-profile:v","baseline","-level","3.1","-b:v","950k","-maxrate","1050k","-bufsize","2100k",
          "-g","30","-keyint_min","30","-sc_threshold","0","-c:a","aac","-b:a","96k",
          "-ar","44100","-ac","2","-movflags","+faststart",str(final)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)

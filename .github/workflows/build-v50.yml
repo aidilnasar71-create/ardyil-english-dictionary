@@ -74,7 +74,7 @@ jobs:
           cp android-app-icon/drawable/ardyil_launcher_foreground.xml "$RES_DIR/drawable/ardyil_launcher_foreground.xml"
           cp android-app-icon/values/ardyil_launcher_colors.xml "$RES_DIR/values/ardyil_launcher_colors.xml"
           python3 scripts/prepare-android-icon.py "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
-          sed -i 's/ARDYIL 50 Online/ARDYIL 50 Offline/g' "$PROJECT_DIR/app/src/main/AndroidManifest.xml" || true
+          sed -i 's/ARDYIL 50 Online/ARDYIL English Academy/g' "$PROJECT_DIR/app/src/main/AndroidManifest.xml" || true
           if [ -d "$PROJECT_DIR/app/src/main/res" ]; then
             find "$PROJECT_DIR/app/src/main/res" -type f -name strings.xml -exec sed -i 's/ARDYIL 50 Online/ARDYIL 50 Offline/g' {} +
           fi

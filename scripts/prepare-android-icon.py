@@ -9,7 +9,7 @@ if not match:
 tag = match.group(0)
 for attr in ("icon", "roundIcon", "label"):
     tag = re.sub(r"\s+android:" + attr + r'="[^"]*"', "", tag)
-tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="ARDYIL Ultimate Learning 50 Offline">'
+tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="ARDYIL English Academy">'
 text = text[:match.start()] + tag + text[match.end():]
 manifest.write_text(text, encoding="utf-8")
-print("Launcher icon and ARDYIL 50 Offline app label configured.")
+print("Premium ARDYIL launcher icon and English Academy label configured.")
