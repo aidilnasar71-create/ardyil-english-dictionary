@@ -1,116 +1,330 @@
 #!/usr/bin/env python3
-"""Build four original offline bilingual story MP4s, each exactly five minutes."""
+"""
+Create four original 5-minute bilingual animated English-learning films.
+10 fps character animation is rendered at 640x360 and encoded as 720p H.264.
+Each film has five acts, moving characters, changing dialogue captions,
+English voice-over and original instrumental music.
+"""
 from pathlib import Path
-import math, subprocess, sys, wave
+import math, subprocess, sys, wave, shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-OUT=Path(sys.argv[1] if len(sys.argv)>1 else "media"); OUT.mkdir(parents=True,exist_ok=True)
-W,H,FPS,DURATION,SR=640,360,12,300,22050
+OUT=Path(sys.argv[1] if len(sys.argv)>1 else "media")
+OUT.mkdir(parents=True,exist_ok=True)
+W,H,FPS,DURATION,SR=640,360,10,300,22050
 FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-def face(n,b=False):
-    try:return ImageFont.truetype(BOLD if b else FONT,n)
+def font(size,bold=False):
+    try:return ImageFont.truetype(BOLD if bold else FONT,size)
     except OSError:return ImageFont.load_default()
-def lines(d,s,f,w):
-    out=[]; cur=""
-    for word in s.split():
-        t=(cur+" "+word).strip()
-        if d.textbbox((0,0),t,font=f)[2]<=w:cur=t
+def wrap(draw,text,f,width):
+    out=[];line=""
+    for word in text.split():
+        test=(line+" "+word).strip()
+        if draw.textbbox((0,0),test,font=f)[2] <= width: line=test
         else:
-            if cur:out.append(cur)
-            cur=word
-    if cur:out.append(cur)
+            if line:out.append(line)
+            line=word
+    if line:out.append(line)
     return out
-def person(d,x,y,color,name):
-    d.ellipse((x-13,y-35,x+13,y-9),fill="#ffd8b4",outline="#66536e",width=2)
-    d.arc((x-14,y-38,x+14,y-8),180,355,fill="#504052",width=6)
-    d.rounded_rectangle((x-15,y-9,x+15,y+31),radius=8,fill=color,outline="#51466b",width=2)
-    d.line((x-9,y+30,x-16,y+54),fill="#51466b",width=4);d.line((x+9,y+30,x+16,y+54),fill="#51466b",width=4)
-    d.text((x,y+62),name,font=face(11,True),fill="white",anchor="mm",stroke_width=1,stroke_fill="#51466b")
-def art(kind,i,title,en,idn,palette):
-    top,bot=palette;a=tuple(int(top[k:k+2],16) for k in (1,3,5));b=tuple(int(bot[k:k+2],16) for k in (1,3,5))
-    im=Image.new("RGB",(W,H));p=im.load()
-    for y in range(H):
-        t=y/(H-1);c=tuple(int(a[k]*(1-t)+b[k]*t) for k in range(3))
-        for x in range(W):p[x,y]=c
-    d=ImageDraw.Draw(im,"RGBA")
-    for n in range(18):
-        x=(n*83+i*37)%W;y=(n*47+i*19)%220;d.ellipse((x,y,x+3,y+3),fill=(255,255,255,125))
-    d.ellipse((W-120,28,W-55,93),fill=(255,246,203,210))
-    if kind=="bridge":
-        d.rectangle((0,224,W,300),fill=(63,156,183,255))
-        d.polygon([(0,224),(0,178),(80,143),(160,180),(235,145),(310,190),(390,150),(470,180),(550,137),(640,175),(640,255)],fill=(87,153,129,255))
-        for x,c in [(45,"#f2bd86"),(115,"#f3e2b9"),(500,"#d9d5ff"),(565,"#f3c6d4")]:
-            d.rounded_rectangle((x,135,x+64,230),radius=8,fill=c,outline="#5d5578",width=2);d.polygon([(x-8,140),(x+32,108),(x+72,140)],fill="#8067a5")
-        d.arc((210,183,435,315),180,360,fill="#9d7159",width=13);d.line((225,247,416,247),fill="#a77f61",width=9)
-        person(d,280,183,"#f29b87","Nara");person(d,365,183,"#82aee4","Leo")
-    elif kind=="music":
-        d.rounded_rectangle((80,130,560,275),radius=20,fill=(255,255,255,75),outline=(255,255,255,170),width=3)
-        d.rounded_rectangle((120,205,300,255),radius=8,fill="#f7f5ff",outline="#514c6c",width=3)
-        for x in range(130,300,22):d.line((x,206,x,254),fill="#6b6683",width=2)
-        for x in (145,189,233,277):d.rounded_rectangle((x,205,x+12,233),radius=2,fill="#4f4b63")
-        d.ellipse((385,198,440,253),fill="#d99a53",outline="#684b48",width=3);d.ellipse((401,218,424,240),fill="#644d4b")
-        d.line((414,223,462,135),fill="#b47b46",width=10)
-        person(d,345,178,"#a2d5ac","Mia");person(d,500,180,"#f1ad9c","Ari")
-        for x,y in ((330,132),(485,120),(365,110)):d.text((x,y),"♪",font=face(25,True),fill="#fff5c7")
-    elif kind=="library":
-        for x,y in ((90,160),(185,130),(470,150),(545,190)):
-            d.ellipse((x-42,y-20,x+42,y+28),fill=(255,255,255,180));d.ellipse((x-22,y-42,x+24,y+22),fill=(255,255,255,190))
-        d.rounded_rectangle((235,143,405,262),radius=13,fill=(255,255,255,220),outline="#7165a5",width=3)
-        d.polygon([(240,160),(320,180),(320,250),(240,230)],fill="#f5d89a");d.polygon([(320,180),(400,160),(400,230),(320,250)],fill="#d9e9fa")
-        d.line((320,180,320,250),fill="#7e7196",width=3);d.text((320,198),"ABC",font=face(24,True),fill="#7a69aa",anchor="mm")
-        person(d,170,200,"#87b9d8","Zee");person(d,470,200,"#f2b08d","Nova")
-    else:
-        d.ellipse((80,130,560,350),fill=(93,165,130,120));d.rounded_rectangle((205,142,435,267),radius=14,fill="#fff4cd",outline="#7e6f8e",width=3)
-        d.line((240,230,290,182,350,222,399,170),fill="#70a88d",width=7)
-        for x,y,c in ((240,230,"#d77d8c"),(290,182,"#6ca6cb"),(350,222,"#e3a75e"),(399,170,"#7c9a74")):d.ellipse((x-9,y-9,x+9,y+9),fill=c)
-        person(d,125,213,"#e8a1ad","Lio");person(d,520,213,"#86bad6","Mara")
-        d.text((315,294),"♥ SHARE · LEARN · HELP ♥",font=face(16,True),fill="white",anchor="mm")
-    d.rounded_rectangle((25,20,430,78),radius=16,fill=(30,36,72,190),outline=(255,255,255,90))
-    d.text((44,31),title,font=face(20,True),fill="white");d.text((45,58),f"ARDYIL ORIGINAL · SCENE {i+1}/5",font=face(10,True),fill="#dbe8ff")
-    d.rounded_rectangle((22,286,618,344),radius=14,fill=(30,36,72,220),outline=(255,255,255,80))
-    enline=(lines(d,en,face(13,True),560) or [en])[0];idline=(lines(d,idn,face(11),560) or [idn])[0]
-    d.text((40,296),enline,font=face(13,True),fill="white");d.text((40,321),idline,font=face(11),fill="#e0f7ef")
-    return im
-def soundtrack(path,seed):
-    rng=np.random.default_rng(seed);n=SR*DURATION;audio=np.zeros(n,dtype=np.float32)
-    beat=60/(78+seed%5);bar=4*beat
-    chords=[[130.81,164.81,196],[174.61,220,261.63],[196,246.94,293.66],[110,130.81,164.81]]
-    def note(start,freq,dur,amp,guitar=False):
-        j=int(start*SR);m=min(int(dur*SR),n-j)
-        if m<=0:return
-        t=np.arange(m,dtype=np.float32)/SR
-        sig=np.sin(2*np.pi*freq*t)+(.16 if guitar else .25)*np.sin(2*np.pi*freq*2*t)
-        audio[j:j+m]+=amp*sig*(1-np.exp(-t*32))*np.exp(-t*(2.5 if guitar else 1.7))
-    prog=[0,1,2,3,0,3,1,2]
-    for bi in range(math.ceil(DURATION/bar)):
-        chord=chords[prog[(bi+seed)%8]];t0=bi*bar
-        for j,f in enumerate(chord):note(t0+j*.035,f,2.4,.1)
-        for k,j in enumerate([0,1,2,1,0,1,2,1]):note(t0+k*beat/2,chord[j]*2,.85,.045,True)
-        if bi%2==0:note(t0+2*beat,rng.choice(chord)*2,1.15,.035)
-    audio=np.clip(audio/((float(np.max(np.abs(audio))) or 1))*.72,-1,1)
-    pcm=(np.column_stack((audio,audio*.985))*32767).astype("<i2")
-    with wave.open(str(path),"wb") as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes(pcm.tobytes())
+
 STORIES=[
-("the-paper-bridge","The Paper Bridge","bridge",[("#dceeff","#8bb7bf"),("#f4e7d4","#a6d6c0"),("#d9e8fa","#92b6d1"),("#f7e7d8","#a4cdb8"),("#dceeff","#98c8bd")],[("A Folded Map","Nara finds a paper map showing a bridge between two neighborhoods.","Nara menemukan peta yang menunjukkan jembatan di antara dua lingkungan."),("A Community Plan","Friends share ideas and design a safe crossing together.","Teman-teman berbagi ide dan merancang jalur penghubung yang aman."),("Small Helpful Steps","Everyone brings a useful skill and works carefully as a team.","Semua orang membawa keterampilan dan bekerja dengan cermat sebagai tim."),("The First Crossing","The bridge opens, and neighbors meet each other with smiles.","Jembatan dibuka, dan para tetangga saling bertemu dengan senyum."),("Connected Places","Nara learns that good communication can bring people closer.","Nara belajar bahwa komunikasi yang baik dapat mendekatkan orang-orang.")]),
-("little-music-makers","Little Music Makers","music",[("#f3e1f2","#9caed8"),("#e4efff","#b8d9d2"),("#f6e8d5","#d9add0"),("#e4efff","#b8c4e8"),("#f4e5e9","#a6d7d0")],[("A Quiet Music Room","Friends discover an unused music room at their school.","Teman-teman menemukan ruang musik yang lama tidak digunakan di sekolah."),("Choosing a Sound","They explore gentle piano notes and soft guitar patterns.","Mereka mencoba nada piano lembut dan pola gitar yang tenang."),("Practice Together","Each student practices a short part and listens to the others.","Setiap siswa berlatih bagian singkat dan mendengarkan yang lain."),("A Friendly Concert","The friends share an original instrumental performance.","Teman-teman membagikan pertunjukan instrumental orisinal."),("A New Tradition","They decide to keep learning and creating music together.","Mereka memutuskan terus belajar dan menciptakan musik bersama.")]),
-("the-cloud-library","The Cloud Library","library",[("#dbeaff","#8aabc9"),("#e9e8fb","#b2c9e7"),("#d9e8fa","#9fc8db"),("#eee7ff","#b9c7e8"),("#e2f0ff","#a4c9d0")],[("A Floating Book","A bright book appears beside the window of Orbit Academy.","Sebuah buku bercahaya muncul di dekat jendela Orbit Academy."),("Words Among Stars","Its pages contain new words from places across the galaxy.","Halaman-halamannya berisi kosakata baru dari berbagai tempat di galaksi."),("The Reading Circle","Friends take turns reading and explaining each new phrase.","Teman-teman bergantian membaca dan menjelaskan setiap ungkapan baru."),("A Shared Discovery","They find a story that connects all of their ideas.","Mereka menemukan cerita yang menghubungkan semua ide mereka."),("Keep Exploring","The library reminds them that curiosity makes learning grow.","Perpustakaan itu mengingatkan mereka bahwa rasa ingin tahu membuat pembelajaran berkembang.")]),
-("a-map-of-kindness","A Map of Kindness","kindness",[("#f8e9d4","#9dc9a8"),("#e2f1de","#a6ceb6"),("#fae8df","#9bc4ae"),("#e8effd","#a4c9b0"),("#fbebd9","#8fbda6")],[("The First Note","Lio finds a note inviting neighbors to share helpful ideas.","Lio menemukan catatan yang mengajak tetangga berbagi ide bermanfaat."),("A Helpful Route","The group marks places where people can learn and help one another.","Kelompok itu menandai tempat orang dapat belajar dan saling membantu."),("Many Small Actions","Every kind action becomes a new point on their map.","Setiap tindakan baik menjadi titik baru pada peta mereka."),("A Growing Community","More friends join and add their thoughtful suggestions.","Lebih banyak teman bergabung dan menambahkan saran mereka."),("The Map Continues","Lio learns that kindness is a journey built one step at a time.","Lio belajar bahwa kebaikan adalah perjalanan yang dibangun selangkah demi selangkah.")])]
-for idx,(slug,title,kind,palettes,scenes) in enumerate(STORIES):
-    art(kind,0,title,scenes[0][1],scenes[0][2],palettes[0]).save(OUT/f"{slug}-poster.jpg",quality=82,optimize=True)
-    pics=[]
-    for i,(_,en,idn) in enumerate(scenes):
-        p=OUT/f"{slug}-scene-{i+1}.jpg";art(kind,i,title,en,idn,palettes[i]).save(p,quality=88,optimize=True);pics.append(p)
-    wav=OUT/f"{slug}-music.wav";soundtrack(wav,idx+7)
-    cmd=["ffmpeg","-hide_banner","-loglevel","error","-y"]
-    for p in pics:cmd+=["-loop","1","-framerate",str(FPS),"-t","60.8","-i",str(p)]
-    cmd+=["-i",str(wav)]
-    filters=[]
-    for i in range(5):filters.append(f"[{i}:v]scale={W}:{H},zoompan=z='min(zoom+0.00005,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},setsar=1,format=yuv420p[v{i}]")
-    filters += ["[v0][v1]xfade=transition=fade:duration=1:offset=59.8[x1]","[x1][v2]xfade=transition=fade:duration=1:offset=119.6[x2]","[x2][v3]xfade=transition=fade:duration=1:offset=179.4[x3]","[x3][v4]xfade=transition=fade:duration=1:offset=239.2[vout]"]
-    cmd+=["-filter_complex",";".join(filters),"-map","[vout]","-map","5:a","-t",str(DURATION),"-r",str(FPS),"-c:v","libx264","-preset","veryfast","-crf","31","-pix_fmt","yuv420p","-c:a","aac","-b:a","48k","-ac","2","-movflags","+faststart",str(OUT/f"{slug}.mp4")]
-    print("Generating",slug,flush=True);subprocess.run(cmd,check=True);wav.unlink()
-    for p in pics:p.unlink()
-    print("Created",slug,(OUT/f"{slug}.mp4").stat().st_size,"bytes",flush=True)
-print("Complete:",len(STORIES),"original five-minute offline MP4 films.")
+{
+ "slug":"the-paper-bridge","title":"The Paper Bridge","kind":"bridge",
+ "people":[("Nara","#ef947f"),("Leo","#77a9e0")],
+ "palettes":[("#bfe4f5","#d8f2dc"),("#f6e4cb","#a9d6c7"),("#b9d7f3","#79b7b7"),("#f5d9c5","#8fbea8"),("#d4eafc","#a4d4ba")],
+ "acts":[
+  ("A Folded Map","Nara discovers a hand-drawn map after a heavy rain.","Nara menemukan peta gambar tangan setelah hujan deras.","The map shows two neighborhoods separated by a wide river. Nara asks Leo to help her find a safe way across."),
+  ("A Community Plan","Nara and Leo listen to their neighbors and draw a bridge plan.","Nara dan Leo mendengarkan para tetangga lalu menggambar rencana jembatan.","The friends gather ideas, measure the riverbank, and choose a design that everyone can understand."),
+  ("Building Together","The neighbors carry wooden planks and build the crossing together.","Para tetangga membawa papan kayu dan membangun jalan penghubung bersama.","Each person brings a useful skill. Nara checks the plan while Leo carefully places the final planks."),
+  ("The First Crossing","A child walks across the finished bridge while everyone watches.","Seorang anak berjalan menyeberangi jembatan yang selesai saat semua orang memperhatikan.","The bridge feels steady. The two neighborhoods are connected again, and the neighbors greet one another."),
+  ("Connected Places","Nara and Leo celebrate a project made possible by teamwork.","Nara dan Leo merayakan proyek yang berhasil karena kerja sama.","Nara learns that clear communication and small helpful actions can bring a whole community closer.")
+ ]
+},
+{
+ "slug":"little-music-makers","title":"Little Music Makers","kind":"music",
+ "people":[("Mia","#86cfa7"),("Ari","#f0a18d")],
+ "palettes":[("#efdcf2","#a9bfe6"),("#d8edff","#a6d8d0"),("#f5e3cf","#d5abd0"),("#d8e9fa","#aebbe6"),("#f2dfe7","#a4d8cf")],
+ "acts":[
+  ("The Quiet Music Room","Mia and Ari discover an unused music room at school.","Mia dan Ari menemukan ruang musik yang tidak terpakai di sekolah.","The room is quiet, but it has a piano, a guitar, and a small drum. The friends decide to make a gentle song."),
+  ("Choosing a Sound","They try different notes and listen to how the instruments fit.","Mereka mencoba nada yang berbeda dan mendengarkan kecocokan alat musik.","Mia tests a piano melody while Ari finds a steady rhythm. They agree to keep the music simple."),
+  ("Practice Together","The friends rehearse, make mistakes, and try again.","Kedua teman berlatih, membuat kesalahan, lalu mencoba lagi.","They count the beat, listen carefully, and help each other. Every small practice makes the song clearer."),
+  ("A Friendly Concert","The students perform their original instrumental piece for classmates.","Para siswa memainkan karya instrumental orisinal untuk teman sekelas.","The room fills with warm music. Their classmates clap along and smile at the performance."),
+  ("A New Tradition","Mia and Ari invite more students to create music together.","Mia dan Ari mengajak lebih banyak siswa untuk membuat musik bersama.","They learn that creativity grows when everyone gets a chance to contribute.")
+ ]
+},
+{
+ "slug":"the-cloud-library","title":"The Cloud Library","kind":"library",
+ "people":[("Zee","#80b9dc"),("Nova","#f1b18f")],
+ "palettes":[("#c9e5ff","#a6c9e8"),("#dfddf8","#aec9e9"),("#cde5f4","#9ccdd8"),("#e9e0fb","#b4c8ed"),("#d8efff","#9bc9d4")],
+ "acts":[
+  ("A Floating Book","A bright book floats into the library beside the window.","Sebuah buku bercahaya melayang ke perpustakaan dekat jendela.","Zee and Nova notice a book drifting through the air. Its pages shine like little stars."),
+  ("Words Among Stars","The open pages reveal useful words from many places.","Halaman yang terbuka menampilkan kosakata berguna dari banyak tempat.","The friends read each word aloud and connect it with a simple everyday example."),
+  ("The Reading Circle","Zee and Nova invite their friends to read a short story.","Zee dan Nova mengajak teman-temannya membaca cerita pendek.","Everyone takes a turn reading. When a word is difficult, the group explains it with a picture and an example."),
+  ("A Shared Discovery","The friends arrange the words into a story of their own.","Para teman menyusun kosakata itu menjadi cerita buatan mereka.","A small idea becomes a complete story. Each person adds one sentence and listens to the others."),
+  ("Keep Exploring","The cloud library opens its doors to curious learners.","Perpustakaan awan membuka pintunya bagi para pelajar yang ingin tahu.","Zee and Nova learn that curiosity, reading, and sharing ideas make learning grow.")
+ ]
+},
+{
+ "slug":"a-map-of-kindness","title":"A Map of Kindness","kind":"kindness",
+ "people":[("Lio","#e8a0ad"),("Mara","#86b9d8")],
+ "palettes":[("#f4e6d5","#a4d2ae"),("#dceddf","#a5ccb8"),("#f5e1d9","#a7cdb5"),("#e0eaf8","#9fc9b0"),("#f8e8d5","#90c1a5")],
+ "acts":[
+  ("The First Note","Lio finds a note inviting neighbors to share helpful ideas.","Lio menemukan catatan yang mengajak tetangga berbagi ide bermanfaat.","The note asks everyone to mark places where people can learn, rest, and help one another."),
+  ("A Helpful Route","Lio and Mara draw a route connecting useful places.","Lio dan Mara menggambar rute yang menghubungkan tempat-tempat bermanfaat.","They mark the library, the community garden, and the learning center on a large neighborhood map."),
+  ("Many Small Actions","Neighbors add their own helpful ideas to the map.","Para tetangga menambahkan ide baik mereka ke peta.","One person shares books, another teaches a skill, and another helps keep the garden clean."),
+  ("A Growing Community","More friends join and follow the route together.","Lebih banyak teman bergabung dan mengikuti rute itu bersama.","The map becomes brighter as new places and helpful actions are added."),
+  ("The Map Continues","Lio learns that kindness grows one small action at a time.","Lio belajar bahwa kebaikan tumbuh melalui tindakan kecil.","The friends keep the map open for new ideas. Kindness becomes a journey everyone can join.")
+ ]
+}
+]
+
+def gradient(top,bottom):
+    a=np.array([int(top[i:i+2],16) for i in (1,3,5)],dtype=np.float32)
+    b=np.array([int(bottom[i:i+2],16) for i in (1,3,5)],dtype=np.float32)
+    arr=np.zeros((H,W,3),dtype=np.uint8)
+    for y in range(H):
+        t=y/(H-1);arr[y,:,:]=(a*(1-t)+b*t).astype(np.uint8)
+    return Image.fromarray(arr,"RGB")
+
+def background(kind,act,palette):
+    im=gradient(*palette);d=ImageDraw.Draw(im,"RGBA")
+    # Soft atmospheric lighting and distant landscape.
+    d.ellipse((500,20,590,110),fill=(255,245,205,220))
+    for j in range(4):
+        x=(j*173+act*41)%710-55;y=65+(j%2)*42
+        d.ellipse((x,y,x+92,y+23),fill=(255,255,255,105))
+        d.ellipse((x+22,y-14,x+68,y+22),fill=(255,255,255,118))
+    if kind=="bridge":
+        d.polygon([(0,220),(0,170),(90,132),(180,182),(270,137),(370,184),(465,132),(640,180),(640,280)],fill=(73,145,116,255))
+        d.rectangle((0,242,640,360),fill=(69,157,184,255))
+        for x,c in [(30,"#f1c08d"),(105,"#f6e4ba"),(490,"#d9d5ff"),(565,"#f3c5d5")]:
+            d.rectangle((x,166,x+62,245),fill=c,outline="#5d5578",width=2)
+            d.polygon([(x-8,171),(x+31,139),(x+70,171)],fill="#7864a2")
+        d.line((0,246,640,246),fill=(194,231,232,160),width=3)
+        if act>=1:d.rectangle((0,300,640,360),fill=(62,143,168,255))
+    elif kind=="music":
+        d.rectangle((0,0,640,280),fill=(255,255,255,22))
+        for x in (58,510):
+            d.rounded_rectangle((x,55,x+78,183),radius=8,fill=(235,248,255,120),outline=(255,255,255,180),width=3)
+            d.line((x+39,55,x+39,183),fill=(255,255,255,180),width=3)
+        d.rectangle((0,278,640,360),fill=(101,79,109,255))
+        d.rounded_rectangle((80,195,310,286),radius=10,fill=(248,245,255,255),outline=(68,61,89,255),width=4)
+        for x in range(91,306,22):d.line((x,201,x,282),fill=(90,82,113,255),width=2)
+        for x in (108,151,195,238,281):d.rounded_rectangle((x,198,x+12,242),radius=2,fill=(55,51,76,255))
+        d.ellipse((420,227,500,305),fill=(189,123,74,255),outline=(84,57,52,255),width=4)
+        d.ellipse((442,250,478,286),fill=(82,54,51,255))
+    elif kind=="library":
+        d.rectangle((0,260,640,360),fill=(108,91,132,255))
+        for x in (25,540):
+            d.rounded_rectangle((x,60,x+78,252),radius=9,fill=(100,75,132,230),outline=(255,255,255,160),width=3)
+            for yy,c in [(84,"#f4d79d"),(121,"#a8d3d3"),(158,"#edb1a9"),(195,"#b5b4e8")]:
+                d.rectangle((x+7,yy,x+70,yy+25),fill=c)
+        d.ellipse((225,84,415,228),fill=(255,255,255,90))
+        d.rounded_rectangle((240,150,400,270),radius=12,fill=(248,247,255,230),outline=(103,88,145,255),width=4)
+        d.polygon([(246,165),(320,180),(320,256),(246,242)],fill=(248,222,164,255))
+        d.polygon([(320,180),(393,165),(393,242),(320,256)],fill=(204,229,251,255))
+        d.line((320,180,320,256),fill=(116,98,138,255),width=3)
+    else:
+        d.rectangle((0,270,640,360),fill=(93,148,112,255))
+        for x,c in [(30,"#f2c08c"),(120,"#f7e1b7"),(490,"#d9ddfa"),(570,"#f4c8d9")]:
+            d.rectangle((x,176,x+55,280),fill=c,outline="#6a5d74",width=3)
+            d.polygon([(x-7,180),(x+27,145),(x+62,180)],fill="#826aa1")
+        d.rounded_rectangle((208,80,430,245),radius=14,fill=(255,251,224,235),outline=(105,91,125,255),width=4)
+        d.text((320,105),"COMMUNITY MAP",font=font(14,True),fill="#5e5582",anchor="mm")
+    return im
+
+def person(draw,x,y,color,name,t,scale=1.0):
+    x=int(x);y=int(y)
+    stride=math.sin(t*5.0)*11
+    arm=math.sin(t*4.0)*12
+    # shadow
+    draw.ellipse((x-25,y+44,x+25,y+53),fill=(30,35,55,65))
+    # legs
+    draw.line((x-8,y+22,x-13+stride,y+47),fill=(54,56,79,255),width=6)
+    draw.line((x+8,y+22,x+13-stride,y+47),fill=(54,56,79,255),width=6)
+    # body
+    draw.rounded_rectangle((x-16,y-12,x+16,y+29),radius=9,fill=color,outline=(70,61,84,255),width=2)
+    # arms move
+    draw.line((x-14,y-5,x-28,y+8+arm),fill=(255,216,181,255),width=6)
+    draw.line((x+14,y-5,x+27,y+8-arm),fill=(255,216,181,255),width=6)
+    # head and hair
+    draw.ellipse((x-14,y-45,x+14,y-16),fill=(255,218,185,255),outline=(83,62,70,255),width=2)
+    draw.arc((x-15,y-48,x+15,y-14),180,350,fill=(65,48,58,255),width=6)
+    draw.ellipse((x-6,y-32,x-3,y-29),fill=(55,47,55,255))
+    draw.ellipse((x+3,y-32,x+6,y-29),fill=(55,47,55,255))
+    draw.arc((x-5,y-28,x+5,y-21),0,170,fill=(151,82,78,255),width=1)
+    draw.text((x,y+62),name,font=font(11,True),fill="white",anchor="mm",stroke_width=2,stroke_fill=(48,43,71,255))
+
+def draw_frame(story,act,sec):
+    kind=story["kind"]; title=story["title"]; act_title,en,idn,narration=story["acts"][act]
+    im=background(kind,act,story["palettes"][act]);d=ImageDraw.Draw(im,"RGBA")
+    # Camera drift and gentle push-in simulate different shot framing.
+    zoom=1.0+0.055*(0.5+0.5*math.sin(sec/8.0))
+    crop_w=int(W/zoom);crop_h=int(H/zoom)
+    cx=int((W-crop_w)/2+18*math.sin(sec/10.0));cy=int((H-crop_h)/2+7*math.cos(sec/8.0))
+    im=im.crop((max(0,cx),max(0,cy),max(0,cx)+crop_w,max(0,cy)+crop_h)).resize((W,H),Image.Resampling.BICUBIC)
+    d=ImageDraw.Draw(im,"RGBA")
+    # Character path changes by act; each character also walks/bobs.
+    phase=sec/60.0
+    ax=160+60*math.sin(phase*math.pi+act*.6)
+    bx=465-55*math.sin(phase*math.pi+act*.6)
+    if act>=3:
+        ax=230+20*math.sin(sec/4);bx=405-20*math.sin(sec/4)
+    person(d,ax,224,story["people"][0][1],story["people"][0][0],sec+act*.4)
+    person(d,bx,224,story["people"][1][1],story["people"][1][0],sec+act*.7)
+    # Act-specific moving action layers.
+    if kind=="bridge":
+        d.line((220,270,430,270),fill=(134,89,64,255),width=11)
+        plank_count=min(10,1+int(sec/5)+act*2)
+        for j in range(plank_count):
+            x=228+j*19
+            d.rounded_rectangle((x,260,x+15,278),radius=2,fill=(184,130,88,255),outline=(96,67,53,255),width=1)
+        hammer_y=172+int(8*math.sin(sec*4))
+        d.line((ax+25,180,ax+55,hammer_y),fill=(95,72,65,255),width=7)
+        d.rounded_rectangle((ax+49,hammer_y-8,ax+76,hammer_y+1),radius=3,fill=(195,153,105,255))
+        if act>=3:
+            for j in range(3):d.ellipse((80+j*18,115+int(6*math.sin(sec*2+j)),88+j*18,123+int(6*math.sin(sec*2+j))),fill=(255,238,154,230))
+    elif kind=="music":
+        for j in range(7):
+            x=(80+j*93+int(sec*17))%700-30;y=98+int(20*math.sin(sec*2+j))
+            d.text((x,y),"♪" if j%2 else "♫",font=font(24,True),fill=(255,247,193,230),stroke_width=1,stroke_fill=(121,91,150,180))
+        bounce=int(5*math.sin(sec*7))
+        d.ellipse((430,240+bounce,505,315+bounce),fill=(192,128,74,255),outline=(85,55,52,255),width=4)
+        d.ellipse((452,262+bounce,483,294+bounce),fill=(82,55,52,255))
+        if act>=3:
+            for j in range(4):
+                d.arc((60+j*120,80+j%2*15,150+j*120,145+j%2*15),190,350,fill=(255,255,255,160),width=3)
+    elif kind=="library":
+        cloudx=90+int((sec*15+act*50)%420)
+        d.ellipse((cloudx,87,cloudx+65,126),fill=(255,255,255,210))
+        d.ellipse((cloudx+17,70,cloudx+53,118),fill=(255,255,255,225))
+        angle=math.sin(sec*2.1)*5
+        d.rounded_rectangle((270,145+int(7*math.sin(sec*2)),365,210+int(7*math.sin(sec*2))),radius=7,fill=(255,239,171,255),outline=(112,92,145,255),width=3)
+        d.line((317,151,317,205),fill=(116,95,141,255),width=2)
+        d.arc((288,159,306,188),0,180,fill=(97,115,168,255),width=2)
+        for j in range(9):
+            x=(j*71+int(sec*21))%650;y=45+(j*37)%180
+            d.ellipse((x,y,x+4,y+4),fill=(255,247,181,220))
+    else:
+        route_end=240+int(min(1,sec/50)*230)
+        d.line((248,204,route_end,204),fill=(88,166,126,255),width=7)
+        for j in range(4):
+            if sec>j*12:
+                x=260+j*52;y=204+int(9*math.sin(sec*2+j))
+                d.ellipse((x-8,y-8,x+8,y+8),fill=(238,142,156,255),outline=(255,255,255,255),width=2)
+        for j in range(3):
+            x=80+j*220;y=120+int(8*math.sin(sec*2+j))
+            d.text((x,y),"♥",font=font(20,True),fill=(255,151,177,235))
+    # Cut/act card and bilingual subtitle change throughout the scene.
+    line_index=min(2,int(sec/20))
+    dialogues=[
+      (en, idn),
+      ("Let's keep going and help one another.","Ayo lanjutkan dan saling membantu."),
+      ("Small steps can make a big difference.","Langkah kecil bisa membawa perubahan besar.")
+    ]
+    line_en,line_id=dialogues[line_index]
+    # Title ribbon
+    d.rounded_rectangle((18,14,475,64),radius=12,fill=(26,29,59,218),outline=(255,255,255,120),width=1)
+    d.text((32,21),title,font=font(15,True),fill="white")
+    d.text((33,44),f"ARDYIL ORIGINAL  ·  ACT {act+1}/5  ·  {act_title.upper()}",font=font(8,True),fill=(199,255,230,255))
+    # Bilingual subtitles
+    d.rounded_rectangle((16,286,624,350),radius=12,fill=(22,25,49,232),outline=(255,255,255,95),width=1)
+    wrapped=wrap(d,line_en,font(12,True),570)
+    d.text((31,294),wrapped[0] if wrapped else line_en,font=font(12,True),fill="white")
+    idwrapped=wrap(d,line_id,font(10),570)
+    d.text((31,319),idwrapped[0] if idwrapped else line_id,font=font(10),fill=(205,255,238,255))
+    # Fade-to-scene overlay at the beginning of each act.
+    if sec<1.4:
+        alpha=int(135*(1-sec/1.4));d.rectangle((0,0,W,H),fill=(12,14,32,alpha))
+    return im
+
+def make_audio(story,out_path,index):
+    n=SR*DURATION
+    music=np.zeros(n,dtype=np.float32)
+    beat=60.0/(88+index*2);bar=beat*4
+    chords=[[130.81,164.81,196.0],[174.61,220.0,261.63],[196.0,246.94,293.66],[110.0,130.81,164.81]]
+    progression=[0,1,2,0,3,2,1,0]
+    for bi in range(int(math.ceil(DURATION/bar))):
+        start=bi*bar;chord=chords[progression[(bi+index)%len(progression)]]
+        for ni,freq in enumerate(chord):
+            j=int((start+ni*.025)*SR);length=min(int(2.5*SR),n-j)
+            if length<=0:continue
+            t=np.arange(length,dtype=np.float32)/SR
+            tone=np.sin(2*np.pi*freq*t)+.14*np.sin(2*np.pi*freq*2*t)
+            music[j:j+length]+=0.045*tone*np.exp(-t*.85)
+        for k in range(8):
+            freq=chord[k%3]*2
+            j=int((start+k*beat/2)*SR);length=min(int(.32*SR),n-j)
+            if length<=0:continue
+            t=np.arange(length,dtype=np.float32)/SR
+            music[j:j+length]+=.022*np.sin(2*np.pi*freq*t)*np.exp(-t*4)
+    voice=np.zeros(n,dtype=np.float32)
+    if not shutil.which("espeak-ng"):
+        raise RuntimeError("espeak-ng is required for offline English narration.")
+    for i,act in enumerate(story["acts"]):
+        tmp=OUT/f".voice-{story['slug']}-{i}.wav"
+        subprocess.run(["espeak-ng","-v","en-us","-s","145","-p","48","-a","165","-w",str(tmp),act[3]],check=True)
+        with wave.open(str(tmp),"rb") as w:
+            channels=w.getnchannels();rate=w.getframerate();frames=w.readframes(w.getnframes())
+        samples=np.frombuffer(frames,dtype="<i2").astype(np.float32)/32768.0
+        if channels>1:samples=samples.reshape(-1,channels).mean(axis=1)
+        if rate!=SR:
+            old=np.arange(len(samples),dtype=np.float32)/rate
+            new=np.arange(int(len(samples)*SR/rate),dtype=np.float32)/SR
+            samples=np.interp(new,old,samples).astype(np.float32)
+        start=int((i*60+3)*SR);end=min(n,start+len(samples))
+        if end>start:voice[start:end]+=samples[:end-start]*.78
+        tmp.unlink(missing_ok=True)
+    combined=np.clip(music*.65+voice,-.95,.95)
+    # Soft fade at the very end.
+    fade=int(2*SR);combined[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
+    stereo=np.column_stack((combined,combined)).astype("<i2")
+    with wave.open(str(out_path),"wb") as w:
+        w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes(stereo.tobytes())
+
+def make_poster(story,path):
+    im=background(story["kind"],0,story["palettes"][0]);d=ImageDraw.Draw(im,"RGBA")
+    person(d,245,220,story["people"][0][1],story["people"][0][0],1.0)
+    person(d,405,220,story["people"][1][1],story["people"][1][0],1.8)
+    d.rounded_rectangle((20,14,620,58),radius=12,fill=(22,25,49,220))
+    d.text((34,24),story["title"],font=font(20,True),fill="white")
+    im.resize((960,540),Image.Resampling.LANCZOS).save(path,quality=88,optimize=True)
+
+def render_movie(story,index):
+    slug=story["slug"]
+    poster=OUT/f"{slug}-poster.jpg";make_poster(story,poster)
+    audio=OUT/f".{slug}-audio.wav";make_audio(story,audio,index)
+    final=OUT/f"{slug}.mp4"
+    cmd=["ffmpeg","-hide_banner","-loglevel","error","-y",
+         "-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-",
+         "-i",str(audio),"-vf","scale=1280:720:flags=lanczos,format=yuv420p",
+         "-t",str(DURATION),"-r","15","-c:v","libx264","-preset","veryfast",
+         "-profile:v","baseline","-level","3.1","-b:v","620k","-maxrate","680k","-bufsize","1360k",
+         "-g","30","-keyint_min","30","-sc_threshold","0","-c:a","aac","-b:a","96k",
+         "-ar","44100","-ac","2","-movflags","+faststart",str(final)]
+    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
+    try:
+        for act in range(5):
+            for frame in range(FPS*60):
+                t=frame/FPS
+                im=draw_frame(story,act,t)
+                proc.stdin.write(im.tobytes())
+        proc.stdin.close()
+        code=proc.wait()
+        if code:raise subprocess.CalledProcessError(code,cmd)
+    except Exception:
+        try:proc.stdin.close()
+        except Exception:pass
+        proc.kill()
+        raise
+    audio.unlink(missing_ok=True)
+    print(f"Created {slug}: {final.stat().st_size/1024/1024:.1f} MB",flush=True)
+    return final.stat().st_size
+
+if __name__=="__main__":
+    total=0
+    for i,story in enumerate(STORIES):
+        total+=render_movie(story,i)
+    print(f"Total animated offline cinema: {total/1024/1024:.1f} MB",flush=True)
