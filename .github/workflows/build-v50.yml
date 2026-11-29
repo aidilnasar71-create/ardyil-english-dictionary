@@ -51,6 +51,17 @@ jobs:
           test -d "$ASSET_DIR"
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
+          ACTIVITY_FILE=$(find "$PROJECT_DIR/app/src/main/java" -type f -name 'MainActivity.kt' | head -n 1)
+          if [ -z "$ACTIVITY_FILE" ]; then
+            ACTIVITY_FILE=$(find "$PROJECT_DIR/app/src/main/java" -type f -name 'MainActivity.java' | head -n 1)
+          fi
+          test -n "$ACTIVITY_FILE"
+          ACTIVITY_DIR=$(dirname "$ACTIVITY_FILE")
+          rm -f "$ACTIVITY_DIR/MainActivity.kt" "$ACTIVITY_DIR/MainActivity.java"
+          sed 's/^package com\\.ardyil\\.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > "$ACTIVITY_DIR/MainActivity.java"
+          grep -q 'android.permission.RECORD_AUDIO' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          grep -q 'ArdyilNativeBridge' "$ACTIVITY_DIR/MainActivity.java"
+          echo "Installed native Android Text-to-Speech and microphone bridge."
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Applied redesigned offline ARDYIL 50 interface."
       - name: Generate four original offline MP4 films
@@ -71,25 +82,6 @@ jobs:
             DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$ASSET_DIR/media/$film.mp4")
             test "$DURATION" = "300.000000"
           done
-      - name: Export native activity source for bridge validation
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p native-diagnostic
-          MAIN_SOURCE=$(find "$PROJECT_DIR/app/src/main" -type f -name 'MainActivity.kt' | head -n 1)
-          if [ -z "$MAIN_SOURCE" ]; then
-            MAIN_SOURCE=$(find "$PROJECT_DIR/app/src/main" -type f -name 'MainActivity.java' | head -n 1)
-          fi
-          test -n "$MAIN_SOURCE"
-          cp "$MAIN_SOURCE" native-diagnostic/MainActivity.source
-          echo "Native activity source copied for validation."
-      - name: Upload native activity source
-        uses: actions/upload-artifact@v4
-        with:
-          name: ARDYIL-50-Native-Source-Diagnostic
-          path: native-diagnostic/MainActivity.source
-          retention-days: 3
-
       - name: Build debug APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
       - name: Package APK
