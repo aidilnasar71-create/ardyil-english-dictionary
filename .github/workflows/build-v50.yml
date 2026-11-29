@@ -5,6 +5,10 @@ on:
     paths:
       - 'ARDYIL_50_Online_Android_Project_Source.zip'
       - 'ardyil50-offline.html'
+      - 'ardyil-logo.svg'
+      - 'scripts/**'
+      - 'native-android/**'
+      - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
     branches: [main]
 permissions:
@@ -84,17 +88,24 @@ jobs:
           ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
           mkdir -p "$ASSET_DIR/media"
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core python3-venv
+          sudo apt-get install -y ffmpeg fonts-dejavu-core python3-venv espeak-ng
           python3 -m venv .venv-cinema
           . .venv-cinema/bin/activate
           python -m pip install --disable-pip-version-check Pillow numpy
           python scripts/generate-cinema-mp4.py "$ASSET_DIR/media"
+          TOTAL_BYTES=0
           for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
             test -s "$ASSET_DIR/media/$film.mp4"
             test -s "$ASSET_DIR/media/$film-poster.jpg"
             DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$ASSET_DIR/media/$film.mp4")
             test "$DURATION" = "300.000000"
+            CODEC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,profile -of csv=p=0 "$ASSET_DIR/media/$film.mp4")
+            echo "$film: $DURATION seconds | $CODEC"
+            BYTES=$(stat -c%s "$ASSET_DIR/media/$film.mp4")
+            TOTAL_BYTES=$((TOTAL_BYTES + BYTES))
           done
+          echo "Offline cinema total: $((TOTAL_BYTES / 1048576)) MiB"
+          test "$TOTAL_BYTES" -gt 75000000
       - name: Build release APK variant
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Package release APK
