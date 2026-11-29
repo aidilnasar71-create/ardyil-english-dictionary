@@ -76,13 +76,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p native-diagnostic
-          find "$PROJECT_DIR/app/src/main" -type f \\( -name 'MainActivity.kt' -o -name 'MainActivity.java' \\) -print -exec cp --parents {} native-diagnostic/ \\;
-          find native-diagnostic -type f -maxdepth 10 -print
+          MAIN_SOURCE=$(find "$PROJECT_DIR/app/src/main" -type f -name 'MainActivity.kt' | head -n 1)
+          if [ -z "$MAIN_SOURCE" ]; then
+            MAIN_SOURCE=$(find "$PROJECT_DIR/app/src/main" -type f -name 'MainActivity.java' | head -n 1)
+          fi
+          test -n "$MAIN_SOURCE"
+          cp "$MAIN_SOURCE" native-diagnostic/MainActivity.source
+          echo "Native activity source copied for validation."
       - name: Upload native activity source
         uses: actions/upload-artifact@v4
         with:
           name: ARDYIL-50-Native-Source-Diagnostic
-          path: native-diagnostic/**
+          path: native-diagnostic/MainActivity.source
           retention-days: 3
 
       - name: Build debug APK
