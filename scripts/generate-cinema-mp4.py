@@ -90,49 +90,172 @@ def gradient(top,bottom):
 
 def background(kind,act,palette):
     im=gradient(*palette);d=ImageDraw.Draw(im,"RGBA")
-    # Soft atmospheric lighting and distant landscape.
+    # Each act has a different location/composition rather than a repeated poster.
     d.ellipse((500,20,590,110),fill=(255,245,205,220))
-    for j in range(4):
-        x=(j*173+act*41)%710-55;y=65+(j%2)*42
-        d.ellipse((x,y,x+92,y+23),fill=(255,255,255,105))
-        d.ellipse((x+22,y-14,x+68,y+22),fill=(255,255,255,118))
     if kind=="bridge":
-        d.polygon([(0,220),(0,170),(90,132),(180,182),(270,137),(370,184),(465,132),(640,180),(640,280)],fill=(73,145,116,255))
-        d.rectangle((0,242,640,360),fill=(69,157,184,255))
-        for x,c in [(30,"#f1c08d"),(105,"#f6e4ba"),(490,"#d9d5ff"),(565,"#f3c5d5")]:
-            d.rectangle((x,166,x+62,245),fill=c,outline="#5d5578",width=2)
-            d.polygon([(x-8,171),(x+31,139),(x+70,171)],fill="#7864a2")
-        d.line((0,246,640,246),fill=(194,231,232,160),width=3)
-        if act>=1:d.rectangle((0,300,640,360),fill=(62,143,168,255))
+        if act==0:  # discovery at the rainy riverbank
+            d.polygon([(0,190),(0,130),(95,112),(200,158),(300,120),(420,162),(540,115),(640,150),(640,285)],fill=(84,151,119,255))
+            d.rectangle((0,252,640,360),fill=(61,144,177,255))
+            for x,c in [(25,"#f0c28e"),(535,"#ddd7f4")]:
+                d.rectangle((x,175,x+65,260),fill=c,outline="#67576f",width=3)
+                d.polygon([(x-7,179),(x+32,145),(x+72,179)],fill="#79649f")
+            d.rounded_rectangle((255,205,390,250),radius=7,fill=(255,249,222,255),outline="#806f87",width=3)
+            d.line((275,230,310,212,346,237,371,216),fill="#4f8d98",width=3)
+            d.text((322,265),"RIVER MAP",font=font(11,True),fill="#fff",anchor="mm")
+        elif act==1:  # planning table and blueprint
+            d.rectangle((0,210,640,360),fill=(60,143,174,255))
+            d.polygon([(0,190),(0,130),(130,115),(250,160),(375,115),(520,155),(640,125),(640,240)],fill=(83,148,117,255))
+            d.rounded_rectangle((115,120,525,288),radius=18,fill=(145,93,62,255),outline=(91,59,54,255),width=5)
+            d.rounded_rectangle((145,138,495,265),radius=8,fill=(251,246,225,255),outline=(110,88,111,255),width=3)
+            d.line((175,218,465,218),fill=(66,137,172,255),width=5)
+            d.arc((215,158,420,260),180,360,fill=(124,101,158,255),width=8)
+            d.text((320,161),"BRIDGE PLAN",font=font(15,True),fill="#51466c",anchor="mm")
+            for x in (190,450):d.ellipse((x-5,210,x+5,220),fill="#e58a77")
+        elif act==2:  # active construction site
+            d.rectangle((0,255,640,360),fill=(67,148,179,255))
+            d.polygon([(0,205),(0,160),(110,130),(240,185),(365,145),(500,190),(640,140),(640,255)],fill=(83,149,118,255))
+            d.line((175,238,465,238),fill=(151,99,65,255),width=18)
+            for x in range(190,470,45):
+                d.rectangle((x,220,x+12,300),fill=(139,93,65,255),outline=(81,61,55,255),width=2)
+            for y in (205,222):d.line((190,y,465,y),fill=(193,143,91,255),width=10)
+            d.rectangle((40,236,135,260),fill=(183,130,82,255),outline=(91,67,51,255),width=3)
+        elif act==3:  # finished bridge and first crossing
+            d.rectangle((0,248,640,360),fill=(58,150,183,255))
+            d.polygon([(0,220),(0,165),(100,130),(215,170),(340,130),(480,175),(640,125),(640,260)],fill=(86,157,118,255))
+            d.line((160,245,500,245),fill=(173,118,76,255),width=24)
+            d.line((160,218,500,218),fill=(132,93,67,255),width=10)
+            for x in range(175,500,35):
+                d.line((x,218,x,248),fill=(120,83,64,255),width=4)
+            d.line((155,211,505,211),fill=(213,179,127,255),width=6)
+            for x in (50,555):d.ellipse((x,105,x+20,125),fill=(255,247,202,240))
+        else:  # wide celebration shot
+            d.rectangle((0,245,640,360),fill=(61,148,177,255))
+            d.polygon([(0,210),(0,143),(100,112),(230,165),(360,118),(510,163),(640,120),(640,252)],fill=(73,155,112,255))
+            d.line((95,250,545,250),fill=(174,121,81,255),width=25)
+            d.line((95,222,545,222),fill=(131,91,65,255),width=10)
+            for x in range(110,545,38):d.line((x,222,x,250),fill=(120,82,61,255),width=4)
+            for x in range(80,600,75):
+                d.ellipse((x,95,x+13,108),fill=(255,223,139,235))
+                d.line((x+6,85,x+6,70),fill=(255,255,255,180),width=2)
     elif kind=="music":
-        d.rectangle((0,0,640,280),fill=(255,255,255,22))
-        for x in (58,510):
-            d.rounded_rectangle((x,55,x+78,183),radius=8,fill=(235,248,255,120),outline=(255,255,255,180),width=3)
-            d.line((x+39,55,x+39,183),fill=(255,255,255,180),width=3)
-        d.rectangle((0,278,640,360),fill=(101,79,109,255))
-        d.rounded_rectangle((80,195,310,286),radius=10,fill=(248,245,255,255),outline=(68,61,89,255),width=4)
-        for x in range(91,306,22):d.line((x,201,x,282),fill=(90,82,113,255),width=2)
-        for x in (108,151,195,238,281):d.rounded_rectangle((x,198,x+12,242),radius=2,fill=(55,51,76,255))
-        d.ellipse((420,227,500,305),fill=(189,123,74,255),outline=(84,57,52,255),width=4)
-        d.ellipse((442,250,478,286),fill=(82,54,51,255))
+        if act==0:  # entering an empty music room
+            d.rectangle((0,250,640,360),fill=(115,83,105,255))
+            d.rounded_rectangle((70,58,210,255),radius=12,fill=(211,230,241,255),outline=(98,75,112,255),width=6)
+            d.line((140,60,140,252),fill=(103,92,119,255),width=4)
+            d.rectangle((385,160,555,275),fill=(255,255,255,110),outline=(90,73,105,255),width=4)
+            d.rounded_rectangle((405,178,535,260),radius=7,fill=(112,82,119,255))
+            d.ellipse((445,195,510,260),fill=(193,132,75,255),outline=(75,54,52,255),width=4)
+            d.text((320,90),"MUSIC ROOM",font=font(20,True),fill="#fff",anchor="mm")
+        elif act==1:  # instrument close-up
+            d.rectangle((0,258,640,360),fill=(109,78,106,255))
+            d.rounded_rectangle((50,145,410,290),radius=10,fill=(249,246,255,255),outline=(73,63,94,255),width=5)
+            for x in range(65,400,26):d.line((x,153,x,283),fill=(104,96,124,255),width=2)
+            for x in (95,147,225,278,356):d.rounded_rectangle((x,150,x+15,210),radius=2,fill=(58,53,75,255))
+            d.line((490,220,570,93),fill=(161,104,61,255),width=12)
+            d.ellipse((462,230,535,300),fill=(190,124,70,255),outline=(84,55,49,255),width=4)
+            d.ellipse((482,249,516,285),fill=(79,50,49,255))
+        elif act==2:  # rehearsal circle
+            d.rectangle((0,255,640,360),fill=(96,85,123,255))
+            d.ellipse((150,175,490,305),fill=(181,142,111,255),outline=(92,68,64,255),width=5)
+            d.rounded_rectangle((70,80,270,225),radius=10,fill=(245,243,255,235),outline=(93,78,119,255),width=4)
+            for x in range(88,260,24):d.line((x,90,x,215),fill=(89,81,113,255),width=2)
+            for x in (113,160,209,238):d.rectangle((x,92,x+12,157),fill=(52,49,69,255))
+            d.text((385,105),"REHEARSAL",font=font(18,True),fill="white",anchor="mm")
+        elif act==3:  # concert stage
+            d.rectangle((0,0,640,360),fill=(40,35,71,255))
+            d.polygon([(0,0),(110,0),(180,360),(0,360)],fill=(138,54,88,255))
+            d.polygon([(640,0),(530,0),(460,360),(640,360)],fill=(138,54,88,255))
+            d.rectangle((100,240,540,360),fill=(91,64,103,255))
+            for x in (140,320,500):d.polygon([(x,20),(x-90,225),(x+90,225)],fill=(255,228,151,44))
+            d.text((320,65),"FRIENDLY CONCERT",font=font(20,True),fill="#fff",anchor="mm")
+        else:  # audience and celebration
+            d.rectangle((0,0,640,360),fill=(41,34,72,255))
+            d.rectangle((80,120,560,280),fill=(94,66,116,255))
+            for x in range(45,620,55):
+                y=270+(x%3)*10
+                d.ellipse((x,y,x+25,y+27),fill=(42,49,70,255))
+                d.rounded_rectangle((x-2,y+22,x+28,345),radius=9,fill=(78,84,111,255))
+            d.polygon([(150,0),(320,260),(490,0)],fill=(255,241,184,32))
+            d.text((320,65),"MUSIC FOR EVERYONE",font=font(20,True),fill="#fff",anchor="mm")
     elif kind=="library":
-        d.rectangle((0,260,640,360),fill=(108,91,132,255))
-        for x in (25,540):
-            d.rounded_rectangle((x,60,x+78,252),radius=9,fill=(100,75,132,230),outline=(255,255,255,160),width=3)
-            for yy,c in [(84,"#f4d79d"),(121,"#a8d3d3"),(158,"#edb1a9"),(195,"#b5b4e8")]:
-                d.rectangle((x+7,yy,x+70,yy+25),fill=c)
-        d.ellipse((225,84,415,228),fill=(255,255,255,90))
-        d.rounded_rectangle((240,150,400,270),radius=12,fill=(248,247,255,230),outline=(103,88,145,255),width=4)
-        d.polygon([(246,165),(320,180),(320,256),(246,242)],fill=(248,222,164,255))
-        d.polygon([(320,180),(393,165),(393,242),(320,256)],fill=(204,229,251,255))
-        d.line((320,180,320,256),fill=(116,98,138,255),width=3)
+        if act==0:  # quiet library with open window
+            d.rectangle((0,260,640,360),fill=(115,91,135,255))
+            d.rectangle((70,45,330,245),fill=(113,94,145,255),outline=(245,245,255,255),width=7)
+            d.line((200,50,200,245),fill=(245,245,255,255),width=5)
+            for x in (370,475,560):
+                d.rectangle((x,65,x+55,250),fill=(107,75,133,255))
+                for y,c in [(85,"#f5d89b"),(125,"#a5d6d3"),(165,"#e8b3c8"),(205,"#b4b8eb")]:d.rectangle((x+5,y,x+49,y+28),fill=c)
+            d.text((200,290),"ORBIT ACADEMY LIBRARY",font=font(15,True),fill="white",anchor="mm")
+        elif act==1:  # floating glowing book
+            d.rectangle((0,270,640,360),fill=(119,100,142,255))
+            d.ellipse((155,45,485,300),fill=(255,255,255,35))
+            d.rounded_rectangle((235,100,410,270),radius=12,fill=(255,248,208,255),outline=(111,91,151,255),width=5)
+            d.polygon([(244,112),(322,130),(322,256),(244,240)],fill=(250,225,166,255))
+            d.polygon([(322,130),(401,112),(401,240),(322,256)],fill=(205,228,252,255))
+            d.line((322,130,322,256),fill=(114,94,144,255),width=3)
+            d.text((322,180),"ABC",font=font(26,True),fill="#7161a0",anchor="mm")
+        elif act==2:  # reading circle
+            d.rectangle((0,250,640,360),fill=(104,87,133,255))
+            d.ellipse((100,170,540,340),fill=(185,140,102,255),outline=(98,68,76,255),width=6)
+            d.rounded_rectangle((250,135,395,245),radius=9,fill=(253,248,229,255),outline=(105,89,143,255),width=4)
+            d.polygon([(257,145),(322,158),(322,229),(257,217)],fill=(246,220,161,255))
+            d.polygon([(322,158),(388,145),(388,217),(322,229)],fill=(201,226,247,255))
+            d.text((320,90),"READING CIRCLE",font=font(18,True),fill="white",anchor="mm")
+        elif act==3:  # story-building wall
+            d.rectangle((0,250,640,360),fill=(110,83,122,255))
+            d.rounded_rectangle((100,50,540,245),radius=10,fill=(40,76,91,255),outline=(223,224,216,255),width=6)
+            for i,word in enumerate(["WHO","WHERE","WHAT","WHY"]):
+                x=145+i*105;d.rounded_rectangle((x,110,x+78,168),radius=7,fill=(255,243,191,255))
+                d.text((x+39,139),word,font=font(11,True),fill="#5b5276",anchor="mm")
+            d.text((320,205),"MAKE A STORY",font=font(17,True),fill="white",anchor="mm")
+        else:  # galaxy library
+            d.rectangle((0,0,640,360),fill=(36,31,78,255))
+            for j in range(50):
+                x=(j*79)%640;y=(j*37)%360
+                d.ellipse((x,y,x+3,y+3),fill=(255,255,255,190))
+            d.rounded_rectangle((175,72,465,286),radius=15,fill=(249,246,255,245),outline=(150,133,195,255),width=5)
+            for x,y,c in [(220,125,"#eac98e"),(300,160,"#9dd7d1"),(378,120,"#e7aabe"),(256,220,"#b7b6ea"),(365,225,"#d4e8f4")]:
+                d.rectangle((x,y,x+42,y+52),fill=c,outline=(90,80,117,255),width=2)
+            d.text((320,98),"CLOUD LIBRARY",font=font(18,True),fill="#66558f",anchor="mm")
     else:
-        d.rectangle((0,270,640,360),fill=(93,148,112,255))
-        for x,c in [(30,"#f2c08c"),(120,"#f7e1b7"),(490,"#d9ddfa"),(570,"#f4c8d9")]:
-            d.rectangle((x,176,x+55,280),fill=c,outline="#6a5d74",width=3)
-            d.polygon([(x-7,180),(x+27,145),(x+62,180)],fill="#826aa1")
-        d.rounded_rectangle((208,80,430,245),radius=14,fill=(255,251,224,235),outline=(105,91,125,255),width=4)
-        d.text((320,105),"COMMUNITY MAP",font=font(14,True),fill="#5e5582",anchor="mm")
+        if act==0:  # a letter found near the garden
+            d.rectangle((0,265,640,360),fill=(98,148,103,255))
+            d.ellipse((50,90,590,290),fill=(118,172,117,255))
+            d.rounded_rectangle((215,135,430,260),radius=10,fill=(255,249,224,255),outline=(105,91,126,255),width=4)
+            d.text((322,166),"A KIND NOTE",font=font(19,True),fill="#675b87",anchor="mm")
+            d.line((250,197,395,197),fill=(135,126,142,255),width=3)
+            d.line((250,220,372,220),fill=(135,126,142,255),width=3)
+        elif act==1:  # neighborhood map board
+            d.rectangle((0,265,640,360),fill=(100,151,108,255))
+            d.rounded_rectangle((100,42,540,280),radius=12,fill=(244,241,217,255),outline=(101,85,111,255),width=7)
+            d.line((165,210,250,150,335,204,440,110),fill=(73,154,128,255),width=11)
+            for x,y,c in [(165,210,"#db8a91"),(250,150,"#75accd"),(335,204,"#e7ae65"),(440,110,"#829e78")]:
+                d.ellipse((x-13,y-13,x+13,y+13),fill=c,outline=(255,255,255,255),width=3)
+            d.text((320,72),"HELPFUL ROUTE",font=font(18,True),fill="#65587b",anchor="mm")
+        elif act==2:  # community garden
+            d.rectangle((0,255,640,360),fill=(86,145,93,255))
+            for x in range(50,620,75):
+                d.line((x,260,x+30,165),fill=(85,128,79,255),width=8)
+                for dy in (180,205,230):
+                    d.ellipse((x+10,dy,x+45,dy+24),fill=(83,171,103,255))
+            d.rounded_rectangle((250,168,430,265),radius=12,fill=(156,112,76,255),outline=(91,67,58,255),width=4)
+            for x,c in [(280,"#d9a56c"),(330,"#b9d9a4"),(380,"#e6c1a4")]:
+                d.ellipse((x,187,x+34,220),fill=c)
+            d.text((320,112),"COMMUNITY GARDEN",font=font(17,True),fill="white",anchor="mm")
+        elif act==3:  # volunteer station
+            d.rectangle((0,275,640,360),fill=(92,147,104,255))
+            d.rounded_rectangle((85,65,555,255),radius=10,fill=(247,245,228,255),outline=(109,91,121,255),width=5)
+            for i,(word,col) in enumerate([("SHARE","#e8c98c"),("TEACH","#a5d9d1"),("CARE","#e9acb8")]):
+                x=120+i*145;d.rounded_rectangle((x,113,x+116,205),radius=10,fill=col)
+                d.text((x+58,159),word,font=font(14,True),fill="#4d496d",anchor="mm")
+            d.text((320,88),"NEIGHBORHOOD TEAM",font=font(18,True),fill="#62577c",anchor="mm")
+        else:  # all neighbors connected
+            d.rectangle((0,260,640,360),fill=(91,148,102,255))
+            d.polygon([(0,235),(0,180),(130,135),(260,185),(410,135),(520,185),(640,140),(640,270)],fill=(90,158,111,255))
+            d.line((70,275,575,190),fill=(223,187,131,255),width=15)
+            for x,y in [(115,260),(205,240),(310,225),(405,210),(515,190)]:
+                d.ellipse((x-15,y-15,x+15,y+15),fill=(248,222,177,255),outline=(255,255,255,255),width=3)
+            d.text((320,85),"A COMMUNITY TOGETHER",font=font(18,True),fill="white",anchor="mm")
     return im
 
 def person(draw,x,y,color,name,t,scale=1.0):
@@ -168,55 +291,135 @@ def draw_frame(story,act,sec):
     d=ImageDraw.Draw(im,"RGBA")
     # Character path changes by act; each character also walks/bobs.
     phase=sec/60.0
-    ax=160+60*math.sin(phase*math.pi+act*.6)
-    bx=465-55*math.sin(phase*math.pi+act*.6)
-    if act>=3:
-        ax=230+20*math.sin(sec/4);bx=405-20*math.sin(sec/4)
+    shot=int((sec%60)//15)
+    # Four clear camera compositions within every 60-second act.
+    if shot==0:
+        ax=125+18*math.sin(sec/3);bx=500-18*math.sin(sec/3)
+    elif shot==1:
+        ax=195+10*math.sin(sec/2);bx=465
+    elif shot==2:
+        ax=255;bx=420+12*math.sin(sec/2)
+    else:
+        ax=215+18*math.sin(sec/2);bx=430-18*math.sin(sec/2)
+    if kind=="bridge" and act==1:
+        ax-=25;bx+=12
+    if kind=="music" and act==3:
+        ax=235+8*math.sin(sec*1.4);bx=410-8*math.sin(sec*1.4)
+    if kind=="library" and act==2:
+        ax=225+5*math.sin(sec*1.6);bx=420-5*math.sin(sec*1.6)
     person(d,ax,224,story["people"][0][1],story["people"][0][0],sec+act*.4)
     person(d,bx,224,story["people"][1][1],story["people"][1][0],sec+act*.7)
     # Act-specific moving action layers.
     if kind=="bridge":
-        d.line((220,270,430,270),fill=(134,89,64,255),width=11)
-        plank_count=min(10,1+int(sec/5)+act*2)
-        for j in range(plank_count):
-            x=228+j*19
-            d.rounded_rectangle((x,260,x+15,278),radius=2,fill=(184,130,88,255),outline=(96,67,53,255),width=1)
-        hammer_y=172+int(8*math.sin(sec*4))
-        d.line((ax+25,180,ax+55,hammer_y),fill=(95,72,65,255),width=7)
-        d.rounded_rectangle((ax+49,hammer_y-8,ax+76,hammer_y+1),radius=3,fill=(195,153,105,255))
-        if act>=3:
-            for j in range(3):d.ellipse((80+j*18,115+int(6*math.sin(sec*2+j)),88+j*18,123+int(6*math.sin(sec*2+j))),fill=(255,238,154,230))
-    elif kind=="music":
-        for j in range(7):
-            x=(80+j*93+int(sec*17))%700-30;y=98+int(20*math.sin(sec*2+j))
-            d.text((x,y),"♪" if j%2 else "♫",font=font(24,True),fill=(255,247,193,230),stroke_width=1,stroke_fill=(121,91,150,180))
-        bounce=int(5*math.sin(sec*7))
-        d.ellipse((430,240+bounce,505,315+bounce),fill=(192,128,74,255),outline=(85,55,52,255),width=4)
-        d.ellipse((452,262+bounce,483,294+bounce),fill=(82,55,52,255))
-        if act>=3:
+        if act==0:
+            d.rounded_rectangle((260,190,380,245),radius=8,fill=(255,249,221,255),outline=(105,88,125,255),width=3)
+            d.line((280,225,310,205,345,230,360,211),fill=(73,145,163,255),width=3)
+            d.text((320,254),"A NEW IDEA",font=font(10,True),fill="white",anchor="mm")
+        elif act==1:
+            d.line((210,270,430,270),fill=(137,99,71,255),width=9)
             for j in range(4):
-                d.arc((60+j*120,80+j%2*15,150+j*120,145+j%2*15),190,350,fill=(255,255,255,160),width=3)
+                x=235+j*50
+                d.line((x,243,x+28,225),fill=(75,129,157,255),width=5)
+            d.text((320,296),"DRAW · MEASURE · PLAN",font=font(10,True),fill="white",anchor="mm")
+        elif act==2:
+            plank_count=min(10,2+int(sec/4))
+            for j in range(plank_count):
+                x=205+j*23
+                d.rounded_rectangle((x,258,x+18,278),radius=2,fill=(184,130,88,255),outline=(96,67,53,255),width=1)
+            hammer_y=172+int(12*math.sin(sec*4))
+            d.line((ax+20,182,ax+52,hammer_y),fill=(95,72,65,255),width=7)
+            d.rounded_rectangle((ax+47,hammer_y-8,ax+78,hammer_y+1),radius=3,fill=(195,153,105,255))
+        elif act==3:
+            d.line((165,250,490,250),fill=(176,122,78,255),width=20)
+            d.line((165,222,490,222),fill=(137,94,66,255),width=8)
+            for x in range(180,490,35):d.line((x,222,x,250),fill=(116,80,62,255),width=4)
+            person(d,330,215,"#f3b3a0","Milo",sec+2.1)
+        else:
+            for j in range(10):
+                x=(j*63+int(sec*17))%640;y=105+int(10*math.sin(sec*3+j))
+                d.text((x,y),"✦",font=font(18,True),fill=(255,225,144,245))
+            d.text((320,295),"WE BUILT IT TOGETHER",font=font(12,True),fill="white",anchor="mm")
+    elif kind=="music":
+        if act==0:
+            d.text((320,95),"A ROOM FULL OF POSSIBILITIES",font=font(12,True),fill="white",anchor="mm")
+            for j in range(4):
+                x=85+j*135
+                d.arc((x,100,x+75,185),180,360,fill=(255,255,255,170),width=4)
+        elif act==1:
+            for j in range(8):
+                x=(80+j*73+int(sec*15))%660;y=85+int(14*math.sin(sec*2+j))
+                d.text((x,y),"♪" if j%2 else "♫",font=font(26,True),fill=(255,247,193,235),stroke_width=1,stroke_fill=(121,91,150,180))
+            d.text((320,305),"LISTEN TO EVERY NOTE",font=font(10,True),fill="white",anchor="mm")
+        elif act==2:
+            for j in range(6):
+                x=130+j*78;y=120+int(12*math.sin(sec*3+j))
+                d.ellipse((x,y,x+18,y+18),fill=(255,230,164,230))
+                d.line((x+9,y-15,x+9,y),fill=(255,255,255,180),width=3)
+            d.text((320,305),"PRACTICE · LISTEN · REPEAT",font=font(10,True),fill="white",anchor="mm")
+        elif act==3:
+            for x in (130,320,510):
+                d.polygon([(x,25),(x-115,220),(x+115,220)],fill=(255,235,164,34))
+            d.text((320,305),"THE SHOW IS STARTING",font=font(11,True),fill="white",anchor="mm")
+        else:
+            for j in range(10):
+                x=(j*67+int(sec*25))%640;y=75+int(30*math.sin(sec*2+j))
+                d.text((x,y),"✦" if j%2 else "♪",font=font(22,True),fill=(255,245,179,230))
+            d.text((320,305),"MUSIC BRINGS US TOGETHER",font=font(11,True),fill="white",anchor="mm")
     elif kind=="library":
-        cloudx=90+int((sec*15+act*50)%420)
-        d.ellipse((cloudx,87,cloudx+65,126),fill=(255,255,255,210))
-        d.ellipse((cloudx+17,70,cloudx+53,118),fill=(255,255,255,225))
-        angle=math.sin(sec*2.1)*5
-        d.rounded_rectangle((270,145+int(7*math.sin(sec*2)),365,210+int(7*math.sin(sec*2))),radius=7,fill=(255,239,171,255),outline=(112,92,145,255),width=3)
-        d.line((317,151,317,205),fill=(116,95,141,255),width=2)
-        d.arc((288,159,306,188),0,180,fill=(97,115,168,255),width=2)
-        for j in range(9):
-            x=(j*71+int(sec*21))%650;y=45+(j*37)%180
-            d.ellipse((x,y,x+4,y+4),fill=(255,247,181,220))
+        if act==0:
+            cloudx=40+int((sec*12)%520)
+            d.ellipse((cloudx,95,cloudx+70,135),fill=(255,255,255,215))
+            d.ellipse((cloudx+20,75,cloudx+55,130),fill=(255,255,255,230))
+            d.text((320,302),"A STRANGE BOOK APPEARS",font=font(10,True),fill="white",anchor="mm")
+        elif act==1:
+            bob=int(10*math.sin(sec*2))
+            d.rounded_rectangle((265,120+bob,385,220+bob),radius=10,fill=(255,240,172,255),outline=(110,91,148,255),width=4)
+            d.line((325,125+bob,325,216+bob),fill=(115,93,145,255),width=3)
+            for j in range(8):
+                x=(j*80+int(sec*20))%640;y=50+(j*43)%200
+                d.text((x,y),"✦",font=font(16,True),fill=(255,245,175,240))
+        elif act==2:
+            for j in range(5):
+                x=150+j*80;y=235+int(7*math.sin(sec*2+j))
+                d.ellipse((x-14,y-22,x+14,y+7),fill=(255,218,184,255),outline=(82,66,93,255),width=2)
+                d.arc((x-20,y+2,x+20,y+55),180,360,fill=(135+j*8,144,194,255),width=7)
+            d.text((320,92),"READING CIRCLE",font=font(12,True),fill="white",anchor="mm")
+        elif act==3:
+            for j,word in enumerate(["WHO","WHERE","WHAT","WHY"]):
+                x=80+j*130
+                d.rounded_rectangle((x,115,x+105,180),radius=7,fill=(255,242,190,240),outline=(95,82,129,255),width=2)
+                d.text((x+52,148),word,font=font(13,True),fill="#62537f",anchor="mm")
+        else:
+            for j in range(15):
+                x=(j*53+int(sec*23))%640;y=(j*71+int(sec*13))%270
+                d.ellipse((x,y,x+5,y+5),fill=(255,246,185,230))
+            d.text((320,305),"KEEP EXPLORING",font=font(12,True),fill="white",anchor="mm")
     else:
-        route_end=240+int(min(1,sec/50)*230)
-        d.line((248,204,route_end,204),fill=(88,166,126,255),width=7)
-        for j in range(4):
-            if sec>j*12:
-                x=260+j*52;y=204+int(9*math.sin(sec*2+j))
-                d.ellipse((x-8,y-8,x+8,y+8),fill=(238,142,156,255),outline=(255,255,255,255),width=2)
-        for j in range(3):
-            x=80+j*220;y=120+int(8*math.sin(sec*2+j))
-            d.text((x,y),"♥",font=font(20,True),fill=(255,151,177,235))
+        if act==0:
+            d.rounded_rectangle((265,135,385,230),radius=10,fill=(255,248,220,255),outline=(113,90,121,255),width=3)
+            d.text((325,163),"A KIND NOTE",font=font(10,True),fill="#675b87",anchor="mm")
+            for y in (188,206):d.line((285,y,365,y),fill=(125,112,137,255),width=2)
+        elif act==1:
+            d.line((170,225,480,130),fill=(80,160,126,255),width=9)
+            for j,(x,y) in enumerate([(180,220),(260,192),(345,166),(465,133)]):
+                d.ellipse((x-12,y-12,x+12,y+12),fill=["#dd8f9d","#7aaecf","#e3ad70","#86a17b"][j],outline=(255,255,255,255),width=3)
+            d.text((320,95),"MARK THE HELPFUL PLACES",font=font(10,True),fill="white",anchor="mm")
+        elif act==2:
+            for j in range(8):
+                x=110+j*58;y=135+int(12*math.sin(sec*2+j))
+                d.ellipse((x,y,x+28,y+20),fill=(105,183,111,255))
+            d.text((320,305),"GROW SOMETHING GOOD",font=font(10,True),fill="white",anchor="mm")
+        elif act==3:
+            for j in range(5):
+                x=105+j*105;y=145+int(7*math.sin(sec*2+j))
+                d.ellipse((x-11,y-28,x+11,y-6),fill=(255,218,184,255),outline=(88,69,83,255),width=2)
+                d.arc((x-18,y-8,x+18,y+44),180,360,fill=(116+j*8,148,179,255),width=7)
+            d.text((320,90),"EVERYONE CAN HELP",font=font(12,True),fill="white",anchor="mm")
+        else:
+            for j in range(8):
+                x=(j*83+int(sec*14))%640;y=100+int(18*math.sin(sec*2+j))
+                d.text((x,y),"♥",font=font(20,True),fill=(255,160,179,240))
+            d.text((320,305),"KINDNESS CONNECTS US",font=font(12,True),fill="white",anchor="mm")
     # Cut/act card and bilingual subtitle change throughout the scene.
     line_index=min(2,int(sec/20))
     dialogues=[
@@ -301,7 +504,7 @@ def render_movie(story,index):
          "-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-",
          "-i",str(audio),"-vf","scale=1280:720:flags=lanczos,format=yuv420p",
          "-t",str(DURATION),"-r","15","-c:v","libx264","-preset","veryfast",
-         "-profile:v","baseline","-level","3.1","-b:v","620k","-maxrate","680k","-bufsize","1360k",
+         "-profile:v","baseline","-level","3.1","-b:v","800k","-maxrate","880k","-bufsize","1760k",
          "-g","30","-keyint_min","30","-sc_threshold","0","-c:a","aac","-b:a","96k",
          "-ar","44100","-ac","2","-movflags","+faststart",str(final)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
