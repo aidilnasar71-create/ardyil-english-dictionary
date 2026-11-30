@@ -52,15 +52,11 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ARDYIL_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ARDYIL_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ARDYIL_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ARDYIL_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
           : "${KEYSTORE_BASE64:?Missing GitHub secret ARDYIL_KEYSTORE_BASE64}"
           : "${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
-          : "${KEY_ALIAS:?Missing GitHub secret ARDYIL_KEY_ALIAS}"
-          : "${KEY_PASSWORD:?Missing GitHub secret ARDYIL_KEY_PASSWORD}"
 
           KEYSTORE_FILE="$RUNNER_TEMP/ardyil-release.jks"
           SIGNED_FILE="$RUNNER_TEMP/ARDYIL-50-Offline-Release.apk"
@@ -70,9 +66,9 @@ jobs:
 
           apksigner sign \
             --ks "$KEYSTORE_FILE" \
-            --ks-key-alias "$KEY_ALIAS" \
+            --ks-key-alias ardyil-release \
             --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
+            --key-pass env:KEYSTORE_PASSWORD \
             --out "$SIGNED_FILE" \
             apk-input/ARDYIL-50-Offline-Release-unsigned.apk
 
