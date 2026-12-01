@@ -85,6 +85,24 @@ page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', so
 expected_pages = {"page-home", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
     fail(f"Enam menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
+
+# Verify the six visible navigation buttons actually target each page exactly once.
+nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
+expected_nav = {"home", "kamus", "belajar", "jelajah", "studio", "profil"}
+if set(nav_ids) != expected_nav or len(nav_ids) != len(expected_nav):
+    fail(f"Navigasi utama harus memiliki enam target unik: {nav_ids}")
+if "function go(page,mode)" not in source or "b.dataset.page===page" not in source:
+    fail("Handler navigasi go(page,mode) tidak ditemukan atau tidak mengaktifkan menu yang dipilih.")
+
+# Every offline-film card and interactive story entry must have a matching content ID.
+film_buttons = re.findall(r'<button[^>]*data-film="([^"]+)"', source)
+expected_films = {"the-paper-bridge", "little-music-makers", "the-cloud-library", "a-map-of-kindness"}
+if set(film_buttons) != expected_films or len(film_buttons) != len(expected_films):
+    fail(f"Empat tombol film offline harus terhubung satu kali ke setiap film: {film_buttons}")
+story_buttons = re.findall(r'data-story-open="([^"]+)"', source)
+expected_stories = {"clock", "library", "bridge", "kindness", "music"}
+if set(story_buttons) != expected_stories or len(story_buttons) != len(expected_stories):
+    fail(f"Lima tombol cerita harus terhubung ke lima cerita: {story_buttons}")
 all_ids = re.findall(r"""\bid=["']([^"']+)["']""", source)
 if len(all_ids) != len(set(all_ids)):
     fail("Ditemukan ID HTML yang duplikat.")
