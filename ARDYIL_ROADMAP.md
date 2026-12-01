@@ -40,4 +40,4 @@ Target Android 13 devices including Infinix Smart 8; Android target SDK does not
 - Native Android Share chooser UI hooks are wired for stories, comic episodes, Campus units, progress summaries and app invitations. Device-level chooser verification remains pending.
 - Font scale, reduced motion, visual effects, and learner-track preferences are stored locally per learner account and included in sanitized backups.
 - Product-owner decision: exclude MP4/M4V files and video playback from ARDYIL APK. The former film generator and build step have been removed; build verification rejects video assets.
-- Latest source/browser validation passed on GitHub Actions run 46666185122. Physical Android validation and a new video-free APK build remain pending.
+- Latest source/browser validation passed on GitHub Actions run 46667023449. Signed video-free APK QA build 46667564915 succeeded (1.975 MB; no MP4/M4V assets); physical Android validation remains pending.
