@@ -59,7 +59,7 @@ for lesson_id, examples in lesson_records:
         fail(f"Materi l{lesson_id} harus memiliki sedikitnya tiga contoh bilingual.")
 
 questions = section("const questions=[")
-question_ids = [int(x) for x in re.findall(r"lessonId\s*:\s*['\"]l(\d+)['\"]", questions)]
+question_ids = [int(x) for x in re.findall(r"lessonId['"]?\s*:\s*['"]l(\d+)['"]", questions)]
 if len(question_ids) != 50 or set(question_ids) != set(range(1, 51)):
     fail(f"Bank inti harus memiliki tepat 50 soal, satu per materi; ditemukan {len(question_ids)} referensi.")
 
