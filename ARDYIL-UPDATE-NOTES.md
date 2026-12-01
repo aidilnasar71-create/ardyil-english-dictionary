@@ -164,3 +164,44 @@
 - Pemeriksaan layout portrait/landscape dan area sentuh tersebut ikut terverifikasi pada run **46656879242** yang lulus.
 
 **Status Tahap 3: UJI OTOMATIS BROWSER LULUS; UJI PERANGKAT FISIK MASIH MENUNGGU.** Tahap ini belum ditutup sampai APK kandidat yang memuat pembaruan disetujui, dipasang, dan diuji pada Infinix Smart 8. Tidak ada APK yang dibuat oleh workflow browser ini.
+
+
+## Tahap 4 — Penguatan pengalaman belajar dan penghapusan MP4 (1 Desember 2026)
+
+**Status: IMPLEMENTASI SUMBER DAN UJI BROWSER OTOMATIS LULUS. APK baru untuk Tahap 4 belum dibangun.**
+
+### Keputusan media
+- Sesuai keputusan pemilik proyek, seluruh pemutar video dan kartu film MP4 dihapus dari halaman Studio.
+- Empat film MP4 dan poster yang sebelumnya dibuat saat proses build tidak lagi dibuat atau dikemas.
+- Skrip generator `scripts/generate-cinema-mp4.py` dihapus dari branch.
+- Workflow build menghapus langkah FFmpeg/pembuatan film dan kini memiliki pemeriksaan yang menggagalkan build jika direktori aset aplikasi berisi file `.mp4` atau `.m4v`.
+- Story Quest lima cerita tetap dipertahankan. Studio diarahkan menjadi ruang cerita, komik, dan latihan speaking tanpa pemutar video.
+- Ukuran APK baru belum diketahui karena APK belum dibangun ulang sesudah penghapusan media. APK QA sebelumnya berasal dari kode sebelum Tahap 4 dan **bukan** kandidat untuk menguji pembaruan ini.
+
+### Learning Campus
+- Ditambahkan lima jalur: SD, SMP, SMA, Universitas, dan Dunia Kerja.
+- Setiap jalur memiliki delapan unit, sehingga tersedia 40 unit starter.
+- Setiap unit menampilkan fokus belajar, frasa Inggris, arti Indonesia, contoh bilingual, dan kuis mini.
+- Jawaban benar menyimpan status penyelesaian unit ke progres akun dan memberi XP/koin.
+- Jalur belajar pribadi tersimpan pada state akun dan dapat dipilih dari pengaturan Profil.
+
+### Comic Universe
+- Ditambahkan delapan seri: sekolah dasar, klub penasaran, masa depan, kehidupan kampus, dunia kerja, misteri, persahabatan, dan sains/masa depan.
+- Setiap seri memiliki delapan slot episode: total 64 episode.
+- Setiap episode menampilkan empat panel dialog English–Indonesia yang dibentuk dari template kosakata seri.
+- Progres episode selesai disimpan per akun, dan pembaca dapat membagikan teks episode.
+- **Batas konten:** panel komik saat ini adalah prototipe teks bilingual berbasis template; ilustrasi Webtoon penuh dan dialog editorial final belum tersedia.
+
+### Berbagi dan aksesibilitas
+- Tombol berbagi dihubungkan ke Android native Share chooser untuk unit Campus, episode komik, cerita, ringkasan progres, dan undangan aplikasi.
+- Browser fallback memakai Web Share atau salin teks jika tersedia. Aplikasi tidak berpura-pura sudah mengonfigurasi login Google.
+- Preferensi lokal per akun mencakup ukuran teks, reduced motion, efek visual, dan jalur belajar.
+- Preferensi baru dan data penyelesaian Campus/Comic dimasukkan ke validasi sanitasi impor cadangan. ID yang tidak dikenal dibuang dan daftar penyelesaian dibatasi pada 40 unit Campus serta 64 episode komik.
+
+### Validasi Tahap 4
+- Pemeriksaan sumber dan browser interaction test lulus pada GitHub Actions run **46666185122**, commit `e4b73503aefc5bb6e226e73f7314e9e5c9627a6f`.
+- Runner melaporkan 16 kelompok uji berhasil: registrasi/pemulihan akun, enam navigasi, pencarian kamus, 50 materi/checkpoint, flashcard/pola/tutor, kuis dan riwayat, Jelajah, lima cerita dan checkpoint, Studio tanpa video/MP4, Campus (lima jalur dan delapan unit), Comic Universe (delapan seri/delapan episode/empat panel), pengaturan aksesibilitas, native share bridge simulasi, ekspor-impor backup pemilik, layout portrait/landscape, dan tanpa JavaScript exception.
+- Uji Share di browser memeriksa pemanggilan jembatan JavaScript. Itu **belum** membuktikan dialog berbagi Android benar-benar muncul pada perangkat.
+- Workflow ini hanya memvalidasi source dan browser. Tidak membuat APK, tidak menguji native permission, mesin TTS, mikrofon fisik, pemilih file Android, maupun performa perangkat.
+
+**Status Tahap 4: SOURCE DAN UJI BROWSER LULUS.** Tahap berikutnya tetap memerlukan build APK tanpa MP4 dan pengujian fisik di Infinix Smart 8. Jangan menghapus aplikasi lama atau data lokal saat menguji pembaruan.
