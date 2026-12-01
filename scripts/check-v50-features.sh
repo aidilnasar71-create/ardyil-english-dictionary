@@ -24,6 +24,15 @@ require_text() {
 [[ -s "$MANIFEST" ]] || fail "AndroidManifest tidak ditemukan."
 [[ -s "$PATCHER" ]] || fail "Skrip patch kamus tidak ditemukan."
 [[ -s "$AUDIO_CHECK" ]] || fail "Pemeriksaan audio core tidak ditemukan."
+require_text "$HTML" 'id="appSplash"'
+require_text "$HTML" 'id="dashboardAnalytics"'
+require_text "$HTML" 'function renderDashboardAnalytics()'
+require_text "$HTML" 'id="registerEnglishLevel"'
+require_text "$HTML" 'id="registerFocusSkill"'
+require_text "$HTML" 'id="registerLearningStyle"'
+require_text "$HTML" 'id="registerDailyTime"'
+require_text "$HTML" 'id="registerConfidence"'
+
 
 # Validate the complete offline academy and the one-to-one core quiz map.
 python3 - "$HTML" <<'PY'
