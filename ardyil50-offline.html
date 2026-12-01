@@ -386,30 +386,94 @@ const lessons=[
 let lessonFilter='Semua';
 function renderLessons(){const root=$('lessonList');root.innerHTML='';lessons.filter(l=>lessonFilter==='Semua'||l.cat===lessonFilter).forEach(l=>{const done=state.completed.includes(l.id);const b=document.createElement('button');b.className='lesson-card';b.innerHTML='<span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+l.icon+'</span><span class="lesson-text"><b>'+l.title+'</b><small>'+l.desc+' · '+l.time+'</small><small style="color:'+(done?'#239b73':'#8b879a')+';font-weight:900">'+(done?'✓ SELESAI':'+'+l.xp+' XP · '+l.cat.toUpperCase())+'</small></span><span class="go">›</span>';b.addEventListener('click',()=>openLesson(l.id));root.appendChild(b)})}
 function openLesson(id){const l=lessons.find(x=>x.id===id);if(!l)return;const practiceCount=buildLessonQuestionPool(id).length;openModal(l.title,'<p class="muted" style="font-size:12px">'+l.desc+' · '+l.time+'</p><div class="surface" style="background:#f8f6ff"><span class="tag">MATERI INTI</span><p style="font-size:13px;line-height:1.7;margin:10px 0 0">'+l.body+'</p></div><div class="surface"><b>Contoh kalimat</b>'+l.examples.map(x=>'<p style="font-size:12px;margin:8px 0">'+x+'</p>').join('')+'</div><div class="surface"><b>Latihan pemahaman</b><p class="muted" style="font-size:11px">Ada '+practiceCount+' soal checkpoint untuk materi ini. Hasil latihan tercatat pada akun siswa.</p><button class="btn soft" id="practiceLesson">Mulai latihan topik →</button></div><button class="btn primary" id="completeLesson">'+(state.completed.includes(id)?'Sudah selesai ✓':'Tandai selesai · +'+l.xp+' XP')+'</button>');$('practiceLesson').addEventListener('click',()=>startLessonPractice(id));$('completeLesson').addEventListener('click',()=>{if(!state.completed.includes(id)){state.completed.push(id);state.lessonDoneToday=true;award(l.xp,5)}else toast('Pelajaran ini sudah selesai.');closeModal();renderLessons();renderStats()})}
-function buildExampleQuestions(){
- const examples=[];
- lessons.forEach(lesson=>{
-  (lesson.examples||[]).forEach(raw=>{
-   const split=String(raw).split(' — ');
-   if(split.length<2)return;
-   const english=split[0].replace(/^[“"']+|[”"']+$/g,'').trim();
-   const indonesian=split.slice(1).join(' — ').trim();
-   if(english&&indonesian)examples.push({lessonId:lesson.id,english:english,indonesian:indonesian});
-  });
+function getBilingualExamples(lesson){
+ const result=[];
+ (lesson.examples||[]).forEach(raw=>{
+  const split=String(raw).split(' — ');
+  if(split.length<2)return;
+  const english=split[0].replace(/^[“"']+|[”"']+$/g,'').trim();
+  const indonesian=split.slice(1).join(' — ').trim();
+  if(english&&indonesian)result.push({lessonId:lesson.id,english:english,indonesian:indonesian});
  });
- return examples.map((entry,index)=>{
-  const options=[entry.indonesian];
-  for(let offset=1;options.length<4&&offset<examples.length+1;offset++){
-   const candidate=examples[(index+offset*17)%examples.length].indonesian;
-   if(!options.includes(candidate))options.push(candidate);
-  }
-  const correctIndex=index%options.length;
-  [options[0],options[correctIndex]]=[options[correctIndex],options[0]];
-  return {lessonId:entry.lessonId,q:'Apa arti kalimat “'+entry.english+'”?',a:options,c:correctIndex,why:'Arti kalimat tersebut: '+entry.indonesian};
- });
+ return result;
 }
-function buildLessonQuestionPool(id){return [...questions.filter(q=>q.lessonId===id),...buildExampleQuestions().filter(q=>q.lessonId===id)];}
-function buildQuizPool(){return [...questions,...buildExampleQuestions()];}
+function makeChoiceSet(correct,candidates,seed){
+ const value=String(correct),source=(candidates||[]).map(x=>String(x)).filter(x=>x&&x!==value);
+ const options=[value],seen=new Set(options);
+ if(source.length){
+  const startAt=Math.abs(seed*13)%source.length;
+  for(let step=0;step<source.length&&options.length<4;step++){
+   const choice=source[(startAt+step*29)%source.length];
+   if(!seen.has(choice)){seen.add(choice);options.push(choice);}
+  }
+ }
+ const fallback=['Pilihan A','Pilihan B','Pilihan C','Pilihan D'];
+ for(let i=0;options.length<4;i++){const choice=fallback[i%fallback.length]+' '+(seed+1);if(!seen.has(choice)){seen.add(choice);options.push(choice);}}
+ const correctIndex=Math.abs(seed*7+3)%4;
+ [options[0],options[correctIndex]]=[options[correctIndex],options[0]];
+ return {a:options,c:correctIndex};
+}
+function scrambleSentence(sentence,seed){
+ const words=String(sentence).trim().split(/\s+/);
+ const out=[...words];
+ for(let i=out.length-1;i>0;i--){const j=(Math.abs(seed*17+i*7)+i)%(i+1);[out[i],out[j]]=[out[j],out[i]];}
+ if(out.join(' ')==words.join(' '))out.reverse();
+ return out.join(' / ');
+}
+function buildLessonPracticeBank(id){
+ const lesson=lessons.find(x=>x.id===id);
+ if(!lesson)return [];
+ const examples=getBilingualExamples(lesson);
+ if(!examples.length)return questions.filter(q=>q.lessonId===id).slice(0,50);
+ const allExamples=lessons.flatMap(getBilingualExamples);
+ const allEnglish=allExamples.map(x=>x.english);
+ const allIndonesian=allExamples.map(x=>x.indonesian);
+ const allWords=[...new Set(allExamples.flatMap(x=>(x.english.match(/[A-Za-z][A-Za-z'-]*/g)||[]).filter(w=>w.length>2)))];
+ const stopWords=new Set(['the','and','for','with','from','that','this','your','their','they','them','have','has','had','are','was','were','you','she','her','his','our','who','what','when','where','why','how','not','but','can','will','would','could','should','into','onto','than','then','there','here','every','each']);
+ const forwardPrompts=['Apa terjemahan bahasa Indonesia yang paling tepat?','Makna bahasa Indonesia dari kalimat Inggris ini adalah…','Pilih arti yang sesuai dengan kalimat tersebut.','Kalimat ini menjelaskan apa dalam bahasa Indonesia?','Terjemahan yang benar untuk contoh ini ialah…','Bagaimana kalimat ini dipahami dalam bahasa Indonesia?','Pilih padanan bahasa Indonesia dari contoh berikut.','Apa maksud kalimat Inggris yang ditampilkan?','Arti yang paling sesuai untuk kalimat ini adalah…','Terjemahkan kalimat berikut ke bahasa Indonesia.','Pilih penjelasan Indonesia yang benar.','Kalimat Inggris tersebut memiliki makna…'];
+ const reversePrompts=['Pilih kalimat English yang sesuai dengan arti berikut.','Bagaimana menuliskan arti ini dalam bahasa Inggris?','Temukan contoh English yang memiliki makna tersebut.','Kalimat Inggris mana yang paling tepat?','Pilih terjemahan Inggris dari kalimat Indonesia ini.','Arti Indonesia berikut cocok dengan kalimat…','Kalimat English yang setara adalah…','Pilih susunan bahasa Inggris yang menyampaikan makna tersebut.','Mana padanan English yang benar?','Temukan contoh kalimat Inggris yang sesuai.','Pilih kalimat bahasa Inggris dengan arti yang sama.','Arti berikut dapat dinyatakan dalam bahasa Inggris sebagai…'];
+ const blankPrompts=['Pilih kata yang tepat untuk melengkapi kalimat.','Kata apa yang hilang dari kalimat berikut?','Lengkapi contoh English dengan kata yang benar.','Temukan kata yang membuat kalimat kembali utuh.','Bagian kosong seharusnya diisi dengan…','Pilih kosakata yang sesuai dengan contoh.','Kalimat ini membutuhkan kata…','Kata yang tepat untuk bagian kosong adalah…','Lengkapi frasa berikut sesuai contoh materi.','Pilih kata yang cocok dengan konteks kalimat.','Kata manakah yang harus ditempatkan pada bagian kosong?','Isi bagian yang kosong agar kalimat sesuai contoh.'];
+ const orderPrompts=['Susun kata-kata ini menjadi kalimat yang benar.','Pilih urutan kata bahasa Inggris yang tepat.','Bagaimana susunan kalimat yang sesuai dengan contoh?','Temukan susunan kata yang benar.','Pilih kalimat lengkap dari kata-kata acak berikut.','Urutan yang benar untuk kata-kata tersebut adalah…','Rapikan susunan kata menjadi kalimat English.','Manakah susunan kalimat yang tepat?','Tentukan urutan kata sesuai contoh materi.','Pilih bentuk kalimat yang benar dari potongan kata.','Susunan English yang benar adalah…','Atur kata-kata berikut agar menjadi kalimat yang tepat.'];
+ const forward=[],reverse=[],blank=[],order=[];
+ for(let i=0;i<12;i++){
+  const entry=examples[i%examples.length],seed=id.charCodeAt(1)*101+i+11;
+  const choice=makeChoiceSet(entry.indonesian,allIndonesian,seed);
+  forward.push({lessonId:id,q:forwardPrompts[i]+' “'+entry.english+'”',...choice,why:'Arti yang benar: '+entry.indonesian});
+  const back=makeChoiceSet(entry.english,allEnglish,seed+31);
+  reverse.push({lessonId:id,q:reversePrompts[i]+' “'+entry.indonesian+'”',...back,why:'Contoh English yang benar: '+entry.english});
+  const rawWords=entry.english.match(/[A-Za-z][A-Za-z'-]*/g)||[];
+  let words=rawWords.filter(w=>w.length>2&&!stopWords.has(w.toLowerCase()));
+  if(!words.length)words=rawWords;
+  const target=words[(i*3+Math.floor(i/examples.length))%Math.max(1,words.length)]||rawWords[0]||'word';
+  const at=entry.english.toLowerCase().indexOf(target.toLowerCase());
+  const masked=at>=0?entry.english.slice(0,at)+'_____'+entry.english.slice(at+target.length):entry.english;
+  const blankChoice=makeChoiceSet(target,allWords,seed+57);
+  blank.push({lessonId:id,q:blankPrompts[i]+' “'+masked+'”',...blankChoice,why:'Kata yang melengkapi kalimat: '+target+'. Kalimat utuh: '+entry.english});
+  const tokenized=entry.english.trim().split(/\s+/),scrambled=scrambleSentence(entry.english,seed+83);
+  const distractors=[];
+  for(let shift=1;shift<tokenized.length;shift++){
+   const rotated=[...tokenized.slice(shift),...tokenized.slice(0,shift)].join(' ');
+   if(rotated!==entry.english&&!distractors.includes(rotated))distractors.push(rotated);
+  }
+  const reversed=[...tokenized].reverse().join(' ');
+  if(reversed!==entry.english&&!distractors.includes(reversed))distractors.push(reversed);
+  const orderChoice=makeChoiceSet(entry.english,distractors,seed+109);
+  order.push({lessonId:id,q:orderPrompts[i]+'\n'+scrambled.replace(/ \/ /g,' · '),...orderChoice,why:'Susunan yang tepat: '+entry.english});
+ }
+ const reviewA=makeChoiceSet(examples[0].english,allEnglish,2027);
+ const reviewB=makeChoiceSet(examples[Math.min(1,examples.length-1)].indonesian,allIndonesian,2041);
+ const generated=[...forward,...reverse,...blank,...order,
+  {lessonId:id,q:'Pilih salah satu contoh kalimat English yang terdapat pada materi “'+lesson.title+'”.',...reviewA,why:'Contoh yang sesuai: '+examples[0].english},
+  {lessonId:id,q:'Pilih arti Indonesia yang cocok dengan contoh kedua materi ini.',...reviewB,why:'Arti yang benar: '+examples[Math.min(1,examples.length-1)].indonesian}
+ ];
+ return generated.slice(0,50);
+}
+function buildLessonQuestionPool(id){
+ const manual=questions.filter(q=>q.lessonId===id);
+ return [...manual,...buildLessonPracticeBank(id)].slice(0,50);
+}
+function buildQuizPool(){return lessons.flatMap(lesson=>buildLessonQuestionPool(lesson.id));}
+
 let lessonPracticeId='',lessonPracticeSet=[],lessonPracticeIndex=0,lessonPracticeScore=0,lessonPracticeAnswered=false;
 function startLessonPractice(id){
  const pool=buildLessonQuestionPool(id),lesson=lessons.find(x=>x.id===id);
