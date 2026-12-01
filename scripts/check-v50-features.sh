@@ -49,15 +49,15 @@ def section(declaration):
     return source[start:end]
 
 lessons = section("const lessons=[")
-lesson_ids = [int(x) for x in re.findall(r"\bid\s*:\s*['\"]l(\d+)['\"]", lessons)]
-if len(lesson_ids) != 50 or set(lesson_ids) != set(range(1, 51)):
+lesson_ids = [int(x) for x in re.findall(r"""["']?id["']?\s*:\s*["']l(\d+)["']""", lessons)]
+if len(lesson_ids) != 50 or len(set(lesson_ids)) != 50 or set(lesson_ids) != set(range(1, 51)):
     fail(f"Materi harus tepat 50 ID unik l1-l50; ditemukan {len(lesson_ids)} ID.")
 
 lesson_records = re.findall(
-    r"\{\s*id\s*:\s*['\"]l(\d+)['\"][\s\S]*?examples\s*:\s*\[([\s\S]*?)\]\s*,\s*xp\s*:",
+    r"""\{\s*["']?id["']?\s*:\s*["']l(\d+)["'][\s\S]*?["']?examples["']?\s*:\s*\[([\s\S]*?)\]\s*,\s*["']?xp["']?\s*:""",
     lessons,
 )
-if len(lesson_records) != 50:
+if len(lesson_records) != 50 or {int(record[0]) for record in lesson_records} != set(range(1, 51)):
     fail(f"Semua 50 materi harus memiliki data contoh; ditemukan {len(lesson_records)} record.")
 for lesson_id, examples in lesson_records:
     example_count = len(re.findall(r"\s—\s", examples))
