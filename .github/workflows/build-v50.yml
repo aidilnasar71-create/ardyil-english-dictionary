@@ -166,13 +166,13 @@ jobs:
           path: apk-input
       - name: Sign APK and verify certificate
         env:
-          KEYSTORE_BASE64: \${{ secrets.ARDYIL_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: \${{ secrets.ARDYIL_KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.ARDYIL_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ARDYIL_KEYSTORE_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
-          : "\${KEYSTORE_BASE64:?Missing GitHub secret ARDYIL_KEYSTORE_BASE64}"
-          : "\${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
+          : "${KEYSTORE_BASE64:?Missing GitHub secret ARDYIL_KEYSTORE_BASE64}"
+          : "${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
           test -s apk-input/ARDYIL-50-Offline-Release-unsigned.apk
           KEYSTORE_FILE="$RUNNER_TEMP/ardyil-release.jks"
           SIGNED_FILE="$RUNNER_TEMP/ARDYIL-50-Offline-Release.apk"
