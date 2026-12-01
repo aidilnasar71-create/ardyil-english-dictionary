@@ -1,8 +1,8 @@
-# ARDYIL — Checklist Uji Perangkat Tahap 3
+# ARDYIL — Checklist Uji Perangkat Tahap 3–4
 
 **Perangkat target:** Infinix Smart 8 · Android 13  
-**Status:** checklist perangkat fisik; uji browser otomatis terbaru telah lulus pada run 46656879242, tetapi checklist di bawah belum dijalankan pada ponsel.  
-**Penting:** kode Tahap 1–3 masih berada di cabang kerja. APK kandidat dari pembaruan ini belum dibuat. APK lama yang mungkin terpasang belum berisi seluruh pembaruan tersebut.
+**Status:** checklist perangkat fisik; uji browser otomatis terbaru lulus pada run 46667023449, tetapi pemeriksaan fisik di bawah masih menunggu dilakukan pada ponsel.  
+**Penting:** APK QA video-free Tahap 4 sudah berhasil dibuat dan ditandatangani pada run 46667564915. APK QA yang lebih lama berasal dari kode sebelum Tahap 4 dan masih memuat MP4; jangan gunakan APK lama untuk menguji pembaruan terbaru.
 
 ## Hasil yang sudah dibuktikan di browser (bukan uji perangkat)
 - [x] Enam menu utama dan status aktif.
@@ -14,7 +14,8 @@
 - [x] Learning Campus browser: lima jalur dan delapan unit di setiap jalur; mini quiz memperbarui progres.
 - [x] Comic Universe browser: delapan seri, delapan slot episode per seri, empat panel bilingual per episode; status selesai tersimpan.
 - [x] Tombol berbagi memanggil native bridge simulasi untuk unit, komik, progres, dan undangan aplikasi.
-- [x] Preferensi ukuran teks, reduced motion, efek visual, dan jalur belajar bekerja dalam browser.- [x] Ekspor backup tidak berisi hash rahasia; impor menolak username lain dan menerima backup dari username yang sama.
+- [x] Preferensi ukuran teks, reduced motion, efek visual, dan jalur belajar bekerja dalam browser.
+- [x] Ekspor backup tidak berisi hash rahasia; impor menolak username lain dan menerima backup dari username yang sama.
 - [x] Portrait 360/412 px dan landscape 915×412 px tanpa overflow; navigasi tidak terpotong dan target sentuh minimal 40×40 px.
 - [x] Tidak ada JavaScript exception pada skenario browser.
 
@@ -51,7 +52,6 @@
 
 ## Jelajah dan Studio
 - [ ] Buka setiap wilayah Jelajah dan pastikan detail misi dapat dibuka.
-- [ ] Buka kelima cerita; perpindahan adegan dan checkpoint berjalan.
 - [ ] Pastikan Studio tidak menampilkan tombol film atau pemutar video.
 - [ ] Buka kelima cerita; perpindahan adegan, checkpoint, terjemahan, dan narasi berjalan.
 - [ ] Buka Comic Universe; periksa delapan seri dan delapan episode pada satu seri.
@@ -99,5 +99,7 @@ Isi hanya informasi teknis yang diperlukan; jangan kirim password, kode pemuliha
 ## Catatan Tahap 4
 - Pengujian browser terbaru lulus pada run 46666185122. Browser test memeriksa 16 kelompok termasuk video-free Studio, Campus, Comic Universe, pengaturan aksesibilitas, share bridge simulasi, backup, navigasi, dan layout.
 - MP4 tidak lagi menjadi bagian dari desain aplikasi atau workflow build. Build workflow juga menggagalkan pengemasan bila aset APK mengandung MP4/M4V.
-- APK kandidat video-free Tahap 4 belum dibuat. Ukuran akhir APK baru belum diketahui.
-- Tidak ada pengujian Android fisik yang dilakukan oleh workflow browser. Lakukan checklist ini setelah build baru disetujui dan tersedia.
+- APK QA signed video-free Tahap 4 berhasil dibuat (1.975.631 bytes / sekitar 1,9 MB); hasil internal APK menunjukkan 0 aset MP4/M4V.
+- SHA-256: 88d75762488280d3d569ca6666e8d7cab4c80f1a3caf3735e07044aefcaab5e3.
+- Tanda tangan v1/v2/v3 diverifikasi oleh workflow build. Kecocokan sertifikat dengan aplikasi yang saat ini terpasang masih perlu dipastikan melalui uji update di HP.
+- Tidak ada pengujian Android fisik yang dilakukan oleh workflow browser. Lakukan checklist ini pada APK QA video-free di Infinix Smart 8.
