@@ -1,0 +1,372 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HTML="$1"
+NATIVE="$2"
+MANIFEST="$3"
+PATCHER="${4:-scripts/patch-kamus-native.py}"
+AUDIO_CHECK="${5:-scripts/check-audio-core.sh}"
+
+fail() {
+  echo "::error::ARDYIL v50 source check failed: $1" >&2
+  exit 1
+}
+
+require_text() {
+  local file="$1"
+  local expected="$2"
+  [[ -f "$file" ]] || fail "File tidak ditemukan: $file"
+  grep -Fq -- "$expected" "$file" || fail "Teks wajib tidak ditemukan pada $file: $expected"
+}
+
+[[ -s "$HTML" ]] || fail "Sumber HTML kosong."
+[[ -s "$NATIVE" ]] || fail "Jembatan Android native tidak ditemukan."
+[[ -s "$MANIFEST" ]] || fail "AndroidManifest tidak ditemukan."
+[[ -s "$PATCHER" ]] || fail "Skrip patch kamus tidak ditemukan."
+[[ -s "$AUDIO_CHECK" ]] || fail "Pemeriksaan audio core tidak ditemukan."
+
+# Validate the complete offline academy and the one-to-one core quiz map.
+python3 - "$HTML" <<'PY'
+import ast
+import re
+import sys
+
+path = sys.argv[1]
+source = open(path, encoding="utf-8").read()
+
+def fail(message):
+    print(f"::error::ARDYIL v50 source check failed: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+def section(declaration):
+    start = source.find(declaration)
+    if start < 0:
+        fail(f"Array {declaration!r} tidak ditemukan.")
+    end = source.find("\n];", start)
+    if end < 0:
+        fail(f"Penutup array {declaration!r} tidak ditemukan.")
+    return source[start:end]
+
+lessons = section("const lessons=[")
+lesson_ids = [int(x) for x in re.findall(r"""["']?id["']?\s*:\s*["']l(\d+)["']""", lessons)]
+if len(lesson_ids) != 50 or len(set(lesson_ids)) != 50 or set(lesson_ids) != set(range(1, 51)):
+    fail(f"Materi harus tepat 50 ID unik l1-l50; ditemukan {len(lesson_ids)} ID.")
+
+lesson_records = re.findall(
+    r"""\{\s*["']?id["']?\s*:\s*["']l(\d+)["'][\s\S]*?["']?examples["']?\s*:\s*\[([\s\S]*?)\]\s*,\s*["']?xp["']?\s*:""",
+    lessons,
+)
+if len(lesson_records) != 50 or {int(record[0]) for record in lesson_records} != set(range(1, 51)):
+    fail(f"Semua 50 materi harus memiliki data contoh; ditemukan {len(lesson_records)} record.")
+for lesson_id, examples in lesson_records:
+    example_count = len(re.findall(r"\s—\s", examples))
+    if example_count < 3:
+        fail(f"Materi l{lesson_id} harus memiliki sedikitnya tiga contoh bilingual.")
+
+questions = section("const questions=[")
+question_ids = [int(x) for x in re.findall(r"""lessonId["']?\s*:\s*["']l(\d+)["']""", questions)]
+if len(question_ids) != 50 or set(question_ids) != set(range(1, 51)):
+    fail(f"Bank inti harus memiliki tepat 50 soal, satu per materi; ditemukan {len(question_ids)} referensi.")
+
+required_logic = [
+    "function buildLessonPracticeBank(id)",
+    "return generated.slice(0,50)",
+    "return [...manual,...buildLessonPracticeBank(id)].slice(0,50)",
+    "function buildQuizPool()",
+    "count=Math.min(50,Math.max(10,Number($('quizQuestionCount').value)||10))",
+]
+for token in required_logic:
+    if token not in source:
+        fail(f"Logika akademi wajib tidak ditemukan: {token}")
+
+
+# All six primary pages must exist with unique IDs and selector references.
+page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', source)
+expected_pages = {"page-home", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
+if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
+    fail(f"Enam menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
+
+# Four primary destinations live in the bottom bar; Jelajah and Studio live in the drawer.
+nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
+expected_nav = {"home", "belajar", "kamus", "profil"}
+if set(nav_ids) != expected_nav or len(nav_ids) != 4:
+    fail(f"Navigasi bawah harus memiliki empat target unik: {nav_ids}")
+drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)
+expected_drawer = {"home", "belajar", "kamus", "profil", "jelajah", "studio"}
+if set(drawer_ids) != expected_drawer or len(drawer_ids) != 6:
+    fail(f"Drawer harus memiliki enam target unik: {drawer_ids}")
+for token in ['id="menuToggle"', 'id="navDrawerBackdrop"', 'id="navDrawer"', 'function openNavDrawer()', "function closeNavDrawer()"]:
+    if token not in source:
+        fail(f"Navigasi drawer tidak lengkap: {token}")
+if "function go(page,mode)" not in source or "b.dataset.page===page" not in source:
+    fail("Handler navigasi go(page,mode) tidak ditemukan atau tidak mengaktifkan menu yang dipilih.")
+
+# Video files and players are intentionally excluded from the app.
+for forbidden in (r"<video\b", r"\.mp4\b", r"data-film=", r"offlineVideo", r"offlineFilmGrid", r"media/"):
+    if re.search(forbidden, source, re.IGNORECASE):
+        fail(f"Referensi video yang dilarang masih ada: {forbidden}")
+
+# Stage 4 learning campus and comic starter library.
+campus_start = source.find("const campusTracks=[")
+campus_end = source.find("const comicSeries=[", campus_start)
+if campus_start < 0 or campus_end < 0:
+    fail("Data Learning Campus atau Comic Universe tidak ditemukan.")
+campus_source = source[campus_start:campus_end]
+track_ids = re.findall(r"id:'(sd|smp|sma|university|professional)',title:", campus_source)
+if len(track_ids) != 5 or set(track_ids) != {"sd", "smp", "sma", "university", "professional"}:
+    fail(f"Learning Campus harus memiliki lima jalur unik: {track_ids}")
+unit_ids = re.findall(r"id:'((?:sd|smp|sma|university|professional)-\d{2})'", campus_source)
+if len(unit_ids) != 40 or len(set(unit_ids)) != 40:
+    fail(f"Learning Campus harus memiliki 40 unit unik; ditemukan {len(unit_ids)}.")
+for token in ['id="study-campus"', 'id="campusUnitGrid"', 'id="campusQuizChoices"', "function renderCampus()", "function openCampusUnit("]:
+    if token not in source:
+        fail(f"Komponen Learning Campus tidak ditemukan: {token}")
+
+comic_start = source.find("const comicSeries=[")
+comic_end = source.find("function applyExperiencePreferences()", comic_start)
+if comic_start < 0 or comic_end < 0:
+    fail("Data Comic Universe tidak ditemukan.")
+comic_source = source[comic_start:comic_end]
+series_ids = re.findall(r"id:'(sd|smp|sma|university|professional|mystery|friendship|science)',title:", comic_source)
+if len(series_ids) != 8 or len(set(series_ids)) != 8:
+    fail(f"Comic Universe harus memiliki delapan seri unik: {series_ids}")
+episode_groups = re.findall(r"episodes:\[([\s\S]*?)\],words:", comic_source)
+if len(episode_groups) != 8 or any(len(re.findall(r"'[^']+'", group)) != 8 for group in episode_groups):
+    fail("Setiap seri komik harus memiliki delapan episode.")
+if "function openComicEpisode(" not in source or "function renderComicSeries()" not in source:
+    fail("Pembaca komik bilingual belum terhubung.")
+
+# Stage 5 reading and practice modules must be real, populated offline data.
+required_playground = [
+    'id="study-playground"', 'id="dailyQuestCard"', 'id="playNovel"',
+    'id="playPuzzle"', 'id="playMath"', 'id="playPhrases"',
+    "function renderDailyQuest()", "function recordDailyWordReview(",
+    "function startWordPuzzle()", "function startMathChallenge()",
+    "function renderPhrases()", "function applyDictionaryTheme()",
+]
+for token in required_playground:
+    if token not in source:
+        fail(f"Modul Stage 5 tidak ditemukan atau belum tersambung: {token}")
+
+def js_array_segment(declaration, next_declaration):
+    start = source.find(declaration)
+    end = source.find(next_declaration, start + len(declaration))
+    if start < 0 or end < 0:
+        fail(f"Data array tidak ditemukan: {declaration}")
+    return source[start:end]
+
+novel_source = js_array_segment("const novelChapters=[", "let novelIndex=")
+novel_chapters = re.findall(r"\{title:'[^']+'", novel_source)
+if len(novel_chapters) != 5:
+    fail(f"Novel Reader harus memiliki lima bab; ditemukan {len(novel_chapters)}.")
+puzzle_source = js_array_segment("const puzzleQuestions=[", "let puzzleIndex=")
+if len(re.findall(r"\{q:'", puzzle_source)) != 5:
+    fail("Word Puzzle harus memiliki lima soal offline.")
+math_source = js_array_segment("const mathQuestions=[", "let mathIndex=")
+if len(re.findall(r"\{q:'", math_source)) != 5:
+    fail("Math in English harus memiliki lima soal offline.")
+phrase_source = js_array_segment("const phraseItems=[", "let activePhraseCategory=")
+phrase_ids = re.findall(r"id:'(p\d+)'", phrase_source)
+if len(phrase_ids) != 24 or len(set(phrase_ids)) != 24:
+    fail(f"Phrase Library harus memiliki 24 ID ungkapan unik; ditemukan {len(phrase_ids)}.")
+if "state.dailyQuest={date:now,quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false}" not in source:
+    fail("Misi harian tidak direset saat pergantian hari.")
+if "function completeDailyQuestIfReady()" not in source or "award(25,10)" not in source:
+    fail("Hadiah misi harian belum terhubung.")
+if "restored.novelCompleted" not in source or "restored.phraseFavorites" not in source or "restored.dailyQuest=" not in source:
+    fail("Backup belum menyimpan dan memvalidasi progres modul Stage 5.")
+if "document.body.classList.toggle('darkmode',!!state.dark)" not in source or "applyDictionaryTheme()" not in source:
+    fail("Tema global utama dan kamus belum disinkronkan.")
+
+story_buttons = re.findall(r'data-story-open="([^"]+)"', source)
+expected_stories = {"clock", "library", "bridge", "kindness", "music"}
+if set(story_buttons) != expected_stories or len(story_buttons) != len(expected_stories):
+    fail(f"Lima tombol cerita harus terhubung ke lima cerita: {story_buttons}")
+all_ids = re.findall(r"""\bid=["']([^"']+)["']""", source)
+if len(all_ids) != len(set(all_ids)):
+    fail("Ditemukan ID HTML yang duplikat.")
+selectors = set(re.findall(r"""\$\(\s*['"]([^'"]+)['"]\s*\)""", source))
+missing_selectors = sorted(selectors - set(all_ids))
+if missing_selectors:
+    fail(f"Selector JavaScript tidak memiliki elemen ID: {missing_selectors}")
+
+
+# The 50 authored questions must map one-to-one to the right lesson and valid options.
+question_source = section("const questions=[")
+question_blocks = re.findall(r"\{[^{}]*\}", question_source)
+core_questions = {}
+for block in question_blocks:
+    lesson_match = re.search(r"""["']?lessonId["']?\s*:\s*["']l(\d+)["']""", block)
+    if not lesson_match:
+        continue
+    lesson_id = int(lesson_match.group(1))
+    q_match = re.search(r"""["']?q["']?\s*:\s*(['"])([\s\S]*?)\1""", block)
+    options_match = re.search(r"""["']?a["']?\s*:\s*(\[[\s\S]*?\])""", block)
+    correct_match = re.search(r"""["']?c["']?\s*:\s*(\d+)""", block)
+    why_match = re.search(r"""["']?why["']?\s*:\s*(['"])([\s\S]*?)\1""", block)
+    if not q_match or not options_match or not correct_match or not why_match:
+        fail(f"Soal inti l{lesson_id} memiliki kolom yang tidak lengkap.")
+    try:
+        options = ast.literal_eval(options_match.group(1))
+    except (ValueError, SyntaxError):
+        fail(f"Opsi soal inti l{lesson_id} tidak dapat dibaca.")
+    correct = int(correct_match.group(1))
+    if len(options) != 4 or len(set(options)) != 4 or correct < 0 or correct >= 4:
+        fail(f"Soal inti l{lesson_id} harus memiliki empat opsi unik dan indeks jawaban valid.")
+    core_questions[lesson_id] = {
+        "q": q_match.group(2),
+        "options": options,
+        "correct": correct,
+        "why": why_match.group(2),
+    }
+if len(question_blocks) != 50 or set(core_questions) != set(range(1, 51)):
+    fail(f"Bank soal inti harus memetakan tepat satu soal ke l1-l50; ditemukan {len(core_questions)} pemetaan.")
+if core_questions[1]["options"][core_questions[1]["correct"]] != "I learn English.":
+    fail("Soal materi 1 tidak menguji pola Subject + Verb + Object.")
+if "very" not in core_questions[8]["q"].lower() or core_questions[8]["options"][core_questions[8]["correct"]] != "She is very helpful.":
+    fail("Soal materi 8 tidak menguji penggunaan very dengan adjective.")
+if "what do you mean" not in core_questions[9]["q"].lower():
+    fail("Soal materi 9 harus menguji ungkapan speaking harian, bukan materi had better.")
+if "had better" not in core_questions[5]["q"].lower() and "had better" not in core_questions[5]["options"][core_questions[5]["correct"]].lower():
+    fail("Soal materi 5 tidak menguji should/had better.")
+
+print("ARDYIL academy OK: 50 materi, 50 soal inti, contoh bilingual, enam menu, dan selector DOM.")
+PY
+
+# Stage 1 premium UI system: verify the visual foundation covers main and dictionary screens.
+require_text "$HTML" 'ARDYIL GLOBAL DESIGN SYSTEM — STAGE 1'
+require_text "$HTML" '.btn.primary{background:linear-gradient'
+require_text "$HTML" '.bottomnav{left:50%'
+require_text "$HTML" '.navbtn.active .nicon{background:linear-gradient'
+require_text "$HTML" '@media(prefers-reduced-motion:reduce)'
+require_text "$PATCHER" 'ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM'
+require_text "$PATCHER" '.tabs{gap:7px;'
+require_text "$PATCHER" '.tab.active{background:linear-gradient'
+
+# Student account, password recovery, and backup ownership checks.
+require_text "$HTML" 'id="forgotPasswordForm"'
+require_text "$HTML" 'function makeRecoveryCode()'
+require_text "$HTML" "async function hashLocalPassword(password,salt)"
+require_text "$HTML" "name:'PBKDF2'"
+require_text "$HTML" "account.recoveryHash=newRecoveryHash"
+require_text "$HTML" "d.backupVersion!==2"
+require_text "$HTML" "d.studentUsername.trim().toLowerCase()!==activeAccountId"
+require_text "$HTML" "const requiredArrays=['completed','visited','favorites','practiceCompleted','lessonQuizHistory','quizHistory']"
+require_text "$HTML" "2*1024*1024"
+
+# Quiz history, portfolio, certificate, and story content remain wired.
+require_text "$HTML" "state.quizHistory.unshift("
+require_text "$HTML" "function getAchievements()"
+require_text "$HTML" "function downloadCompletionCertificate()"
+require_text "$HTML" "Array.isArray(state.lessonQuizHistory)"
+require_text "$HTML" "kind:'practice'"
+require_text "$HTML" "Kuis umum"
+require_text "$HTML" "done<50"
+require_text "$HTML" "const stories={"
+require_text "$HTML" "clock:["
+require_text "$HTML" "library:["
+require_text "$HTML" "bridge:["
+require_text "$HTML" "kindness:["
+require_text "$HTML" "music:["
+require_text "$HTML" 'src="kamus.html"'
+require_text "$HTML" "const campusTracks=["
+require_text "$HTML" "const comicSeries=["
+require_text "$HTML" "function shareArdyilText(title,text)"
+require_text "$HTML" 'id="study-playground"'
+require_text "$HTML" 'id="dailyQuestCard"'
+require_text "$HTML" "const novelChapters=["
+require_text "$HTML" "const puzzleQuestions=["
+require_text "$HTML" "const mathQuestions=["
+require_text "$HTML" "const phraseItems=["
+require_text "$HTML" "function ensureDailyQuest()"
+require_text "$HTML" "function completeDailyQuestIfReady()"
+require_text "$HTML" "function recordDailyWordReview("
+require_text "$HTML" "function applyDictionaryTheme()"
+require_text "$PATCHER" ".darkmode{--ink:#f3effb"
+require_text "$HTML" 'id="reducedMotionToggle"'
+require_text "$HTML" 'id="effectsToggle"'
+require_text "$HTML" 'id="fontScaleSetting"'
+require_text "$HTML" 'id="learnerTrackPref"'
+require_text "$PATCHER" "window.ArdyilNative.speak"
+require_text "$PATCHER" "window.ArdyilNative.startRecording"
+require_text "$PATCHER" "window.ArdyilNative.stopRecording"
+require_text "$PATCHER" "window.ardyilNativeRecordComplete=function"
+
+# Audio, microphone, and native file export are protected independently.
+require_text "$NATIVE" 'public final class ArdyilNativeBridge'
+require_text "$NATIVE" 'public void testMic('
+require_text "$NATIVE" 'public void startRecording('
+require_text "$NATIVE" 'public void stopRecording('
+require_text "$NATIVE" 'public void speak('
+require_text "$NATIVE" 'public void stopSpeech('
+require_text "$NATIVE" 'public void saveFile('
+require_text "$NATIVE" 'public void shareText('
+require_text "$NATIVE" 'MediaRecorder.AudioSource.MIC'
+require_text "$NATIVE" 'TextToSpeech.QUEUE_FLUSH'
+require_text "$NATIVE" 'Intent.ACTION_CREATE_DOCUMENT'
+require_text "$MANIFEST" 'android.permission.RECORD_AUDIO'
+
+# Parse, but do not execute, the app's inline JavaScript.
+TEMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEMP_DIR"' EXIT
+TEMP_JS="$TEMP_DIR/ardyil-app.js"
+python3 - "$HTML" "$TEMP_JS" <<'PY'
+import re
+import sys
+
+source = open(sys.argv[1], encoding="utf-8").read()
+blocks = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", source, re.IGNORECASE)
+inline = [body for attrs, body in blocks if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+if not inline:
+    print("::error::Tidak ada blok JavaScript inline untuk diperiksa.", file=sys.stderr)
+    raise SystemExit(1)
+open(sys.argv[2], "w", encoding="utf-8").write("\n;\n".join(inline))
+PY
+node --check "$TEMP_JS"
+
+# Compile Python utilities without building the Android app.
+python3 -m py_compile "$PATCHER"
+bash -n "$AUDIO_CHECK"
+
+# Parse the Android manifest and verify its microphone permission.
+python3 - "$MANIFEST" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+android = "{http://schemas.android.com/apk/res/android}"
+permissions = {node.attrib.get(android + "name") for node in root.findall("uses-permission")}
+if "android.permission.RECORD_AUDIO" not in permissions:
+    raise SystemExit("::error::Izin RECORD_AUDIO tidak ada di manifest.")
+print("Android manifest OK: izin mikrofon tersedia.")
+PY
+
+# Test the dictionary patcher on a disposable fixture with its required anchors.
+PATCH_FIXTURE="$TEMP_DIR/kamus-fixture.html"
+cat > "$PATCH_FIXTURE" <<'HTML'
+<!doctype html>
+<html><head><title>ARDYIL English Dictionary 2.0 — Offline</title><style></style></head>
+<body><div class="brandmark">A</div>ARDYIL ENGLISH DICTIONARY
+<script type="application/json" id="dictionaryData">[{"en":"existing","id":"sudah ada","category":"Nouns","letter":"E","variants":[],"page":1}]</script>
+<div id="resultCount"></div><script>
+function speak(text,multiplier=1,repeats=1){return;}
+function updateRate(){return;}
+function updateMicCapability(){return;}
+function pickRandom(arr){return arr[0];}
+count.textContent='4.000 entri tersimpan';
+</script></body></html>
+HTML
+python3 "$PATCHER" "$PATCH_FIXTURE"
+grep -Fq "window.ArdyilNative.speak" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang Text-to-Speech native."
+grep -Fq "window.ArdyilNative.startRecording" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang perekam native."
+grep -Fq "premium-brandmark" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang logo premium."
+grep -Fq "miss someone" "$PATCH_FIXTURE" || fail "Patcher kamus tidak menambahkan frasa kangen/rindu."
+grep -Fq "it seems" "$PATCH_FIXTURE" || fail "Patcher kamus tidak menambahkan padanan sepertinya."
+grep -Fq "DICTIONARY.length.toLocaleString('id-ID')" "$PATCH_FIXTURE" || fail "Penghitung kamus masih statis."
+
+# Re-run the protected audio checks against the standalone offline app shell.
+mkdir -p "$TEMP_DIR/audio"
+cp "$HTML" "$TEMP_DIR/audio/index.html"
+bash "$AUDIO_CHECK" "$TEMP_DIR/audio" "$NATIVE" "$MANIFEST"
+
+echo "ARDYIL v50 source OK: academy, campus, comics, stories, daily quests, novel, puzzles, math, phrase library, premium theme, preferences, sharing, recovery, backup, dictionary, and native audio. Video assets excluded. No APK was built."

@@ -22,6 +22,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.util.Base64;
 import android.widget.FrameLayout;
 
 import androidx.webkit.WebViewAssetLoader;
@@ -31,6 +32,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
@@ -45,6 +47,8 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final int REQUEST_WEB_AUDIO = 7314;
     private static final int REQUEST_NATIVE_AUDIO = 7315;
+    private static final int REQUEST_SAVE_FILE = 7316;
+    private static final int MAX_EXPORT_BYTES = 8 * 1024 * 1024;
     private static final String APP_ASSET_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_ASSET_HOST + "/assets/index.html";
     private static final String RECORDING_URL =
@@ -52,6 +56,8 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private PermissionRequest pendingAudioRequest;
+    private byte[] pendingExportBytes;
+    private String pendingExportName = "ardyil-export.bin";
     private WebViewAssetLoader assetLoader;
 
     private MediaRecorder mediaRecorder;
@@ -420,6 +426,32 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void requestSaveExport(String fileName, String mimeType, String base64Data) {
+        try {
+            if (base64Data == null || base64Data.length() > 12 * 1024 * 1024) {
+                throw new IllegalArgumentException("Ukuran file terlalu besar untuk disimpan.");
+            }
+            byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+            if (bytes.length == 0 || bytes.length > MAX_EXPORT_BYTES) {
+                throw new IllegalArgumentException("File kosong atau melebihi batas 8 MB.");
+            }
+            String safeName = fileName == null ? "ardyil-export.bin" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+            if (safeName.trim().isEmpty()) safeName = "ardyil-export.bin";
+            String safeMime = mimeType == null || mimeType.trim().isEmpty()
+                    ? "application/octet-stream" : mimeType.trim();
+            pendingExportBytes = bytes;
+            pendingExportName = safeName;
+            Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            create.addCategory(Intent.CATEGORY_OPENABLE);
+            create.setType(safeMime);
+            create.putExtra(Intent.EXTRA_TITLE, safeName);
+            startActivityForResult(create, REQUEST_SAVE_FILE);
+        } catch (Exception e) {
+            pendingExportBytes = null;
+            dispatchJs("ardyilNativeFileError", safeMessage(e));
+        }
+    }
+
     private static String safeMessage(Exception e) {
         String message = e.getMessage();
         return message == null || message.trim().isEmpty()
@@ -452,6 +484,11 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (textToSpeech != null) textToSpeech.stop();
             });
+        }
+
+        @JavascriptInterface
+        public void saveFile(String fileName, String mimeType, String base64Data) {
+            runOnUiThread(() -> requestSaveExport(fileName, mimeType, base64Data));
         }
 
         @JavascriptInterface
@@ -503,6 +540,32 @@ public class MainActivity extends Activity {
             request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
         } else {
             request.deny();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_SAVE_FILE) return;
+        byte[] bytes = pendingExportBytes;
+        String name = pendingExportName;
+        pendingExportBytes = null;
+        pendingExportName = "ardyil-export.bin";
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            dispatchJs("ardyilNativeFileError", "Penyimpanan file dibatalkan.");
+            return;
+        }
+        if (bytes == null || bytes.length == 0) {
+            dispatchJs("ardyilNativeFileError", "Data file tidak tersedia. Coba ekspor kembali.");
+            return;
+        }
+        try (OutputStream output = getContentResolver().openOutputStream(data.getData())) {
+            if (output == null) throw new IllegalStateException("Lokasi penyimpanan tidak dapat dibuka.");
+            output.write(bytes);
+            output.flush();
+            dispatchJs("ardyilNativeFileSaved", name);
+        } catch (Exception e) {
+            dispatchJs("ardyilNativeFileError", "Gagal menyimpan file: " + safeMessage(e));
         }
     }
 

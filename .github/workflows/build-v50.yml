@@ -1,4 +1,4 @@
-name: Build ARDYIL 50 Offline APK
+name: Build and sign ARDYIL 50 APK + Play Store AAB
 on:
   workflow_dispatch:
   push:
@@ -10,7 +10,7 @@ on:
       - 'native-android/**'
       - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
-    branches: [main]
+    branches: [main, update/ardyil-student-recovery-and-learning-50]
 permissions:
   contents: read
 jobs:
@@ -19,10 +19,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Verify ARDYIL v50 curriculum, JavaScript and protected audio
-        run: |
-          bash scripts/check-v50-offline.sh .
-          bash scripts/check-audio-core.sh .
+      - name: Set up Node.js for ARDYIL source checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -38,11 +38,11 @@ jobs:
           set -euo pipefail
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          sdkmanager --install "platforms;android-36" "build-tools;35.0.0" "platform-tools"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
       - name: Extract ARDYIL v50 project
         shell: bash
         run: |
@@ -77,7 +77,12 @@ jobs:
           cp android-app-icon/mipmap-anydpi-v26/ic_launcher.xml "$RES_DIR/mipmap-anydpi-v26/ic_launcher.xml"
           cp android-app-icon/drawable/ardyil_launcher_foreground.xml "$RES_DIR/drawable/ardyil_launcher_foreground.xml"
           cp android-app-icon/values/ardyil_launcher_colors.xml "$RES_DIR/values/ardyil_launcher_colors.xml"
+          bash scripts/prepare-playstore-build.sh "$PROJECT_DIR"
           python3 scripts/prepare-android-icon.py "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          bash scripts/check-audio-core.sh "$ASSET_DIR" "$ACTIVITY_DIR/MainActivity.java" "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          echo "Verified native audio, microphone, and Android file-export bridge."
+          bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          echo "Verified 50 lessons, 50 mapped core questions, recovery, backup, and student achievement flows."
           sed -i 's/ARDYIL 50 Online/ARDYIL English Academy/g' "$PROJECT_DIR/app/src/main/AndroidManifest.xml" || true
           if [ -d "$PROJECT_DIR/app/src/main/res" ]; then
             find "$PROJECT_DIR/app/src/main/res" -type f -name strings.xml -exec sed -i 's/ARDYIL 50 Online/ARDYIL 50 Offline/g' {} +
@@ -85,52 +90,92 @@ jobs:
           echo "Installed native Android Text-to-Speech and microphone bridge."
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Applied redesigned offline ARDYIL 50 interface."
-      - name: Generate four original offline MP4 films
+          if find "$ASSET_DIR" -type f \( -iname '*.mp4' -o -iname '*.m4v' \) -print -quit | grep -q .; then
+            echo "::error::Video assets are not permitted in the ARDYIL APK."
+            exit 1
+          fi
+          echo "Verified that no MP4/M4V media assets will be packaged."
+      - name: Build release APK and Play Store bundle
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease bundleRelease
+      - name: Package unsigned release files
         shell: bash
         run: |
           set -euo pipefail
-          ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
-          mkdir -p "$ASSET_DIR/media"
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core python3-venv espeak-ng
-          python3 -m venv .venv-cinema
-          . .venv-cinema/bin/activate
-          python -m pip install --disable-pip-version-check Pillow numpy
-          python scripts/generate-cinema-mp4.py "$ASSET_DIR/media"
-          TOTAL_BYTES=0
-          for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
-            test -s "$ASSET_DIR/media/$film.mp4"
-            test -s "$ASSET_DIR/media/$film-poster.jpg"
-            DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$ASSET_DIR/media/$film.mp4")
-            test "$DURATION" = "300.000000"
-            CODEC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,profile -of csv=p=0 "$ASSET_DIR/media/$film.mp4")
-            echo "$film: $DURATION seconds | $CODEC"
-            BYTES=$(stat -c%s "$ASSET_DIR/media/$film.mp4")
-            TOTAL_BYTES=$((TOTAL_BYTES + BYTES))
-          done
-          echo "Offline cinema total: $((TOTAL_BYTES / 1048576)) MiB"
-          for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
-            AUDIO_LOG=$(ffmpeg -hide_banner -i "$ASSET_DIR/media/$film.mp4" -af volumedetect -f null - 2>&1)
-            echo "$AUDIO_LOG" | grep -E "mean_volume|max_volume" | tail -n 2
-            MAX_VOLUME=$(echo "$AUDIO_LOG" | awk -F'max_volume: ' '/max_volume:/ {split($2,a," "); print a[1]}' | tail -n 1)
-            test -n "$MAX_VOLUME"
-            awk -v v="$MAX_VOLUME" 'BEGIN { if (v < -35.0) exit 1 }'
-          done
-          test "$TOTAL_BYTES" -gt 75000000
-      - name: Build release APK variant
-        run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
-      - name: Package release APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p apk-output
+          mkdir -p release-input
           APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' | head -n 1)
+          AAB=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/bundle/release/*.aab' | head -n 1)
           test -n "$APK"
-          cp "$APK" apk-output/ARDYIL-50-Offline-Release-unsigned.apk
-          ls -lh apk-output/ARDYIL-50-Offline-Release-unsigned.apk
-      - name: Upload APK artifact
+          test -n "$AAB"
+          cp "$APK" release-input/ARDYIL-50-Offline-Release-unsigned.apk
+          cp "$AAB" release-input/ARDYIL-50-Play-Store-Release-unsigned.aab
+          ls -lh release-input/*
+      - name: Upload unsigned release files
         uses: actions/upload-artifact@v4
         with:
-          name: ARDYIL-50-Offline-Release-unsigned
-          path: apk-output/ARDYIL-50-Offline-Release-unsigned.apk
+          name: ARDYIL-50-Release-unsigned
+          path: release-input/*
           retention-days: 14
+
+  sign:
+    name: Sign and verify release APK + Play Store AAB
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android signing tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+      - name: Download unsigned APK from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: ARDYIL-50-Release-unsigned
+          path: release-input
+      - name: Sign APK and verify certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ARDYIL_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ARDYIL_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing GitHub secret ARDYIL_KEYSTORE_BASE64}"
+          : "${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
+          test -s release-input/ARDYIL-50-Offline-Release-unsigned.apk
+          test -s release-input/ARDYIL-50-Play-Store-Release-unsigned.aab
+          KEYSTORE_FILE="$RUNNER_TEMP/ardyil-release.jks"
+          SIGNED_APK="$RUNNER_TEMP/ARDYIL-50-Offline-Release.apk"
+          SIGNED_AAB="$RUNNER_TEMP/ARDYIL-50-Play-Store-Release.aab"
+          mkdir -p release-output
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          apksigner sign \
+            --ks "$KEYSTORE_FILE" \
+            --ks-key-alias ardyil-release \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEYSTORE_PASSWORD \
+            --out "$SIGNED_APK" \
+            release-input/ARDYIL-50-Offline-Release-unsigned.apk
+          apksigner verify --verbose --print-certs "$SIGNED_APK"
+          jarsigner -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -signedjar "$SIGNED_AAB" release-input/ARDYIL-50-Play-Store-Release-unsigned.aab ardyil-release
+          jarsigner -verify -verbose -certs "$SIGNED_AAB" > "$RUNNER_TEMP/aab-signature-check.txt"
+          tail -n 8 "$RUNNER_TEMP/aab-signature-check.txt"
+          install -m 600 "$SIGNED_APK" release-output/ARDYIL-50-Offline-Release.apk
+          install -m 600 "$SIGNED_AAB" release-output/ARDYIL-50-Play-Store-Release.aab
+          sha256sum release-output/ARDYIL-50-Offline-Release.apk release-output/ARDYIL-50-Play-Store-Release.aab | tee release-output/SHA256SUMS.txt
+          rm -f "$KEYSTORE_FILE"
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARDYIL-50-Play-Store-Ready-Release
+          path: release-output/*
+          retention-days: 30
