@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT="${1:-.}"
 HTML="$ROOT/index.html"
-NATIVE="$ROOT/native-android/MainActivity.java"
-MANIFEST="$ROOT/AndroidManifest.xml"
+NATIVE="${2:-$ROOT/native-android/MainActivity.java}"
+MANIFEST="${3:-$ROOT/AndroidManifest.xml}"
 
 fail() {
   echo "::error::ARDYIL audio core regression: $1" >&2
@@ -70,4 +70,4 @@ require_text "$HTML" 'id="stopRecord"'
 # Android runtime microphone permission is part of the app contract.
 require_text "$MANIFEST" 'android.permission.RECORD_AUDIO'
 
-echo "ARDYIL audio core OK: native recorder, playback, microphone permission, and Android TTS are present."
+echo "ARDYIL core OK: recorder, playback, microphone permission, Android TTS, and native file export are present."
