@@ -558,6 +558,7 @@ def main() -> int:
             page.locator('.reg-wizard-step[data-reg-step="2"] button[type="submit"]').click()
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             page.locator("#closeRecoveryCode").click()
+            page.locator("#guideSkip").click()
             page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
             page.locator('.navbtn[data-page="profil"]').click()
             if page.locator("#profilePlacementLevel").inner_text() != "Belum dites":
