@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="\${1:-.}"
+ROOT="$1"
 HTML="$ROOT/ardyil50-offline.html"
 [[ -s "$HTML" ]] || { echo "ARDYIL v50 source is missing." >&2; exit 1; }
 python3 - "$HTML" <<'PY'
