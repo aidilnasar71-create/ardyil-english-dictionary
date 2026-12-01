@@ -90,3 +90,17 @@
 - Audit dinamis lokal pada sumber yang telah dikoreksi: 50 materi unik; 50 soal inti; 50 soal pada tiap materi; total 2.500 soal; semua soal memiliki empat opsi unik dan indeks jawaban benar yang valid; tidak ditemukan opsi placeholder.
 - Audit dinamis ini memeriksa pembentukan bank soal di JavaScript, tetapi bukan penilaian editorial manual atas setiap terjemahan atau distraktor.
 - Perubahan masih berada pada cabang kerja. Workflow validasi sumber tanpa APK perlu selesai kembali pada commit koreksi ini. APK tidak dibuat atau ditandatangani. Pengujian Android fisik untuk akun, ekspor-impor, mikrofon, TTS, video, cerita, dan sertifikat tetap belum dilakukan.
+
+
+## Tahap 1 — Finalisasi desain premium (1 Desember 2026)
+
+- Sistem desain utama diseragamkan dengan palet obsidian/plum, champagne-gold, dan ivory; mencakup tipografi, header/logo, kartu, panel, kontrol formulir, tombol utama/sekunder, status, dan navigasi enam menu.
+- Halaman Kamus di dalam WebView diselaraskan melalui `scripts/patch-kamus-native.py`, termasuk tab Kamus/Latihan/Favorit/Kuis/Pola Kalimat, pencarian, pilihan huruf, kartu hasil, tombol audio, dan opsi kuis.
+- Enam menu utama mempertahankan ID dan target navigasi yang ada. Tombol navigasi aktif, mode responsif layar kecil, indikator fokus, dan preferensi reduced-motion ikut ditata.
+- Typo pada penghitung adegan Story Quest diperbaiki agar halaman Studio dan Profil tidak lagi memunculkan `ReferenceError` saat tampilan cerita dirender.
+- Uji tampilan lokal pada viewport ponsel 412×915: keenam menu membuka halaman yang sesuai dan menandai menu aktif dengan benar; tab Flashcard berpindah ke panel yang tepat; penghitung adegan menunjukkan Scene 1/3; dark mode aktif; tidak ada page-level JavaScript error pada skenario uji tersebut.
+- GitHub Actions **Validate ARDYIL v50 Source (No APK)** lulus pada run **46647024337**, commit `be0cb8b9a9c303692f4d6bf5d88b52336108db9b`. Pemeriksaan sumber mencakup struktur materi, navigasi, selector DOM, pemulihan akun, backup, cerita/film, jembatan audio/native, serta pemeriksaan desain Tahap 1.
+- Build workflow pada cabang kerja dikembalikan ke pemicu otomatis branch `main` saja. Perubahan tahapan berikutnya dapat divalidasi tanpa membuat APK baru; build final dilakukan ketika seluruh tahapan selesai dan disetujui.
+- Batas validasi: pengujian ini bukan pengujian fisik di Infinix Smart 8. Sentuhan, ukuran font, animasi, aksesibilitas, TTS, dan tampilan akhir tetap perlu diverifikasi pada perangkat nyata di tahap pengujian perangkat.
+
+**Status Tahap 1: LULUS validasi sumber dan uji navigasi/tampilan lokal.** Belum dibuat APK baru dari perubahan Tahap 1.
