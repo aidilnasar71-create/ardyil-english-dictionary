@@ -661,6 +661,212 @@ $('modalClose').addEventListener('click',closeModal);$('modalWrap').addEventList
 document.querySelectorAll('#lessonFilters .pill').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#lessonFilters .pill').forEach(x=>x.classList.toggle('active',x===b));lessonFilter=b.dataset.filter;renderLessons()}));
 function setStudyMode(mode){document.querySelectorAll('.study-mode').forEach(x=>x.hidden=x.id!=='study-'+mode);document.querySelectorAll('#studyTabs .pill').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));if(mode==='campus')renderCampus();}
 document.querySelectorAll('#studyTabs .pill').forEach(b=>b.addEventListener('click',()=>setStudyMode(b.dataset.mode)));
+
+const campusTracks=[
+{id:'sd',title:'SD · Dasar',description:'Frasa sehari-hari dan kalimat dasar.',units:[
+{id:'sd-01',title:'Sapaan',focus:'Memulai percakapan dengan sopan.',phrase:'Good morning!',meaning:'Selamat pagi!',example:'Good morning, Ms. Rina.',exampleId:'Selamat pagi, Bu Rina.'},
+{id:'sd-02',title:'Perkenalan',focus:'Menyebut nama diri.',phrase:'My name is Dita.',meaning:'Nama saya Dita.',example:'Hello, my name is Dita.',exampleId:'Halo, nama saya Dita.'},
+{id:'sd-03',title:'Kata ganti',focus:'Menggunakan pronoun untuk orang.',phrase:'She is my friend.',meaning:'Dia adalah teman saya.',example:'She is my friend at school.',exampleId:'Dia teman saya di sekolah.'},
+{id:'sd-04',title:'Keluarga',focus:'Menyebut anggota keluarga.',phrase:'This is my sister.',meaning:'Ini saudara perempuan saya.',example:'This is my sister, Maya.',exampleId:'Ini saudara perempuan saya, Maya.'},
+{id:'sd-05',title:'Di kelas',focus:'Meminta izin dengan santun.',phrase:'May I borrow a pencil?',meaning:'Bolehkah saya meminjam pensil?',example:'May I borrow a pencil, please?',exampleId:'Bolehkah saya meminjam pensil, tolong?'},
+{id:'sd-06',title:'Kegiatan harian',focus:'Menceritakan kegiatan sederhana.',phrase:'I read a book.',meaning:'Saya membaca buku.',example:'I read a book every evening.',exampleId:'Saya membaca buku setiap sore.'},
+{id:'sd-07',title:'Hari dan waktu',focus:'Menanyakan hari.',phrase:'What day is it?',meaning:'Hari apa sekarang?',example:'What day is it today?',exampleId:'Hari apa sekarang?'},
+{id:'sd-08',title:'Petunjuk arah',focus:'Memberi arahan sederhana.',phrase:'Turn left at the corner.',meaning:'Belok kiri di sudut.',example:'Turn left at the next corner.',exampleId:'Belok kiri di sudut berikutnya.'}
+]},
+{id:'smp',title:'SMP · Menengah awal',description:'Percakapan, deskripsi, dan tata bahasa menengah awal.',units:[
+{id:'smp-01',title:'Aktivitas sekarang',focus:'Present continuous untuk kegiatan yang sedang berlangsung.',phrase:'What are you doing?',meaning:'Apa yang sedang kamu lakukan?',example:'I am studying for my English test.',exampleId:'Saya sedang belajar untuk ujian bahasa Inggris.'},
+{id:'smp-02',title:'Pengalaman lampau',focus:'Simple past untuk kejadian yang telah lewat.',phrase:'We visited the museum yesterday.',meaning:'Kami mengunjungi museum kemarin.',example:'We visited the museum last weekend.',exampleId:'Kami mengunjungi museum akhir pekan lalu.'},
+{id:'smp-03',title:'Kesukaan',focus:'Menyatakan hobi dan minat.',phrase:'I enjoy reading comics.',meaning:'Saya menikmati membaca komik.',example:'I enjoy reading comics after school.',exampleId:'Saya suka membaca komik setelah sekolah.'},
+{id:'smp-04',title:'Mendeskripsikan orang',focus:'Menggunakan kata sifat untuk menjelaskan seseorang.',phrase:'She is friendly and patient.',meaning:'Dia ramah dan sabar.',example:'Our teacher is friendly and patient.',exampleId:'Guru kami ramah dan sabar.'},
+{id:'smp-05',title:'Tempat umum',focus:'Menjelaskan letak tempat.',phrase:'The library is next to the hall.',meaning:'Perpustakaan berada di sebelah aula.',example:'The library is next to the school hall.',exampleId:'Perpustakaan berada di sebelah aula sekolah.'},
+{id:'smp-06',title:'Jumlah benda',focus:'Memakai bentuk jamak dan jumlah.',phrase:'I need three notebooks.',meaning:'Saya membutuhkan tiga buku catatan.',example:'I need three notebooks for class.',exampleId:'Saya membutuhkan tiga buku catatan untuk kelas.'},
+{id:'smp-07',title:'Undangan',focus:'Mengajak orang dengan sopan.',phrase:'Would you like to join us?',meaning:'Apakah kamu ingin bergabung dengan kami?',example:'Would you like to join our study group?',exampleId:'Apakah kamu ingin bergabung dengan kelompok belajar kami?'},
+{id:'smp-08',title:'Perbandingan',focus:'Comparative adjective.',phrase:'This bag is lighter than mine.',meaning:'Tas ini lebih ringan daripada tas saya.',example:'This bag is lighter than my old one.',exampleId:'Tas ini lebih ringan daripada tas lama saya.'}
+]},
+{id:'sma',title:'SMA · Menengah lanjut',description:'Grammar lanjutan dan komunikasi argumentatif.',units:[
+{id:'sma-01',title:'Rencana masa depan',focus:'Going to untuk rencana.',phrase:'I am going to apply for a scholarship.',meaning:'Saya akan mendaftar beasiswa.',example:'I am going to apply for a scholarship next year.',exampleId:'Saya akan mendaftar beasiswa tahun depan.'},
+{id:'sma-02',title:'Modal verbs',focus:'Should untuk memberi saran.',phrase:'You should check your work.',meaning:'Kamu sebaiknya memeriksa pekerjaanmu.',example:'You should check your answers before submitting.',exampleId:'Kamu sebaiknya memeriksa jawaban sebelum mengumpulkannya.'},
+{id:'sma-03',title:'Conditional sentence',focus:'If-clause untuk kondisi yang mungkin terjadi.',phrase:'If it rains, we will stay inside.',meaning:'Jika hujan, kami akan tetap di dalam.',example:'If it rains tomorrow, we will stay inside.',exampleId:'Jika besok hujan, kami akan tetap di dalam.'},
+{id:'sma-04',title:'Passive voice',focus:'Fokus pada tindakan dan objek.',phrase:'The project was completed yesterday.',meaning:'Proyek itu diselesaikan kemarin.',example:'The science project was completed yesterday.',exampleId:'Proyek sains itu diselesaikan kemarin.'},
+{id:'sma-05',title:'Reported speech',focus:'Melaporkan ucapan orang lain.',phrase:'He said that he was tired.',meaning:'Dia berkata bahwa dia lelah.',example:'He said that he was tired after practice.',exampleId:'Dia berkata bahwa dia lelah setelah latihan.'},
+{id:'sma-06',title:'Menyampaikan pendapat',focus:'Menyusun opini dengan alasan.',phrase:'In my opinion, practice builds confidence.',meaning:'Menurut saya, latihan membangun rasa percaya diri.',example:'In my opinion, regular practice builds confidence.',exampleId:'Menurut saya, latihan rutin membangun rasa percaya diri.'},
+{id:'sma-07',title:'Sebab dan akibat',focus:'Menghubungkan alasan dengan hasil.',phrase:'The road was closed because of heavy rain.',meaning:'Jalan ditutup karena hujan deras.',example:'The match was delayed because of heavy rain.',exampleId:'Pertandingan ditunda karena hujan deras.'},
+{id:'sma-08',title:'Presentasi',focus:'Membuka dan menjelaskan ide utama.',phrase:'Let me explain the main idea.',meaning:'Izinkan saya menjelaskan gagasan utamanya.',example:'Let me explain the main idea of our project.',exampleId:'Izinkan saya menjelaskan gagasan utama proyek kami.'}
+]},
+{id:'university',title:'Universitas',description:'Bahasa akademik, diskusi, dan presentasi.',units:[
+{id:'university-01',title:'Kosakata akademik',focus:'Memahami bahasa akademik umum.',phrase:'The study examines language learning.',meaning:'Penelitian itu mengkaji pembelajaran bahasa.',example:'The study examines language learning habits.',exampleId:'Penelitian itu mengkaji kebiasaan belajar bahasa.'},
+{id:'university-02',title:'Metode penelitian',focus:'Menjelaskan proses pengumpulan data.',phrase:'We collected responses from students.',meaning:'Kami mengumpulkan tanggapan dari para mahasiswa.',example:'We collected responses from twenty students.',exampleId:'Kami mengumpulkan tanggapan dari dua puluh mahasiswa.'},
+{id:'university-03',title:'Diskusi akademik',focus:'Meminta penjelasan dalam diskusi.',phrase:'Could you clarify your point?',meaning:'Bisakah Anda memperjelas pendapat Anda?',example:'Could you clarify your point about the results?',exampleId:'Bisakah Anda memperjelas pendapat tentang hasil tersebut?'},
+{id:'university-04',title:'Presentasi hasil',focus:'Menjelaskan informasi visual.',phrase:'The next slide shows the results.',meaning:'Slide berikutnya menunjukkan hasilnya.',example:'The next slide shows the survey results.',exampleId:'Slide berikutnya menunjukkan hasil survei.'},
+{id:'university-05',title:'Struktur esai',focus:'Menyatakan fungsi paragraf.',phrase:'This paragraph supports the main argument.',meaning:'Paragraf ini mendukung argumen utama.',example:'This paragraph supports the main argument with evidence.',exampleId:'Paragraf ini mendukung argumen utama dengan bukti.'},
+{id:'university-06',title:'Membaca kritis',focus:'Mengidentifikasi bukti dalam bacaan.',phrase:'The author provides evidence.',meaning:'Penulis memberikan bukti.',example:'The author provides evidence for the main claim.',exampleId:'Penulis memberikan bukti untuk klaim utama.'},
+{id:'university-07',title:'Kolaborasi',focus:'Menjelaskan pembagian tugas tim.',phrase:'Our team divided the tasks.',meaning:'Tim kami membagi tugas-tugasnya.',example:'Our team divided the tasks equally.',exampleId:'Tim kami membagi tugas secara merata.'},
+{id:'university-08',title:'Email formal',focus:'Membuka permintaan informasi secara sopan.',phrase:'I am writing to request information.',meaning:'Saya menulis untuk meminta informasi.',example:'I am writing to request information about the course.',exampleId:'Saya menulis untuk meminta informasi tentang mata kuliah tersebut.'}
+]},
+{id:'professional',title:'Dunia kerja',description:'Komunikasi profesional dan situasi kerja.',units:[
+{id:'professional-01',title:'Perkenalan profesional',focus:'Menjelaskan peran pekerjaan.',phrase:'I work in customer support.',meaning:'Saya bekerja di bagian dukungan pelanggan.',example:'I work in customer support at a technology company.',exampleId:'Saya bekerja di bagian dukungan pelanggan di perusahaan teknologi.'},
+{id:'professional-02',title:'Rapat kerja',focus:'Membuka rapat dengan sopan.',phrase:'Shall we start the meeting?',meaning:'Apakah kita akan memulai rapat?',example:'Shall we start the meeting with the agenda?',exampleId:'Apakah kita akan memulai rapat dengan agenda?'},
+{id:'professional-03',title:'Penjadwalan',focus:'Menanyakan ketersediaan waktu.',phrase:'Are you available on Friday?',meaning:'Apakah Anda tersedia pada hari Jumat?',example:'Are you available on Friday afternoon?',exampleId:'Apakah Anda tersedia pada Jumat sore?'},
+{id:'professional-04',title:'Email kerja',focus:'Menyebutkan lampiran email.',phrase:'Please find the report attached.',meaning:'Silakan lihat laporan yang terlampir.',example:'Please find the monthly report attached.',exampleId:'Silakan lihat laporan bulanan yang terlampir.'},
+{id:'professional-05',title:'Layanan pelanggan',focus:'Menawarkan bantuan dengan sopan.',phrase:'How may I assist you?',meaning:'Bagaimana saya dapat membantu Anda?',example:'Good afternoon. How may I assist you today?',exampleId:'Selamat siang. Bagaimana saya dapat membantu Anda hari ini?'},
+{id:'professional-06',title:'Pemecahan masalah',focus:'Mengajak tim meninjau pilihan solusi.',phrase:'Let us review the options.',meaning:'Mari kita tinjau pilihan-pilihannya.',example:'Let us review the options before deciding.',exampleId:'Mari kita tinjau pilihan-pilihannya sebelum memutuskan.'},
+{id:'professional-07',title:'Wawancara kerja',focus:'Mendeskripsikan pengalaman kerja.',phrase:'I have experience in project coordination.',meaning:'Saya memiliki pengalaman dalam koordinasi proyek.',example:'I have experience in project coordination and reporting.',exampleId:'Saya memiliki pengalaman dalam koordinasi proyek dan pelaporan.'},
+{id:'professional-08',title:'Laporan',focus:'Melaporkan hasil kerja tim.',phrase:'The team completed the monthly target.',meaning:'Tim menyelesaikan target bulanan.',example:'The team completed the monthly target on time.',exampleId:'Tim menyelesaikan target bulanan tepat waktu.'}
+]}
+];
+
+const comicSeries=[
+{id:'sd',title:"Ari & Mira's School Days",audience:'SD',icon:'📚',description:'Keseharian di sekolah, pertemanan, dan frasa dasar.',characters:['Ari','Mira'],episodes:['At the School Gate','A New Teacher','The Missing Pencil','Reading Time','A Helpful Classmate','The Group Project','Sports Day','A Happy Class'],words:[['hello','halo','Hello, Mira!','Halo, Mira!'],['teacher','guru','Our teacher is kind.','Guru kami baik hati.'],['pencil','pensil','I have a blue pencil.','Saya punya pensil biru.'],['library','perpustakaan','We read in the library.','Kami membaca di perpustakaan.'],['classmate','teman sekelas','My classmate helps me.','Teman sekelas saya membantu saya.'],['project','proyek','Our project is ready.','Proyek kami sudah siap.'],['practice','latihan','Practice makes us better.','Latihan membuat kami lebih baik.'],['proud','bangga','I am proud of our class.','Saya bangga dengan kelas kami.']]},
+{id:'smp',title:'The Curious Club',audience:'SMP',icon:'🧭',description:'Klub sekolah yang belajar bertanya, mencoba, dan bekerja sama.',characters:['Nico','Lara'],episodes:['The Club Invitation','A New Idea','The First Experiment','A Difficult Question','Learning to Explain','A Friendly Debate','The Team Challenge','A New Discovery'],words:[['curious','penasaran','We are curious about space.','Kami penasaran tentang luar angkasa.'],['explore','menjelajahi','Let us explore the school garden.','Mari kita menjelajahi taman sekolah.'],['discover','menemukan','We discover a new word.','Kami menemukan kata baru.'],['explain','menjelaskan','Can you explain your idea?','Bisakah kamu menjelaskan idemu?'],['agree','setuju','I agree with your plan.','Saya setuju dengan rencanamu.'],['invite','mengundang','We invite our classmates.','Kami mengundang teman sekelas.'],['compare','membandingkan','Let us compare the answers.','Mari kita membandingkan jawaban.'],['prepare','mempersiapkan','We prepare for the challenge.','Kami mempersiapkan tantangan.']]},
+{id:'sma',title:'Future Makers',audience:'SMA',icon:'🚀',description:'Pilihan masa depan, tujuan, dan keputusan yang bertanggung jawab.',characters:['Rafi','Sena'],episodes:['A Big Goal','Choosing a Path','The Scholarship Plan','A Tough Decision','Learning from Feedback','Building Confidence','The Final Presentation','A New Opportunity'],words:[['goal','tujuan','My goal is to learn more.','Tujuan saya adalah belajar lebih banyak.'],['scholarship','beasiswa','She applies for a scholarship.','Dia mendaftar beasiswa.'],['decision','keputusan','It was a careful decision.','Itu keputusan yang dipikirkan matang.'],['progress','kemajuan','We can see our progress.','Kami dapat melihat kemajuan kami.'],['challenge','tantangan','Every challenge teaches us.','Setiap tantangan mengajari kami.'],['improve','meningkatkan','I want to improve my writing.','Saya ingin meningkatkan kemampuan menulis.'],['opportunity','kesempatan','This is a useful opportunity.','Ini kesempatan yang bermanfaat.'],['confidence','percaya diri','Practice builds confidence.','Latihan membangun rasa percaya diri.']]},
+{id:'university',title:'Campus Chronicles',audience:'Universitas',icon:'🎓',description:'Diskusi, proyek, penelitian, dan kehidupan kampus.',characters:['Alya','Bima'],episodes:['The First Lecture','Finding a Research Topic','The Study Group','A Question in Class','The Campus Presentation','Reviewing the Evidence','Teamwork and Deadlines','The Research Showcase'],words:[['lecture','kuliah','The lecture starts at nine.','Kuliah dimulai pukul sembilan.'],['research','penelitian','Our research needs clear questions.','Penelitian kami membutuhkan pertanyaan yang jelas.'],['evidence','bukti','The evidence supports the idea.','Bukti tersebut mendukung gagasan itu.'],['source','sumber','Please check the source.','Silakan periksa sumbernya.'],['discuss','mendiskusikan','We discuss the results together.','Kami mendiskusikan hasilnya bersama.'],['present','mempresentasikan','I present our findings.','Saya mempresentasikan temuan kami.'],['analyze','menganalisis','We analyze the survey data.','Kami menganalisis data survei.'],['conclusion','kesimpulan','The conclusion is clear.','Kesimpulannya jelas.']]},
+{id:'professional',title:'Office Stories',audience:'Dewasa / Kerja',icon:'💼',description:'Komunikasi profesional dan kerja sama di tempat kerja.',characters:['Dina','Marco'],episodes:['The First Workday','A Team Meeting','The Shared Calendar','A Helpful Email','A Customer Question','Solving a Problem','The Monthly Report','A Team Achievement'],words:[['colleague','rekan kerja','My colleague shared the file.','Rekan kerja saya membagikan berkas.'],['schedule','jadwal','Let us check the schedule.','Mari kita periksa jadwalnya.'],['meeting','rapat','The meeting starts soon.','Rapat segera dimulai.'],['deadline','tenggat waktu','We have a clear deadline.','Kami memiliki tenggat waktu yang jelas.'],['assist','membantu','I can assist the new client.','Saya dapat membantu klien baru.'],['report','laporan','The report is ready.','Laporannya sudah siap.'],['feedback','umpan balik','Thank you for the feedback.','Terima kasih atas umpan baliknya.'],['teamwork','kerja sama tim','Teamwork helps us succeed.','Kerja sama tim membantu kami berhasil.']]},
+{id:'mystery',title:'The Missing Notebook',audience:'Misteri',icon:'🔎',description:'Misteri ringan dengan petunjuk dan kosakata pemecahan masalah.',characters:['Tara','Juno'],episodes:['The Empty Desk','A Strange Clue','The Library Note','Following the Trail','A Hidden Message','Two Possible Answers','The Notebook Returns','Case Closed'],words:[['clue','petunjuk','This clue is important.','Petunjuk ini penting.'],['secret','rahasia','The note has a secret message.','Catatan itu memiliki pesan rahasia.'],['search','mencari','We search the library.','Kami mencari di perpustakaan.'],['notice','memperhatikan','Did you notice the blue mark?','Apakah kamu memperhatikan tanda biru itu?'],['solve','memecahkan','We can solve the puzzle.','Kami bisa memecahkan teka-teki.'],['suspect','mencurigai','They suspect a simple mistake.','Mereka menduga ada kesalahan sederhana.'],['confirm','memastikan','Let us confirm the answer.','Mari kita memastikan jawabannya.'],['mystery','misteri','The mystery is finally solved.','Misteri itu akhirnya terpecahkan.']]},
+{id:'friendship',title:'The Kindness Circle',audience:'Persahabatan',icon:'🤝',description:'Kisah tentang mendengar, saling menolong, dan menjaga kepercayaan.',characters:['Mila','Owen'],episodes:['A Small Promise','Listening First','The Shared Book','A Day of Help','A Trusting Friend','A Thank You Note','Working Together','A Circle of Friends'],words:[['promise','janji','I will keep my promise.','Saya akan menepati janji.'],['support','mendukung','Friends support each other.','Teman saling mendukung.'],['share','berbagi','We share our ideas.','Kami berbagi ide.'],['trust','percaya','Trust grows with honesty.','Kepercayaan tumbuh dengan kejujuran.'],['listen','mendengarkan','Please listen carefully.','Tolong dengarkan dengan saksama.'],['help','membantu','Can I help you?','Bisakah saya membantumu?'],['grateful','bersyukur','I am grateful for your help.','Saya berterima kasih atas bantuanmu.'],['friendship','persahabatan','Friendship grows with care.','Persahabatan tumbuh dengan kepedulian.']]},
+{id:'science',title:'Tomorrow Lab',audience:'Sains / Masa depan',icon:'🧪',description:'Eksplorasi sains, teknologi, dan ide masa depan.',characters:['Zara','Ivo'],episodes:['The Smart Garden','A Curious Signal','Power from the Sun','The Tiny Robot','A Map of the Stars','Testing the Design','A New Invention','Tomorrow Begins'],words:[['experiment','percobaan','The experiment is safe and simple.','Percobaannya aman dan sederhana.'],['energy','energi','The sun gives us energy.','Matahari memberi kita energi.'],['orbit','orbit','The planet moves in an orbit.','Planet bergerak dalam sebuah orbit.'],['data','data','We record the data.','Kami mencatat datanya.'],['signal','sinyal','The signal is strong.','Sinyalnya kuat.'],['design','rancangan','Our design is ready.','Rancangan kami sudah siap.'],['invent','menciptakan','We invent a useful tool.','Kami menciptakan alat yang bermanfaat.'],['future','masa depan','The future needs creative ideas.','Masa depan membutuhkan gagasan kreatif.']]}
+];
+
+function applyExperiencePreferences(){
+ const scales={small:'0.94',normal:'1',large:'1.07',xlarge:'1.13'};
+ document.body.style.zoom=scales[state.fontScale]||'1';
+ document.body.classList.toggle('reduce-motion',!!state.reducedMotion);
+ document.body.classList.toggle('effects-off',state.effectsEnabled===false);
+}
+function shareArdyilText(title,text){
+ const payload=String(text||'').slice(0,4000);
+ if(window.ArdyilNative&&typeof window.ArdyilNative.shareText==='function'){
+  try{window.ArdyilNative.shareText(String(title||'ARDYIL'),payload);return true;}
+  catch(error){toast(error.message||'Menu berbagi belum dapat dibuka.');return false;}
+ }
+ if(navigator.share){navigator.share({title:String(title||'ARDYIL'),text:payload}).catch(()=>toast('Berbagi dibatalkan atau tidak tersedia.'));return true;}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(payload).then(()=>toast('Teks berhasil disalin.')).catch(()=>toast('Fitur berbagi tidak tersedia.'));return true;}
+ toast('Fitur berbagi membutuhkan aplikasi Android atau browser yang mendukungnya.');
+ return false;
+}
+function renderCampus(){
+ const select=$('campusTrackSelect'),grid=$('campusUnitGrid');
+ if(!select||!grid)return;
+ const track=campusTracks.find(item=>item.id===state.learnerTrack)||campusTracks[0];
+ select.value=track.id;
+ const done=Array.isArray(state.campusCompleted)?state.campusCompleted:[];
+ const count=track.units.filter(unit=>done.includes(unit.id)).length;
+ $('campusTrackMeta').textContent=count+' / 8 unit selesai';
+ $('campusTrackPercent').textContent=Math.round(count/8*100)+'%';
+ $('campusTrackBar').style.width=(count/8*100)+'%';
+ grid.innerHTML='';
+ track.units.forEach((unit,index)=>{
+  const card=document.createElement('button');card.type='button';card.className='lesson-card campus-unit';card.dataset.campusUnit=unit.id;
+  const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=done.includes(unit.id)?'✓':String(index+1).padStart(2,'0');
+  const body=document.createElement('span');body.className='lesson-text';
+  const title=document.createElement('b');title.textContent=unit.title;
+  const desc=document.createElement('small');desc.textContent=unit.focus;
+  body.append(title,desc);card.append(icon,body);
+  if(done.includes(unit.id)){const badge=document.createElement('span');badge.className='tag';badge.textContent='SELESAI';card.append(badge);}
+  card.addEventListener('click',()=>openCampusUnit(track,unit));
+  grid.append(card);
+ });
+}
+function openCampusUnit(track,unit){
+ window.__ardyilCampusActive={trackId:track.id,unitId:unit.id};
+ $('campusUnitDetail').hidden=false;$('campusUnitTitle').textContent=unit.title;$('campusUnitFocus').textContent=unit.focus;
+ $('campusPhrase').textContent=unit.phrase;$('campusMeaning').textContent=unit.meaning;
+ $('campusExample').textContent=unit.example;$('campusExampleId').textContent=unit.exampleId;
+ $('campusQuizQuestion').textContent='Apa arti yang paling tepat dari "'+unit.phrase+'"?';
+ $('campusQuizFeedback').textContent='';
+ const choices=$('campusQuizChoices');choices.innerHTML='';
+ const alternatives=track.units.filter(item=>item.id!==unit.id).slice(0,3).map(item=>item.meaning);
+ const options=[{text:unit.meaning,correct:true},...alternatives.map(text=>({text,correct:false}))];
+ options.forEach(option=>{
+  const button=document.createElement('button');button.type='button';button.className='story-choice';button.dataset.campusAnswer=option.correct?'correct':'other';button.textContent=option.text;
+  button.addEventListener('click',()=>{
+   if(option.correct){
+    const completed=Array.isArray(state.campusCompleted)?state.campusCompleted:[];
+    if(!completed.includes(unit.id)){state.campusCompleted=[...completed,unit.id];save();award(8,2);}
+    $('campusQuizFeedback').textContent='Benar. Arti frasa sudah kamu pahami dan progres unit tersimpan.';
+    renderCampus();
+   }else{$('campusQuizFeedback').textContent='Belum tepat. Baca kembali frasa dan contoh bilingual di atas, lalu coba lagi.';}
+  });
+  choices.append(button);
+ });
+}
+$('campusTrackSelect').addEventListener('change',e=>{state.learnerTrack=e.target.value;save();renderCampus();$('campusUnitDetail').hidden=true;});
+$('campusCloseUnit').addEventListener('click',()=>$('campusUnitDetail').hidden=true);
+$('campusShareUnit').addEventListener('click',()=>{
+ const active=window.__ardyilCampusActive;if(!active)return;
+ const track=campusTracks.find(item=>item.id===active.trackId),unit=track&&track.units.find(item=>item.id===active.unitId);
+ if(unit)shareArdyilText('ARDYIL Learning Campus · '+unit.title,unit.phrase+' — '+unit.meaning+'\n'+unit.example+' — '+unit.exampleId);
+});
+function renderComicSeries(){
+ const root=$('comicSeriesGrid');if(!root)return;root.innerHTML='';
+ comicSeries.forEach(series=>{
+  const done=(state.comicCompleted||[]).filter(key=>key.startsWith(series.id+'-ep')).length;
+  const button=document.createElement('button');button.type='button';button.className='comic-card';button.dataset.comicSeries=series.id;
+  const icon=document.createElement('span');icon.textContent=series.icon;icon.style.fontSize='27px';
+  const title=document.createElement('b');title.textContent=series.title;
+  const desc=document.createElement('small');desc.textContent=series.audience+' · '+series.description;
+  const count=document.createElement('small');count.textContent=done+' / 8 episode selesai';
+  button.append(icon,title,desc,count);button.addEventListener('click',()=>renderComicEpisodes(series.id));root.append(button);
+ });
+}
+let comicActiveSeriesId='',comicActiveEpisodeIndex=0;
+function renderComicEpisodes(seriesId){
+ const series=comicSeries.find(item=>item.id===seriesId);if(!series)return;
+ comicActiveSeriesId=seriesId;$('comicSeriesGrid').hidden=true;$('comicEpisodeArea').hidden=false;$('comicEpisodeReader').hidden=true;
+ $('comicSeriesTitle').textContent=series.icon+' '+series.title;$('comicSeriesDescription').textContent=series.description;
+ const root=$('comicEpisodeGrid');root.innerHTML='';
+ series.episodes.forEach((title,index)=>{
+  const key=series.id+'-ep'+(index+1),done=(state.comicCompleted||[]).includes(key);
+  const button=document.createElement('button');button.type='button';button.className='lesson-card';button.dataset.comicEpisode=String(index);
+  const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=done?'✓':String(index+1).padStart(2,'0');
+  const body=document.createElement('span');body.className='lesson-text';
+  const name=document.createElement('b');name.textContent=title;
+  const desc=document.createElement('small');desc.textContent=done?'4 panel bilingual · selesai':'4 panel dialog bilingual · buka episode';
+  body.append(name,desc);button.append(icon,body);button.addEventListener('click',()=>openComicEpisode(series.id,index));root.append(button);
+ });
+}
+function escapeComicText(value){
+ return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function openComicEpisode(seriesId,index){
+ const series=comicSeries.find(item=>item.id===seriesId);if(!series||!series.episodes[index])return;
+ comicActiveSeriesId=seriesId;comicActiveEpisodeIndex=index;
+ const vocab=series.words[index],episode=series.episodes[index],a=series.characters[0],b=series.characters[1];
+ const panels=[
+  {speaker:a,en:'Today we explore the word "'+vocab[0]+'".',id:'Hari ini kita mempelajari kata "'+vocab[0]+'".'},
+  {speaker:b,en:'What does "'+vocab[0]+'" mean?',id:'Apa arti kata "'+vocab[0]+'"?'},
+  {speaker:a,en:'It means "'+vocab[1]+'". For example: "'+vocab[2]+'"',id:'Artinya "'+vocab[1]+'". Contohnya: "'+vocab[3]+'"'},
+  {speaker:b,en:'I understand. I can use "'+vocab[0]+'" in a new sentence.',id:'Aku paham. Aku bisa memakai "'+vocab[0]+'" dalam kalimat baru.'}
+ ];
+ $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
+ $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></article>').join('');
+ const key=series.id+'-ep'+(index+1),done=(state.comicCompleted||[]).includes(key);
+ $('comicEpisodeStatus').textContent=done?'Episode ini sudah ditandai selesai.':'Baca empat panel, lalu tandai episode selesai untuk menyimpan progres.';
+ $('comicMarkRead').textContent=done?'Episode sudah selesai':'Tandai episode selesai';$('comicMarkRead').disabled=done;
+}
+$('comicSeriesGrid').addEventListener('click',event=>{const button=event.target.closest('[data-comic-series]');if(button)renderComicEpisodes(button.dataset.comicSeries);});
+$('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;renderComicSeries();});
+$('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
+$('comicMarkRead').addEventListener('click',()=>{
+ const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
+ const key=series.id+'-ep'+(comicActiveEpisodeIndex+1),done=Array.isArray(state.comicCompleted)?state.comicCompleted:[];
+ if(!done.includes(key)){state.comicCompleted=[...done,key];save();award(5,1);}
+ $('comicEpisodeStatus').textContent='Episode selesai. Progres tersimpan di akun ini.';$('comicMarkRead').textContent='Episode sudah selesai';$('comicMarkRead').disabled=true;
+});
+$('comicShareEpisode').addEventListener('click',()=>{
+ const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
+ const vocab=series.words[comicActiveEpisodeIndex],title=series.episodes[comicActiveEpisodeIndex];
+ shareArdyilText('ARDYIL Comic · '+series.title,series.title+' — '+title+'\n'+vocab[0]+' = '+vocab[1]+'\n'+vocab[2]+' — '+vocab[3]);
+});
+$('reducedMotionToggle').addEventListener('change',e=>{state.reducedMotion=e.target.checked;applyExperiencePreferences();save();});
+$('effectsToggle').addEventListener('change',e=>{state.effectsEnabled=e.target.checked;applyExperiencePreferences();save();});
+$('fontScaleSetting').addEventListener('change',e=>{state.fontScale=e.target.value;applyExperiencePreferences();save();});
+$('learnerTrackPref').addEventListener('change',e=>{state.learnerTrack=e.target.value;$('campusTrackSelect').value=state.learnerTrack;applyExperiencePreferences();save();renderCampus();});
+$('shareProgress').addEventListener('click',()=>shareArdyilText('Progres belajar ARDYIL','Saya telah menyelesaikan '+state.completed.length+' dari 50 materi, menyimpan '+state.favorites.length+' kosakata favorit, menyelesaikan '+(state.comicCompleted||[]).length+' episode komik, dan menuntaskan '+(state.campusCompleted||[]).length+' unit Learning Campus.'));
+$('shareApp').addEventListener('click',()=>shareArdyilText('ARDYIL English Academy','ARDYIL English Academy membantu latihan bahasa Inggris melalui kamus offline, 50 materi, kuis, Learning Campus, cerita interaktif, komik bilingual, dan latihan speaking.'));
+$('shareCurrentStory').addEventListener('click',()=>{
+ const id=$('storySelect').value,scene=stories[id]&&stories[id][sceneIndex];
+ if(scene)shareArdyilText('ARDYIL Story Quest · '+id,scene[0]+'\n'+scene[1]+'\n'+scene[2]);
+});
 const words=[
 ['actually','sebenarnya','Actually, I agree.','Sebenarnya, saya setuju.'],['advice','saran','Can you give me advice?','Bisakah kamu memberi saya saran?'],['amazing','menakjubkan','That is amazing!','Itu menakjubkan!'],['although','meskipun','Although it is late, I will study.','Meskipun sudah malam, saya akan belajar.'],['available','tersedia','Is this book available?','Apakah buku ini tersedia?'],['believe','percaya','I believe in you.','Saya percaya padamu.'],['careful','berhati-hati','Be careful.','Berhati-hatilah.'],['challenge','tantangan','I like a new challenge.','Saya suka tantangan baru.'],['choice','pilihan','It is your choice.','Itu pilihanmu.'],['confident','percaya diri','I feel confident.','Saya merasa percaya diri.'],['curious','penasaran','I am curious about it.','Saya penasaran tentang itu.'],['delightful','menyenangkan','What a delightful day!','Hari yang menyenangkan!'],['effort','usaha','Your effort matters.','Usahamu berarti.'],['especially','terutama','I enjoy music, especially jazz.','Saya menikmati musik, terutama jazz.'],['exactly','tepat sekali','That is exactly right.','Itu tepat sekali.'],['improve','meningkatkan','I want to improve my English.','Saya ingin meningkatkan bahasa Inggris saya.'],['instead','sebagai gantinya','Let us walk instead.','Ayo kita berjalan sebagai gantinya.'],['journey','perjalanan','Learning is a journey.','Belajar adalah sebuah perjalanan.'],['perhaps','barangkali','Perhaps we can try again.','Barangkali kita bisa mencoba lagi.'],['probably','mungkin','It will probably work.','Itu mungkin akan berhasil.'],['recommend','merekomendasikan','I recommend this book.','Saya merekomendasikan buku ini.'],['seem','tampak','You seem happy.','Kamu tampak bahagia.'],['sincerely','dengan tulus','I sincerely thank you.','Saya berterima kasih dengan tulus.'],['wonderful','luar biasa','You did a wonderful job.','Kamu melakukan pekerjaan yang luar biasa.']
 ];
