@@ -147,6 +147,24 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 .quiz-progress{background:#ede5d9}.quiz-progress span{background:linear-gradient(90deg,#b8995e,#ead7a2)}.quiz-score{color:#8c6a40}
 .mic-permission{background:linear-gradient(135deg,#f5efe4,#f0eaf1);border-color:#e4d8c5}.mic-icon{background:linear-gradient(145deg,#30263f,#78618a);color:#f1dba6}.mic-help{background:#fff6e9;border-color:#e7d5b5;color:#826039}
 .modal-back{background:#171427a6}.modal{background:linear-gradient(145deg,#fffdf8,#f5efe5);border:1px solid #d8c396;box-shadow:0 22px 60px rgba(20,15,25,.24)}.modal-close{background:#f1eadd;color:#6f5838}.modal-note{background:#f3ede5;color:#776b7f}.toast{background:#241b31;color:#f7e9ca;border:1px solid #947548}
+.darkmode{--ink:#f3effb;--muted:#b7b0c5;--paper:#171626;--card:#242239;--line:#403a57;--soft:#302b45;--shadow:0 14px 34px rgba(0,0,0,.22);background:#171626;color:#f3effb}
+.darkmode body{background:radial-gradient(ellipse at 5% 0%,#302b45 0,transparent 36%),#171626;color:#f3effb}
+.darkmode .topbar,.darkmode .tabs{background:rgba(32,29,49,.96);border-color:#403a57}
+.darkmode .brandname,.darkmode .hero h1,.darkmode .result-title,.darkmode .result-title,.darkmode .entry-en,.darkmode .practice-card h3,.darkmode .sidecard h3{color:#f3effb}
+.darkmode .brandtag,.darkmode .quick-label,.darkmode .field label{color:#d4c091}
+.darkmode .search-panel,.darkmode .practice-card,.darkmode .sidecard,.darkmode .pattern-card,.darkmode .entry,.darkmode .quiz-box{background:linear-gradient(145deg,#242239,#2d2942);border-color:#403a57;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.darkmode .searchbar,.darkmode .field select,.darkmode .field input,.darkmode .settings-inline select,.darkmode .practice-input{background:#1d1b30;border-color:#48415f;color:#f3effb}
+.darkmode .quickchip,.darkmode .letter,.darkmode .smallbtn,.darkmode .morebtn,.darkmode .actionbtn.soft{background:#302c45;border-color:#49435f;color:#e5dced}
+.darkmode .letter.active{background:linear-gradient(145deg,#d7bd7b,#a17c49);color:#241d2d}
+.darkmode .entry-id,.darkmode .variant-row span,.darkmode .pattern-meaning,.darkmode .pattern-hint,.darkmode .footer{color:#bbb3c8}
+.darkmode .entry-tag,.darkmode .result-count,.darkmode .quiz-badge{background:#383149;color:#e4cb96}
+.darkmode .variant-list,.darkmode .sidecard .note,.darkmode .modal-note{background:#353047;color:#d8cde2}
+.darkmode .translation-box,.darkmode .quiz-option{background:#2c3540;border-color:#46564d;color:#edf2e9}
+.darkmode .quiz-option.correct{background:#293b35;border-color:#688e70;color:#dcf3df}
+.darkmode .quiz-option.wrong{background:#46323b;border-color:#976c78;color:#f2d9df}
+.darkmode .modal{background:#242239;border-color:#786649;color:#f3effb}
+.darkmode .modal-close{background:#3b354e;color:#ead8ad}
+.darkmode .offline-pill{background:#3a3244;color:#eddaa8;border-color:#66533c}
 @media(max-width:720px){.tabs{margin:12px 0;padding:8px 6px;border-radius:15px}.tab{padding:9px 11px;font-size:11px}.hero{border-radius:23px}.entry{border-radius:19px}}
 """
 
