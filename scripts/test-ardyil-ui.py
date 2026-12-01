@@ -352,7 +352,7 @@ def main() -> int:
             if page.locator("#phraseList .phrase-card").count() != 0:
                 raise AssertionError("Phrase search should respect the selected category.")
             page.locator('#phraseCategory [data-phrase-category="all"]').click()
-            page.locator("#phraseSearch").fill("should")
+            page.locator("#phraseSearch").fill("help")
             page.locator("#phraseList .phrase-card").first.wait_for()
             page.locator("#phraseList .phrase-card").first.locator("button").nth(1).click()
             page.locator("#phraseSearch").fill("")
@@ -377,6 +377,15 @@ def main() -> int:
             page.locator("#effectsToggle").uncheck()
             page.locator("#fontScaleSetting").select_option("large")
             page.locator("#learnerTrackPref").select_option("smp")
+            page.locator("#darkToggle").check()
+            if not page.evaluate("() => document.body.classList.contains('darkmode')"):
+                raise AssertionError("Global dark theme was not applied to the main app.")
+            if not page.evaluate("() => document.getElementById('dictionaryFrame').contentDocument.body.classList.contains('darkmode')"):
+                raise AssertionError("Global dark theme was not synchronized to the dictionary iframe.")
+            page.locator("#darkToggle").uncheck()
+            if page.evaluate("() => document.body.classList.contains('darkmode')"):
+                raise AssertionError("Global light theme did not restore in the main app.")
+            passed.append("global premium dark/light theme, including the offline dictionary")
             if not page.evaluate("() => document.body.classList.contains('reduce-motion')"):
                 raise AssertionError("Reduced-motion preference was not applied.")
             if not page.evaluate("() => document.body.classList.contains('effects-off')"):
