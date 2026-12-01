@@ -313,7 +313,7 @@ def main() -> int:
                     page.locator("#novelNext").click()
             if "5/5 dibaca" not in page.locator("#novelReadCount").inner_text():
                 raise AssertionError("Novel reader did not persist all five chapters.")
-            page.locator('[data-playground-home]').first.click()
+            page.locator('#playNovel [data-playground-home]').click()
             passed.append("Novel Reader: lima bab bilingual, navigasi dan progres baca")
 
             # Word puzzle: five questions, answer feedback, score and daily quest state.
@@ -328,7 +328,7 @@ def main() -> int:
                 raise AssertionError("Word puzzle did not reach its result state.")
             if page.locator("#dailyQuizStatus").inner_text() != "SELESAI":
                 raise AssertionError("Word puzzle completion did not satisfy the daily quiz quest.")
-            page.locator('[data-playground-home]').first.click()
+            page.locator('#playPuzzle [data-playground-home]').click()
             passed.append("Word Puzzle: lima soal, feedback, skor, dan integrasi Daily Quest")
 
             # Math in English: all five offline arithmetic prompts and answers.
@@ -338,7 +338,7 @@ def main() -> int:
                 page.locator("#mathNext").click()
             if page.locator("#mathStatus").inner_text() != "SELESAI":
                 raise AssertionError("Math in English did not reach the result state.")
-            page.locator('[data-playground-home]').first.click()
+            page.locator('#playMath [data-playground-home]').click()
             passed.append("Math in English: lima soal bilingual dengan feedback dan skor")
 
             # Phrase library: searchable categories, bilingual phrases and favorites.
