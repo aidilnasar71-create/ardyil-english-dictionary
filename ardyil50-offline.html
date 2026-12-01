@@ -403,7 +403,7 @@ function makeChoiceSet(correct,candidates,seed){
  if(source.length){
   const startAt=Math.abs(seed*13)%source.length;
   for(let step=0;step<source.length&&options.length<4;step++){
-   const choice=source[(startAt+step*29)%source.length];
+   const choice=source[(startAt+step)%source.length];
    if(!seen.has(choice)){seen.add(choice);options.push(choice);}
   }
  }
