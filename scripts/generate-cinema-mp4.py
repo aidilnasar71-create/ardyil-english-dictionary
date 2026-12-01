@@ -259,39 +259,51 @@ def background(kind,act,palette):
     return im
 
 def person(draw,x,y,color,name,t,scale=1.0):
+    scale=max(.78,min(1.35,float(scale)))
+    def u(value):return int(round(value*scale))
     x=int(x);y=int(y)
-    stride=math.sin(t*5.0)*11
-    arm=math.sin(t*4.0)*12
-    # shadow
-    draw.ellipse((x-25,y+44,x+25,y+53),fill=(30,35,55,65))
-    # legs
-    draw.line((x-8,y+22,x-13+stride,y+47),fill=(54,56,79,255),width=6)
-    draw.line((x+8,y+22,x+13-stride,y+47),fill=(54,56,79,255),width=6)
-    # body
-    draw.rounded_rectangle((x-16,y-12,x+16,y+29),radius=9,fill=color,outline=(70,61,84,255),width=2)
-    # arms move
-    draw.line((x-14,y-5,x-28,y+8+arm),fill=(255,216,181,255),width=6)
-    draw.line((x+14,y-5,x+27,y+8-arm),fill=(255,216,181,255),width=6)
-    # head and hair
-    draw.ellipse((x-14,y-45,x+14,y-16),fill=(255,218,185,255),outline=(83,62,70,255),width=2)
-    draw.arc((x-15,y-48,x+15,y-14),180,350,fill=(65,48,58,255),width=6)
-    draw.ellipse((x-6,y-32,x-3,y-29),fill=(55,47,55,255))
-    draw.ellipse((x+3,y-32,x+6,y-29),fill=(55,47,55,255))
-    draw.arc((x-5,y-28,x+5,y-21),0,170,fill=(151,82,78,255),width=1)
-    draw.text((x,y+62),name,font=font(11,True),fill="white",anchor="mm",stroke_width=2,stroke_fill=(48,43,71,255))
+    stride=u(math.sin(t*5.0)*11)
+    arm=u(math.sin(t*4.0)*12)
+    # soft ground shadow
+    draw.ellipse((x-u(25),y+u(44),x+u(25),y+u(53)),fill=(30,35,55,65))
+    # alternating walking legs
+    draw.line((x-u(8),y+u(22),x-u(13)+stride,y+u(47)),fill=(54,56,79,255),width=max(2,u(6)))
+    draw.line((x+u(8),y+u(22),x+u(13)-stride,y+u(47)),fill=(54,56,79,255),width=max(2,u(6)))
+    # body and moving arms
+    draw.rounded_rectangle((x-u(16),y-u(12),x+u(16),y+u(29)),radius=u(9),fill=color,outline=(70,61,84,255),width=max(1,u(2)))
+    draw.line((x-u(14),y-u(5),x-u(28),y+u(8)+arm),fill=(255,216,181,255),width=max(2,u(6)))
+    draw.line((x+u(14),y-u(5),x+u(27),y+u(8)-arm),fill=(255,216,181,255),width=max(2,u(6)))
+    # head, hair, eyes, and smile
+    draw.ellipse((x-u(14),y-u(45),x+u(14),y-u(16)),fill=(255,218,185,255),outline=(83,62,70,255),width=max(1,u(2)))
+    draw.arc((x-u(15),y-u(48),x+u(15),y-u(14)),180,350,fill=(65,48,58,255),width=max(2,u(6)))
+    blink=(int(t*1.7)%7)==0
+    if blink:
+        draw.line((x-u(6),y-u(30),x-u(3),y-u(30)),fill=(55,47,55,255),width=max(1,u(2)))
+        draw.line((x+u(3),y-u(30),x+u(6),y-u(30)),fill=(55,47,55,255),width=max(1,u(2)))
+    else:
+        draw.ellipse((x-u(6),y-u(32),x-u(3),y-u(29)),fill=(55,47,55,255))
+        draw.ellipse((x+u(3),y-u(32),x+u(6),y-u(29)),fill=(55,47,55,255))
+    draw.arc((x-u(5),y-u(28),x+u(5),y-u(21)),0,170,fill=(151,82,78,255),width=max(1,u(1)))
+    draw.text((x,y+u(62)),name,font=font(max(8,u(11)),True),fill="white",anchor="mm",stroke_width=max(1,u(2)),stroke_fill=(48,43,71,255))
 
 def draw_frame(story,act,sec):
     kind=story["kind"]; title=story["title"]; act_title,en,idn,narration=story["acts"][act]
     im=background(kind,act,story["palettes"][act]);d=ImageDraw.Draw(im,"RGBA")
-    # Camera drift and gentle push-in simulate different shot framing.
-    zoom=1.0+0.055*(0.5+0.5*math.sin(sec/8.0))
-    crop_w=int(W/zoom);crop_h=int(H/zoom)
-    cx=int((W-crop_w)/2+18*math.sin(sec/10.0));cy=int((H-crop_h)/2+7*math.cos(sec/8.0))
-    im=im.crop((max(0,cx),max(0,cy),max(0,cx)+crop_w,max(0,cy)+crop_h)).resize((W,H),Image.Resampling.BICUBIC)
+    # Four distinct camera framings repeat within each one-minute act:
+    # establishing wide, left medium, right close-up, and group wide.
+    shot=int((sec%60)//15)
+    shot_zoom=(1.00,1.10,1.23,1.05)[shot]
+    zoom=shot_zoom+0.022*(0.5+0.5*math.sin(sec/8.0))+0.008*math.sin(sec*0.7)
+    crop_w=max(1,min(W,int(W/zoom)));crop_h=max(1,min(H,int(H/zoom)))
+    focus_x=(.50,.36,.64,.50)[shot];focus_y=(.50,.47,.52,.49)[shot]
+    drift_x=16*math.sin(sec/7.0)+7*math.sin(sec/2.9)
+    drift_y=6*math.cos(sec/8.0)+3*math.sin(sec/3.7)
+    cx=int(focus_x*W-crop_w/2+drift_x);cy=int(focus_y*H-crop_h/2+drift_y)
+    cx=max(0,min(W-crop_w,cx));cy=max(0,min(H-crop_h,cy))
+    im=im.crop((cx,cy,cx+crop_w,cy+crop_h)).resize((W,H),Image.Resampling.BICUBIC)
     d=ImageDraw.Draw(im,"RGBA")
     # Character path changes by act; each character also walks/bobs.
     phase=sec/60.0
-    shot=int((sec%60)//15)
     # Four clear camera compositions within every 60-second act.
     if shot==0:
         ax=125+18*math.sin(sec/3);bx=500-18*math.sin(sec/3)
@@ -307,8 +319,9 @@ def draw_frame(story,act,sec):
         ax=235+8*math.sin(sec*1.4);bx=410-8*math.sin(sec*1.4)
     if kind=="library" and act==2:
         ax=225+5*math.sin(sec*1.6);bx=420-5*math.sin(sec*1.6)
-    person(d,ax,224,story["people"][0][1],story["people"][0][0],sec+act*.4)
-    person(d,bx,224,story["people"][1][1],story["people"][1][0],sec+act*.7)
+    character_scale=(.94,1.04,1.18,1.00)[shot]
+    person(d,ax,224,story["people"][0][1],story["people"][0][0],sec+act*.4,character_scale)
+    person(d,bx,224,story["people"][1][1],story["people"][1][0],sec+act*.7,character_scale)
     # Act-specific moving action layers.
     if kind=="bridge":
         if act==0:
@@ -420,14 +433,18 @@ def draw_frame(story,act,sec):
                 x=(j*83+int(sec*14))%640;y=100+int(18*math.sin(sec*2+j))
                 d.text((x,y),"♥",font=font(20,True),fill=(255,160,179,240))
             d.text((320,305),"KINDNESS CONNECTS US",font=font(12,True),fill="white",anchor="mm")
-    # Cut/act card and bilingual subtitle change throughout the scene.
+    # Bilingual dialogue captions vary by film theme and act.
+    subtitle_variants={
+      "bridge":[("Let's listen to every idea.","Mari dengarkan setiap ide."),("A careful plan connects the two sides.","Rencana yang matang menghubungkan dua sisi.")],
+      "music":[("Every note has a place.","Setiap nada punya tempat."),("Practice makes the melody stronger.","Latihan membuat melodi semakin baik.")],
+      "library":[("A new word opens a new world.","Kata baru membuka dunia baru."),("Read together and share your ideas.","Bacalah bersama dan bagikan idemu.")],
+      "kindness":[("A small helpful action can grow.","Tindakan kecil yang membantu dapat berkembang."),("Everyone can make a positive difference.","Semua orang bisa membawa perubahan positif.")]
+    }
     line_index=min(2,int(sec/20))
-    dialogues=[
-      (en, idn),
-      ("Let's keep going and help one another.","Ayo lanjutkan dan saling membantu."),
-      ("Small steps can make a big difference.","Langkah kecil bisa membawa perubahan besar.")
-    ]
-    line_en,line_id=dialogues[line_index]
+    if line_index==0:
+        line_en,line_id=en,idn
+    else:
+        line_en,line_id=subtitle_variants[kind][(act+line_index-1)%len(subtitle_variants[kind])]
     # Title ribbon
     d.rounded_rectangle((18,14,475,64),radius=12,fill=(26,29,59,218),outline=(255,255,255,120),width=1)
     d.text((32,21),title,font=font(15,True),fill="white")
@@ -438,6 +455,11 @@ def draw_frame(story,act,sec):
     d.text((31,294),wrapped[0] if wrapped else line_en,font=font(12,True),fill="white")
     idwrapped=wrap(d,line_id,font(10),570)
     d.text((31,319),idwrapped[0] if idwrapped else line_id,font=font(10),fill=(205,255,238,255))
+    # Short soft transitions mark the camera cuts every 15 seconds.
+    shot_time=sec%15.0
+    if shot_time<0.28:
+        alpha=int(62*(1-shot_time/0.28))
+        d.rectangle((0,0,W,H),fill=(17,20,42,alpha))
     # Fade-to-scene overlay at the beginning of each act.
     if sec<1.4:
         alpha=int(135*(1-sec/1.4));d.rectangle((0,0,W,H),fill=(12,14,32,alpha))
