@@ -1,0 +1,63 @@
+# ARDYIL — Catatan Pembaruan Siswa & Akademi
+
+**Cabang kerja:** `update/ardyil-student-recovery-and-learning-50`  
+**Status:** perubahan sumber tersimpan; APK belum dibuat.
+
+## Perubahan yang sudah diterapkan
+
+### Akun siswa dan pemulihan
+- Setiap siswa tetap memiliki akun, profil, dan progres terpisah.
+- Pendaftaran membuat kode pemulihan sekali tampil dengan format `ARDYIL-XXXX-XXXX-XXXX`.
+- Yang disimpan pada data lokal hanyalah salt dan hash kode pemulihan; kode asli tidak disimpan sebagai teks biasa.
+- Lupa password dapat diatasi dengan username, kode pemulihan, dan password baru.
+- Kode pemulihan diganti setelah dipakai.
+- Akun lama yang belum punya kode dapat membuatnya setelah login melalui **Profil → Keamanan Akun**.
+
+### Akademi dan evaluasi
+- Jumlah materi diperluas menjadi 50.
+- Bank soal inti berisi 50 pertanyaan buatan tangan, satu per materi.
+- Sistem latihan membentuk 50 pertanyaan untuk setiap materi dari contoh bilingual, dengan jenis terjemahan Inggris–Indonesia, Indonesia–Inggris, melengkapi kata, dan menyusun kalimat.
+- Total bank lintas materi: 2.500 pertanyaan yang dibentuk saat aplikasi berjalan.
+- Kuis umum dapat memilih 10, 20, 30, atau 50 pertanyaan.
+- Latihan per materi menyimpan hasil checkpoint; kuis umum menyimpan hingga 20 percobaan terakhir.
+
+### Profil, prestasi, dan sertifikat
+- Profil menampilkan riwayat kuis dan portofolio delapan lencana.
+- Sertifikat internal terbuka setelah 50 materi selesai.
+- Nama sertifikat dikonfirmasi dari profil siswa sebelum ekspor.
+- Sertifikat adalah catatan penyelesaian internal ARDYIL, bukan sertifikasi lembaga eksternal.
+
+### Studio, suara, dan film
+- Lima cerita interaktif offline tersedia dengan checkpoint dan adegan yang berbeda.
+- Empat film MP4 berdurasi lima menit tetap dibuat otomatis oleh `scripts/generate-cinema-mp4.py` saat proses pengemasan aplikasi.
+- Generator diperbarui dengan framing kamera wide/medium/close-up, pan/zoom halus, gerak karakter, kedipan mata, transisi shot, dan subtitle bilingual yang lebih bervariasi.
+- Pemutar film MP4 dan poster dipulihkan di halaman Studio.
+- Bantuan Text-to-Speech English ditambahkan. Fitur suara tetap bergantung pada engine dan paket suara English di perangkat.
+- Jembatan perekaman mikrofon dan Text-to-Speech native dipertahankan.
+
+### Cadangan dan penyimpanan
+- Ekspor cadangan progres dan sertifikat memakai Android Storage Access Framework agar siswa dapat memilih lokasi file.
+- Impor cadangan memeriksa username pemilik dan hanya menerima cadangan untuk akun yang sedang login.
+- File cadangan berisi profil dan progres, bukan password atau kode pemulihan dalam bentuk teks biasa.
+- Pemeriksaan sebelum build sekarang mencakup audio, mikrofon, Text-to-Speech, serta jembatan ekspor file native.
+
+## Batasan yang harus diingat
+
+- Akun dan pemulihan password masih bersifat **lokal pada perangkat**. Kode pemulihan tidak dapat mengembalikan data aplikasi yang sudah terhapus.
+- Untuk memulihkan cadangan progres, siswa harus lebih dahulu memiliki akun dengan username yang sama pada perangkat tujuan, lalu login ke akun tersebut.
+- Tidak ada sinkronisasi cloud ant perangkat pada pembaruan ini.
+- Suara, mikrofon, ekspor file, dan pemutaran MP4 belum diuji langsung pada Infinix Smart 8.
+- Pemeriksaan JavaScript dan simulasi bank soal bukan pengganti kompilasi Android atau uji perangkat.
+
+## Daftar pengujian sebelum APK berikutnya
+
+1. Jalankan pemeriksaan sumber dan workflow pra-build.
+2. Setelah ada persetujuan membuat APK, kompilasi release tanpa membagikan secret.
+3. Uji buat akun, login ulang, kode pemulihan, dan rotasi kode.
+4. Uji 50 soal pada beberapa materi dan kuis umum 10/20/30/50.
+5. Uji pemisahan progres antar akun.
+6. Ekspor lalu impor cadangan ke akun dengan username yang sama.
+7. Uji rekaman mikrofon, suara English, empat film, dan lima cerita di Infinix Smart 8.
+8. Uji sertifikat setelah seluruh 50 materi ditandai selesai.
+
+**Penting:** jangan jalankan build atau sign workflow sampai pemilik proyek menyetujuinya.
