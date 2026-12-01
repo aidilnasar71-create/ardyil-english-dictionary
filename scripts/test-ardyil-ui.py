@@ -287,7 +287,39 @@ def main() -> int:
                 raise AssertionError("The exported backup identity or format version is incorrect.")
             if "passwordHash" in json.dumps(backup) or "recoveryHash" in json.dumps(backup):
                 raise AssertionError("The exported backup must not contain account password or recovery hashes.")
-            passed.append("ekspor cadangan memanggil bridge dan tidak membawa hash password/pemulihan")
+
+            # A backup from another username must be rejected without changing the profile.
+            wrong_owner = json.loads(json.dumps(backup))
+            wrong_owner["studentUsername"] = "someone_else"
+            wrong_owner["profile"]["displayName"] = "MUST NOT RESTORE"
+            page.locator("#importProgress").set_input_files({
+                "name": "wrong-owner-backup.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(wrong_owner, ensure_ascii=False).encode("utf-8"),
+            })
+            page.wait_for_function(
+                "document.getElementById('toast').textContent.includes('tidak cocok dengan akun')",
+                timeout=10000,
+            )
+            if page.locator("#profileStudentName").inner_text() == "MUST NOT RESTORE":
+                raise AssertionError("A backup owned by another username changed the current profile.")
+
+            # The same account's backup may be restored and its sanitized profile applied.
+            matching_backup = json.loads(json.dumps(backup))
+            matching_backup["profile"]["displayName"] = "ARDYIL QA RESTORED"
+            page.locator("#importProgress").set_input_files({
+                "name": "matching-account-backup.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(matching_backup, ensure_ascii=False).encode("utf-8"),
+            })
+            page.wait_for_function(
+                "document.getElementById('toast').textContent.includes('berhasil dipulihkan')",
+                timeout=10000,
+            )
+            if page.locator("#profileStudentName").inner_text() != "ARDYIL QA RESTORED":
+                raise AssertionError("The same account's backup did not restore its profile.")
+
+            passed.append("ekspor backup tanpa hash rahasia; impor menolak username lain dan menerima backup akun yang sama")
 
             # Portrait and landscape layout checks, including bottom-nav tap targets.
             for width, height in ((360, 800), (412, 915), (915, 412)):
