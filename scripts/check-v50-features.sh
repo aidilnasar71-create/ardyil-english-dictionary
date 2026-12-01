@@ -79,10 +79,10 @@ page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', so
 expected_pages = {"page-home", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
     fail(f"Enam menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
-all_ids = re.findall(r'\\bid=["\\']([^"\\']+)["\\']', source)
+all_ids = re.findall(r"""\\bid=["']([^"']+)["']""", source)
 if len(all_ids) != len(set(all_ids)):
     fail("Ditemukan ID HTML yang duplikat.")
-selectors = set(re.findall(r"\\$\\(\\s*['\\"]([^'\\"]+)['\\"]\\s*\\)", source))
+selectors = set(re.findall(r"""\$\(\s*['"]([^'"]+)['"]\s*\)""", source))
 missing_selectors = sorted(selectors - set(all_ids))
 if missing_selectors:
     fail(f"Selector JavaScript tidak memiliki elemen ID: {missing_selectors}")
