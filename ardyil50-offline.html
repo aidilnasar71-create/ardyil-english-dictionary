@@ -498,6 +498,40 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .darkmode .pronunciation-phrase-card{background:linear-gradient(130deg,#171522,#32283f 72%,#443528)}
 @media(max-width:430px){.pronunciation-heading h3{font-size:17px}.pronunciation-phrase-card{padding:14px}.pronunciation-phrase-card h4{font-size:19px}.pronunciation-steps{gap:6px}.pronunciation-step{padding:8px 7px}.pronunciation-step strong{font-size:9px}.pronunciation-step span{font-size:9px}.pronunciation-select-grid{grid-template-columns:1fr}.pronunciation-seal{font-size:8px}}
 
+/* PERSONAL STUDENT INTELLIGENCE · ACCOUNT-SCOPED LEARNING PATH */
+.learning-path-card{background:linear-gradient(135deg,#fffdf8,#f0f5ff);border:1px solid #e4d8bd;box-shadow:0 8px 22px rgba(34,28,53,.055)}
+.learning-path-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.learning-path-kicker{font-size:9px;font-weight:950;letter-spacing:.13em;color:#8a7044}
+.learning-path-card h3{font-size:17px;line-height:1.25;margin:5px 0;color:#30283d}
+.learning-path-card p{font-size:11px;line-height:1.6;margin:5px 0 0;color:#716b7b}
+.learning-path-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.placement-card{border:1px solid #e4d8bd!important;background:linear-gradient(145deg,#fffdf8,#f7f3eb)}
+.placement-card h3{margin:4px 0 7px}
+.placement-card p{font-size:11px;line-height:1.6}
+.placement-result-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:12px 0;border:1px solid #e8ddca;background:#fffaf1;border-radius:14px;font-size:11px;color:#71677a}
+.placement-result-row strong{color:#775c30;font-size:13px}
+.placement-question-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.placement-question-head span{font-size:10px;color:#81788a;font-weight:900}
+.placement-question-title{font-size:17px;line-height:1.45;margin:14px 0}
+.placement-choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px;margin:8px 0;color:var(--ink);font-size:12px}
+.placement-choice:disabled{opacity:1;cursor:default}
+.placement-choice.correct{border-color:#81d6b4;background:#eafff4;color:#166d55}
+.placement-choice.wrong{border-color:#f0a5b2;background:#fff0f2;color:#a13e54}
+.placement-feedback{min-height:38px;border-radius:12px;padding:10px;background:#f6f3fb;color:#665b79;font-size:11px;line-height:1.55;margin:10px 0}
+.placement-result-score{font-size:30px;font-weight:950;letter-spacing:-.04em;color:#4b3d78;text-align:center;margin:8px 0}
+.placement-stage-list{display:grid;gap:7px;margin:12px 0}
+.placement-stage-item{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;background:#f8f6fb;border:1px solid #ebe7f1;border-radius:11px;font-size:11px}
+.placement-disclaimer{font-size:10px;color:#81798a;line-height:1.6;margin:10px 0 0}
+.darkmode .learning-path-card,.darkmode .placement-card{background:linear-gradient(145deg,#28263d,#312d3e);border-color:#62553e!important}
+.darkmode .learning-path-card h3,.darkmode .placement-card h3{color:#f2eadb}
+.darkmode .learning-path-card p,.darkmode .placement-card p,.darkmode .placement-disclaimer{color:#c0b6c7}
+.darkmode .placement-result-row{background:#302a3a;border-color:#5a4b48;color:#d4c6bd}
+.darkmode .placement-result-row strong{color:#e6cc91}
+.darkmode .placement-choice{background:#29263d;border-color:#4b455d;color:#f1eff8}
+.darkmode .placement-choice.correct{background:#183b32;border-color:#398b70;color:#b6f0d4}
+.darkmode .placement-choice.wrong{background:#452b38;border-color:#a35b6b;color:#ffd6df}
+.darkmode .placement-feedback,.darkmode .placement-stage-item{background:#29263d;border-color:#4b455d;color:#d1c9dd}
+@media(max-width:430px){.learning-path-card h3{font-size:16px}.placement-question-title{font-size:16px}.placement-result-score{font-size:27px}}
 </style>
 </head>
 <body>
@@ -1790,41 +1824,6 @@ function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId
 function getAchievements(){const done=Array.isArray(state.completed)?state.completed:[],favorites=Array.isArray(state.favorites)?state.favorites:[],storiesDone=Array.isArray(state.storyCompleted)?state.storyCompleted:[],history=Array.isArray(state.quizHistory)?state.quizHistory:[],grammarDone=lessons.filter(l=>l.cat==='Grammar'&&done.includes(l.id)).length,best=history.reduce((max,item)=>Math.max(max,Number(item.percent)||0),0);return [{id:'first',icon:'🌱',title:'Langkah Pertama',desc:'Selesaikan 1 materi',unlocked:done.length>=1},{id:'five',icon:'📘',title:'Pembelajar Tekun',desc:'Selesaikan 5 materi',unlocked:done.length>=5},{id:'grammar',icon:'🧠',title:'Penjelajah Grammar',desc:'Selesaikan 5 materi grammar',unlocked:grammarDone>=5},{id:'words',icon:'⭐',title:'Pengumpul Kosakata',desc:'Simpan 10 kata favorit',unlocked:favorites.length>=10},{id:'stories',icon:'📖',title:'Penjelajah Cerita',desc:'Selesaikan 3 cerita interaktif',unlocked:storiesDone.length>=3},{id:'quiz',icon:'⚡',title:'Bintang Kuis',desc:'Raih nilai minimal 80%',unlocked:best>=80},{id:'half',icon:'🏅',title:'Setengah Perjalanan',desc:'Selesaikan 25 materi',unlocked:done.length>=25},{id:'master',icon:'👑',title:'ARDYIL Master',desc:'Selesaikan seluruh 50 materi',unlocked:done.length>=50}]}
 function renderAchievements(){const root=$('achievementList');if(!root)return;root.innerHTML='';const list=getAchievements();list.forEach(item=>{const card=document.createElement('div');card.className='lesson-card';const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=item.unlocked?item.icon:'🔒';const body=document.createElement('span');body.className='lesson-text';const title=document.createElement('b');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;body.append(title,desc);const status=document.createElement('span');status.className='tag';status.textContent=item.unlocked?'TERBUKA':'BELUM';card.append(icon,body,status);root.appendChild(card);});const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;$('downloadCertificate').disabled=done<50;}
 function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}} 
-/* PERSONAL STUDENT INTELLIGENCE · ACCOUNT-SCOPED LEARNING PATH */
-.learning-path-card{background:linear-gradient(135deg,#fffdf8,#f0f5ff);border:1px solid #e4d8bd;box-shadow:0 8px 22px rgba(34,28,53,.055)}
-.learning-path-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.learning-path-kicker{font-size:9px;font-weight:950;letter-spacing:.13em;color:#8a7044}
-.learning-path-card h3{font-size:17px;line-height:1.25;margin:5px 0;color:#30283d}
-.learning-path-card p{font-size:11px;line-height:1.6;margin:5px 0 0;color:#716b7b}
-.learning-path-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.placement-card{border:1px solid #e4d8bd!important;background:linear-gradient(145deg,#fffdf8,#f7f3eb)}
-.placement-card h3{margin:4px 0 7px}
-.placement-card p{font-size:11px;line-height:1.6}
-.placement-result-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:12px 0;border:1px solid #e8ddca;background:#fffaf1;border-radius:14px;font-size:11px;color:#71677a}
-.placement-result-row strong{color:#775c30;font-size:13px}
-.placement-question-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.placement-question-head span{font-size:10px;color:#81788a;font-weight:900}
-.placement-question-title{font-size:17px;line-height:1.45;margin:14px 0}
-.placement-choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px;margin:8px 0;color:var(--ink);font-size:12px}
-.placement-choice:disabled{opacity:1;cursor:default}
-.placement-choice.correct{border-color:#81d6b4;background:#eafff4;color:#166d55}
-.placement-choice.wrong{border-color:#f0a5b2;background:#fff0f2;color:#a13e54}
-.placement-feedback{min-height:38px;border-radius:12px;padding:10px;background:#f6f3fb;color:#665b79;font-size:11px;line-height:1.55;margin:10px 0}
-.placement-result-score{font-size:30px;font-weight:950;letter-spacing:-.04em;color:#4b3d78;text-align:center;margin:8px 0}
-.placement-stage-list{display:grid;gap:7px;margin:12px 0}
-.placement-stage-item{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;background:#f8f6fb;border:1px solid #ebe7f1;border-radius:11px;font-size:11px}
-.placement-disclaimer{font-size:10px;color:#81798a;line-height:1.6;margin:10px 0 0}
-.darkmode .learning-path-card,.darkmode .placement-card{background:linear-gradient(145deg,#28263d,#312d3e);border-color:#62553e!important}
-.darkmode .learning-path-card h3,.darkmode .placement-card h3{color:#f2eadb}
-.darkmode .learning-path-card p,.darkmode .placement-card p,.darkmode .placement-disclaimer{color:#c0b6c7}
-.darkmode .placement-result-row{background:#302a3a;border-color:#5a4b48;color:#d4c6bd}
-.darkmode .placement-result-row strong{color:#e6cc91}
-.darkmode .placement-choice{background:#29263d;border-color:#4b455d;color:#f1eff8}
-.darkmode .placement-choice.correct{background:#183b32;border-color:#398b70;color:#b6f0d4}
-.darkmode .placement-choice.wrong{background:#452b38;border-color:#a35b6b;color:#ffd6df}
-.darkmode .placement-feedback,.darkmode .placement-stage-item{background:#29263d;border-color:#4b455d;color:#d1c9dd}
-@media(max-width:430px){.learning-path-card h3{font-size:16px}.placement-question-title{font-size:16px}.placement-result-score{font-size:27px}}
-
 </style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
  const root=$('quizHistoryList');
