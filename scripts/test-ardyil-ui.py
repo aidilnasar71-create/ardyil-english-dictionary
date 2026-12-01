@@ -23,7 +23,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def activate_destination(page, name: str) -> None:
-    primary = {"home", "belajar", "kamus", "profil"}
+    primary = {"home", "map", "belajar", "kamus", "profil"}
     if name in primary:
         page.locator(f'.navbtn[data-page="{name}"]').click()
         active_selector = f'.navbtn[data-page="{name}"]'
@@ -101,6 +101,13 @@ def main() -> int:
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
 
+            # Walk through the four introduction scenes before creating the QA account.
+            for _ in range(3):
+                page.locator("#splashNext").click()
+            page.locator("#splashNext").click()
+            page.locator("#appSplash").wait_for(state="detached", timeout=10000)
+
+
             # Use a disposable test account only; no personal data or real credentials.
             page.locator("#showRegister").click()
             page.locator("#registerName").fill("ARDYIL QA")
@@ -108,11 +115,20 @@ def main() -> int:
             page.locator("#registerPassword").fill("TestOnly!2026")
             page.locator("#registerPasswordConfirm").fill("TestOnly!2026")
             page.locator("#registerAge").select_option("13-17")
+            page.locator('.reg-wizard-step[data-reg-step="0"] .account-primary').click()
+            page.locator("#registerEducation").select_option(label="SMA")
+            page.locator(".reg-wizard-step[data-reg-step='1'] .account-primary").click()
             page.locator("#registerGoal").select_option(label="Belajar bahasa Inggris dari nol")
+            page.locator("#registerEnglishLevel").select_option(label="Baru mulai dari nol")
+            page.locator("#registerFocusSkill").select_option(label="Speaking · berbicara")
+            page.locator("#registerLearningStyle").select_option(label="Latihan interaktif dan kuis")
+            page.locator("#registerDailyTime").select_option(label="15 menit")
+            page.locator("#registerConfidence").select_option(label="Masih sering ragu")
             page.locator("#registerConsent").check()
-            page.locator('#registerForm button[type="submit"]').click()
+            page.locator('.reg-wizard-step[data-reg-step="2"] button[type="submit"]').click()
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             page.locator("#closeRecoveryCode").click()
+            page.locator("#guideSkip").click()
             page.wait_for_function(
                 "document.getElementById('accountGate').hidden === true",
                 timeout=15000,
@@ -125,7 +141,7 @@ def main() -> int:
             passed.append("registrasi akun uji, kode pemulihan ditampilkan, dan aplikasi terbuka")
 
             # Complete the account-scoped 12-question placement assessment.
-            page.locator("#homeStartPlacement").click()
+            page.locator("#journeyPlacement").click()
             placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
@@ -144,8 +160,23 @@ def main() -> int:
                 raise AssertionError("Placement result was not stored in the active account state.")
             passed.append("tes penempatan 12 soal, perkiraan level, rekomendasi materi, dan penyimpanan akun")
 
+            # The new map contains five worlds and 50 sequential lesson nodes.
+            page.locator('.navbtn[data-page="map"]').click()
+            if page.locator("#journeyWorlds .journey-world").count() != 5:
+                raise AssertionError("The learning map must contain five worlds.")
+            if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
+                raise AssertionError("The learning map must contain exactly 50 lesson nodes.")
+            page.locator('[data-journey-lesson="l1"]').click()
+            page.locator("#completeLesson").click()
+            if "locked" in (page.locator('[data-journey-lesson="l2"]').get_attribute("class") or ""):
+                raise AssertionError("Completing the first lesson did not unlock the second map node.")
+            if "locked" not in (page.locator('[data-journey-lesson="l3"]').get_attribute("class") or ""):
+                raise AssertionError("The map unlocked more than the next sequential lesson.")
+            passed.append("peta perjalanan lima dunia, 50 node, dan pembukaan progres satu langkah");
+
+
             # Four bottom tabs and two secondary drawer destinations must all work.
-            for name in ("home", "kamus", "belajar", "jelajah", "studio", "profil"):
+            for name in ("home", "map", "kamus", "belajar", "jelajah", "studio", "profil"):
                 activate_destination(page, name)
             passed.append("empat tab utama, dua menu drawer, dan status halaman aktif")
 
@@ -517,9 +548,14 @@ def main() -> int:
             page.locator("#registerPassword").fill("SecondOnly!2026")
             page.locator("#registerPasswordConfirm").fill("SecondOnly!2026")
             page.locator("#registerAge").select_option("13-17")
+            page.locator('.reg-wizard-step[data-reg-step="0"] .account-primary').click()
+            page.locator("#registerEducation").select_option(label="SMA")
+            page.locator(".reg-wizard-step[data-reg-step='1'] .account-primary").click()
             page.locator("#registerGoal").select_option(label="Meningkatkan speaking dan listening")
+            page.locator("#registerEnglishLevel").select_option(label="Bisa membuat kalimat sederhana")
+            page.locator("#registerFocusSkill").select_option(label="Speaking · berbicara")
             page.locator("#registerConsent").check()
-            page.locator('#registerForm button[type="submit"]').click()
+            page.locator('.reg-wizard-step[data-reg-step="2"] button[type="submit"]').click()
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             page.locator("#closeRecoveryCode").click()
             page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
@@ -576,8 +612,8 @@ def main() -> int:
                     raise AssertionError(
                         f"Bottom navigation extends below the viewport at {width}x{height}."
                     )
-                if len(nav_geometry["buttons"]) != 4:
-                    raise AssertionError("Bottom navigation must expose exactly four primary tabs.")
+                if len(nav_geometry["buttons"]) != 5:
+                    raise AssertionError("Bottom navigation must expose exactly five primary tabs.")
                 for index, button in enumerate(nav_geometry["buttons"]):
                     if button["width"] < 40 or button["height"] < 40:
                         raise AssertionError(
@@ -590,8 +626,8 @@ def main() -> int:
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 6:
-                raise AssertionError("Side drawer must expose all six destinations.")
+            if drawer_links.count() != 7:
+                raise AssertionError("Side drawer must expose all seven destinations.")
             for index in range(drawer_links.count()):
                 box = drawer_links.nth(index).bounding_box()
                 if not box or box["width"] < 160 or box["height"] < 40:
@@ -601,7 +637,7 @@ def main() -> int:
 
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "empat tab utama dan enam tujuan drawer memiliki area sentuh memadai"
+                "lima tab utama dan tujuh tujuan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
