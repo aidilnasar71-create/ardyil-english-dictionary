@@ -744,7 +744,7 @@ function renderQuizHistory(){
   const date=new Date(item.date);
   const score=Number.isFinite(Number(item.score))?Number(item.score):0;
   const total=Number.isFinite(Number(item.total))?Number(item.total):0;
-  const percent=Number.isFinite(Number(item.percent))?Number(item.percent):0;
+  const percent=total>0?Math.round(score/total*100):0;
   info.textContent=score+' / '+total+' benar · '+percent+'% · '+
    (Number.isNaN(date.getTime())?'Tanggal tidak diketahui':date.toLocaleString('id-ID'));
   details.append(title,info);
