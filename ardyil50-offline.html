@@ -711,7 +711,44 @@ $('downloadCertificate').addEventListener('click',downloadCompletionCertificate)
 $('createRecoveryCode').addEventListener('click',async()=>{if(!activeAccountId||!accountDb[activeAccountId])return;try{const code=await rotateRecoveryCode(accountDb[activeAccountId]);persistAccounts();renderProfile();showRecoveryCodeModal(code,'Kode Pemulihan ARDYIL','Simpan kode pemulihan yang baru. Kode sebelumnya sudah tidak berlaku.');}catch(err){toast(err.message||'Kode pemulihan belum dapat dibuat.');}});
 $('darkToggle').addEventListener('change',e=>{state.dark=e.target.checked;document.body.classList.toggle('darkmode',state.dark);save()});$('translationToggle').addEventListener('change',e=>{state.translation=e.target.checked;$('showTranslation').checked=state.translation;drawScene();save()});$('autoVoice').addEventListener('change',e=>{state.autoVoice=e.target.checked;save()});
 $('exportProgress').addEventListener('click',()=>{if(!activeAccountId||!accountDb[activeAccountId]){toast('Login terlebih dahulu sebelum mencadangkan progres.');return;}const profile=accountDb[activeAccountId].profile||{};const data=JSON.stringify({app:'ARDYIL English Academy',backupVersion:2,exportedAt:new Date().toISOString(),studentUsername:activeAccountId,profile:profile,state:state},null,2);saveArdyilFile('ardyil-student-backup.json','application/json',data);toast('Pilih lokasi untuk menyimpan cadangan ARDYIL.');});
-$('importProgressBtn').addEventListener('click',()=>$('importProgress').click());$('importProgress').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.state||typeof d.state!=='object')throw new Error('Format cadangan tidak dikenali.');if(d.studentUsername&&d.studentUsername!==activeAccountId)throw new Error('Cadangan ini milik akun '+d.studentUsername+'. Login ke akun yang sama sebelum memulihkan data.');if(!activeAccountId||!accountDb[activeAccountId])throw new Error('Login terlebih dahulu sebelum memulihkan cadangan.');state={...initial,...d.state};if(d.profile&&typeof d.profile==='object'&&activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].profile={...accountDb[activeAccountId].profile,...d.profile};persistAccounts();}save();renderLessons();renderRegions();renderProfile();toast('Profil dan progres berhasil dipulihkan.')}catch(err){toast(err.message||'Gagal membaca file cadangan.')}e.target.value=''});
+$('importProgressBtn').addEventListener('click',()=>$('importProgress').click());
+$('importProgress').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{
+  if(f.size>2*1024*1024)throw new Error('Ukuran cadangan terlalu besar. Pilih file ARDYIL berukuran maksimal 2 MB.');
+  const d=JSON.parse(await f.text());
+  const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;
+  if(!active)throw new Error('Login terlebih dahulu sebelum memulihkan cadangan.');
+  if(d.app!=='ARDYIL English Academy'||d.backupVersion!==2)throw new Error('Versi file cadangan tidak dikenali. Gunakan cadangan ARDYIL versi terbaru.');
+  if(typeof d.studentUsername!=='string'||d.studentUsername.trim().toLowerCase()!==activeAccountId)throw new Error('Cadangan ini tidak cocok dengan akun yang sedang masuk. Gunakan akun pemilik cadangan.');
+  if(!d.state||typeof d.state!=='object'||Array.isArray(d.state))throw new Error('Data progres di dalam cadangan tidak valid.');
+  if(!d.profile||typeof d.profile!=='object'||Array.isArray(d.profile))throw new Error('Data profil di dalam cadangan tidak valid.');
+  const requiredArrays=['completed','visited','favorites','practiceCompleted','lessonQuizHistory','quizHistory'];
+  for(const key of requiredArrays){if(!Array.isArray(d.state[key]))throw new Error('Data '+key+' pada cadangan tidak valid.');}
+  if(d.state.storyCompleted!==undefined&&!Array.isArray(d.state.storyCompleted))throw new Error('Riwayat cerita pada cadangan tidak valid.');
+  const validLessonIds=new Set(lessons.map(item=>item.id));
+  const validRegionIds=new Set(regions.map(item=>item.id));
+  const restored={...initial,...d.state};
+  restored.completed=[...new Set(d.state.completed.filter(id=>validLessonIds.has(id)))];
+  restored.visited=[...new Set(d.state.visited.filter(id=>validRegionIds.has(id)))];
+  restored.favorites=[...new Set(d.state.favorites.filter(word=>typeof word==='string'&&word.length>0&&word.length<=100))].slice(0,500);
+  restored.practiceCompleted=[...new Set(d.state.practiceCompleted.filter(id=>validLessonIds.has(id)))];
+  restored.lessonQuizHistory=d.state.lessonQuizHistory.filter(item=>item&&typeof item==='object'&&validLessonIds.has(item.lessonId)&&Number.isFinite(Number(item.total))&&Number(item.total)>0&&Number(item.total)<=50&&Number.isFinite(Number(item.score))&&Number(item.score)>=0&&Number(item.score)<=Number(item.total)).slice(0,100);
+  restored.quizHistory=d.state.quizHistory.filter(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.total))&&Number(item.total)>0&&Number(item.total)<=50&&Number.isFinite(Number(item.score))&&Number(item.score)>=0&&Number(item.score)<=Number(item.total)).slice(0,20);
+  restored.storyCompleted=[...new Set((d.state.storyCompleted||[]).filter(id=>Object.prototype.hasOwnProperty.call(stories,id)))];
+  for(const key of ['xp','coins','streak','energy']){if(d.state[key]!==undefined&&!Number.isFinite(Number(d.state[key])))throw new Error('Angka progres '+key+' tidak valid.');}
+  for(const key of ['quizDone','lessonDoneToday','quizDoneToday','dark','translation','autoVoice']){if(d.state[key]!==undefined&&typeof d.state[key]!=='boolean')throw new Error('Pengaturan '+key+' pada cadangan tidak valid.');}
+  if(d.state.lastDay!==undefined&&typeof d.state.lastDay!=='string')throw new Error('Tanggal progres pada cadangan tidak valid.');
+  state=restored;
+  const profileFields=['displayName','ageGroup','education','role','country','region','goal','motivation'];
+  const safeProfile={...(active.profile||{})};
+  for(const key of profileFields){if(typeof d.profile[key]==='string')safeProfile[key]=d.profile[key].slice(0,key==='motivation'?400:120);}
+  active.profile=safeProfile;
+  persistAccounts();save();renderLessons();renderRegions();renderProfile();
+  toast('Profil dan progres akun berhasil dipulihkan.');
+ }catch(err){toast(err.message||'Gagal membaca file cadangan.');}
+ e.target.value='';
+});
 $('resetProgress').addEventListener('click',()=>{if(confirm('Reset progres untuk akun ini saja? Akun dan profil siswa tidak akan dihapus. Tindakan ini tidak dapat dibatalkan.')){state={...initial,lastDay:todayKey()};save();renderLessons();renderRegions();renderProfile();toast('Progres akun direset.')}});
 if(activeAccountId){visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();}else{showAccountGate('landing');}
 </script>
