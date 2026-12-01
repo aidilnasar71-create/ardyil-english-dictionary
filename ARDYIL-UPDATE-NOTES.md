@@ -152,6 +152,8 @@
 - Hasil GitHub Actions untuk workflow browser pada rangkaian commit tahap ini belum terkonfirmasi saat catatan ini diperbarui. Karena itu tidak dicatat sebagai PASS sampai hasil runner dapat diperiksa.
 - APK baru belum dibuat. Pengujian fisik di Infinix Smart 8 menunggu build rilis yang disetujui setelah seluruh tahapan selesai.
 
+- Ditambahkan `ARDYIL-STAGE3-DEVICE-CHECKLIST.md` berisi checklist pengujian langsung untuk Infinix Smart 8 (Android 13), termasuk navigasi, Kamus, 50 materi, kuis, lima cerita, empat film, TTS/mikrofon, cadangan, portrait/landscape, dan format pencatatan error tanpa data rahasia.
+
 ### Commit Tahap 3 yang sudah disimpan
 - `8684a1771bedffad0d4288a9c513c31638231575` — menghubungkan Playwright browser QA ke workflow sumber tanpa APK.
 - `ff66c1cc399e194e6cf02872cb1dbcf4f0879869` — menunda pemuatan iframe kamus sampai dibuka.
