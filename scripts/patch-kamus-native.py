@@ -111,6 +111,48 @@ idx=s.rfind("</style>")
 if idx<0: raise SystemExit("Kamus CSS closing style not found")
 s=s[:idx]+premium_css+s[idx:]
 
+
+word_studio_css = r"""
+/* ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM */
+:root{--ink:#282238;--muted:#7d7483;--paper:#f5f1e8;--card:#fffdf8;--line:#e7dece;--violet:#6d557e;--violet2:#a58a6d;--mint:#70816b;--rose:#b9858d;--navy:#191629;--soft:#f0e8dc;--shadow:0 13px 34px rgba(31,24,45,.08)}
+body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radial-gradient(ellipse at 100% 25%,#eee5ed 0,transparent 32%),var(--paper);color:var(--ink)}
+.topbar{background:rgba(248,245,238,.94);border-bottom:1px solid var(--line);box-shadow:0 5px 18px rgba(31,24,45,.045)}
+.brandname{color:#292238;letter-spacing:.1em}.brandtag{color:#947a52;letter-spacing:.16em}
+.brandmark.premium-brandmark{border:1px solid #d5b56d;box-shadow:0 7px 17px rgba(33,24,43,.2),0 0 0 2px rgba(213,181,109,.16)}
+.offline-pill{background:#f5eedf;color:#80633b;border-color:#e2d0a9}
+.iconbtn{background:#fffdf8;color:#594a61;border-color:#e4dac9;box-shadow:0 5px 13px rgba(36,26,44,.06)}
+.hero{background:radial-gradient(circle at 90% 10%,rgba(195,164,111,.2),transparent 28%),linear-gradient(120deg,#191629,#43334d 62%,#5d4a60);border:1px solid #80694e;box-shadow:0 13px 32px rgba(31,24,45,.14)}
+.hero-kicker{border-color:#d6bd7d55;background:#e5cc8814;color:#f0e0b6}.hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#fff8e9;letter-spacing:-.035em}.hero p{color:#e6ddd6}
+.hero-stat{background:#ffffff12;border-color:#d9c18b55;color:#f3eadc}.hero-stat b{color:#f0d99e}
+.tabs{gap:7px;padding:11px 9px;top:0;background:rgba(245,241,232,.96);border:1px solid #e4d9c7;border-radius:18px;box-shadow:0 7px 20px rgba(31,24,45,.06);margin:15px 0 13px}
+.tab{border:1px solid transparent;border-radius:13px;padding:10px 13px;background:transparent;color:#786f7e;font-weight:850;transition:all .18s}
+.tab.active{background:linear-gradient(120deg,#302540,#5a426b);color:#f5e8c5;border-color:#785f4f;box-shadow:0 4px 12px #34244320}
+.search-panel,.practice-card,.sidecard,.pattern-card,.entry,.quiz-box{background:linear-gradient(150deg,#fffefa,#f7f2e9);border-color:#e8dfd0;box-shadow:0 10px 26px rgba(38,29,48,.055);border-radius:21px}
+.searchbar{background:#fffdf8;border-color:#e2d5c3;border-radius:15px}.searchbar .magnify{color:#927443}.searchbar input{color:#292238}.clearbtn{background:#f0e8dc;color:#766477}
+.quick-label{color:#9a805b}.quickchip{background:#f5efe4;border-color:#e4d8c6;color:#725d3e}
+.field select,.field input,.settings-inline select,.practice-input{background:#fffdf8;border-color:#e3d8c7;color:#292238;border-radius:13px}
+.letter{background:#fffdf8;border-color:#e5dccd;color:#766d7e}.letter.active{background:linear-gradient(145deg,#d7bd7b,#a17c49);border-color:#b68f52;color:#251d2b;box-shadow:0 4px 10px #a8834650}
+.result-title{color:#2a2337}.result-count{background:#eee6d6;color:#82653a}
+.entry{border-radius:18px}.entry-en{color:#272036}.entry-id{color:#716879}.entry-tag{background:#f0e8d9;color:#81653e}
+.smallbtn,.morebtn,.actionbtn{border-radius:11px;transition:transform .16s,box-shadow .16s,background .16s}
+.smallbtn{background:#fffdf8;border-color:#e5dccd;color:#695f6d}.smallbtn.primary{background:#efe8d9;color:#725432;border-color:#e0d0b3}.smallbtn.saved{background:#f6ebeb;border-color:#dfbdba;color:#995c5e}
+.variant-list{background:#f5efe6}.variant-row span{color:#796f7b}.variant-row b{color:#31283d}.variant-row button{background:#eee7dc;color:#725b39}
+.actionbtn{background:#efe8d9;color:#725432;border:1px solid #e0d0b3;font-weight:900}.actionbtn.dark{background:linear-gradient(125deg,#2b203d,#55415e);color:#f3dfad;border-color:#846b4d}.actionbtn.soft{background:#f4eee5;color:#706578;border:1px solid #e8dfd2}
+.actionbtn:active,.smallbtn:active,.morebtn:active{transform:scale(.98)}
+.translation-box{background:#edf1e8;border-color:#d6dfc8}.translation-box small{color:#71815d}.translation-box strong{color:#536d47}
+.quiz-option{background:#fffdf8;border-color:#e5dccd;color:#2b2538;border-radius:13px;transition:border-color .16s,transform .16s}.quiz-option.correct{background:#edf2e7;border-color:#a8bd91;color:#4e6847}.quiz-option.wrong{background:#f7ebea;border-color:#d7aaa5;color:#985657}
+.practice-card h3,.sidecard h3{color:#2a2337}.pattern-number{color:#9c7843}.pattern-card .pattern-example{color:#5e4771}.pattern-meaning{color:#726878}.pattern-hint{color:#9b8b75}
+.quiz-progress{background:#ede5d9}.quiz-progress span{background:linear-gradient(90deg,#b8995e,#ead7a2)}.quiz-score{color:#8c6a40}
+.mic-permission{background:linear-gradient(135deg,#f5efe4,#f0eaf1);border-color:#e4d8c5}.mic-icon{background:linear-gradient(145deg,#30263f,#78618a);color:#f1dba6}.mic-help{background:#fff6e9;border-color:#e7d5b5;color:#826039}
+.modal-back{background:#171427a6}.modal{background:linear-gradient(145deg,#fffdf8,#f5efe5);border:1px solid #d8c396;box-shadow:0 22px 60px rgba(20,15,25,.24)}.modal-close{background:#f1eadd;color:#6f5838}.modal-note{background:#f3ede5;color:#776b7f}.toast{background:#241b31;color:#f7e9ca;border:1px solid #947548}
+@media(max-width:720px){.tabs{margin:12px 0;padding:8px 6px;border-radius:15px}.tab{padding:9px 11px;font-size:11px}.hero{border-radius:23px}.entry{border-radius:19px}}
+"""
+if marker not in s:
+    head_close = s.find("</head>")
+    if head_close < 0:
+        raise SystemExit("Kamus HTML head closing tag not found")
+    s = s[:head_close] + '<style id="ardyil-word-studio-stage1">\\n' + word_studio_css + '\\n</style>\\n' + s[head_close:]
+
 if "window.ArdyilNative.speak" not in s or "window.ArdyilNative.startRecording" not in s:raise SystemExit("native bridge patch validation failed")
 p.write_text(s,encoding="utf-8")
 print("Dictionary native audio bridge patch applied.")
