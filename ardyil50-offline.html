@@ -551,8 +551,76 @@ document.querySelectorAll('[data-film]').forEach(b=>b.addEventListener('click',(
 $('offlineVideo').addEventListener('error',()=>{$('offlineVideoStatus').textContent='File video belum ditemukan pada paket aplikasi ini. Instal APK Offline terbaru.'});
 function renderProfile(){$('darkToggle').checked=!!state.dark;$('translationToggle').checked=!!state.translation;$('autoVoice').checked=!!state.autoVoice;document.body.classList.toggle('darkmode',!!state.dark);$('showTranslation').checked=!!state.translation;const a=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null,p=a&&a.profile?a.profile:{};$('profileStudentName').textContent=p.displayName||'Belum diisi';$('profileStudentAge').textContent=ageGroupLabel(p.ageGroup);$('profileStudentEducation').textContent=p.education||'Belum diisi';$('profileStudentRole').textContent=p.role||'Belum diisi';$('profileStudentOrigin').textContent=[p.region,p.country].filter(Boolean).join(', ')||'Belum diisi';$('profileStudentGoal').textContent=p.goal||'Belum diisi';$('profileStudentUsername').textContent=activeAccountId||'—';$('profileIdentityGreeting').textContent=p.displayName?'Belajar terus, '+p.displayName+'.':'Keep growing, one word at a time.';drawScene();renderStats()}
 $('darkToggle').addEventListener('change',e=>{state.dark=e.target.checked;document.body.classList.toggle('darkmode',state.dark);save()});$('translationToggle').addEventListener('change',e=>{state.translation=e.target.checked;$('showTranslation').checked=state.translation;drawScene();save()});$('autoVoice').addEventListener('change',e=>{state.autoVoice=e.target.checked;save()});
-$('exportProgress').addEventListener('click',()=>{const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{};const blob=new Blob([JSON.stringify({app:'ARDYIL English Academy',exportedAt:new Date().toISOString(),studentUsername:activeAccountId,profile:profile,state:state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ardyil-student-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Cadangan profil dan progres diunduh.')});
-$('importProgressBtn').addEventListener('click',()=>$('importProgress').click());$('importProgress').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.state||typeof d.state!=='object')throw new Error('Format cadangan tidak dikenali.');state={...initial,...d.state};if(d.profile&&typeof d.profile==='object'&&activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].profile={...accountDb[activeAccountId].profile,...d.profile};persistAccounts();}save();renderLessons();renderRegions();renderProfile();toast('Profil dan progres berhasil dipulihkan.')}catch(err){toast(err.message||'Gagal membaca file cadangan.')}e.target.value=''});
+function sanitizeBackupState(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('Data progres pada cadangan tidak valid.');
+ const clean={...initial};
+ const arrays=['completed','visited','favorites','storyCompleted'];
+ arrays.forEach(key=>{
+  if(raw[key]===undefined){if(key==='storyCompleted')return;clean[key]=[...(initial[key]||[])];return;}
+  if(!Array.isArray(raw[key]))throw new Error('Bagian '+key+' pada cadangan tidak valid.');
+  clean[key]=[...new Set(raw[key].filter(v=>typeof v==='string').map(v=>v.trim().slice(0,120)).filter(Boolean))].slice(0,5000);
+ });
+ ['quizDone','lessonDoneToday','quizDoneToday','dark','translation','autoVoice'].forEach(key=>{
+  if(raw[key]!==undefined&&typeof raw[key]!=='boolean')throw new Error('Pengaturan '+key+' pada cadangan tidak valid.');
+  if(raw[key]!==undefined)clean[key]=raw[key];
+ });
+ [['xp',0,1000000000],['coins',0,1000000000],['streak',0,36500],['energy',0,5]].forEach(([key,min,max])=>{
+  if(raw[key]!==undefined){
+   const value=Number(raw[key]);
+   if(!Number.isFinite(value))throw new Error('Angka '+key+' pada cadangan tidak valid.');
+   clean[key]=Math.max(min,Math.min(max,Math.floor(value)));
+  }
+ });
+ if(raw.lastDay!==undefined){
+  if(raw.lastDay!==''&&(typeof raw.lastDay!=='string'||!/^\\d{4}-\\d{1,2}-\\d{1,2}$/.test(raw.lastDay)))throw new Error('Tanggal progres pada cadangan tidak valid.');
+  if(raw.lastDay){
+   const parts=raw.lastDay.split('-').map(Number),date=new Date(parts[0],parts[1]-1,parts[2]);
+   if(date.getFullYear()!==parts[0]||date.getMonth()!==parts[1]-1||date.getDate()!==parts[2])throw new Error('Tanggal progres pada cadangan tidak valid.');
+  }
+  clean.lastDay=raw.lastDay;
+ }
+ return clean;
+}
+function sanitizeBackupProfile(raw){
+ if(raw===undefined||raw===null)return null;
+ if(typeof raw!=='object'||Array.isArray(raw))throw new Error('Profil siswa pada cadangan tidak valid.');
+ const limits={displayName:60,ageGroup:20,education:60,role:60,country:60,region:80,goal:120,motivation:500};
+ const clean={};
+ Object.entries(limits).forEach(([key,max])=>{
+  if(raw[key]===undefined||raw[key]===null)return;
+  if(typeof raw[key]!=='string')throw new Error('Kolom profil '+key+' pada cadangan tidak valid.');
+  clean[key]=raw[key].trim().slice(0,max);
+ });
+ return clean;
+}
+$('exportProgress').addEventListener('click',()=>{
+ if(!activeAccountId||!accountDb[activeAccountId]){toast('Masuk ke akun siswa sebelum membuat cadangan.');return;}
+ const profile=accountDb[activeAccountId].profile||{};
+ const backup={app:'ARDYIL English Academy',backupVersion:2,exportedAt:new Date().toISOString(),studentUsername:activeAccountId,profile:profile,state:state};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ardyil-student-backup.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Cadangan profil dan progres diunduh.');
+});
+$('importProgressBtn').addEventListener('click',()=>$('importProgress').click());
+$('importProgress').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{
+  if(!activeAccountId||!accountDb[activeAccountId])throw new Error('Masuk ke akun siswa terlebih dahulu sebelum memulihkan cadangan.');
+  const d=JSON.parse(await f.text());
+  if(!d||typeof d!=='object'||Array.isArray(d)||!d.state||typeof d.state!=='object'||Array.isArray(d.state))throw new Error('Format cadangan tidak dikenali.');
+  if(d.app&&d.app!=='ARDYIL English Academy')throw new Error('File ini bukan cadangan ARDYIL yang dikenali.');
+  const backupUsername=typeof d.studentUsername==='string'?d.studentUsername.trim().toLowerCase():'';
+  if(backupUsername&&backupUsername!==activeAccountId)throw new Error('Cadangan ini milik akun "'+backupUsername+'", sedangkan akun yang sedang aktif adalah "'+activeAccountId+'". Masuk ke akun yang sesuai sebelum memulihkan.');
+  if(!backupUsername&&!confirm('Cadangan lama tidak mencantumkan nama akun. Pulihkan hanya ke akun "'+activeAccountId+'"?')){toast('Pemulihan dibatalkan.');return;}
+  const restoredState=sanitizeBackupState(d.state);
+  const restoredProfile=sanitizeBackupProfile(d.profile);
+  if(!confirm('Pulihkan cadangan ini ke akun "'+activeAccountId+'"? Progres dan profil saat ini akan diganti dengan data pada cadangan.'))return;
+  state=restoredState;
+  if(restoredProfile){accountDb[activeAccountId].profile={...(accountDb[activeAccountId].profile||{}),...restoredProfile};persistAccounts();}
+  save();renderLessons();renderRegions();renderProfile();toast('Cadangan untuk akun ini berhasil dipulihkan.');
+ }catch(err){toast(err.message||'Gagal membaca file cadangan.');}
+ finally{e.target.value='';}
+});
 $('resetProgress').addEventListener('click',()=>{if(confirm('Reset progres untuk akun ini saja? Akun dan profil siswa tidak akan dihapus. Tindakan ini tidak dapat dibatalkan.')){state={...initial,lastDay:todayKey()};save();renderLessons();renderRegions();renderProfile();toast('Progres akun direset.')}});
 if(activeAccountId){visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();}else{showAccountGate('landing');}
 </script>

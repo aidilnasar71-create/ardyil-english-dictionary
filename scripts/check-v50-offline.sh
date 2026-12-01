@@ -37,5 +37,16 @@ with tempfile.TemporaryDirectory() as directory:
         path.write_text(script, encoding="utf-8")
         subprocess.run(["node", "--check", str(path)], check=True)
 
+# Student backup isolation and validation guard.
+for marker in [
+    "function sanitizeBackupState(raw)",
+    "function sanitizeBackupProfile(raw)",
+    "backupVersion:2",
+    "backupUsername&&backupUsername!==activeAccountId",
+    "Progres dan profil saat ini akan diganti",
+    "Cadangan ini milik akun"
+]:
+    assert marker in source, f"Missing student backup safety marker: {marker}"
+
 print(f"ARDYIL v50 checks passed: {lesson_count} lessons, {word_count} vocabulary cards, {question_count} quiz questions, and {len(scripts)} script block(s).")
 PY
