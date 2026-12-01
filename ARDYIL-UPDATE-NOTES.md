@@ -236,7 +236,7 @@
 
 ### Validasi dan batas
 - Pemeriksaan sumber, struktur akademi, JavaScript, native audio, izin mikrofon, dan validasi backup lulus pada langkah validasi sumber di GitHub Actions run **46719075075**.
-- Browser interaction run **46719075075** sedang menjalankan pemasangan Playwright dan belum menyelesaikan pengujian klik end-to-end pada saat catatan ini ditulis.
+- GitHub Actions run **46719075075** pada commit `a1eab027b54889b67dd01346dd00dda4598baf48` selesai dengan **success**. Sebanyak 24 kelompok skenario browser lulus, mencakup splash, delapan tingkat kemampuan, alur asesmen, rute belajar personal, pencarian kamus, 50 materi, latihan, Jelajah, cerita, Studio video-free, Campus, Comic Universe, Novel, Puzzle, Math, Phrase Library, Daily Quest, tema, aksesibilitas, share bridge simulasi, ekspor-impor backup termasuk rencana belajar, layout 360/412/landscape, dan tanpa JavaScript exception.
 - Workflow build/sign APK dan AAB pada cabang kerja dibuat manual-only. Pembaruan sumber tidak memulai proses build atau signing otomatis.
 - Uji fisik pada Infinix Smart 8, pemeriksaan animasi pada perangkat, instalasi update, TTS, perekaman mikrofon, pemilih file Android, performa, dan validasi rilis tetap belum dilakukan.
 - Akun, profil, dan rencana belajar masih bersifat lokal di perangkat; sinkronisasi cloud belum aktif.
