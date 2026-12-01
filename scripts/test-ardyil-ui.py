@@ -225,6 +225,10 @@ def main() -> int:
                         raise AssertionError("Story checkpoint did not advance.")
             page.locator("#replayStory").wait_for(timeout=10000)
             page.locator("#replayStory").click()
+            page.locator("#shareCurrentStory").click()
+            if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
+                raise AssertionError("Interactive story share action did not call the native bridge.")
+            passed.append("berbagi cerita interaktif memanggil native share bridge")
 
             page.locator("#speakText").click()
             page.locator("#testMic").click()
