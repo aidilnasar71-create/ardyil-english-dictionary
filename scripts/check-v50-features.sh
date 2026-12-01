@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-HTML="${1:-ardyil50-offline.html}"
-NATIVE="${2:-native-android/MainActivity.java}"
-MANIFEST="${3:-AndroidManifest.xml}"
+HTML="$1"
+NATIVE="$2"
+MANIFEST="$3"
 
 fail() {
   echo "::error::ARDYIL v50 source check failed: $1" >&2
@@ -37,29 +37,29 @@ def section(declaration):
     start = source.find(declaration)
     if start < 0:
         fail(f"Array {declaration!r} tidak ditemukan.")
-    end = source.find("\\n];", start)
+    end = source.find("\n];", start)
     if end < 0:
         fail(f"Penutup array {declaration!r} tidak ditemukan.")
     return source[start:end]
 
 lessons = section("const lessons=[")
-lesson_ids = [int(x) for x in re.findall(r"\\bid\\s*:\\s*['\"]l(\\d+)['\"]", lessons)]
+lesson_ids = [int(x) for x in re.findall(r"\bid\s*:\s*['\"]l(\d+)['\"]", lessons)]
 if len(lesson_ids) != 50 or set(lesson_ids) != set(range(1, 51)):
     fail(f"Materi harus tepat 50 ID unik l1-l50; ditemukan {len(lesson_ids)} ID.")
 
 lesson_records = re.findall(
-    r"\\{\\s*id\\s*:\\s*['\"]l(\\d+)['\"][\\s\\S]*?examples\\s*:\\s*\\[([\\s\\S]*?)\\]\\s*,\\s*xp\\s*:",
+    r"\{\s*id\s*:\s*['\"]l(\d+)['\"][\s\S]*?examples\s*:\s*\[([\s\S]*?)\]\s*,\s*xp\s*:",
     lessons,
 )
 if len(lesson_records) != 50:
     fail(f"Semua 50 materi harus memiliki data contoh; ditemukan {len(lesson_records)} record.")
 for lesson_id, examples in lesson_records:
-    example_count = len(re.findall(r"\\s—\\s", examples))
+    example_count = len(re.findall(r"\s—\s", examples))
     if example_count < 2:
         fail(f"Materi l{lesson_id} harus memiliki sedikitnya tiga contoh bilingual.")
 
 questions = section("const questions=[")
-question_ids = [int(x) for x in re.findall(r"lessonId\\s*:\\s*['\"]l(\\d+)['\"]", questions)]
+question_ids = [int(x) for x in re.findall(r"lessonId\s*:\s*['\"]l(\d+)['\"]", questions)]
 if len(question_ids) != 50 or set(question_ids) != set(range(1, 51)):
     fail(f"Bank inti harus memiliki tepat 50 soal, satu per materi; ditemukan {len(question_ids)} referensi.")
 
@@ -121,12 +121,12 @@ import re
 import sys
 
 source = open(sys.argv[1], encoding="utf-8").read()
-blocks = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", source, re.IGNORECASE)
-inline = [body for attrs, body in blocks if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+blocks = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", source, re.IGNORECASE)
+inline = [body for attrs, body in blocks if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
 if not inline:
     print("::error::Tidak ada blok JavaScript inline untuk diperiksa.", file=sys.stderr)
     raise SystemExit(1)
-open(sys.argv[2], "w", encoding="utf-8").write("\\n;\\n".join(inline))
+open(sys.argv[2], "w", encoding="utf-8").write("\n;\n".join(inline))
 PY
 node --check "$TEMP_JS"
 
