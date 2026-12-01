@@ -118,6 +118,9 @@ def main() -> int:
             passed.append("enam navigasi utama dan status menu aktif")
 
             # Exercise the packaged offline dictionary, not just the outer iframe.
+            # The main page defers this iframe until the Kamus destination is opened.
+            page.locator('.navbtn[data-page="kamus"]').click()
+            page.locator("#page-kamus").wait_for(state="visible")
             dictionary = page.frame_locator("#dictionaryFrame")
             search = dictionary.locator("#searchInput")
             search.wait_for(timeout=20000)
