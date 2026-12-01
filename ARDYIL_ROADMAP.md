@@ -23,7 +23,7 @@ Audio pronunciation and native microphone recording are protected features. Ever
 - More mission sets, speaking/listening quizzes and review of mistakes.
 - Bilingual novels with chapter packs and optional instrumental audio.
 - Original/licensed Webtoon-like comic artwork, long-form episodes, and optional download packs.
-- Short visual animation packs with captioning, narration and offline controls.
+- Lightweight static illustrations and bilingual story panels; no MP4 player or video files in the APK.
 - Further language packs and accessibility settings.
 
 ## Licensing and size strategy
@@ -31,3 +31,13 @@ Use original, public-domain or properly licensed text, art, audio and videos. Ke
 
 ## Android compatibility & QA
 Target Android 13 devices including Infinix Smart 8; Android target SDK does not mean older phones become unsupported. Do not claim physical device tests unless performed. After each release, test TTS speak/stop, record at least three seconds, stop/playback, sharing chooser, offline modules and saved preferences on physical Android.
+
+
+## Stage 4 implementation status — 1 December 2026
+- Learning Campus starter implementation: five tracks, eight topics each, bilingual phrases/examples, mini quiz and account-level progress.
+- Comic Universe starter implementation: eight series and eight episode slots per series. Each reader renders four bilingual text panels from a vocabulary template.
+- Comic content is currently a text prototype, not final illustrated Webtoon artwork.
+- Native Android Share chooser UI hooks are wired for stories, comic episodes, Campus units, progress summaries and app invitations. Device-level chooser verification remains pending.
+- Font scale, reduced motion, visual effects, and learner-track preferences are stored locally per learner account and included in sanitized backups.
+- Product-owner decision: exclude MP4/M4V files and video playback from ARDYIL APK. The former film generator and build step have been removed; build verification rejects video assets.
+- Latest source/browser validation passed on GitHub Actions run 46666185122. Physical Android validation and a new video-free APK build remain pending.
