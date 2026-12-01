@@ -28,6 +28,10 @@ require_text "$NATIVE" 'public void stopRecording('
 require_text "$NATIVE" 'public void speak('
 require_text "$NATIVE" 'public void stopSpeech('
 require_text "$NATIVE" 'public void shareText(String title, String text)'
+require_text "$NATIVE" 'public void saveFile(String fileName, String mimeType, String base64Data)'
+require_text "$NATIVE" 'Intent.ACTION_CREATE_DOCUMENT'
+require_text "$NATIVE" 'protected void onActivityResult(int requestCode, int resultCode, Intent data)'
+require_text "$NATIVE" 'pendingExportBytes'
 require_text "$NATIVE" 'REQUEST_NATIVE_AUDIO'
 require_text "$NATIVE" 'Manifest.permission.RECORD_AUDIO'
 
@@ -56,6 +60,9 @@ require_text "$HTML" "window.ardyilNativeRecordStarted=function"
 require_text "$HTML" "window.ardyilNativeRecordComplete=function"
 require_text "$HTML" "window.ardyilNativeRecordError=function"
 require_text "$HTML" "window.ardyilNativeSpeechError=function"
+require_text "$HTML" 'function saveArdyilFile(fileName,mimeType,content)'
+require_text "$HTML" 'window.ardyilNativeFileSaved=function'
+require_text "$HTML" 'window.ardyilNativeFileError=function'
 require_text "$HTML" 'id="recordPlayer"'
 require_text "$HTML" 'id="startRecord"'
 require_text "$HTML" 'id="stopRecord"'
