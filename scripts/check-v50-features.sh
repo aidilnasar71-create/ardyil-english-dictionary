@@ -80,15 +80,6 @@ for token in required_logic:
     if token not in source:
         fail(f"Logika akademi wajib tidak ditemukan: {token}")
 
-# Stage 1 premium UI system: verify the visual foundation covers main and dictionary screens.
-require_text "$HTML" 'ARDYIL GLOBAL DESIGN SYSTEM — STAGE 1'
-require_text "$HTML" '.btn.primary{background:linear-gradient'
-require_text "$HTML" '.bottomnav{left:50%'
-require_text "$HTML" '.navbtn.active .nicon{background:linear-gradient'
-require_text "$HTML" '@media(prefers-reduced-motion:reduce)'
-require_text "$PATCHER" 'ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM'
-require_text "$PATCHER" '.tabs{gap:7px;'
-require_text "$PATCHER" '.tab.active{background:linear-gradient'
 
 # All six primary pages must exist with unique IDs and selector references.
 page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', source)
@@ -123,6 +114,16 @@ if missing_selectors:
 
 print("ARDYIL academy OK: 50 materi, 50 soal inti, contoh bilingual, enam menu, dan selector DOM.")
 PY
+
+# Stage 1 premium UI system: verify the visual foundation covers main and dictionary screens.
+require_text "$HTML" 'ARDYIL GLOBAL DESIGN SYSTEM — STAGE 1'
+require_text "$HTML" '.btn.primary{background:linear-gradient'
+require_text "$HTML" '.bottomnav{left:50%'
+require_text "$HTML" '.navbtn.active .nicon{background:linear-gradient'
+require_text "$HTML" '@media(prefers-reduced-motion:reduce)'
+require_text "$PATCHER" 'ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM'
+require_text "$PATCHER" '.tabs{gap:7px;'
+require_text "$PATCHER" '.tab.active{background:linear-gradient'
 
 # Student account, password recovery, and backup ownership checks.
 require_text "$HTML" 'id="forgotPasswordForm"'
