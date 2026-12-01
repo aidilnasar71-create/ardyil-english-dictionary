@@ -1,7 +1,7 @@
 # ARDYIL — Catatan Pembaruan Siswa & Akademi
 
 **Cabang kerja:** `update/ardyil-student-recovery-and-learning-50`  
-**Status:** perubahan sumber tersimpan; APK belum dibuat.
+**Status:** sumber Tahap 1–4 tersimpan dan validasi browser terbaru lulus. APK QA yang pernah dibuat berasal dari sumber sebelum Tahap 4 (masih memuat MP4), sehingga bukan build terbaru. APK video-free Tahap 4 belum dibuat.
 
 ## Perubahan yang sudah diterapkan
 
