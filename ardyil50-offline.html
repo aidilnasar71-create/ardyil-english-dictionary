@@ -457,7 +457,7 @@ function buildLessonPracticeBank(id){
   }
   const reversed=[...tokenized].reverse().join(' ');
   if(reversed!==entry.english&&!distractors.includes(reversed))distractors.push(reversed);
-  const orderChoice=makeChoiceSet(entry.english,distractors,seed+109);
+  const orderChoice=makeChoiceSet(entry.english,[...distractors,...allEnglish],seed+109);
   order.push({lessonId:id,q:orderPrompts[i]+'\n'+scrambled.replace(/ \/ /g,' · '),...orderChoice,why:'Susunan yang tepat: '+entry.english});
  }
  const reviewA=makeChoiceSet(examples[0].english,allEnglish,2027);
