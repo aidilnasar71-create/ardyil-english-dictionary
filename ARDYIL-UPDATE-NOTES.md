@@ -1,7 +1,7 @@
 # ARDYIL — Catatan Pembaruan Siswa & Akademi
 
 **Cabang kerja:** `update/ardyil-student-recovery-and-learning-50`  
-**Status:** sumber Tahap 1–4 tersimpan dan validasi browser terbaru lulus. APK QA yang pernah dibuat berasal dari sumber sebelum Tahap 4 (masih memuat MP4), sehingga bukan build terbaru. APK video-free Tahap 4 belum dibuat.
+**Status:** sumber Tahap 1–4 tersimpan; validasi browser lulus; APK QA video-free Tahap 4 berhasil dibuat dan ditandatangani pada 1 Desember 2026. Uji perangkat fisik masih menunggu.
 
 ## Perubahan yang sudah diterapkan
 
@@ -168,7 +168,7 @@
 
 ## Tahap 4 — Penguatan pengalaman belajar dan penghapusan MP4 (1 Desember 2026)
 
-**Status: IMPLEMENTASI SUMBER DAN UJI BROWSER OTOMATIS LULUS. APK baru untuk Tahap 4 belum dibangun.**
+**Status: SUMBER, UJI BROWSER, DAN APK QA VIDEO-FREE LULUS. UJI PERANGKAT FISIK MASIH MENUNGGU.**
 
 ### Keputusan media
 - Sesuai keputusan pemilik proyek, seluruh pemutar video dan kartu film MP4 dihapus dari halaman Studio.
@@ -199,6 +199,15 @@
 - Preferensi baru dan data penyelesaian Campus/Comic dimasukkan ke validasi sanitasi impor cadangan. ID yang tidak dikenal dibuang dan daftar penyelesaian dibatasi pada 40 unit Campus serta 64 episode komik.
 
 ### Validasi Tahap 4
+### Hasil build QA video-free
+- GitHub Actions build signed release lulus pada run **46667564915**, commit build `9da53d0914d0cea4693d9d637ea9e23c264270e7`.
+- APK berhasil dikompilasi, ditandatangani, dan diverifikasi dengan APK Signature Scheme v1/v2/v3.
+- Ukuran APK: **1.975.631 bytes (sekitar 1,9 MB)**.
+- SHA-256 APK: `88d75762488280d3d569ca6666e8d7cab4c80f1a3caf3735e07044aefcaab5e3`.
+- Pemeriksaan isi APK menunjukkan **0 file MP4/M4V**.
+- APK ini adalah kandidat QA untuk pengujian fisik; bukan rilis final dan belum diuji instalasi/perangkat secara langsung.
+- Pemicu build push telah dikembalikan ke branch `main` saja setelah workflow QA dimulai.
+
 - Pemeriksaan sumber dan browser interaction test lulus pada GitHub Actions run **46666185122**, commit `e4b73503aefc5bb6e226e73f7314e9e5c9627a6f`.
 - Runner melaporkan 16 kelompok uji berhasil: registrasi/pemulihan akun, enam navigasi, pencarian kamus, 50 materi/checkpoint, flashcard/pola/tutor, kuis dan riwayat, Jelajah, lima cerita dan checkpoint, Studio tanpa video/MP4, Campus (lima jalur dan delapan unit), Comic Universe (delapan seri/delapan episode/empat panel), pengaturan aksesibilitas, native share bridge simulasi, ekspor-impor backup pemilik, layout portrait/landscape, dan tanpa JavaScript exception.
 - Uji Share di browser memeriksa pemanggilan jembatan JavaScript. Itu **belum** membuktikan dialog berbagi Android benar-benar muncul pada perangkat.
