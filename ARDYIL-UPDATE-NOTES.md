@@ -214,3 +214,30 @@
 - Workflow ini hanya memvalidasi source dan browser. Tidak membuat APK, tidak menguji native permission, mesin TTS, mikrofon fisik, pemilih file Android, maupun performa perangkat.
 
 **Status Tahap 4: SOURCE, UJI BROWSER, DAN APK QA VIDEO-FREE LULUS.** Tahap berikutnya adalah pengujian fisik di Infinix Smart 8: instalasi/pembaruan, suara, mikrofon, Share chooser Android, penyimpanan backup, dan performa. Jangan menghapus aplikasi lama atau data lokal saat menguji pembaruan.
+
+
+## Tahap 5 — ARDYIL Guided Learning Journey (2 Desember 2026)
+
+**Status implementasi sumber: TERSIMPAN DI CABANG KERJA. Validasi statis lulus; uji interaksi browser run 69 masih berjalan. Belum ada APK baru yang dibuat.**
+
+### Alur sambutan dan personalisasi
+- Ditambahkan layar sambutan sinematik layar penuh saat aplikasi dibuka, dengan logo, poster tiga tahap (Discover, Practise, Master), animasi, efek cahaya, dan tombol menuju pembuatan akun atau login.
+- Setelah akun siswa baru dibuat dan kode pemulihan disimpan, aplikasi membuka asesmen onboarding. Akun lama tanpa rencana belajar juga diarahkan ke asesmen saat login berikutnya.
+- Pilihan kemampuan diri memiliki delapan tingkat dari baru mulai/pemula, amatir, dasar, menengah awal, menengah, menengah atas, mahir hingga Ahli/Expert.
+- Siswa memilih beberapa tujuan belajar dari sepuluh pilihan, tantangan dari delapan kategori, satu dari lima metode belajar, dan target waktu harian dari enam pilihan.
+- Mini placement check terdiri dari lima soal grammar, preposisi, penggunaan waktu, conditional, dan pilihan bahasa formal. Hasilnya dipakai sebagai perkiraan titik awal A1–C1, bukan ujian resmi atau sertifikasi CEFR.
+- Pilihan Ahli/Expert disimpan sebagai target perkembangan C2. Kuis singkat tidak menyatakan siswa telah mencapai C2; evaluasi lanjutan perlu mencakup speaking, listening, reading, dan writing.
+
+### Rute belajar dan penyimpanan profil
+- Hasil asesmen disimpan pada profil akun siswa: level awal yang direkomendasikan, target, tujuan, tantangan, metode, waktu harian, nilai mini check, serta materi awal.
+- Beranda menampilkan kartu Personal Learning Roadmap. Rekomendasi materi bergerak ke materi berikutnya yang belum selesai pada jalur yang dipilih, dan menunjukkan jumlah materi jalur yang sudah selesai.
+- Siswa dapat mengulang asesmen dari Profil. Menunda asesmen tidak mengunci akses ke aplikasi; kartu Beranda tetap menyediakan jalan untuk menyelesaikannya nanti.
+- Backup akun tetap memakai format versi 2 dan kini memvalidasi serta memulihkan rencana belajar personal. Impor tetap mensyaratkan username pemilik yang sama; hash password dan recovery code tidak masuk ke backup.
+
+### Validasi dan batas
+- Pemeriksaan sumber, struktur akademi, JavaScript, native audio, izin mikrofon, dan validasi backup lulus pada langkah validasi sumber di GitHub Actions run **46719075075**.
+- Browser interaction run **46719075075** sedang menjalankan pemasangan Playwright dan belum menyelesaikan pengujian klik end-to-end pada saat catatan ini ditulis.
+- Workflow build/sign APK dan AAB pada cabang kerja dibuat manual-only. Pembaruan sumber tidak memulai proses build atau signing otomatis.
+- Uji fisik pada Infinix Smart 8, pemeriksaan animasi pada perangkat, instalasi update, TTS, perekaman mikrofon, pemilih file Android, performa, dan validasi rilis tetap belum dilakukan.
+- Akun, profil, dan rencana belajar masih bersifat lokal di perangkat; sinkronisasi cloud belum aktif.
+
