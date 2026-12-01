@@ -10,8 +10,11 @@
 - [x] 50 materi, checkpoint, Flashcard, pola kalimat, dan tutor offline.
 - [x] Kuis dan riwayat profil.
 - [x] Jelajah serta lima cerita dengan perpindahan adegan.
-- [x] Empat kartu film memilih jalur MP4 lokal dan membuka elemen pemutar; decoding video belum diuji.
-- [x] Ekspor backup tidak berisi hash rahasia; impor menolak username lain dan menerima backup dari username yang sama.
+- [x] Studio sudah diperiksa tidak memiliki elemen video, kartu film, atau referensi MP4.
+- [x] Learning Campus browser: lima jalur dan delapan unit di setiap jalur; mini quiz memperbarui progres.
+- [x] Comic Universe browser: delapan seri, delapan slot episode per seri, empat panel bilingual per episode; status selesai tersimpan.
+- [x] Tombol berbagi memanggil native bridge simulasi untuk unit, komik, progres, dan undangan aplikasi.
+- [x] Preferensi ukuran teks, reduced motion, efek visual, dan jalur belajar bekerja dalam browser.- [x] Ekspor backup tidak berisi hash rahasia; impor menolak username lain dan menerima backup dari username yang sama.
 - [x] Portrait 360/412 px dan landscape 915×412 px tanpa overflow; navigasi tidak terpotong dan target sentuh minimal 40×40 px.
 - [x] Tidak ada JavaScript exception pada skenario browser.
 
@@ -49,8 +52,21 @@
 ## Jelajah dan Studio
 - [ ] Buka setiap wilayah Jelajah dan pastikan detail misi dapat dibuka.
 - [ ] Buka kelima cerita; perpindahan adegan dan checkpoint berjalan.
-- [ ] Pilih setiap film; poster dan nama film sesuai pilihan.
-- [ ] Putar film dan pastikan gambar serta suara berjalan, bukan hanya layar pemutar yang terbuka.
+- [ ] Pastikan Studio tidak menampilkan tombol film atau pemutar video.
+- [ ] Buka kelima cerita; perpindahan adegan, checkpoint, terjemahan, dan narasi berjalan.
+- [ ] Buka Comic Universe; periksa delapan seri dan delapan episode pada satu seri.
+- [ ] Buka episode dan pastikan empat panel dialog English–Indonesia ditampilkan.
+- [ ] Tandai sebuah episode selesai, tutup dan buka kembali, lalu pastikan status selesai tetap ada.
+- [ ] Uji tombol berbagi cerita dan episode; pastikan Android menampilkan chooser berbagi yang nyata.
+
+## Learning Campus dan Comic Universe
+- [ ] Pilih masing-masing jalur Campus: SD, SMP, SMA, Universitas, Dunia Kerja.
+- [ ] Buka unit, baca frasa/contoh bilingual, jawab kuis mini, dan pastikan progres tersimpan.
+- [ ] Ubah preferensi jalur belajar pada Profil; pastikan pilihan awal Campus ikut berubah.
+- [ ] Uji ukuran teks kecil, normal, besar, ekstra besar; pastikan tidak ada bagian penting terpotong.
+- [ ] Aktifkan reduced motion dan matikan efek visual; pastikan preferensi tetap tersimpan setelah aplikasi dibuka ulang.
+- [ ] Uji tombol berbagi unit, episode komik, ringkasan progres, dan undangan ARDYIL.
+- [ ] Pastikan pemanggilan Android Share chooser nyata berhasil; browser mock bukan bukti uji perangkat.
 
 ## Suara dan mikrofon
 - [ ] Tekan Dengarkan untuk narasi atau kalimat bahasa Inggris.
@@ -78,3 +94,10 @@ Isi hanya informasi teknis yang diperlukan; jangan kirim password, kode pemuliha
 - Apakah aplikasi tertutup sendiri: Ya / Tidak
 - Pesan error (tanpa data pribadi):
 
+
+
+## Catatan Tahap 4
+- Pengujian browser terbaru lulus pada run 46666185122. Browser test memeriksa 16 kelompok termasuk video-free Studio, Campus, Comic Universe, pengaturan aksesibilitas, share bridge simulasi, backup, navigasi, dan layout.
+- MP4 tidak lagi menjadi bagian dari desain aplikasi atau workflow build. Build workflow juga menggagalkan pengemasan bila aset APK mengandung MP4/M4V.
+- APK kandidat video-free Tahap 4 belum dibuat. Ukuran akhir APK baru belum diketahui.
+- Tidak ada pengujian Android fisik yang dilakukan oleh workflow browser. Lakukan checklist ini setelah build baru disetujui dan tersedia.
