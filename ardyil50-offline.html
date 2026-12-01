@@ -485,20 +485,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
 function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDay){const prev=new Date(state.lastDay+'T00:00:00');const cur=new Date(now+'T00:00:00');const diff=Math.round((cur-prev)/86400000);state.streak=diff===1?state.streak+1:1;}else state.streak=1;state.lastDay=now;state.energy=5;save();}}
+function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDay){const prev=new Date(state.lastDay+'T00:00:00');const cur=new Date(now+'T00:00:00');const diff=Math.round((cur-prev)/86400000);state.streak=diff===1?state.streak+1:1;}else state.streak=1;state.lastDay=now;state.energy=5;state.lessonDoneToday=false;state.quizDoneToday=false;state.dailyQuest={date:now,quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false};save();}else ensureDailyQuest();}
 function level(){return Math.floor(state.xp/100)+1}
 function award(xp,coins=0){state.xp+=xp;state.coins+=coins;save();toast('+'+xp+' XP'+(coins?' · +'+coins+' koin':''))}
 function go(page,mode){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='studio')renderComicSeries();if(page==='profil')renderProfile();if(page==='home')renderStats();}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
-function renderStats(){const lv=level(),done=state.completed.length,progress=Math.min(100,done/50*100);$('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 50 pelajaran';$('homeProgress').style.width=progress+'%';$('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=state.favorites.length;$('profileBadges').textContent=getAchievements().filter(item=>item.unlocked).length;$('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,state.favorites.length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,state.favorites.length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+(state.favorites.length>=3?1:0))+' dari 3 tantangan selesai.';}
+function renderStats(){const lv=level(),done=state.completed.length,progress=Math.min(100,done/50*100);$('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 50 pelajaran';$('homeProgress').style.width=progress+'%';$('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=state.favorites.length;$('profileBadges').textContent=getAchievements().filter(item=>item.unlocked).length;$('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,state.favorites.length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,state.favorites.length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+(state.favorites.length>=3?1:0))+' dari 3 tantangan selesai.';renderDailyQuest();}
 const lessons=[
 {id:'l1',icon:'🌱',title:'Perkenalan & kalimat sederhana',cat:'Dasar',time:'8 menit',desc:'Kenalkan diri dan susun kalimat dasar dengan percaya diri.',body:'Mulailah dengan pola sederhana: I am + nama/kondisi. Contoh: “I am Ardyil.” berarti “Saya Ardyil.” Untuk menyebut kegiatan, gunakan Subject + Verb + Object: “I learn English.” = “Saya belajar bahasa Inggris.”',examples:['I am a student. — Saya seorang pelajar.','I like English. — Saya suka bahasa Inggris.','I learn every day. — Saya belajar setiap hari.'],xp:15},
 {id:'l2',icon:'🔤',title:'Kata kerja yang sering dipakai',cat:'Vocabulary',time:'10 menit',desc:'Kenali kata kerja inti untuk aktivitas sehari-hari.',body:'Kata kerja menjelaskan tindakan. Pelajari kata kerja bentuk dasar: learn (belajar), make (membuat), take (mengambil), bring (membawa), choose (memilih), dan improve (meningkatkan). Setelah can, must, should, dan will, gunakan bentuk dasar kata kerja.',examples:['I can swim. — Saya bisa berenang.','You should study. — Kamu sebaiknya belajar.','We will practice. — Kita akan berlatih.'],xp:15},
@@ -703,7 +703,7 @@ $('switchStudentAccount').addEventListener('click',()=>{save();lastAccountId=act
 $('editStudentProfile').addEventListener('click',()=>{if(!activeAccountId||!accountDb[activeAccountId])return;const p=accountDb[activeAccountId].profile||{},opts=(arr,current)=>arr.map(v=>'<option value="'+escapeAccountText(v)+'" '+(v===current?'selected':'')+'>'+escapeAccountText(v||'Pilih (opsional)')+'</option>').join('');openModal('Edit Profil Siswa','<form id="editStudentProfileForm"><label class="account-label">Nama tampilan siswa *</label><input class="account-input" id="editProfileName" maxlength="60" required value="'+escapeAccountText(p.displayName)+'"><label class="account-label">Kelompok usia</label><select class="account-input" id="editProfileAge">'+opts(['13-17','18-24','25-34','35-44','45+'],p.ageGroup)+'</select><label class="account-label">Pendidikan</label><select class="account-input" id="editProfileEducation">'+opts(['','SD','SMP','SMA','SMK','Diploma','S1','S2 atau lebih','Tidak sedang sekolah/kuliah'],p.education)+'</select><label class="account-label">Profesi atau peran</label><select class="account-input" id="editProfileRole">'+opts(['','Pelajar','Mahasiswa','Guru atau pendidik','Karyawan','Wirausaha','Pembelajar mandiri','Lainnya'],p.role)+'</select><label class="account-label">Negara asal</label><input class="account-input" id="editProfileCountry" maxlength="60" value="'+escapeAccountText(p.country)+'"><label class="account-label">Daerah asal</label><input class="account-input" id="editProfileRegion" maxlength="80" value="'+escapeAccountText(p.region)+'"><label class="account-label">Tujuan belajar</label><input class="account-input" id="editProfileGoal" maxlength="120" value="'+escapeAccountText(p.goal)+'"><label class="account-label">Motivasi</label><textarea class="account-input account-textarea" id="editProfileMotivation" maxlength="400">'+escapeAccountText(p.motivation)+'</textarea><button class="btn primary" type="submit">Simpan profil</button></form>');$('editStudentProfileForm').addEventListener('submit',e=>{e.preventDefault();accountDb[activeAccountId].profile={...p,displayName:$('editProfileName').value.trim(),ageGroup:$('editProfileAge').value,education:$('editProfileEducation').value,role:$('editProfileRole').value,country:$('editProfileCountry').value.trim(),region:$('editProfileRegion').value.trim(),goal:$('editProfileGoal').value.trim(),motivation:$('editProfileMotivation').value.trim()};persistAccounts();closeModal();renderProfile();toast('Profil siswa diperbarui.');});});
 $('modalClose').addEventListener('click',closeModal);$('modalWrap').addEventListener('click',e=>{if(e.target===$('modalWrap'))closeModal()});
 document.querySelectorAll('#lessonFilters .pill').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#lessonFilters .pill').forEach(x=>x.classList.toggle('active',x===b));lessonFilter=b.dataset.filter;renderLessons()}));
-function setStudyMode(mode){document.querySelectorAll('.study-mode').forEach(x=>x.hidden=x.id!=='study-'+mode);document.querySelectorAll('#studyTabs .pill').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));if(mode==='campus')renderCampus();}
+function setStudyMode(mode){document.querySelectorAll('.study-mode').forEach(x=>x.hidden=x.id!=='study-'+mode);document.querySelectorAll('#studyTabs .pill').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));if(mode==='campus')renderCampus();if(mode==='playground')renderPlaygroundHome();}
 document.querySelectorAll('#studyTabs .pill').forEach(b=>b.addEventListener('click',()=>setStudyMode(b.dataset.mode)));
 
 const campusTracks=[
@@ -770,6 +770,235 @@ const comicSeries=[
 {id:'science',title:'Tomorrow Lab',audience:'Sains / Masa depan',icon:'🧪',description:'Eksplorasi sains, teknologi, dan ide masa depan.',characters:['Zara','Ivo'],episodes:['The Smart Garden','A Curious Signal','Power from the Sun','The Tiny Robot','A Map of the Stars','Testing the Design','A New Invention','Tomorrow Begins'],words:[['experiment','percobaan','The experiment is safe and simple.','Percobaannya aman dan sederhana.'],['energy','energi','The sun gives us energy.','Matahari memberi kita energi.'],['orbit','orbit','The planet moves in an orbit.','Planet bergerak dalam sebuah orbit.'],['data','data','We record the data.','Kami mencatat datanya.'],['signal','sinyal','The signal is strong.','Sinyalnya kuat.'],['design','rancangan','Our design is ready.','Rancangan kami sudah siap.'],['invent','menciptakan','We invent a useful tool.','Kami menciptakan alat yang bermanfaat.'],['future','masa depan','The future needs creative ideas.','Masa depan membutuhkan gagasan kreatif.']]}
 ];
 
+
+const novelChapters=[
+ {title:'A Small Beginning',en:'A tiny seed rested in the warm soil. It could not see the world above, but it was ready to grow.',id:'Sebuah benih kecil beristirahat di tanah yang hangat. Benih itu belum bisa melihat dunia di atasnya, tetapi sudah siap untuk tumbuh.'},
+ {title:'The First Rain',en:'One morning, gentle rain touched the soil. The seed opened its first small root and began its quiet journey.',id:'Suatu pagi, hujan lembut menyentuh tanah. Benih itu membuka akar kecil pertamanya dan memulai perjalanannya.'},
+ {title:'Growing Through Challenges',en:'The wind moved the young plant from side to side. Its roots held firmly, and the little plant continued to grow.',id:'Angin menggerakkan tanaman muda itu ke kanan dan kiri. Akarnya tetap kuat, dan tanaman kecil itu terus tumbuh.'},
+ {title:'A Helpful Friend',en:'A gardener placed a small stick beside the plant. With support and sunlight, the stem became stronger every day.',id:'Seorang pekebun meletakkan tongkat kecil di samping tanaman itu. Dengan dukungan dan sinar matahari, batangnya menjadi lebih kuat setiap hari.'},
+ {title:'A New Garden',en:'Weeks later, the plant opened a bright flower. It learned that steady effort, patience, and a little help can create something beautiful.',id:'Beberapa minggu kemudian, tanaman itu membuka bunga yang cerah. Ia belajar bahwa usaha yang konsisten, kesabaran, dan sedikit bantuan dapat menghasilkan sesuatu yang indah.'}
+];
+let novelIndex=0;
+function ensureDailyQuest(){
+ const today=todayKey();
+ if(!state.dailyQuest||typeof state.dailyQuest!=='object'||state.dailyQuest.date!==today){
+  state.dailyQuest={date:today,quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false};
+ }
+ if(!Array.isArray(state.dailyQuest.reviewedWords))state.dailyQuest.reviewedWords=[];
+ return state.dailyQuest;
+}
+function renderDailyQuest(){
+ const panel=$('dailyQuestCard');if(!panel)return;
+ const quest=ensureDailyQuest(),reviewCount=Math.min(5,new Set(quest.reviewedWords).size);
+ const done=[quest.quickQuizDone,reviewCount>=5,quest.storyDone].filter(Boolean).length;
+ $('dailyQuestCount').textContent=done+'/3';
+ $('dailyQuestProgress').style.width=(done/3*100)+'%';
+ $('dailyQuizStatus').textContent=quest.quickQuizDone?'SELESAI':'BELUM';
+ $('dailyReviewStatus').textContent=reviewCount+'/5';
+ $('dailyStoryStatus').textContent=quest.storyDone?'SELESAI':'BELUM';
+ $('dailyQuestReward').textContent=quest.rewarded?'Hadiah harian sudah diterima. Sampai besok!':'Hadiah setelah lengkap: +25 XP dan +10 koin.';
+ panel.classList.toggle('is-complete',done===3);
+}
+function completeDailyQuestIfReady(){
+ const quest=ensureDailyQuest();
+ if(quest.quickQuizDone&&new Set(quest.reviewedWords).size>=5&&quest.storyDone&&!quest.rewarded){
+  quest.rewarded=true;award(25,10);toast('Daily Quest selesai · bonus +25 XP dan +10 koin.');
+ }else{save();renderDailyQuest();}
+}
+function recordDailyWordReview(word){
+ const quest=ensureDailyQuest(),key=String(word||'').toLowerCase();
+ if(!key||quest.reviewedWords.includes(key))return;
+ quest.reviewedWords.push(key);quest.reviewedWords=quest.reviewedWords.slice(0,100);
+ if(quest.reviewedWords.length===5)toast('Lima kosakata sudah direview hari ini.');
+ completeDailyQuestIfReady();
+}
+function markDailyStoryComplete(){
+ const quest=ensureDailyQuest();
+ if(quest.storyDone)return;
+ quest.storyDone=true;completeDailyQuestIfReady();
+}
+function markDailyQuizComplete(){
+ const quest=ensureDailyQuest();
+ if(quest.quickQuizDone)return;
+ quest.quickQuizDone=true;completeDailyQuestIfReady();
+}
+function renderNovel(){
+ const chapter=novelChapters[novelIndex],done=Array.isArray(state.novelCompleted)?state.novelCompleted:[];
+ $('novelChapterLabel').textContent='CHAPTER '+(novelIndex+1)+' / '+novelChapters.length;
+ $('novelReadCount').textContent=done.length+'/'+novelChapters.length+' dibaca';
+ $('novelProgress').style.width=(done.length/novelChapters.length*100)+'%';
+ $('novelChapterTitle').textContent=chapter.title;
+ $('novelEnglish').textContent=chapter.en;
+ $('novelIndonesian').textContent=chapter.id;
+ $('novelIndonesian').hidden=!state.translation;
+ $('novelPrev').disabled=novelIndex===0;
+ $('novelNext').disabled=novelIndex===novelChapters.length-1;
+ const read=done.includes('chapter-'+(novelIndex+1));
+ $('novelMarkRead').disabled=read;
+ $('novelMarkRead').textContent=read?'✓ Sudah dibaca':'Tandai dibaca';
+ $('novelFeedback').textContent=read?'Bab ini sudah masuk riwayat bacaan.':'Baca teks English dan terjemahannya, lalu tandai selesai.';
+}
+function openNovel(){novelIndex=0;showPlaygroundModule('playNovel');renderNovel();}
+$('novelPrev').addEventListener('click',()=>{novelIndex=Math.max(0,novelIndex-1);renderNovel();});
+$('novelNext').addEventListener('click',()=>{novelIndex=Math.min(novelChapters.length-1,novelIndex+1);renderNovel();});
+$('novelListen').addEventListener('click',()=>speak(novelChapters[novelIndex].en));
+$('novelMarkRead').addEventListener('click',()=>{
+ const key='chapter-'+(novelIndex+1),done=Array.isArray(state.novelCompleted)?state.novelCompleted:[];
+ if(!done.includes(key)){
+  state.novelCompleted=[...done,key];save();award(5,1);
+  if(state.novelCompleted.length===novelChapters.length&&!state.novelRewarded){state.novelRewarded=true;award(15,5);toast('Novel selesai dibaca · bonus penyelesaian diterima.');}
+ }
+ renderNovel();
+});
+const puzzleQuestions=[
+ {q:'What does “actually” mean?',hint:'Actually is often used to clarify a fact.',options:['Sebenarnya','Meskipun','Barangkali','Dengan tulus'],answer:0,why:'Actually berarti sebenarnya; kata ini sering dipakai untuk memperjelas informasi.'},
+ {q:'Choose the best meaning of “You should practice.”',hint:'Should is used to give advice.',options:['Kamu sedang berlatih.','Kamu sebaiknya berlatih.','Kamu telah berlatih.','Kamu bisa berhenti.'],answer:1,why:'Should + verb dasar digunakan untuk memberi saran.'},
+ {q:'What does “it seems” mean?',hint:'Use this phrase when something appears to be true.',options:['Pada akhirnya','Sebagai gantinya','Sepertinya','Tepat sekali'],answer:2,why:'It seems berarti sepertinya atau tampaknya.'},
+ {q:'The closest meaning of “longing” is…',hint:'It describes a strong feeling of missing someone or something.',options:['Keberanian','Kerinduan','Keputusan','Kesempatan'],answer:1,why:'Longing adalah kerinduan atau rasa sangat ingin bertemu/memiliki sesuatu.'},
+ {q:'Choose the Indonesian meaning of “although”.',hint:'It connects two ideas that contrast.',options:['Karena','Selain itu','Meskipun','Oleh sebab itu'],answer:2,why:'Although berarti meskipun dan digunakan untuk menghubungkan dua ide yang berlawanan.'}
+];
+let puzzleIndex=0,puzzleScore=0,puzzleAnswered=false;
+function renderPuzzle(){
+ const item=puzzleQuestions[puzzleIndex];
+ $('puzzleStatus').textContent='SOAL '+(puzzleIndex+1)+' / '+puzzleQuestions.length;
+ $('puzzleScore').textContent='Skor '+puzzleScore;
+ $('puzzleProgress').style.width=(puzzleIndex/puzzleQuestions.length*100)+'%';
+ $('puzzleQuestion').textContent=item.q;$('puzzleHint').textContent=item.hint;
+ $('puzzleFeedback').textContent='Pilih satu jawaban untuk melihat pembahasannya.';
+ $('puzzleNext').disabled=true;$('puzzleNext').textContent=puzzleIndex===puzzleQuestions.length-1?'Lihat hasil':'Soal berikutnya →';
+ const root=$('puzzleChoices');root.innerHTML='';
+ item.options.forEach((option,index)=>{
+  const b=document.createElement('button');b.type='button';b.className='story-choice';b.textContent=option;
+  b.addEventListener('click',()=>{
+   if(puzzleAnswered)return;puzzleAnswered=true;
+   const correct=index===item.answer;if(correct)puzzleScore++;
+   [...root.children].forEach((el,i)=>{el.disabled=true;if(i===item.answer)el.classList.add('correct');else if(i===index)el.classList.add('wrong');});
+   $('puzzleFeedback').textContent=(correct?'Benar. ':'Belum tepat. ')+item.why;
+   $('puzzleScore').textContent='Skor '+puzzleScore;$('puzzleNext').disabled=false;
+  });
+  root.append(b);
+ });
+ puzzleAnswered=false;
+}
+function startWordPuzzle(){puzzleIndex=0;puzzleScore=0;showPlaygroundModule('playPuzzle');renderPuzzle();}
+function nextPuzzle(){
+ if(!puzzleAnswered)return;
+ if(puzzleIndex<puzzleQuestions.length-1){puzzleIndex++;renderPuzzle();return;}
+ $('puzzleQuestion').textContent='Puzzle selesai!';
+ $('puzzleHint').textContent='Kamu menjawab '+puzzleScore+' dari '+puzzleQuestions.length+' soal dengan benar.';
+ $('puzzleChoices').innerHTML='';
+ $('puzzleFeedback').textContent=puzzleScore>=4?'Pemahaman kosakatamu sangat baik. Terus gunakan kata-kata ini dalam kalimat.':'Baca kembali pembahasan, lalu ulangi puzzle untuk memperkuat ingatan.';
+ $('puzzleProgress').style.width='100%';$('puzzleStatus').textContent='SELESAI';$('puzzleNext').disabled=true;
+ state.puzzleBest=Math.max(Number(state.puzzleBest)||0,puzzleScore);save();award(puzzleScore*2,Math.floor(puzzleScore/2));
+ markDailyQuizComplete();
+}
+$('puzzleNext').addEventListener('click',nextPuzzle);
+$('puzzleRestart').addEventListener('click',startWordPuzzle);
+const mathQuestions=[
+ {q:'What is twelve plus five?',id:'Berapakah dua belas ditambah lima?',options:['15','16','17','18'],answer:2,why:'Plus berarti ditambah: 12 + 5 = 17.'},
+ {q:'What is twenty minus seven?',id:'Berapakah dua puluh dikurangi tujuh?',options:['11','12','13','14'],answer:2,why:'Minus berarti dikurangi: 20 − 7 = 13.'},
+ {q:'What is double eight?',id:'Berapakah dua kali delapan?',options:['14','15','16','18'],answer:2,why:'Double berarti dua kali lipat: 8 × 2 = 16.'},
+ {q:'What is half of eighteen?',id:'Berapakah setengah dari delapan belas?',options:['7','8','9','10'],answer:2,why:'Half berarti setengah: 18 ÷ 2 = 9.'},
+ {q:'What is six times four?',id:'Berapakah enam dikali empat?',options:['20','22','24','28'],answer:2,why:'Times berarti dikali: 6 × 4 = 24.'}
+];
+let mathIndex=0,mathScore=0,mathAnswered=false;
+function renderMath(){
+ const item=mathQuestions[mathIndex];
+ $('mathStatus').textContent='SOAL '+(mathIndex+1)+' / '+mathQuestions.length;$('mathScore').textContent='Skor '+mathScore;
+ $('mathProgress').style.width=(mathIndex/mathQuestions.length*100)+'%';
+ $('mathQuestion').textContent=item.q;$('mathTranslation').textContent=item.id;
+ $('mathFeedback').textContent='Choose the correct answer.';
+ $('mathNext').disabled=true;$('mathNext').textContent=mathIndex===mathQuestions.length-1?'Lihat hasil':'Soal berikutnya →';
+ const root=$('mathChoices');root.innerHTML='';
+ item.options.forEach((option,index)=>{
+  const b=document.createElement('button');b.type='button';b.className='story-choice';b.textContent=option;
+  b.addEventListener('click',()=>{
+   if(mathAnswered)return;mathAnswered=true;const correct=index===item.answer;if(correct)mathScore++;
+   [...root.children].forEach((el,i)=>{el.disabled=true;if(i===item.answer)el.classList.add('correct');else if(i===index)el.classList.add('wrong');});
+   $('mathFeedback').textContent=(correct?'Benar. ':'Belum tepat. ')+item.why;$('mathScore').textContent='Skor '+mathScore;$('mathNext').disabled=false;
+  });root.append(b);
+ });
+ mathAnswered=false;
+}
+function startMathChallenge(){mathIndex=0;mathScore=0;showPlaygroundModule('playMath');renderMath();}
+function nextMath(){
+ if(!mathAnswered)return;
+ if(mathIndex<mathQuestions.length-1){mathIndex++;renderMath();return;}
+ $('mathQuestion').textContent='Math challenge selesai!';
+ $('mathTranslation').textContent='Skor akhir: '+mathScore+' dari '+mathQuestions.length;
+ $('mathChoices').innerHTML='';$('mathFeedback').textContent='Gunakan kosakata plus, minus, double, half, dan times dalam latihan berikutnya.';
+ $('mathProgress').style.width='100%';$('mathStatus').textContent='SELESAI';$('mathNext').disabled=true;
+ state.mathBest=Math.max(Number(state.mathBest)||0,mathScore);save();award(mathScore*2,Math.floor(mathScore/2));
+}
+$('mathNext').addEventListener('click',nextMath);
+$('mathRestart').addEventListener('click',startMathChallenge);
+const phraseItems=[
+{id:'p01',cat:'daily',en:'How are you doing?',idn:'Apa kabar?',note:'Sapaan harian'},
+{id:'p02',cat:'daily',en:'What do you mean?',idn:'Apa maksudmu?',note:'Meminta penjelasan'},
+{id:'p03',cat:'daily',en:'I am on my way.',idn:'Saya sedang dalam perjalanan.',note:'Kabar aktivitas'},
+{id:'p04',cat:'daily',en:'That sounds good.',idn:'Kedengarannya bagus.',note:'Merespons ide'},
+{id:'p05',cat:'daily',en:'I will think about it.',idn:'Saya akan memikirkannya.',note:'Menyampaikan pertimbangan'},
+{id:'p06',cat:'daily',en:'See you tomorrow.',idn:'Sampai jumpa besok.',note:'Berpamitan'},
+{id:'p07',cat:'polite',en:'Could you help me, please?',idn:'Bisakah Anda membantu saya?',note:'Meminta bantuan'},
+{id:'p08',cat:'polite',en:'Would you mind repeating that?',idn:'Bisakah Anda mengulanginya?',note:'Meminta pengulangan'},
+{id:'p09',cat:'polite',en:'May I ask a question?',idn:'Bolehkah saya bertanya?',note:'Meminta izin'},
+{id:'p10',cat:'polite',en:'I appreciate your help.',idn:'Saya menghargai bantuan Anda.',note:'Berterima kasih'},
+{id:'p11',cat:'polite',en:'Please take your time.',idn:'Silakan, tidak perlu terburu-buru.',note:'Memberi waktu'},
+{id:'p12',cat:'polite',en:'Thank you for letting me know.',idn:'Terima kasih sudah memberi tahu saya.',note:'Merespons informasi'},
+{id:'p13',cat:'emotion',en:'I am really excited.',idn:'Saya sangat bersemangat.',note:'Menyampaikan perasaan'},
+{id:'p14',cat:'emotion',en:'That is surprising.',idn:'Itu mengejutkan.',note:'Menunjukkan reaksi'},
+{id:'p15',cat:'emotion',en:'I feel a little nervous.',idn:'Saya merasa sedikit gugup.',note:'Menjelaskan perasaan'},
+{id:'p16',cat:'emotion',en:'What a wonderful idea!',idn:'Ide yang luar biasa!',note:'Memberi apresiasi'},
+{id:'p17',cat:'emotion',en:'I am proud of my progress.',idn:'Saya bangga dengan kemajuan saya.',note:'Mengapresiasi usaha'},
+{id:'p18',cat:'emotion',en:'It seems interesting.',idn:'Sepertinya itu menarik.',note:'Menyampaikan kesan'},
+{id:'p19',cat:'connector',en:'In addition, we need more time.',idn:'Selain itu, kita membutuhkan lebih banyak waktu.',note:'Menambah informasi'},
+{id:'p20',cat:'connector',en:'Although it was difficult, we continued.',idn:'Meskipun sulit, kami terus melanjutkan.',note:'Menunjukkan pertentangan'},
+{id:'p21',cat:'connector',en:'As a result, we learned something new.',idn:'Akibatnya, kami mempelajari sesuatu yang baru.',note:'Menunjukkan hasil'},
+{id:'p22',cat:'connector',en:'For example, you can start with one sentence.',idn:'Sebagai contoh, kamu bisa memulai dengan satu kalimat.',note:'Memberikan contoh'},
+{id:'p23',cat:'connector',en:'On the other hand, there is another option.',idn:'Di sisi lain, ada pilihan lain.',note:'Membandingkan ide'},
+{id:'p24',cat:'connector',en:'That is why I keep practicing.',idn:'Itulah sebabnya saya terus berlatih.',note:'Menyatakan alasan'}
+];
+let activePhraseCategory='all';
+function renderPhrases(){
+ const root=$('phraseList');if(!root)return;root.innerHTML='';
+ const query=$('phraseSearch').value.trim().toLowerCase();
+ const filtered=phraseItems.filter(item=>(activePhraseCategory==='all'||item.cat===activePhraseCategory)&&(!query||[item.en,item.idn,item.note].some(value=>value.toLowerCase().includes(query))));
+ filtered.forEach(item=>{
+  const card=document.createElement('article');card.className='phrase-card';
+  const meta=document.createElement('small');meta.textContent=item.note.toUpperCase();
+  const en=document.createElement('b');en.textContent=item.en;
+  const idn=document.createElement('p');idn.textContent=item.idn;
+  const actions=document.createElement('div');actions.className='actions';
+  const speakButton=document.createElement('button');speakButton.type='button';speakButton.className='btn ghost';speakButton.textContent='🔊 Dengarkan';speakButton.addEventListener('click',()=>speak(item.en));
+  const favButton=document.createElement('button');favButton.type='button';favButton.className='btn soft';const saved=(state.phraseFavorites||[]).includes(item.id);favButton.textContent=saved?'★ Tersimpan':'☆ Simpan';
+  favButton.addEventListener('click',()=>{const fav=Array.isArray(state.phraseFavorites)?state.phraseFavorites:[];if(fav.includes(item.id))state.phraseFavorites=fav.filter(id=>id!==item.id);else state.phraseFavorites=[...fav,item.id];save();renderPhrases();});
+  actions.append(speakButton,favButton);card.append(meta,en,idn,actions);root.append(card);
+ });
+ $('phraseCount').textContent=filtered.length+' dari '+phraseItems.length+' ungkapan';
+}
+function showPlaygroundModule(id){
+ $('playgroundMenu').hidden=true;
+ document.querySelectorAll('#study-playground .playground-module').forEach(el=>el.hidden=el.id!==id);
+}
+function showPlaygroundHome(){
+ $('playgroundMenu').hidden=false;
+ document.querySelectorAll('#study-playground .playground-module').forEach(el=>el.hidden=true);
+}
+function renderPlaygroundHome(){showPlaygroundHome();renderPhrases();}
+$('playOpenNovel').addEventListener('click',openNovel);
+$('playOpenPuzzle').addEventListener('click',startWordPuzzle);
+$('playOpenMath').addEventListener('click',startMathChallenge);
+$('playOpenPhrases').addEventListener('click',()=>{showPlaygroundModule('playPhrases');renderPhrases();});
+document.querySelectorAll('[data-playground-home]').forEach(button=>button.addEventListener('click',showPlaygroundHome));
+$('phraseSearch').addEventListener('input',renderPhrases);
+document.querySelectorAll('[data-phrase-category]').forEach(button=>button.addEventListener('click',()=>{
+ activePhraseCategory=button.dataset.phraseCategory;
+ document.querySelectorAll('[data-phrase-category]').forEach(item=>item.classList.toggle('active',item===button));
+ renderPhrases();
+}));
+$('dailyStartQuiz').addEventListener('click',()=>{go('belajar','playground');startWordPuzzle();});
+$('dailyStartReview').addEventListener('click',()=>{go('belajar','flashcards');toast('Balik arti lima kartu kosakata yang berbeda.');});
+$('dailyStartStory').addEventListener('click',()=>{go('studio');$('storySelect').scrollIntoView({behavior:'smooth',block:'center'});});
 function applyExperiencePreferences(){
  const scales={small:'0.94',normal:'1',large:'1.07',xlarge:'1.13'};
  document.body.style.zoom=scales[state.fontScale]||'1';
@@ -915,7 +1144,7 @@ const words=[
 ];
 let flashIndex=0,flashShown=false;
 function drawFlash(){const w=words[flashIndex%words.length];$('flashWord').textContent=w[0];$('flashMeaning').textContent=w[1];$('flashMeaning').hidden=!flashShown;$('flashCount').textContent='KARTU '+(flashIndex%words.length+1)+' / '+words.length;$('flipFlash').textContent=flashShown?'Tutup arti':'Lihat arti';$('saveFlash').textContent=state.favorites.includes(w[0])?'★ Tersimpan':'☆ Simpan kata'}
-$('flipFlash').addEventListener('click',()=>{flashShown=!flashShown;drawFlash()});$('nextFlash').addEventListener('click',()=>{flashIndex++;flashShown=false;drawFlash()});$('saveFlash').addEventListener('click',()=>{const w=words[flashIndex%words.length][0];if(!state.favorites.includes(w)){state.favorites.push(w);award(2);drawFlash()}else toast('Kata ini sudah disimpan.')});
+$('flipFlash').addEventListener('click',()=>{flashShown=!flashShown;drawFlash();if(flashShown)recordDailyWordReview(words[flashIndex%words.length][0]);});$('nextFlash').addEventListener('click',()=>{flashIndex++;flashShown=false;drawFlash()});$('saveFlash').addEventListener('click',()=>{const w=words[flashIndex%words.length][0];if(!state.favorites.includes(w)){state.favorites.push(w);award(2);drawFlash()}else toast('Kata ini sudah disimpan.')});
 const patterns=[{id:'want',frame:'I want to + verb',translation:'Saya ingin + kata kerja',ending:'learn English',indo:'belajar bahasa Inggris'},{id:'should',frame:'You should + verb',translation:'Kamu sebaiknya + kata kerja',ending:'practice every day',indo:'berlatih setiap hari'},{id:'better',frame:'You had better + verb',translation:'Lebih baik kamu + kata kerja',ending:'ask the teacher',indo:'bertanya kepada guru'},{id:'must',frame:'I must be able to + verb',translation:'Saya harus mampu + kata kerja',ending:'speak clearly',indo:'berbicara dengan jelas'},{id:'seem',frame:'It seems + adjective',translation:'Sepertinya itu + kata sifat',ending:'interesting',indo:'menarik'},{id:'because',frame:'I learn English because + clause',translation:'Saya belajar bahasa Inggris karena + klausa',ending:'I enjoy it',indo:'saya menikmatinya'}];
 let currentPattern=patterns[0];
 function drawPattern(){ $('patternFrame').textContent=currentPattern.frame;$('patternTranslation').textContent=currentPattern.translation;$('patternEnding').value=currentPattern.ending;updatePatternResult()}
@@ -1017,7 +1246,7 @@ function advanceStory(){
  const id=$('storySelect').value;
  if(sceneIndex<stories[id].length-1){sceneIndex++;drawScene();return;}
  state.storyCompleted=state.storyCompleted||[];
- if(!state.storyCompleted.includes(id)){state.storyCompleted.push(id);award(15,8);save();}
+ if(!state.storyCompleted.includes(id)){state.storyCompleted.push(id);award(15,8);save();}markDailyStoryComplete();
  openModal('Cerita berhasil diselesaikan!','<div style="text-align:center;padding:14px"><div style="font-size:48px">🏆</div><h3>Story Quest Complete</h3><p class="muted" style="font-size:12px">Kamu menyelesaikan seluruh checkpoint, mempelajari kosakata, dan membuka hadiah cerita.</p><span class="tag">+15 XP · +8 koin</span><p><button class="btn primary" id="replayStory">Ulangi cerita</button></p></div>');
  $('replayStory').addEventListener('click',()=>{closeModal();sceneIndex=0;drawScene()});
 }
@@ -1128,6 +1357,21 @@ $('importProgress').addEventListener('change',async e=>{
   restored.lessonQuizHistory=d.state.lessonQuizHistory.filter(item=>item&&typeof item==='object'&&validLessonIds.has(item.lessonId)&&Number.isFinite(Number(item.total))&&Number(item.total)>0&&Number(item.total)<=50&&Number.isFinite(Number(item.score))&&Number(item.score)>=0&&Number(item.score)<=Number(item.total)).slice(0,100);
   restored.quizHistory=d.state.quizHistory.filter(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.total))&&Number(item.total)>0&&Number(item.total)<=50&&Number.isFinite(Number(item.score))&&Number(item.score)>=0&&Number(item.score)<=Number(item.total)).slice(0,20);
   restored.storyCompleted=[...new Set((d.state.storyCompleted||[]).filter(id=>Object.prototype.hasOwnProperty.call(stories,id)))];
+  const validNovelIds=new Set(novelChapters.map((_,index)=>'chapter-'+(index+1)));
+  if(d.state.novelCompleted!==undefined&&!Array.isArray(d.state.novelCompleted))throw new Error('Riwayat novel pada cadangan tidak valid.');
+  restored.novelCompleted=[...new Set((d.state.novelCompleted||[]).filter(id=>validNovelIds.has(id)))].slice(0,5);
+  if(d.state.phraseFavorites!==undefined&&!Array.isArray(d.state.phraseFavorites))throw new Error('Favorit ungkapan pada cadangan tidak valid.');
+  const validPhraseIds=new Set(phraseItems.map(item=>item.id));
+  restored.phraseFavorites=[...new Set((d.state.phraseFavorites||[]).filter(id=>validPhraseIds.has(id)))].slice(0,phraseItems.length);
+  for(const key of ['puzzleBest','mathBest']){if(d.state[key]!==undefined&&(!Number.isFinite(Number(d.state[key]))||Number(d.state[key])<0||Number(d.state[key])>5))throw new Error('Skor '+key+' pada cadangan tidak valid.');restored[key]=Math.max(0,Math.min(5,Number(d.state[key])||0));}
+  if(d.state.novelRewarded!==undefined&&typeof d.state.novelRewarded!=='boolean')throw new Error('Status hadiah novel pada cadangan tidak valid.');
+  if(d.state.dailyQuest!==undefined){
+   const q=d.state.dailyQuest;if(!q||typeof q!=='object'||Array.isArray(q))throw new Error('Misi harian pada cadangan tidak valid.');
+   for(const key of ['quickQuizDone','storyDone','rewarded'])if(q[key]!==undefined&&typeof q[key]!=='boolean')throw new Error('Status misi harian tidak valid.');
+   if(q.reviewedWords!==undefined&&!Array.isArray(q.reviewedWords))throw new Error('Review kosakata pada cadangan tidak valid.');
+   if(q.date!==undefined&&typeof q.date!=='string')throw new Error('Tanggal misi harian tidak valid.');
+   restored.dailyQuest={date:typeof q.date==='string'?q.date:'',quickQuizDone:!!q.quickQuizDone,reviewedWords:[...new Set((q.reviewedWords||[]).filter(word=>typeof word==='string'&&word.length<=100))].slice(0,100),storyDone:!!q.storyDone,rewarded:!!q.rewarded};
+  }else{restored.dailyQuest={...initial.dailyQuest};}
   restored.comicCompleted=[...new Set((d.state.comicCompleted||[]).filter(id=>validComicIds.has(id)))].slice(0,64);
   restored.campusCompleted=[...new Set((d.state.campusCompleted||[]).filter(id=>validCampusIds.has(id)))].slice(0,40);
   if(typeof d.state.learnerTrack==='string'&&!allowedTracks.has(d.state.learnerTrack))throw new Error('Jalur belajar pada cadangan tidak valid.');
@@ -1148,7 +1392,7 @@ $('importProgress').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('resetProgress').addEventListener('click',()=>{if(confirm('Reset progres untuk akun ini saja? Akun dan profil siswa tidak akan dihapus. Tindakan ini tidak dapat dibatalkan.')){state={...initial,lastDay:todayKey()};save();renderLessons();renderRegions();renderProfile();toast('Progres akun direset.')}});
-if(activeAccountId){visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();}else{showAccountGate('landing');}
+if(activeAccountId){visitDay();ensureDailyQuest();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();}else{showAccountGate('landing');}
 </script>
 </body>
 </html>
