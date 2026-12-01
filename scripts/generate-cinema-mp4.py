@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Create four original 5-minute bilingual animated English-learning films.
-10 fps character animation is rendered at 640x360 and encoded as 720p H.264.
+10 fps character animation is rendered at 640x360 (360p) and encoded as H.264.
 Each film has five acts, moving characters, changing dialogue captions,
 English voice-over and original instrumental music.
 """
