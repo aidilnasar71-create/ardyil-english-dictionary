@@ -41,6 +41,7 @@ The WebView callbacks for microphone readiness, recording start/completion/error
 - Recovery codes are generated locally, shown only once, and stored only as a salted password hash. Password reset must verify the code and rotate it after use.
 - Existing accounts created before recovery codes were introduced must be able to create one from Profile > Keamanan Akun after a successful login.
 - Progress backups must include the owner username and reject imports into a different logged-in account. Never put plaintext passwords or plaintext recovery codes in a backup.
+- Progress backup imports must require the supported app name and backup version, exact owner-account match, a valid profile object, and all required progress arrays. Reject oversized or malformed files and filter restored lesson, region, story, and quiz-history IDs against known app data.
 - The current account and backup design is local to the device. Restoring a progress backup requires an existing account with the same username on that device; do not claim cloud sync or account recovery after app data has been erased.
 
 ## Device and data safeguards
