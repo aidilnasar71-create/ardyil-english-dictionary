@@ -1,16 +1,6 @@
 name: Build and sign ARDYIL 50 APK + Play Store AAB
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'ARDYIL_50_Online_Android_Project_Source.zip'
-      - 'ardyil50-offline.html'
-      - 'ardyil-logo.svg'
-      - 'scripts/**'
-      - 'native-android/**'
-      - 'android-app-icon/**'
-      - '.github/workflows/build-v50.yml'
-    branches: [main, update/ardyil-student-recovery-and-learning-50]
 permissions:
   contents: read
 jobs:

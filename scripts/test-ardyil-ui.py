@@ -100,6 +100,8 @@ def main() -> int:
                 """
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
+            page.locator("#introScreen").wait_for(state="visible")
+            page.locator("#introStart").click()
 
             # Use a disposable test account only; no personal data or real credentials.
             page.locator("#showRegister").click()
@@ -117,6 +119,31 @@ def main() -> int:
                 "document.getElementById('accountGate').hidden === true",
                 timeout=15000,
             )
+            page.locator("#guidedOnboarding:not([hidden])").wait_for(timeout=10000)
+            page.locator('[data-onboard-choice="selfLevel"][data-value="upper"]').click()
+            page.locator("#onboardNext").click()
+            page.locator('[data-onboard-choice="goals"][data-value="speaking"]').click()
+            page.locator('[data-onboard-choice="goals"][data-value="grammar"]').click()
+            page.locator("#onboardNext").click()
+            page.locator('[data-onboard-choice="challenges"][data-value="listening"]').click()
+            page.locator('[data-onboard-choice="challenges"][data-value="vocab"]').click()
+            page.locator("#onboardNext").click()
+            page.locator('[data-onboard-choice="style"][data-value="guided"]').click()
+            page.locator("#onboardNext").click()
+            page.locator('[data-onboard-choice="dailyMinutes"][data-value="15"]').click()
+            page.locator("#onboardNext").click()
+            for correct_answer in (1, 0, 1, 2, 1):
+                page.locator(f'#guidedOnboarding [data-onboard-answer="{correct_answer}"]').click()
+                page.locator("#onboardNext").click()
+            page.locator("#guidedFinish").click()
+            page.wait_for_function("document.getElementById('guidedOnboarding').hidden === true")
+            if "B2" not in page.locator("#guidedPlanTitle").inner_text():
+                raise AssertionError("Guided onboarding did not save the expected B2 starting route.")
+            page.locator("#guidedPlanAction").click()
+            if "May & might" not in page.locator("#modalTitle").inner_text():
+                raise AssertionError("Personal roadmap did not open its recommended first lesson.")
+            page.locator("#modalClose").click()
+            passed.append("splash poster, delapan level kemampuan, preferensi belajar, lima soal placement, dan rute personal")
             stored = page.evaluate(
                 "() => localStorage.getItem('ardyil_student_accounts_v1') || ''"
             )
