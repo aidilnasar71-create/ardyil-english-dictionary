@@ -56,6 +56,9 @@
 - Impor cadangan sudah diperketat agar menolak file dengan versi/identitas pemilik tidak cocok dan menyaring data yang tidak valid.
 - Skrip `scripts/check-v50-features.sh` ditambahkan untuk memeriksa invariant sumber dan menjalankan `node --check`; workflow pemeriksaan sumber terpisah tidak membuat APK.
 - Hasil pemeriksaan sumber GitHub Actions: **lulus** pada run `46633457628` (1 Desember 2026). Run ini hanya menjalankan validasi sumber dan pemeriksaan sintaks; tidak mengompilasi atau menandatangani APK.
+- Audit enam menu memeriksa keenam halaman, keunikan ID elemen, dan semua selector JavaScript yang dirujuk; tidak ada elemen statis yang hilang.
+- Riwayat Profil sekarang menggabungkan percobaan kuis umum dan checkpoint latihan per materi, mengurutkan berdasarkan waktu, serta menghitung persentase dari jumlah jawaban benar.
+- Pemeriksaan sumber terbaru setelah perbaikan riwayat dan audit menu: **lulus** pada run `46635568911` (1 Desember 2026).
 - Status tetap: belum ada APK baru yang dibuat dari cabang ini; pengujian fisik pada Infinix Smart 8 belum dilakukan.
 
 1. Jalankan pemeriksaan sumber dan workflow pra-build.
