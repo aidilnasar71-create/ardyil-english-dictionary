@@ -7,6 +7,7 @@ hardware microphone capture, Text-to-Speech engines, or MP4 decoding.
 """
 from __future__ import annotations
 
+import base64
 import json
 import sys
 import threading
@@ -165,6 +166,12 @@ def main() -> int:
 
             # Complete a short general quiz and verify it is recorded in the profile.
             page.locator('#studyTabs [data-mode="quiz"]').click()
+            for question_count in ("20", "30", "50"):
+                page.locator("#quizQuestionCount").select_option(question_count)
+                page.locator("#startQuiz").click()
+                progress = page.locator("#quizArea .progress-meta span").inner_text()
+                if f"SOAL 1 DARI {question_count}" not in progress:
+                    raise AssertionError(f"Quiz size selector failed for {question_count} questions.")
             page.locator("#quizQuestionCount").select_option("10")
             page.locator("#startQuiz").click()
             for question_index in range(10):
@@ -191,10 +198,20 @@ def main() -> int:
             page.locator("#modalClose").click()
             passed.append("Jelajah: kartu wilayah dan detail misi")
 
-            # Story checkpoints and native bridge callbacks (simulated, not hardware).
+            # Verify all five story cards open their matching three-scene story.
             page.locator('.navbtn[data-page="studio"]').click()
-            if not page.locator("#storySceneCount").inner_text().startswith("SCENE 1 / 3"):
-                raise AssertionError("Story did not begin at scene 1/3.")
+            story_cards = page.locator("[data-story-open]")
+            if story_cards.count() != 5:
+                raise AssertionError(f"Expected five interactive story cards, found {story_cards.count()}.")
+            for story_id in ("bridge", "music", "library", "kindness", "clock"):
+                card = page.locator(f'[data-story-open="{story_id}"]')
+                card.click()
+                if page.locator("#storySelect").input_value() != story_id:
+                    raise AssertionError(f"Story card did not open the {story_id} story.")
+                if not page.locator("#storySceneCount").inner_text().startswith("SCENE 1 / 3"):
+                    raise AssertionError(f"Story {story_id} did not begin at scene 1/3.")
+            # Exercise the three checkpoint progression on the clock story.
+            page.locator('[data-story-open="clock"]').click()
             for scene_index in range(3):
                 page.locator("#storyChoices [data-story-choice]").first.click()
                 page.locator("#nextScene").click()
@@ -221,16 +238,41 @@ def main() -> int:
             for method in ("speak", "testMic", "startRecording", "stopRecording"):
                 if method not in calls:
                     raise AssertionError(f"Native bridge method was not called: {method}.")
-            passed.append("lima alur cerita dan callback TTS/mikrofon native (simulasi)")
+            passed.append("lima kartu cerita terhubung dan tiga checkpoint berjalan (uji browser)")
 
-            # The selected film must resolve to its packaged offline MP4 path.
-            page.locator('[data-film="the-paper-bridge"]').click()
-            video_src = page.locator("#offlineVideo").get_attribute("src")
-            if not video_src or "media/the-paper-bridge.mp4" not in video_src:
-                raise AssertionError("Film selection did not set its expected local MP4 path.")
-            if page.locator("#offlineVideo").is_hidden():
-                raise AssertionError("Offline video element did not become visible.")
-            passed.append("kartu film memilih jalur MP4 lokal dan membuka pemutar")
+            # All four film cards must choose the expected packaged local MP4 path.
+            film_ids = (
+                "the-paper-bridge",
+                "little-music-makers",
+                "the-cloud-library",
+                "a-map-of-kindness",
+            )
+            if page.locator("[data-film]").count() != 4:
+                raise AssertionError("Expected four offline film cards.")
+            for film_id in film_ids:
+                page.locator(f'[data-film="{film_id}"]').click()
+                video_src = page.locator("#offlineVideo").get_attribute("src")
+                if not video_src or f"media/{film_id}.mp4" not in video_src:
+                    raise AssertionError(f"Film selection did not set the local MP4 path for {film_id}.")
+                if page.locator("#offlineVideo").is_hidden():
+                    raise AssertionError("Offline video element did not become visible.")
+            passed.append("empat kartu film memilih jalur MP4 lokal dan membuka pemutar (decoding tidak diuji)")
+
+            # Test that the native file-export bridge receives a safe student backup.
+            page.locator('.navbtn[data-page="profil"]').click()
+            page.locator("#exportProgress").click()
+            exports = page.evaluate(
+                "() => window.__ardyilNativeCalls.filter((call) => call[0] === 'saveFile')"
+            )
+            if not exports:
+                raise AssertionError("The progress export button did not call the Android bridge.")
+            backup_bytes = base64.b64decode(exports[-1][3])
+            backup = json.loads(backup_bytes.decode("utf-8"))
+            if backup.get("studentUsername") != "qa_student" or backup.get("backupVersion") != 2:
+                raise AssertionError("The exported backup identity or format version is incorrect.")
+            if "passwordHash" in json.dumps(backup) or "recoveryHash" in json.dumps(backup):
+                raise AssertionError("The exported backup must not contain account password or recovery hashes.")
+            passed.append("ekspor cadangan memanggil bridge dan tidak membawa hash password/pemulihan")
 
             # Phone-sized layout checks at two common CSS viewport widths.
             for width, height in ((360, 800), (412, 915)):
