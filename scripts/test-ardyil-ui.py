@@ -3,7 +3,7 @@
 
 This test uses a temporary local HTTP server and a simulated Android bridge.
 It verifies web UI wiring; it does not claim to test Android permissions,
-hardware microphone capture, Text-to-Speech engines, or MP4 decoding.
+hardware microphone capture, Text-to-Speech engines, or physical device behavior.
 """
 from __future__ import annotations
 
@@ -71,7 +71,8 @@ def main() -> int:
                       "https://appassets.androidplatform.net/recordings/latest.m4a"
                     );
                   },
-                  saveFile: (...args) => window.__ardyilNativeCalls.push(["saveFile", ...args])
+                  saveFile: (...args) => window.__ardyilNativeCalls.push(["saveFile", ...args]),
+                  shareText: (...args) => window.__ardyilNativeCalls.push(["shareText", ...args])
                 };
                 HTMLMediaElement.prototype.play = function () {
                   return Promise.resolve();
@@ -243,35 +244,73 @@ def main() -> int:
                     raise AssertionError(f"Native bridge method was not called: {method}.")
             passed.append("lima kartu cerita terhubung dan tiga checkpoint berjalan (uji browser)")
 
-            # Re-open Studio after story completion, then exercise all film controls.
+            # MP4/video must not be present in the Studio UI or app shell.
+            studio_html = page.locator("#page-studio").inner_html().lower()
+            if page.locator("#page-studio video").count() or ".mp4" in studio_html:
+                raise AssertionError("Studio must not include MP4/video playback.")
+            if page.locator("#page-studio [data-film]").count():
+                raise AssertionError("Film cards must be removed from Studio.")
+            passed.append("Studio bersih dari elemen video dan referensi MP4")
+
+            # Learning Campus has five tracks and eight units per track.
+            page.locator('.navbtn[data-page="belajar"]').click()
+            page.locator('#studyTabs [data-mode="campus"]').click()
+            if page.locator("#campusTrackSelect option").count() != 5:
+                raise AssertionError("Learning Campus must have five learner tracks.")
+            if page.locator("#campusUnitGrid [data-campus-unit]").count() != 8:
+                raise AssertionError("Each Learning Campus track must show eight units.")
+            page.locator('[data-campus-unit="sd-01"]').click()
+            if page.locator("#campusPhrase").inner_text() != "Good morning!":
+                raise AssertionError("Learning Campus unit content did not open.")
+            page.locator('#campusQuizChoices [data-campus-answer="correct"]').click()
+            if "1 / 8 unit selesai" not in page.locator("#campusTrackMeta").inner_text():
+                raise AssertionError("Campus progress did not update after a correct answer.")
+            page.locator("#campusShareUnit").click()
+            if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
+                raise AssertionError("Learning Campus share action did not call the native bridge.")
+            page.locator("#campusTrackSelect").select_option("professional")
+            if page.locator("#campusUnitGrid [data-campus-unit]").count() != 8:
+                raise AssertionError("The professional campus track does not expose eight units.")
+            passed.append("Learning Campus: lima jalur, delapan unit per jalur, kuis mini, progres dan berbagi")
+
+            # Comic Universe has eight series with eight episodes and four bilingual panels.
             page.locator('.navbtn[data-page="studio"]').click()
-            page.wait_for_function(
-                "document.getElementById('page-studio').classList.contains('active')"
-            )
-            page.locator("#modalWrap").wait_for(state="hidden")
-            # All four film cards must choose the expected packaged local MP4 path.
-            film_ids = (
-                "the-paper-bridge",
-                "little-music-makers",
-                "the-cloud-library",
-                "a-map-of-kindness",
-            )
-            if page.locator("[data-film]").count() != 4:
-                raise AssertionError("Expected four offline film cards.")
-            for film_id in film_ids:
-                page.locator(f'[data-film="{film_id}"]').click()
-                video = page.locator("#offlineVideo")
-                page.wait_for_function(
-                    "() => { const v=document.getElementById('offlineVideo'); "
-                    "return !!v && v.style.display !== 'none' && "
-                    "getComputedStyle(v).display !== 'none' && "
-                    "document.getElementById('page-studio').classList.contains('active'); }",
-                    timeout=5000,
-                )
-                video_src = video.get_attribute("src")
-                if not video_src or f"media/{film_id}.mp4" not in video_src:
-                    raise AssertionError(f"Film selection did not set the local MP4 path for {film_id}.")
-            passed.append("empat kartu film memilih jalur MP4 lokal dan membuka pemutar (decoding tidak diuji)")
+            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 8:
+                raise AssertionError("Comic Universe must contain eight series.")
+            page.locator('[data-comic-series="sd"]').click()
+            if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 8:
+                raise AssertionError("Each comic series must contain eight episodes.")
+            page.locator('[data-comic-episode="0"]').click()
+            if page.locator("#comicPanelList .comic-panel").count() != 4:
+                raise AssertionError("Each comic episode must render four bilingual panels.")
+            page.locator("#comicShareEpisode").click()
+            if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
+                raise AssertionError("Comic share action did not call the native bridge.")
+            page.locator("#comicMarkRead").click()
+            if not page.locator("#comicMarkRead").is_disabled():
+                raise AssertionError("Comic episode completion did not persist in the UI.")
+            passed.append("Comic Universe: delapan seri, delapan episode, empat panel bilingual dan progres")
+
+            # Accessibility and learner preferences are persisted in the account state.
+            page.locator('.navbtn[data-page="profil"]').click()
+            page.locator("#reducedMotionToggle").check()
+            page.locator("#effectsToggle").uncheck()
+            page.locator("#fontScaleSetting").select_option("large")
+            page.locator("#learnerTrackPref").select_option("smp")
+            if not page.evaluate("() => document.body.classList.contains('reduce-motion')"):
+                raise AssertionError("Reduced-motion preference was not applied.")
+            if not page.evaluate("() => document.body.classList.contains('effects-off')"):
+                raise AssertionError("Effects-off preference was not applied.")
+            if page.locator("#campusTrackSelect").input_value() != "smp":
+                raise AssertionError("Learner track preference did not update Learning Campus.")
+            passed.append("Pengaturan ukuran teks, reduced motion, efek visual dan jalur belajar")
+
+            page.locator("#shareProgress").click()
+            page.locator("#shareApp").click()
+            calls = page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])")
+            if calls.count("shareText") < 4:
+                raise AssertionError("Story, Campus, Comic, progress and app share actions were not wired.")
+            passed.append("Native Share chooser: unit, komik, progres, dan undangan aplikasi")
 
             # Test that the native file-export bridge receives a safe student backup.
             page.locator('.navbtn[data-page="profil"]').click()
