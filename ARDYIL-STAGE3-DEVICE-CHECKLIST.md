@@ -1,8 +1,19 @@
 # ARDYIL — Checklist Uji Perangkat Tahap 3
 
 **Perangkat target:** Infinix Smart 8 · Android 13  
-**Status:** checklist perangkat fisik; uji browser otomatis telah lulus pada run 46656310566, tetapi checklist di bawah belum dijalankan pada ponsel.  
+**Status:** checklist perangkat fisik; uji browser otomatis terbaru telah lulus pada run 46656879242, tetapi checklist di bawah belum dijalankan pada ponsel.  
 **Penting:** kode Tahap 1–3 masih berada di cabang kerja. APK kandidat dari pembaruan ini belum dibuat. APK lama yang mungkin terpasang belum berisi seluruh pembaruan tersebut.
+
+## Hasil yang sudah dibuktikan di browser (bukan uji perangkat)
+- [x] Enam menu utama dan status aktif.
+- [x] Kamus offline: pencarian bahasa Indonesia “kangen”.
+- [x] 50 materi, checkpoint, Flashcard, pola kalimat, dan tutor offline.
+- [x] Kuis dan riwayat profil.
+- [x] Jelajah serta lima cerita dengan perpindahan adegan.
+- [x] Empat kartu film memilih jalur MP4 lokal dan membuka elemen pemutar; decoding video belum diuji.
+- [x] Ekspor backup tidak berisi hash rahasia; impor menolak username lain dan menerima backup dari username yang sama.
+- [x] Portrait 360/412 px dan landscape 915×412 px tanpa overflow; navigasi tidak terpotong dan target sentuh minimal 40×40 px.
+- [x] Tidak ada JavaScript exception pada skenario browser.
 
 ## Sebelum mulai
 - [ ] Pastikan file APK yang diuji adalah rilis ARDYIL terbaru yang sudah disetujui.
