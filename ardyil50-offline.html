@@ -846,7 +846,6 @@ function openComicEpisode(seriesId,index){
  $('comicEpisodeStatus').textContent=done?'Episode ini sudah ditandai selesai.':'Baca empat panel, lalu tandai episode selesai untuk menyimpan progres.';
  $('comicMarkRead').textContent=done?'Episode sudah selesai':'Tandai episode selesai';$('comicMarkRead').disabled=done;
 }
-$('comicSeriesGrid').addEventListener('click',event=>{const button=event.target.closest('[data-comic-series]');if(button)renderComicEpisodes(button.dataset.comicSeries);});
 $('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;renderComicSeries();});
 $('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
 $('comicMarkRead').addEventListener('click',()=>{
