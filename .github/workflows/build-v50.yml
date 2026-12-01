@@ -10,12 +10,11 @@ on:
       - 'native-android/**'
       - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
-    branches: [main, 'update/ardyil-student-recovery-and-learning-50']
+    branches: [main]
 permissions:
   contents: read
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[qa-apk-build]')
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
