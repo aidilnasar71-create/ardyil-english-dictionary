@@ -7,12 +7,14 @@ on:
       - update/ardyil-student-recovery-and-learning-50
     paths:
       - 'ardyil50-offline.html'
+      - 'ARDYIL_50_Online_Android_Project_Source.zip'
       - 'native-android/**'
       - 'AndroidManifest.xml'
       - 'scripts/check-v50-features.sh'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
       - 'scripts/generate-cinema-mp4.py'
+      - 'scripts/test-ardyil-ui.py'
       - 'ardyil-logo.svg'
       - '.github/workflows/check-v50-source.yml'
 
@@ -26,13 +28,52 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
       - name: Validate ARDYIL v50 source
         shell: bash
         run: |
           set -euo pipefail
           bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java AndroidManifest.xml
-          echo "Source validation completed. No APK was built or signed."
+          echo "Static source validation completed. No APK was built or signed."
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare the same offline WebView assets used by the APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ARDYIL_50_Online_Android_Project_Source.zip
+          mkdir -p .qa-source/project
+          unzip -q ARDYIL_50_Online_Android_Project_Source.zip -d .qa-source/project
+          SETTINGS_FILE=$(find .qa-source/project -type f -name 'settings.gradle*' | head -n 1)
+          test -n "$SETTINGS_FILE"
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
+          test -s "$ASSET_DIR/kamus.html"
+          cp ardyil50-offline.html "$ASSET_DIR/index.html"
+          python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
+          cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
+          echo "QA_ASSET_DIR=$ASSET_DIR" >> "$GITHUB_ENV"
+          echo "Prepared the packaged index, patched dictionary, and logo for browser QA."
+
+      - name: Install Playwright browser test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run ARDYIL browser interaction tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test-ardyil-ui.py "$QA_ASSET_DIR"
+          echo "Browser interaction tests completed. Native Android hardware and APK build were not tested."
