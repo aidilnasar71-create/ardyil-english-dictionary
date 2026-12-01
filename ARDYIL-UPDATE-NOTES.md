@@ -137,19 +137,19 @@
 
 ## Tahap 3 — Uji fungsional, UX, dan performa (1 Desember 2026)
 
-**Status: SEDANG BERJALAN — pengujian browser otomatis telah disiapkan; pengujian APK fisik belum dilakukan.**
+**Status: UJI BROWSER OTOMATIS LULUS; PENGUJIAN APK FISIK BELUM DILAKUKAN.**
 
 ### Perubahan dan alat uji
 - Ditambahkan `scripts/test-ardyil-ui.py` untuk uji interaksi browser memakai Playwright pada aset WebView yang benar-benar dipakai saat pengemasan APK.
 - Workflow `.github/workflows/check-v50-source.yml` diperluas agar mengekstrak `ARDYIL_50_Online_Android_Project_Source.zip`, memasang patcher kamus pada aset `kamus.html`, menyalin halaman akademi serta logo, lalu menjalankan uji browser. Workflow ini tetap **tidak membuat atau menandatangani APK**.
-- Pengujian browser mencakup pendaftaran akun uji dan pemeriksaan bahwa password tidak tersimpan sebagai teks biasa; enam menu utama; pencarian kamus bahasa Indonesia “kangen”; 50 kartu materi dan perpindahan checkpoint; Flashcard, pola kalimat, tutor offline; kuis berukuran 10/20/30/50; riwayat kuis; misi Jelajah; lima tombol cerita dan perpindahan adegan; empat tombol film dan jalur MP4 lokal; callback TTS/mikrofon yang disimulasikan; serta permintaan ekspor cadangan tanpa hash password/kode pemulihan.
+- Pengujian browser mencakup pendaftaran akun uji dan pemeriksaan bahwa password tidak tersimpan sebagai teks biasa; enam menu utama; pencarian kamus bahasa Indonesia “kangen”; 50 kartu materi dan perpindahan checkpoint; Flashcard, pola kalimat, tutor offline; kuis berukuran 10/20/30/50; riwayat kuis; misi Jelajah; lima tombol cerita dan perpindahan adegan; empat tombol film dan jalur MP4 lokal; callback TTS/mikrofon yang disimulasikan; ekspor cadangan tanpa hash password/kode pemulihan; penolakan impor backup dari username lain; dan pemulihan backup untuk username yang sama.
 - Uji layout browser memeriksa lebar viewport 360 px dan 412 px serta menangkap JavaScript exception pada skenario yang dijalankan.
 - Iframe kamus di halaman utama diubah dari `loading="eager"` menjadi `loading="lazy"` agar basis kamus tidak perlu dimuat saat pengguna baru membuka Beranda. Kamus tetap dimuat saat menu Kamus dibuka.
 
 ### Batas hasil uji
 - Browser test **bukan** pengujian perangkat Android fisik. Jembatan `ArdyilNative` pada test browser adalah simulasi; izin mikrofon Android, rekaman dari mikrofon fisik, mesin dan paket suara English, pemutaran/decoding MP4, pemilih file Android, serta performa APK pada Infinix Smart 8 belum dapat dinyatakan lulus dari simulasi ini.
 - Pengujian MP4 di browser hanya memeriksa bahwa setiap kartu memilih path file lokal dan membuka elemen pemutar; bukan membuktikan file video berhasil didekode atau diputar.
-- GitHub Actions **Validate ARDYIL v50 Source (No APK)** beserta browser interaction test lulus pada run **46656310566**, commit `b2dd14c62d19173903319bed3586cbb2db4a04c4`. Log runner mengonfirmasi 12 kelompok uji: registrasi akun uji, enam navigasi, pencarian kamus “kangen”, 50 materi dan checkpoint, flashcard/pola kalimat/tutor offline, kuis dan riwayat profil, Jelajah, lima cerita dan checkpoint, empat kartu film, ekspor backup tanpa hash password/pemulihan, layout portrait 360/412 px dan landscape 915×412 px tanpa overflow, serta tidak ada JavaScript exception.
+- GitHub Actions **Validate ARDYIL v50 Source (No APK)** beserta browser interaction test lulus pada run **46656879242**, commit `5eba3cd7ff6dcae287846395ecfb3978f5e598ff`. Log runner mengonfirmasi 12 kelompok uji: registrasi akun uji, enam navigasi, pencarian kamus “kangen”, 50 materi dan checkpoint, flashcard/pola kalimat/tutor offline, kuis dan riwayat profil, Jelajah, lima cerita dan checkpoint, empat kartu film, ekspor backup tanpa hash password/pemulihan, impor menolak username berbeda dan menerima backup akun yang sama, layout portrait 360/412 px dan landscape 915×412 px tanpa overflow, target sentuh minimal 40×40 px, serta tidak ada JavaScript exception.
 - APK baru belum dibuat. Pengujian fisik di Infinix Smart 8 menunggu build rilis yang disetujui setelah seluruh tahapan selesai.
 
 - Ditambahkan `ARDYIL-STAGE3-DEVICE-CHECKLIST.md` berisi checklist pengujian langsung untuk Infinix Smart 8 (Android 13), termasuk navigasi, Kamus, 50 materi, kuis, lima cerita, empat film, TTS/mikrofon, cadangan, portrait/landscape, dan format pencatatan error tanpa data rahasia.
@@ -161,6 +161,6 @@
 
 - Skenario layout Playwright diperluas untuk portrait 360×800 dan 412×915 serta landscape 915×412. Test kini memeriksa overflow horizontal, posisi navigasi bawah, enam tombol navigasi, dan ukuran area sentuh minimal 40×40 px.
 - Perluasan QA disimpan pada commit `c885c1d9696d95c1615969026a47f32355922438`.
-- Status workflow untuk commit ini belum dapat diverifikasi melalui hasil status yang tersedia; karena itu perubahan ini belum dicatat sebagai uji otomatis lulus.
+- Pemeriksaan layout portrait/landscape dan area sentuh tersebut ikut terverifikasi pada run **46656879242** yang lulus.
 
 **Status Tahap 3: UJI OTOMATIS BROWSER LULUS; UJI PERANGKAT FISIK MASIH MENUNGGU.** Tahap ini belum ditutup sampai APK kandidat yang memuat pembaruan disetujui, dipasang, dan diuji pada Infinix Smart 8. Tidak ada APK yang dibuat oleh workflow browser ini.
