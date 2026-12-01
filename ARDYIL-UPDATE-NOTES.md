@@ -176,7 +176,7 @@
 - Skrip generator `scripts/generate-cinema-mp4.py` dihapus dari branch.
 - Workflow build menghapus langkah FFmpeg/pembuatan film dan kini memiliki pemeriksaan yang menggagalkan build jika direktori aset aplikasi berisi file `.mp4` atau `.m4v`.
 - Story Quest lima cerita tetap dipertahankan. Studio diarahkan menjadi ruang cerita, komik, dan latihan speaking tanpa pemutar video.
-- Ukuran APK baru belum diketahui karena APK belum dibangun ulang sesudah penghapusan media. APK QA sebelumnya berasal dari kode sebelum Tahap 4 dan **bukan** kandidat untuk menguji pembaruan ini.
+- APK QA video-free terbaru berukuran 1.975.631 bytes (sekitar 1,9 MB). APK QA lama sebelum Tahap 4 masih memuat MP4 dan tidak boleh digunakan untuk menguji pembaruan ini.
 
 ### Learning Campus
 - Ditambahkan lima jalur: SD, SMP, SMA, Universitas, dan Dunia Kerja.
@@ -213,4 +213,4 @@
 - Uji Share di browser memeriksa pemanggilan jembatan JavaScript. Itu **belum** membuktikan dialog berbagi Android benar-benar muncul pada perangkat.
 - Workflow ini hanya memvalidasi source dan browser. Tidak membuat APK, tidak menguji native permission, mesin TTS, mikrofon fisik, pemilih file Android, maupun performa perangkat.
 
-**Status Tahap 4: SOURCE DAN UJI BROWSER LULUS.** Tahap berikutnya tetap memerlukan build APK tanpa MP4 dan pengujian fisik di Infinix Smart 8. Jangan menghapus aplikasi lama atau data lokal saat menguji pembaruan.
+**Status Tahap 4: SOURCE, UJI BROWSER, DAN APK QA VIDEO-FREE LULUS.** Tahap berikutnya adalah pengujian fisik di Infinix Smart 8: instalasi/pembaruan, suara, mikrofon, Share chooser Android, penyimpanan backup, dan performa. Jangan menghapus aplikasi lama atau data lokal saat menguji pembaruan.
