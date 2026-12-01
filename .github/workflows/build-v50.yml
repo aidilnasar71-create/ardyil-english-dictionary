@@ -1,6 +1,11 @@
 name: Build and sign ARDYIL 50 APK + Play Store AAB
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - update/ardyil-student-recovery-and-learning-50
+    paths:
+      - .github/build-requests/ARDYIL-STAGE5-RELEASE.txt
 permissions:
   contents: read
 jobs:
