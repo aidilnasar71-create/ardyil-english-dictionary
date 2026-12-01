@@ -461,7 +461,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 @media(prefers-reduced-motion:reduce){.nav-drawer-backdrop,.nav-drawer{transition:none!important}}
 
 /* ARDYIL STAGE 5 — cinematic welcome and guided learner journey */
-.intro-screen{position:relative;min-height:100%;display:grid;place-items:center;overflow:hidden;padding:20px;background:radial-gradient(circle at 14% 12%,#655070 0,transparent 34%),radial-gradient(circle at 88% 82%,#28615c 0,transparent 31%),linear-gradient(145deg,#171426,#282035 58%,#172d31);color:#f7f0df}
+.intro-screen{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;display:grid;place-items:center;overflow:auto;padding:20px;background:radial-gradient(circle at 14% 12%,#655070 0,transparent 34%),radial-gradient(circle at 88% 82%,#28615c 0,transparent 31%),linear-gradient(145deg,#171426,#282035 58%,#172d31);color:#f7f0df}
 .intro-screen[hidden]{display:none!important}
 .intro-screen:before,.intro-screen:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #d9bd8055;border-radius:50%;animation:introOrbit 18s linear infinite;pointer-events:none}
 .intro-screen:after{width:470px;height:470px;border-color:#b8a1c12e;animation-duration:27s;animation-direction:reverse}
@@ -764,7 +764,7 @@ const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_account
 const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
-function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
+function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();renderGuidedPlan();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDay){const prev=new Date(state.lastDay+'T00:00:00');const cur=new Date(now+'T00:00:00');const diff=Math.round((cur-prev)/86400000);state.streak=diff===1?state.streak+1:1;}else state.streak=1;state.lastDay=now;state.energy=5;state.lessonDoneToday=false;state.quizDoneToday=false;state.dailyQuest={date:now,quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false};save();}else ensureDailyQuest();}
@@ -1026,11 +1026,12 @@ function guidedSelectedCap(){
 function guidedAssessmentResult(){
  const levelNames=['A1 · Pemula','A2 · Dasar','B1 · Menengah','B2 · Menengah atas','C1 · Mahir'];
  const lessonIds=['l1','l11','l21','l31','l41'];
- const scoreRank=Math.max(0,Math.min(4,guidedDraft.quizScore-1));
+ const finalScore=guidedPlacementQuestions.reduce((score,item,index)=>score+(guidedDraft.answers[index]===item.correct?1:0),0);
+ const scoreRank=Math.max(0,Math.min(4,finalScore-1));
  const rank=Math.min(scoreRank,guidedSelectedCap());
  const self=guidedLevelOptions.find(option=>option.id===guidedDraft.selfLevel);
  const target=guidedDraft.selfLevel==='expert'?'C2 · Expert':guidedDraft.selfLevel==='advanced'?'C1 menuju C2':guidedDraft.selfLevel==='upper'?'B2 menuju C1': 'Bertahap sesuai perkembangan';
- return {placementLevel:levelNames[rank],placementCode:levelNames[rank].split(' · ')[0],recommendedLessonId:lessonIds[rank],selfLevel:guidedDraft.selfLevel,selfLevelLabel:self?self.self:'Belum dipilih',goals:[...guidedDraft.goals],challenges:[...guidedDraft.challenges],style:guidedDraft.style,dailyMinutes:guidedDraft.dailyMinutes,quizScore:guidedDraft.quizScore,targetLevel:target,completedAt:new Date().toISOString()};
+ return {placementLevel:levelNames[rank],placementCode:levelNames[rank].split(' · ')[0],recommendedLessonId:lessonIds[rank],selfLevel:guidedDraft.selfLevel,selfLevelLabel:self?self.self:'Belum dipilih',goals:[...guidedDraft.goals],challenges:[...guidedDraft.challenges],style:guidedDraft.style,dailyMinutes:guidedDraft.dailyMinutes,quizScore:finalScore,targetLevel:target,completedAt:new Date().toISOString()};
 }
 function renderGuidedOnboarding(){
  const root=$('guidedOnboardingContent');if(!root||!guidedDraft)return;
@@ -1076,8 +1077,6 @@ function renderGuidedOnboarding(){
  }));
  const next=$('onboardNext');if(next)next.addEventListener('click',()=>{
   if(guidedDraft.stage<5){guidedDraft.stage++;renderGuidedOnboarding();return;}
-  const q=guidedPlacementQuestions[guidedDraft.diagIndex];
-  if(guidedDraft.answers[guidedDraft.diagIndex]===q.correct)guidedDraft.quizScore++;
   if(guidedDraft.diagIndex<guidedPlacementQuestions.length-1){guidedDraft.diagIndex++;renderGuidedOnboarding();}
   else{guidedDraft.stage=6;renderGuidedOnboarding();}
  });
@@ -1106,6 +1105,11 @@ function saveGuidedOnboarding(){
  renderProfile();renderGuidedPlan();go('home');
  toast('Rute belajar personal tersimpan. Mulai dari materi yang direkomendasikan.');
 }
+function getGuidedNextLesson(plan){
+ const startIndex=Math.max(0,lessons.findIndex(item=>item.id===plan.recommendedLessonId));
+ const route=lessons.slice(startIndex);
+ return route.find(item=>!state.completed.includes(item.id))||null;
+}
 function renderGuidedPlan(){
  const card=$('guidedPlanCard');if(!card)return;
  const account=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;
@@ -1117,25 +1121,26 @@ function renderGuidedPlan(){
   $('guidedPlanKicker').textContent='PERSONAL LEARNING ROADMAP';
   $('guidedPlanTitle').textContent='Bangun rute belajar milikmu';
   $('guidedPlanSummary').textContent='Selesaikan asesmen kemampuan, pilih tujuan, lalu ARDYIL menyiapkan titik awal dan latihan yang sesuai.';
-  $('guidedPlanFocus').innerHTML='<span class="guided-plan-chip">8 pilihan level · pemula–expert</span><span class="guided-plan-chip">5 soal cek awal</span><span class="guided-plan-chip">Rencana personal</span>';
+  $('guidedPlanFocus').innerHTML='<span class="guided-plan-chip">8 pilihan level · pemula–expert</span><span class="guided-plan-chip">10 tujuan belajar</span><span class="guided-plan-chip">5 soal cek awal</span>';
   $('guidedPlanTime').textContent='ASESMEN AWAL · 5 MENIT';
   action.textContent='Mulai asesmen →';
  }else{
-  const lesson=lessons.find(item=>item.id===plan.recommendedLessonId);
+  const lesson=getGuidedNextLesson(plan),startIndex=Math.max(0,lessons.findIndex(item=>item.id===plan.recommendedLessonId)),route=lessons.slice(startIndex),done=route.filter(item=>state.completed.includes(item.id)).length;
   $('guidedPlanKicker').textContent='YOUR PERSONAL LEARNING ROADMAP';
   $('guidedPlanTitle').textContent='Rute '+plan.placementLevel+' · '+(profile.displayName||'Pembelajar ARDYIL');
   $('guidedPlanSummary').textContent='Fokus: '+(guidedGoalOptions.filter(item=>plan.goals.includes(item.id)).map(item=>item.label).join(', ')||'Penguatan bahasa Inggris')+'. Tantangan utama: '+(guidedChallengeOptions.filter(item=>plan.challenges.includes(item.id)).map(item=>item.label).join(', ')||'Penguatan menyeluruh')+'.';
-  $('guidedPlanFocus').innerHTML='<span class="guided-plan-chip">Level awal '+escapeAccountText(plan.placementCode)+'</span><span class="guided-plan-chip">Target '+escapeAccountText(plan.targetLevel)+'</span><span class="guided-plan-chip">'+escapeAccountText(plan.dailyMinutes)+' menit/hari</span>';
-  $('guidedPlanTime').textContent='MATERI BERIKUTNYA · '+(lesson?lesson.title:'Materi rekomendasi');
-  action.textContent='Mulai materi →';
+  $('guidedPlanFocus').innerHTML='<span class="guided-plan-chip">Level awal '+escapeAccountText(plan.placementCode)+'</span><span class="guided-plan-chip">Target '+escapeAccountText(plan.targetLevel)+'</span><span class="guided-plan-chip">'+escapeAccountText(plan.dailyMinutes)+' menit/hari</span><span class="guided-plan-chip">'+done+'/'+route.length+' materi jalur selesai</span>';
+  $('guidedPlanTime').textContent=lesson?'MATERI BERIKUTNYA · '+lesson.title:'50 MATERI INTI SELESAI · LANJUTKAN PRAKTIK';
+  action.textContent=lesson?'Mulai materi →':'Lanjutkan praktik →';
  }
 }
 function openGuidedPlanAction(){
  const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{};
  const plan=profile.learningPlan;
  if(!plan){startGuidedOnboarding();return;}
- const lesson=lessons.find(item=>item.id===plan.recommendedLessonId)||lessons[0];
- go('belajar');openLesson(lesson.id);
+ const lesson=getGuidedNextLesson(plan);
+ if(lesson){go('belajar');openLesson(lesson.id);return;}
+ go('belajar');setStudyMode('playground');$('playOpenPhrases').click();
 }
 
 function makeSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(v=>v.toString(16).padStart(2,'0')).join('');}

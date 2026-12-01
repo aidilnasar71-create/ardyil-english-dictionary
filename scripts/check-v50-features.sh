@@ -243,6 +243,26 @@ require_text "$PATCHER" 'ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM'
 require_text "$PATCHER" '.tabs{gap:7px;'
 require_text "$PATCHER" '.tab.active{background:linear-gradient'
 
+# Cinematic entry, personalized assessment and guided route must remain available.
+require_text "$HTML" 'id="introScreen"'
+require_text "$HTML" 'id="introStart"'
+require_text "$HTML" 'id="introLogin"'
+require_text "$HTML" 'id="guidedOnboarding"'
+require_text "$HTML" 'const guidedLevelOptions=['
+require_text "$HTML" "label:'Amatir'"
+require_text "$HTML" "label:'Ahli / Expert'"
+require_text "$HTML" 'const guidedGoalOptions=['
+require_text "$HTML" 'const guidedChallengeOptions=['
+require_text "$HTML" 'const guidedStyleOptions=['
+require_text "$HTML" 'const guidedTimeOptions=['
+require_text "$HTML" 'const guidedPlacementQuestions=['
+require_text "$HTML" 'function saveGuidedOnboarding()'
+require_text "$HTML" 'function getGuidedNextLesson(plan)'
+require_text "$HTML" 'function renderGuidedPlan()'
+require_text "$HTML" 'id="guidedPlanCard"'
+require_text "$HTML" "account.profile.onboardingComplete=true"
+require_text "$HTML" 'id="profileStudentMotivation"'
+
 # Student account, password recovery, and backup ownership checks.
 require_text "$HTML" 'id="forgotPasswordForm"'
 require_text "$HTML" 'function makeRecoveryCode()'
