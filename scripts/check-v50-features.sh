@@ -5,8 +5,7 @@ HTML="$1"
 NATIVE="$2"
 MANIFEST="$3"
 PATCHER="${4:-scripts/patch-kamus-native.py}"
-GENERATOR="${5:-scripts/generate-cinema-mp4.py}"
-AUDIO_CHECK="${6:-scripts/check-audio-core.sh}"
+AUDIO_CHECK="${5:-scripts/check-audio-core.sh}"
 
 fail() {
   echo "::error::ARDYIL v50 source check failed: $1" >&2
@@ -24,7 +23,6 @@ require_text() {
 [[ -s "$NATIVE" ]] || fail "Jembatan Android native tidak ditemukan."
 [[ -s "$MANIFEST" ]] || fail "AndroidManifest tidak ditemukan."
 [[ -s "$PATCHER" ]] || fail "Skrip patch kamus tidak ditemukan."
-[[ -s "$GENERATOR" ]] || fail "Generator film offline tidak ditemukan."
 [[ -s "$AUDIO_CHECK" ]] || fail "Pemeriksaan audio core tidak ditemukan."
 
 # Validate the complete offline academy and the one-to-one core quiz map.
@@ -96,11 +94,41 @@ if set(nav_ids) != expected_nav or len(nav_ids) != len(expected_nav):
 if "function go(page,mode)" not in source or "b.dataset.page===page" not in source:
     fail("Handler navigasi go(page,mode) tidak ditemukan atau tidak mengaktifkan menu yang dipilih.")
 
-# Every offline-film card and interactive story entry must have a matching content ID.
-film_buttons = re.findall(r'<button[^>]*data-film="([^"]+)"', source)
-expected_films = {"the-paper-bridge", "little-music-makers", "the-cloud-library", "a-map-of-kindness"}
-if set(film_buttons) != expected_films or len(film_buttons) != len(expected_films):
-    fail(f"Empat tombol film offline harus terhubung satu kali ke setiap film: {film_buttons}")
+# Video files and players are intentionally excluded from the app.
+for forbidden in (r"<video\b", r"\.mp4\b", r"data-film=", r"offlineVideo", r"offlineFilmGrid", r"media/"):
+    if re.search(forbidden, source, re.IGNORECASE):
+        fail(f"Referensi video yang dilarang masih ada: {forbidden}")
+
+# Stage 4 learning campus and comic starter library.
+campus_start = source.find("const campusTracks=[")
+campus_end = source.find("const comicSeries=[", campus_start)
+if campus_start < 0 or campus_end < 0:
+    fail("Data Learning Campus atau Comic Universe tidak ditemukan.")
+campus_source = source[campus_start:campus_end]
+track_ids = re.findall(r"id:'(sd|smp|sma|university|professional)',title:", campus_source)
+if len(track_ids) != 5 or set(track_ids) != {"sd", "smp", "sma", "university", "professional"}:
+    fail(f"Learning Campus harus memiliki lima jalur unik: {track_ids}")
+unit_ids = re.findall(r"id:'((?:sd|smp|sma|university|professional)-\d{2})'", campus_source)
+if len(unit_ids) != 40 or len(set(unit_ids)) != 40:
+    fail(f"Learning Campus harus memiliki 40 unit unik; ditemukan {len(unit_ids)}.")
+for token in ['id="study-campus"', 'id="campusUnitGrid"', 'id="campusQuizChoices"', "function renderCampus()", "function openCampusUnit("]:
+    if token not in source:
+        fail(f"Komponen Learning Campus tidak ditemukan: {token}")
+
+comic_start = source.find("const comicSeries=[")
+comic_end = source.find("function applyExperiencePreferences()", comic_start)
+if comic_start < 0 or comic_end < 0:
+    fail("Data Comic Universe tidak ditemukan.")
+comic_source = source[comic_start:comic_end]
+series_ids = re.findall(r"id:'(sd|smp|sma|university|professional|mystery|friendship|science)',title:", comic_source)
+if len(series_ids) != 8 or len(set(series_ids)) != 8:
+    fail(f"Comic Universe harus memiliki delapan seri unik: {series_ids}")
+episode_groups = re.findall(r"episodes:\[([\s\S]*?)\],words:", comic_source)
+if len(episode_groups) != 8 or any(len(re.findall(r"'[^']+'", group)) != 8 for group in episode_groups):
+    fail("Setiap seri komik harus memiliki delapan episode.")
+if "function openComicEpisode(" not in source or "function renderComicSeries()" not in source:
+    fail("Pembaca komik bilingual belum terhubung.")
+
 story_buttons = re.findall(r'data-story-open="([^"]+)"', source)
 expected_stories = {"clock", "library", "bridge", "kindness", "music"}
 if set(story_buttons) != expected_stories or len(story_buttons) != len(expected_stories):
@@ -192,13 +220,13 @@ require_text "$HTML" "bridge:["
 require_text "$HTML" "kindness:["
 require_text "$HTML" "music:["
 require_text "$HTML" 'src="kamus.html"'
-require_text "$HTML" "const offlineFilms=["
-for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
-  require_text "$HTML" "$film"
-  require_text "$GENERATOR" "\"slug\":\"$film\""
-done
-require_text "$GENERATOR" "W,H,FPS,DURATION,SR=640,360,10,300,22050"
-require_text "$GENERATOR" "espeak-ng"
+require_text "$HTML" "const campusTracks=["
+require_text "$HTML" "const comicSeries=["
+require_text "$HTML" "function shareArdyilText(title,text)"
+require_text "$HTML" 'id="reducedMotionToggle"'
+require_text "$HTML" 'id="effectsToggle"'
+require_text "$HTML" 'id="fontScaleSetting"'
+require_text "$HTML" 'id="learnerTrackPref"'
 require_text "$PATCHER" "window.ArdyilNative.speak"
 require_text "$PATCHER" "window.ArdyilNative.startRecording"
 require_text "$PATCHER" "window.ArdyilNative.stopRecording"
@@ -212,6 +240,7 @@ require_text "$NATIVE" 'public void stopRecording('
 require_text "$NATIVE" 'public void speak('
 require_text "$NATIVE" 'public void stopSpeech('
 require_text "$NATIVE" 'public void saveFile('
+require_text "$NATIVE" 'public void shareText('
 require_text "$NATIVE" 'MediaRecorder.AudioSource.MIC'
 require_text "$NATIVE" 'TextToSpeech.QUEUE_FLUSH'
 require_text "$NATIVE" 'Intent.ACTION_CREATE_DOCUMENT'
@@ -236,7 +265,7 @@ PY
 node --check "$TEMP_JS"
 
 # Compile Python utilities without building the Android app.
-python3 -m py_compile "$PATCHER" "$GENERATOR"
+python3 -m py_compile "$PATCHER"
 bash -n "$AUDIO_CHECK"
 
 # Parse the Android manifest and verify its microphone permission.
@@ -280,4 +309,4 @@ mkdir -p "$TEMP_DIR/audio"
 cp "$HTML" "$TEMP_DIR/audio/index.html"
 bash "$AUDIO_CHECK" "$TEMP_DIR/audio" "$NATIVE" "$MANIFEST"
 
-echo "ARDYIL v50 source OK: academy, six menus, DOM selectors, recovery, backup, profile history, certificate, stories, four offline films, dictionary audio patcher, native microphone, and file export. No APK was built."
+echo "ARDYIL v50 source OK: academy, six menus, campus, comics, stories, preferences, share chooser, recovery, backup, certificate, dictionary, native microphone, and file export. Video assets excluded. No APK was built."
