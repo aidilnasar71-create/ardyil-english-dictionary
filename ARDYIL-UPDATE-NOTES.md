@@ -134,3 +134,27 @@
 - Audit otomatis bukan pemeriksaan editorial manusia untuk setiap pilihan terjemahan/distraktor. Bank 2.500 soal tetap mengandung soal generatif berbasis template.
 
 **Status Tahap 2: LULUS validasi sumber.** Tidak ada APK baru yang dibuat; perubahan Tahap 2 menunggu proses build setelah tahap berikutnya selesai dan disetujui.
+
+## Tahap 3 — Uji fungsional, UX, dan performa (1 Desember 2026)
+
+**Status: SEDANG BERJALAN — pengujian browser otomatis telah disiapkan; pengujian APK fisik belum dilakukan.**
+
+### Perubahan dan alat uji
+- Ditambahkan `scripts/test-ardyil-ui.py` untuk uji interaksi browser memakai Playwright pada aset WebView yang benar-benar dipakai saat pengemasan APK.
+- Workflow `.github/workflows/check-v50-source.yml` diperluas agar mengekstrak `ARDYIL_50_Online_Android_Project_Source.zip`, memasang patcher kamus pada aset `kamus.html`, menyalin halaman akademi serta logo, lalu menjalankan uji browser. Workflow ini tetap **tidak membuat atau menandatangani APK**.
+- Pengujian browser mencakup pendaftaran akun uji dan pemeriksaan bahwa password tidak tersimpan sebagai teks biasa; enam menu utama; pencarian kamus bahasa Indonesia “kangen”; 50 kartu materi dan perpindahan checkpoint; Flashcard, pola kalimat, tutor offline; kuis berukuran 10/20/30/50; riwayat kuis; misi Jelajah; lima tombol cerita dan perpindahan adegan; empat tombol film dan jalur MP4 lokal; callback TTS/mikrofon yang disimulasikan; serta permintaan ekspor cadangan tanpa hash password/kode pemulihan.
+- Uji layout browser memeriksa lebar viewport 360 px dan 412 px serta menangkap JavaScript exception pada skenario yang dijalankan.
+- Iframe kamus di halaman utama diubah dari `loading="eager"` menjadi `loading="lazy"` agar basis kamus tidak perlu dimuat saat pengguna baru membuka Beranda. Kamus tetap dimuat saat menu Kamus dibuka.
+
+### Batas hasil uji
+- Browser test **bukan** pengujian perangkat Android fisik. Jembatan `ArdyilNative` pada test browser adalah simulasi; izin mikrofon Android, rekaman dari mikrofon fisik, mesin dan paket suara English, pemutaran/decoding MP4, pemilih file Android, serta performa APK pada Infinix Smart 8 belum dapat dinyatakan lulus dari simulasi ini.
+- Pengujian MP4 di browser hanya memeriksa bahwa setiap kartu memilih path file lokal dan membuka elemen pemutar; bukan membuktikan file video berhasil didekode atau diputar.
+- Hasil GitHub Actions untuk workflow browser pada rangkaian commit tahap ini belum terkonfirmasi saat catatan ini diperbarui. Karena itu tidak dicatat sebagai PASS sampai hasil runner dapat diperiksa.
+- APK baru belum dibuat. Pengujian fisik di Infinix Smart 8 menunggu build rilis yang disetujui setelah seluruh tahapan selesai.
+
+### Commit Tahap 3 yang sudah disimpan
+- `8684a1771bedffad0d4288a9c513c31638231575` — menghubungkan Playwright browser QA ke workflow sumber tanpa APK.
+- `ff66c1cc399e194e6cf02872cb1dbcf4f0879869` — menunda pemuatan iframe kamus sampai dibuka.
+- `dcd65dd93c045ba66ab1848d6deda626e9a2a150` — memperluas skenario browser QA dan memperbaiki restart pemilihan jumlah kuis.
+
+**Tahap 3 belum ditutup.** Tahap ini baru dapat dinyatakan selesai setelah hasil uji otomatis diverifikasi dan pengujian APK rilis dilakukan pada Infinix Smart 8.
