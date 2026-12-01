@@ -37,9 +37,9 @@
 
 ### Cadangan dan penyimpanan
 - Ekspor cadangan progres dan sertifikat memakai Android Storage Access Framework agar siswa dapat memilih lokasi file.
-- Impor cadangan memeriksa username pemilik dan hanya menerima cadangan untuk akun yang sedang login.
+- Impor cadangan mewajibkan versi format yang dikenal, username pemilik yang persis cocok dengan akun aktif, profil dan kumpulan data wajib yang valid, serta batas ukuran file. Data ID materi/wilayah/cerita dan riwayat kuis disaring sebelum dipulihkan.
 - File cadangan berisi profil dan progres, bukan password atau kode pemulihan dalam bentuk teks biasa.
-- Pemeriksaan sebelum build sekarang mencakup audio, mikrofon, Text-to-Speech, serta jembatan ekspor file native.
+- Pemeriksaan sebelum build mencakup audio, mikrofon, Text-to-Speech, jembatan ekspor file native, 50 ID materi unik, 50 soal inti satu per materi, contoh bilingual, alur pemulihan akun, validasi cadangan, sertifikat, dan pemeriksaan sintaks JavaScript.
 
 ## Batasan yang harus diingat
 
@@ -49,7 +49,13 @@
 - Suara, mikrofon, ekspor file, dan pemutaran MP4 belum diuji langsung pada Infinix Smart 8.
 - Pemeriksaan JavaScript dan simulasi bank soal bukan pengganti kompilasi Android atau uji perangkat.
 
-## Daftar pengujian sebelum APK berikutnya
+## Status sumber dan daftar pengujian sebelum APK berikutnya
+
+- Sumber akademi sekarang berisi 50 materi unik (l1–l50), masing-masing dengan sedikitnya tiga contoh bilingual.
+- Bank soal inti berisi 50 soal yang masing-masing dipetakan tepat ke satu materi; latihan tiap materi membentuk hingga 50 soal dari contoh materi.
+- Impor cadangan sudah diperketat agar menolak file dengan versi/identitas pemilik tidak cocok dan menyaring data yang tidak valid.
+- Skrip `scripts/check-v50-features.sh` ditambahkan untuk memeriksa invariant sumber dan menjalankan `node --check`; workflow pemeriksaan sumber terpisah tidak membuat APK.
+- Status tetap: belum ada APK baru yang dibuat dari cabang ini; pengujian fisik pada Infinix Smart 8 belum dilakukan.
 
 1. Jalankan pemeriksaan sumber dan workflow pra-build.
 2. Setelah ada persetujuan membuat APK, kompilasi release tanpa membagikan secret.
