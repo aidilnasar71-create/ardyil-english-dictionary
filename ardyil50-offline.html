@@ -48,6 +48,9 @@
 .studio-banner-icon{width:58px;height:58px;flex:0 0 58px;border-radius:19px;background:#ffffff20;border:1px solid #ffffff40;display:grid;place-items:center;font-size:29px}
 .studio-banner>div:nth-child(2){flex:1;min-width:0}.studio-banner span{color:#bffff0}.studio-banner b{display:block;font-size:15px;line-height:1.25;margin:5px 0}.studio-banner small{display:block;font-size:10px;color:#e0dcff}
 .studio-story-count{padding-left:12px;border-left:1px solid #ffffff42;text-align:center}.studio-story-count b{font-size:23px}.studio-story-count small{font-size:8px;font-weight:950;letter-spacing:.1em}
+.campus-banner{background:linear-gradient(120deg,#211b43,#51439b 58%,#168b87);color:#fff}.campus-banner .eyebrow{color:#baffe8}.campus-banner h3{font-size:20px;margin:8px 0}.campus-banner p{color:#e3defb}.campus-unit{width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin:7px 0}.campus-unit .lesson-text{flex:1;min-width:0}.campus-unit .lesson-text small{white-space:normal}.campus-unit:focus-visible,.comic-card:focus-visible{outline:3px solid #8c7af0;outline-offset:3px}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+body.effects-off *,body.effects-off *::before,body.effects-off *::after{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 #page-studio>.surface{border-radius:24px;background:linear-gradient(145deg,#fff,#faf9ff)}#page-studio .storybox{border-radius:24px;background:linear-gradient(130deg,#19172f,#342957)}#page-studio .scene{border:1px solid #ffffff27;box-shadow:inset 0 0 0 1px #ffffff12}
 #page-studio .story-card{position:relative;min-height:138px;border:1px solid #e8e3f1;border-radius:18px;background:linear-gradient(145deg,#fff,#f4f0ff);padding:13px;text-align:left;box-shadow:0 4px 0 #e9e6f0}
 #page-studio .story-card .big{display:block;font-size:27px;margin-bottom:8px}#page-studio .story-card b{display:block;color:#29233e;font-size:13px}#page-studio .story-card p{color:#716b82;font-size:10px;margin:5px 0}#page-studio .story-card .tag{margin-top:7px}
@@ -450,7 +453,7 @@ function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+
 function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDay){const prev=new Date(state.lastDay+'T00:00:00');const cur=new Date(now+'T00:00:00');const diff=Math.round((cur-prev)/86400000);state.streak=diff===1?state.streak+1:1;}else state.streak=1;state.lastDay=now;state.energy=5;save();}}
 function level(){return Math.floor(state.xp/100)+1}
 function award(xp,coins=0){state.xp+=xp;state.coins+=coins;save();toast('+'+xp+' XP'+(coins?' · +'+coins+' koin':''))}
-function go(page,mode){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='profil')renderProfile();if(page==='home')renderStats();}
+function go(page,mode){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='studio')renderComicSeries();if(page==='profil')renderProfile();if(page==='home')renderStats();}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
@@ -1070,9 +1073,13 @@ $('importProgress').addEventListener('change',async e=>{
   if(!d.profile||typeof d.profile!=='object'||Array.isArray(d.profile))throw new Error('Data profil di dalam cadangan tidak valid.');
   const requiredArrays=['completed','visited','favorites','practiceCompleted','lessonQuizHistory','quizHistory'];
   for(const key of requiredArrays){if(!Array.isArray(d.state[key]))throw new Error('Data '+key+' pada cadangan tidak valid.');}
-  if(d.state.storyCompleted!==undefined&&!Array.isArray(d.state.storyCompleted))throw new Error('Riwayat cerita pada cadangan tidak valid.');
+  for(const key of ['storyCompleted','comicCompleted','campusCompleted']){if(d.state[key]!==undefined&&!Array.isArray(d.state[key]))throw new Error('Data '+key+' pada cadangan tidak valid.');}
   const validLessonIds=new Set(lessons.map(item=>item.id));
   const validRegionIds=new Set(regions.map(item=>item.id));
+  const validComicIds=new Set(comicSeries.flatMap(series=>series.episodes.map((_,index)=>series.id+'-ep'+(index+1))));
+  const validCampusIds=new Set(campusTracks.flatMap(track=>track.units.map(unit=>unit.id)));
+  const allowedTracks=new Set(campusTracks.map(track=>track.id));
+  const allowedFontScales=new Set(['small','normal','large','xlarge']);
   const restored={...initial,...d.state};
   restored.completed=[...new Set(d.state.completed.filter(id=>validLessonIds.has(id)))];
   restored.visited=[...new Set(d.state.visited.filter(id=>validRegionIds.has(id)))];
@@ -1081,15 +1088,21 @@ $('importProgress').addEventListener('change',async e=>{
   restored.lessonQuizHistory=d.state.lessonQuizHistory.filter(item=>item&&typeof item==='object'&&validLessonIds.has(item.lessonId)&&Number.isFinite(Number(item.total))&&Number(item.total)>0&&Number(item.total)<=50&&Number.isFinite(Number(item.score))&&Number(item.score)>=0&&Number(item.score)<=Number(item.total)).slice(0,100);
   restored.quizHistory=d.state.quizHistory.filter(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.total))&&Number(item.total)>0&&Number(item.total)<=50&&Number.isFinite(Number(item.score))&&Number(item.score)>=0&&Number(item.score)<=Number(item.total)).slice(0,20);
   restored.storyCompleted=[...new Set((d.state.storyCompleted||[]).filter(id=>Object.prototype.hasOwnProperty.call(stories,id)))];
+  restored.comicCompleted=[...new Set((d.state.comicCompleted||[]).filter(id=>validComicIds.has(id)))].slice(0,64);
+  restored.campusCompleted=[...new Set((d.state.campusCompleted||[]).filter(id=>validCampusIds.has(id)))].slice(0,40);
+  if(typeof d.state.learnerTrack==='string'&&!allowedTracks.has(d.state.learnerTrack))throw new Error('Jalur belajar pada cadangan tidak valid.');
+  if(typeof d.state.fontScale==='string'&&!allowedFontScales.has(d.state.fontScale))throw new Error('Ukuran teks pada cadangan tidak valid.');
+  restored.learnerTrack=allowedTracks.has(d.state.learnerTrack)?d.state.learnerTrack:'sd';
+  restored.fontScale=allowedFontScales.has(d.state.fontScale)?d.state.fontScale:'normal';
   for(const key of ['xp','coins','streak','energy']){if(d.state[key]!==undefined&&!Number.isFinite(Number(d.state[key])))throw new Error('Angka progres '+key+' tidak valid.');}
-  for(const key of ['quizDone','lessonDoneToday','quizDoneToday','dark','translation','autoVoice']){if(d.state[key]!==undefined&&typeof d.state[key]!=='boolean')throw new Error('Pengaturan '+key+' pada cadangan tidak valid.');}
+  for(const key of ['quizDone','lessonDoneToday','quizDoneToday','dark','translation','autoVoice','reducedMotion','effectsEnabled']){if(d.state[key]!==undefined&&typeof d.state[key]!=='boolean')throw new Error('Pengaturan '+key+' pada cadangan tidak valid.');}
   if(d.state.lastDay!==undefined&&typeof d.state.lastDay!=='string')throw new Error('Tanggal progres pada cadangan tidak valid.');
   state=restored;
   const profileFields=['displayName','ageGroup','education','role','country','region','goal','motivation'];
   const safeProfile={...(active.profile||{})};
   for(const key of profileFields){if(typeof d.profile[key]==='string')safeProfile[key]=d.profile[key].slice(0,key==='motivation'?400:120);}
   active.profile=safeProfile;
-  persistAccounts();save();renderLessons();renderRegions();renderProfile();
+  persistAccounts();save();renderLessons();renderRegions();renderCampus();renderComicSeries();renderProfile();
   toast('Profil dan progres akun berhasil dipulihkan.');
  }catch(err){toast(err.message||'Gagal membaca file cadangan.');}
  e.target.value='';
