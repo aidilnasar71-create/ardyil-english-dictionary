@@ -277,7 +277,7 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
   <div class="surface"><h3>Sentence Pattern Workshop</h3><p class="muted" style="font-size:12px">Gunakan satu pola, lalu ganti bagian akhirnya untuk membuat banyak kalimat baru.</p><div class="pillrow" id="patternPicker"></div><div class="flashcard" style="min-height:190px"><div class="kicker">POLA KALIMAT</div><div id="patternFrame" style="font-size:24px;font-weight:950;margin:15px 0">I want to + verb</div><div id="patternTranslation" style="font-size:12px;opacity:.9">Saya ingin + kata kerja</div></div><label style="display:block;font-size:11px;font-weight:900;margin:15px 0 6px">Ganti bagian akhir pola</label><input class="field" id="patternEnding" placeholder="contoh: learn English"><div class="surface" style="background:#f8f6ff"><span class="tag">KALIMAT HASIL</span><h3 id="patternResult" style="margin-top:9px">I want to learn English.</h3><p class="muted" id="patternResultId" style="font-size:12px">Saya ingin belajar bahasa Inggris.</p></div><button class="btn primary" id="speakPattern">🔊 Dengarkan kalimat</button></div>
  </div>
  <div id="study-quiz" class="study-mode" hidden>
-  <div class="surface"><div class="eyebrow">QUICK CHALLENGE · 50 QUESTION BANK</div><h3>⚡ Kuis ARDYIL</h3><p class="muted" id="quizIntro" style="font-size:12px">Pilih jumlah soal. Pembahasan ditampilkan setelah setiap jawaban.</p><label class="account-label" for="quizQuestionCount">Jumlah soal</label><select class="field" id="quizQuestionCount"><option value="10">10 soal · latihan singkat</option><option value="20">20 soal · latihan sedang</option><option value="30">30 soal · latihan mendalam</option><option value="50" selected>50 soal · tantangan lengkap</option></select><div id="quizArea" style="margin-top:13px"><button class="btn primary" id="startQuiz">Mulai kuis 50 soal →</button></div></div>
+  <div class="surface"><div class="eyebrow">QUICK CHALLENGE · BANK SOAL 50 MATERI</div><h3>⚡ Kuis ARDYIL</h3><p class="muted" id="quizIntro" style="font-size:12px">Pilih jumlah soal. Pembahasan ditampilkan setelah setiap jawaban.</p><label class="account-label" for="quizQuestionCount">Jumlah soal</label><select class="field" id="quizQuestionCount"><option value="10">10 soal · latihan singkat</option><option value="20">20 soal · latihan sedang</option><option value="30">30 soal · latihan mendalam</option><option value="50" selected>50 soal · tantangan lengkap</option></select><div id="quizArea" style="margin-top:13px"><button class="btn primary" id="startQuiz">Mulai kuis 50 soal →</button></div></div>
  </div>
  <div id="study-tutor" class="study-mode" hidden>
   <div class="surface"><div class="eyebrow">LOCAL LEARNING ASSISTANT</div><h3>💡 Tutor Pintar Offline</h3><p class="muted" style="font-size:12px">Tutor ini memakai panduan grammar dan pola kalimat yang tersimpan di aplikasi. Bukan AI online; jawaban dasar tetap bisa dibuka tanpa internet.</p>
@@ -339,7 +339,7 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
 function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
@@ -378,10 +378,68 @@ const lessons=[
 ];
 let lessonFilter='Semua';
 function renderLessons(){const root=$('lessonList');root.innerHTML='';lessons.filter(l=>lessonFilter==='Semua'||l.cat===lessonFilter).forEach(l=>{const done=state.completed.includes(l.id);const b=document.createElement('button');b.className='lesson-card';b.innerHTML='<span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+l.icon+'</span><span class="lesson-text"><b>'+l.title+'</b><small>'+l.desc+' · '+l.time+'</small><small style="color:'+(done?'#239b73':'#8b879a')+';font-weight:900">'+(done?'✓ SELESAI':'+'+l.xp+' XP · '+l.cat.toUpperCase())+'</small></span><span class="go">›</span>';b.addEventListener('click',()=>openLesson(l.id));root.appendChild(b)})}
-function openLesson(id){const l=lessons.find(x=>x.id===id);if(!l)return;const practiceCount=questions.filter(q=>q.lessonId===id).length;openModal(l.title,'<p class="muted" style="font-size:12px">'+l.desc+' · '+l.time+'</p><div class="surface" style="background:#f8f6ff"><span class="tag">MATERI INTI</span><p style="font-size:13px;line-height:1.7;margin:10px 0 0">'+l.body+'</p></div><div class="surface"><b>Contoh kalimat</b>'+l.examples.map(x=>'<p style="font-size:12px;margin:8px 0">'+x+'</p>').join('')+'</div><div class="surface"><b>Latihan pemahaman</b><p class="muted" style="font-size:11px">Ada '+practiceCount+' soal checkpoint untuk materi ini. Hasil latihan tercatat pada akun siswa.</p><button class="btn soft" id="practiceLesson">Mulai latihan topik →</button></div><button class="btn primary" id="completeLesson">'+(state.completed.includes(id)?'Sudah selesai ✓':'Tandai selesai · +'+l.xp+' XP')+'</button>');$('practiceLesson').addEventListener('click',()=>startLessonPractice(id));$('completeLesson').addEventListener('click',()=>{if(!state.completed.includes(id)){state.completed.push(id);state.lessonDoneToday=true;award(l.xp,5)}else toast('Pelajaran ini sudah selesai.');closeModal();renderLessons();renderStats()})}
-let lessonPracticeId='',lessonPracticeQuestion=null,lessonPracticeAnswered=false;
-function startLessonPractice(id){const pool=questions.filter(q=>q.lessonId===id),lesson=lessons.find(x=>x.id===id);if(!pool.length||!lesson){toast('Latihan untuk materi ini belum tersedia.');return;}lessonPracticeId=id;lessonPracticeQuestion=pool[0];lessonPracticeAnswered=false;const q=lessonPracticeQuestion;openModal('Latihan topik · '+lesson.title,'<div class="progress-meta"><span>CHECKPOINT MATERI</span><b>1 / '+pool.length+' soal</b></div><h3 style="font-size:16px;line-height:1.45">'+q.q+'</h3><div id="lessonPracticeChoices">'+q.a.map((a,i)=>'<button class="quiz-choice" data-practice-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><p id="lessonPracticeFeedback" class="muted" style="font-size:12px;min-height:20px"></p><button class="btn primary" id="returnToLesson" disabled>Kembali ke materi</button>');$('lessonPracticeChoices').querySelectorAll('[data-practice-choice]').forEach(b=>b.addEventListener('click',()=>answerLessonPractice(Number(b.dataset.practiceChoice))));$('returnToLesson').addEventListener('click',()=>openLesson(id));}
-function answerLessonPractice(choice){if(lessonPracticeAnswered)return;lessonPracticeAnswered=true;const q=lessonPracticeQuestion,correct=choice===q.c;$('lessonPracticeChoices').querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});$('lessonPracticeFeedback').textContent=(correct?'Benar! ':'Belum tepat. ')+q.why;if(correct){state.practiceCompleted=Array.isArray(state.practiceCompleted)?state.practiceCompleted:[];if(!state.practiceCompleted.includes(lessonPracticeId)){state.practiceCompleted.push(lessonPracticeId);award(3,1);}else toast('Checkpoint materi ini sudah pernah kamu selesaikan.');}$('returnToLesson').disabled=false;}
+function openLesson(id){const l=lessons.find(x=>x.id===id);if(!l)return;const practiceCount=buildLessonQuestionPool(id).length;openModal(l.title,'<p class="muted" style="font-size:12px">'+l.desc+' · '+l.time+'</p><div class="surface" style="background:#f8f6ff"><span class="tag">MATERI INTI</span><p style="font-size:13px;line-height:1.7;margin:10px 0 0">'+l.body+'</p></div><div class="surface"><b>Contoh kalimat</b>'+l.examples.map(x=>'<p style="font-size:12px;margin:8px 0">'+x+'</p>').join('')+'</div><div class="surface"><b>Latihan pemahaman</b><p class="muted" style="font-size:11px">Ada '+practiceCount+' soal checkpoint untuk materi ini. Hasil latihan tercatat pada akun siswa.</p><button class="btn soft" id="practiceLesson">Mulai latihan topik →</button></div><button class="btn primary" id="completeLesson">'+(state.completed.includes(id)?'Sudah selesai ✓':'Tandai selesai · +'+l.xp+' XP')+'</button>');$('practiceLesson').addEventListener('click',()=>startLessonPractice(id));$('completeLesson').addEventListener('click',()=>{if(!state.completed.includes(id)){state.completed.push(id);state.lessonDoneToday=true;award(l.xp,5)}else toast('Pelajaran ini sudah selesai.');closeModal();renderLessons();renderStats()})}
+function buildExampleQuestions(){
+ const examples=[];
+ lessons.forEach(lesson=>{
+  (lesson.examples||[]).forEach(raw=>{
+   const split=String(raw).split(' — ');
+   if(split.length<2)return;
+   const english=split[0].replace(/^[“"']+|[”"']+$/g,'').trim();
+   const indonesian=split.slice(1).join(' — ').trim();
+   if(english&&indonesian)examples.push({lessonId:lesson.id,english:english,indonesian:indonesian});
+  });
+ });
+ return examples.map((entry,index)=>{
+  const options=[entry.indonesian];
+  for(let offset=1;options.length<4&&offset<examples.length+1;offset++){
+   const candidate=examples[(index+offset*17)%examples.length].indonesian;
+   if(!options.includes(candidate))options.push(candidate);
+  }
+  const correctIndex=index%options.length;
+  [options[0],options[correctIndex]]=[options[correctIndex],options[0]];
+  return {lessonId:entry.lessonId,q:'Apa arti kalimat “'+entry.english+'”?',a:options,c:correctIndex,why:'Arti kalimat tersebut: '+entry.indonesian};
+ });
+}
+function buildLessonQuestionPool(id){return [...questions.filter(q=>q.lessonId===id),...buildExampleQuestions().filter(q=>q.lessonId===id)];}
+function buildQuizPool(){return [...questions,...buildExampleQuestions()];}
+let lessonPracticeId='',lessonPracticeSet=[],lessonPracticeIndex=0,lessonPracticeScore=0,lessonPracticeAnswered=false;
+function startLessonPractice(id){
+ const pool=buildLessonQuestionPool(id),lesson=lessons.find(x=>x.id===id);
+ if(!pool.length||!lesson){toast('Latihan untuk materi ini belum tersedia.');return;}
+ lessonPracticeId=id;lessonPracticeSet=shuffledCopy(pool);lessonPracticeIndex=0;lessonPracticeScore=0;lessonPracticeAnswered=false;
+ drawLessonPracticeQuestion();
+}
+function drawLessonPracticeQuestion(){
+ const lesson=lessons.find(x=>x.id===lessonPracticeId),q=lessonPracticeSet[lessonPracticeIndex];
+ openModal('Latihan topik · '+lesson.title,'<div class="progress-meta"><span>CHECKPOINT MATERI</span><b>SOAL '+(lessonPracticeIndex+1)+' / '+lessonPracticeSet.length+'</b></div><div class="progress"><i style="width:'+((lessonPracticeIndex+1)/lessonPracticeSet.length*100)+'%"></i></div><h3 style="font-size:16px;line-height:1.45;margin-top:14px">'+q.q+'</h3><div id="lessonPracticeChoices">'+q.a.map((a,i)=>'<button class="quiz-choice" data-practice-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><p id="lessonPracticeFeedback" class="muted" style="font-size:12px;min-height:35px"></p><button class="btn primary" id="lessonPracticeNext" disabled>'+(lessonPracticeIndex===lessonPracticeSet.length-1?'Lihat hasil':'Soal berikutnya →')+'</button>');
+ $('lessonPracticeChoices').querySelectorAll('[data-practice-choice]').forEach(b=>b.addEventListener('click',()=>answerLessonPractice(Number(b.dataset.practiceChoice))));
+ $('lessonPracticeNext').addEventListener('click',nextLessonPractice);
+}
+function answerLessonPractice(choice){
+ if(lessonPracticeAnswered)return;
+ lessonPracticeAnswered=true;
+ const q=lessonPracticeSet[lessonPracticeIndex],correct=choice===q.c;
+ $('lessonPracticeChoices').querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});
+ if(correct)lessonPracticeScore++;
+ $('lessonPracticeFeedback').textContent=(correct?'Benar! ':'Belum tepat. ')+q.why;
+ $('lessonPracticeNext').disabled=false;
+}
+function nextLessonPractice(){
+ if(lessonPracticeIndex<lessonPracticeSet.length-1){lessonPracticeIndex++;lessonPracticeAnswered=false;drawLessonPracticeQuestion();return;}
+ const total=lessonPracticeSet.length,percent=Math.round(lessonPracticeScore/total*100);
+ state.lessonQuizHistory=Array.isArray(state.lessonQuizHistory)?state.lessonQuizHistory:[];
+ state.lessonQuizHistory.unshift({lessonId:lessonPracticeId,date:new Date().toISOString(),total:total,score:lessonPracticeScore,percent:percent});
+ state.lessonQuizHistory=state.lessonQuizHistory.slice(0,100);
+ state.practiceCompleted=Array.isArray(state.practiceCompleted)?state.practiceCompleted:[];
+ const firstPass=percent>=70&&!state.practiceCompleted.includes(lessonPracticeId);
+ if(firstPass)state.practiceCompleted.push(lessonPracticeId);
+ save();
+ if(firstPass)award(6,2);
+ const lesson=lessons.find(x=>x.id===lessonPracticeId);
+ openModal('Hasil latihan · '+lesson.title,'<div style="text-align:center;padding:14px"><div style="font-size:42px">🏅</div><h2>'+lessonPracticeScore+'/'+total+' benar</h2><p class="muted" style="font-size:12px">Nilai '+percent+'%. '+(percent>=70?'Bagus! Kamu telah memenuhi target checkpoint materi.':'Terus berlatih. Baca kembali materi lalu coba lagi.')+'</p><span class="tag">'+(firstPass?'+6 XP · +2 koin':'Checkpoint tersimpan')+'</span><p><button class="btn primary" id="returnToLesson">Kembali ke materi</button></p></div>');
+ $('returnToLesson').addEventListener('click',()=>openLesson(lessonPracticeId));
+}
 function openModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalWrap').classList.add('open')}
 function closeModal(){$('modalWrap').classList.remove('open')}
 function accountMessage(message){const el=$('accountMessage');if(el)el.textContent=message||'';}
@@ -456,7 +514,7 @@ const questions=[
 ];
 let quizSet=[],quizIndex=0,quizScore=0,quizAnswered=false;
 function shuffledCopy(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
-function startQuiz(){const count=Math.min(50,Math.max(10,Number($('quizQuestionCount').value)||10));quizSet=shuffledCopy(questions).slice(0,count);quizIndex=0;quizScore=0;quizAnswered=false;drawQuestion()}
+function startQuiz(){const pool=buildQuizPool(),count=Math.min(50,Math.max(10,Number($('quizQuestionCount').value)||10));quizSet=shuffledCopy(pool).slice(0,count);$('quizIntro').textContent='Tersedia '+pool.length+' soal dari 50 materi. Pilih jawaban terbaik; pembahasan muncul setelah setiap jawaban.';quizIndex=0;quizScore=0;quizAnswered=false;drawQuestion()}
 function drawQuestion(){const q=quizSet[quizIndex];$('quizArea').innerHTML='<div class="progress-meta"><span>SOAL '+(quizIndex+1)+' DARI '+quizSet.length+'</span><b>'+quizScore+' BENAR</b></div><div class="progress"><i style="width:'+quizIndex/quizSet.length*100+'%"></i></div><h3 style="margin-top:16px">'+q.q+'</h3>'+q.a.map((a,i)=>'<button class="quiz-choice" data-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'<div id="quizExplain" class="muted" style="font-size:11px;margin:10px 0"></div><button class="btn primary" id="quizNext" disabled>'+ (quizIndex===quizSet.length-1?'Lihat hasil':'Soal berikutnya →')+'</button>';$('quizArea').querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>answerQuiz(Number(b.dataset.choice))));$('quizNext').addEventListener('click',nextQuestion)}
 function answerQuiz(choice){if(quizAnswered)return;quizAnswered=true;const q=quizSet[quizIndex];$('quizArea').querySelectorAll('[data-choice]').forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});if(choice===q.c)quizScore++;$('quizExplain').textContent=q.why;$('quizNext').disabled=false}
 function nextQuestion(){if(quizIndex<quizSet.length-1){quizIndex++;quizAnswered=false;drawQuestion()}else{const total=quizSet.length,percent=Math.round(quizScore/total*100);$('quizArea').innerHTML='<div style="text-align:center;padding:18px"><div style="font-size:42px">🏆</div><h2>'+quizScore+'/'+total+' benar</h2><p class="muted" style="font-size:12px">Nilai '+percent+'%. '+(percent>=80?'Hebat! Pemahamanmu semakin kuat.':'Terus berlatih. Setiap percobaan membuatmu berkembang.')+'</p><button class="btn primary" id="againQuiz">Ulangi kuis</button></div>';const earned=10+quizScore*2;award(earned,Math.floor(quizScore/2));state.quizDone=true;state.quizDoneToday=true;state.quizHistory=Array.isArray(state.quizHistory)?state.quizHistory:[];state.quizHistory.unshift({date:new Date().toISOString(),total:total,score:quizScore,percent:percent});state.quizHistory=state.quizHistory.slice(0,20);save();$('againQuiz').addEventListener('click',startQuiz);}}
