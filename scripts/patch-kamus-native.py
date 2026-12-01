@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import json
+import re
 import sys
 p=Path(sys.argv[1]);s=p.read_text(encoding="utf-8")
 def replace_between(source,start,end,replacement):
@@ -147,6 +149,71 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 .modal-back{background:#171427a6}.modal{background:linear-gradient(145deg,#fffdf8,#f5efe5);border:1px solid #d8c396;box-shadow:0 22px 60px rgba(20,15,25,.24)}.modal-close{background:#f1eadd;color:#6f5838}.modal-note{background:#f3ede5;color:#776b7f}.toast{background:#241b31;color:#f7e9ca;border:1px solid #947548}
 @media(max-width:720px){.tabs{margin:12px 0;padding:8px 6px;border-radius:15px}.tab{padding:9px 11px;font-size:11px}.hero{border-radius:23px}.entry{border-radius:19px}}
 """
+
+# Stage 2: extend the packaged offline dictionary with commonly requested phrases.
+dictionary_stage2_marker = "<!-- ARDYIL STAGE 2 DICTIONARY ENRICHMENT -->"
+if dictionary_stage2_marker not in s:
+    data_pattern = re.compile(
+        r'(<script\b[^>]*\bid=["\']dictionaryData["\'][^>]*>)([\s\S]*?)(</script>)',
+        re.IGNORECASE,
+    )
+    data_match = data_pattern.search(s)
+    if not data_match:
+        raise SystemExit("Kamus JSON data element (#dictionaryData) not found.")
+    try:
+        dictionary_entries = json.loads(data_match.group(2))
+    except json.JSONDecodeError as exc:
+        raise SystemExit("Kamus JSON data tidak valid: " + str(exc))
+    if not isinstance(dictionary_entries, list):
+        raise SystemExit("Kamus JSON harus berupa daftar entri.")
+
+    additions = [
+        {"en": "miss someone", "id": "kangen / merindukan seseorang", "category": "Culture, Society & Relationships"},
+        {"en": "I miss you.", "id": "Aku kangen kamu / Aku merindukanmu.", "category": "Culture, Society & Relationships"},
+        {"en": "I miss you so much.", "id": "Aku sangat merindukanmu / Aku kangen sekali.", "category": "Culture, Society & Relationships"},
+        {"en": "I miss home.", "id": "Saya rindu rumah / Saya kangen rumah.", "category": "Culture, Society & Relationships"},
+        {"en": "homesick", "id": "rindu rumah / kangen rumah", "category": "Character, Personality & Emotions"},
+        {"en": "long for", "id": "merindukan / mendambakan", "category": "Verbs"},
+        {"en": "longing", "id": "kerinduan / rasa rindu", "category": "Nouns"},
+        {"en": "it seems", "id": "sepertinya / tampaknya", "category": "Beliefs, Doubts & Probability"},
+        {"en": "it looks like", "id": "sepertinya / tampaknya", "category": "Beliefs, Doubts & Probability"},
+        {"en": "apparently", "id": "rupanya / sepertinya", "category": "Beliefs, Doubts & Probability"},
+        {"en": "seemingly", "id": "tampaknya / seolah-olah", "category": "Beliefs, Doubts & Probability"},
+    ]
+    def norm_entry(value):
+        return " ".join(str(value or "").casefold().split())
+
+    known_pairs = {
+        (norm_entry(item.get("en")), norm_entry(item.get("id")))
+        for item in dictionary_entries
+        if isinstance(item, dict)
+    }
+    next_page = max(
+        [int(item.get("page", 0) or 0) for item in dictionary_entries if isinstance(item, dict)]
+        + [0]
+    ) + 1
+    for item in additions:
+        pair = (norm_entry(item["en"]), norm_entry(item["id"]))
+        if pair in known_pairs:
+            continue
+        first_letter = re.search(r"[A-Za-z]", item["en"])
+        dictionary_entries.append({
+            **item,
+            "letter": first_letter.group(0).upper() if first_letter else "#",
+            "variants": [],
+            "page": next_page,
+        })
+        known_pairs.add(pair)
+    updated_json = json.dumps(dictionary_entries, ensure_ascii=False, separators=(",", ":"))
+    s = s[:data_match.start(2)] + updated_json + s[data_match.end(2):]
+    s = s.replace(
+        "count.textContent='4.000 entri tersimpan';",
+        "count.textContent=DICTIONARY.length.toLocaleString('id-ID')+' entri tersimpan';",
+    )
+    if "count.textContent='4.000 entri tersimpan';" in s:
+        raise SystemExit("Label jumlah entri kamus masih statis.")
+    s = s.replace("</body>", dictionary_stage2_marker + "\n</body>", 1)
+
 if "/* ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM */" not in s:
     head_close = s.find("</head>")
     if head_close < 0:
