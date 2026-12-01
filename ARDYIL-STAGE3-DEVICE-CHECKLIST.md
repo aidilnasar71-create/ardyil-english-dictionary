@@ -1,0 +1,69 @@
+# ARDYIL — Checklist Uji Perangkat Tahap 3
+
+**Perangkat target:** Infinix Smart 8 · Android 13  
+**Status:** untuk dipakai setelah APK rilis hasil pembaruan tersedia dan disetujui.  
+**Penting:** kode Tahap 1–3 saat ini masih berada di cabang kerja. APK baru belum dibuat. APK lama yang mungkin terpasang belum berisi seluruh pembaruan tersebut.
+
+## Sebelum mulai
+- [ ] Pastikan file APK yang diuji adalah rilis ARDYIL terbaru yang sudah disetujui.
+- [ ] Jangan menghapus aplikasi, membersihkan data aplikasi, atau memasang ulang sebelum cadangan data penting dipastikan aman.
+- [ ] Untuk pengujian akun, gunakan akun uji dan data percobaan; jangan gunakan password utama atau informasi pribadi.
+- [ ] Pastikan ruang penyimpanan cukup dan baterai memadai.
+
+## Navigasi dan tampilan
+- [ ] Beranda terbuka dan menampilkan ringkasan progres.
+- [ ] Keenam menu dapat dibuka: Beranda, Kamus, Belajar, Jelajah, Studio, Profil.
+- [ ] Tombol menu yang aktif sesuai dengan halaman yang sedang dibuka.
+- [ ] Uji tampilan dalam posisi portrait dan landscape.
+- [ ] Tidak ada teks, tombol, atau kartu penting yang terpotong atau tertutup navigasi bawah.
+- [ ] Gulir halaman panjang dan modal tetap dapat digunakan.
+
+## Kamus offline
+- [ ] Buka Kamus untuk pertama kali dan pastikan konten selesai dimuat.
+- [ ] Cari kata kangen dan pastikan hasil yang relevan untuk miss/rindu muncul.
+- [ ] Cari satu kata bahasa Inggris, lalu cari padanan bahasa Indonesia.
+- [ ] Coba pindah tab, favorit, pola kalimat, dan kuis kamus.
+- [ ] Tutup lalu buka kembali menu Kamus untuk memastikan tetap berfungsi tanpa internet.
+
+## Akademi dan latihan
+- [ ] Daftar 50 materi tampil.
+- [ ] Buka satu materi, baca isi dan contoh bilingual.
+- [ ] Mulai checkpoint materi, jawab satu soal, lalu lanjut ke soal berikutnya.
+- [ ] Uji tab Flashcard: balik kartu dan lanjut ke kartu berikutnya.
+- [ ] Uji Pola Kalimat: ubah bagian akhir dan pastikan kalimat hasil ikut berubah.
+- [ ] Uji Tutor Offline dengan pertanyaan contoh seperti Jelaskan simple present.
+- [ ] Mulai kuis 10, 20, 30, dan 50 soal; pastikan penghitung soal sesuai pilihan.
+- [ ] Selesaikan satu kuis uji dan pastikan hasil tercatat di Profil.
+
+## Jelajah dan Studio
+- [ ] Buka setiap wilayah Jelajah dan pastikan detail misi dapat dibuka.
+- [ ] Buka kelima cerita; perpindahan adegan dan checkpoint berjalan.
+- [ ] Pilih setiap film; poster dan nama film sesuai pilihan.
+- [ ] Putar film dan pastikan gambar serta suara berjalan, bukan hanya layar pemutar yang terbuka.
+
+## Suara dan mikrofon
+- [ ] Tekan Dengarkan untuk narasi atau kalimat bahasa Inggris.
+- [ ] Jika tidak ada suara, periksa layanan Text-to-Speech Android dan ketersediaan data suara English.
+- [ ] Tekan Tes Mikrofon; berikan izin hanya bila memang ingin menjalankan tes.
+- [ ] Rekam kalimat uji beberapa detik, hentikan, lalu putar hasil rekaman.
+- [ ] Pastikan status berubah dengan benar ketika izin ditolak atau tidak tersedia.
+
+## Profil dan cadangan
+- [ ] Profil siswa dan riwayat kuis dapat dibuka.
+- [ ] Ekspor cadangan akun uji ke lokasi yang dipilih melalui pemilih file Android.
+- [ ] Pastikan file cadangan tersimpan dan ukurannya tidak nol.
+- [ ] Untuk uji pemulihan, gunakan akun uji dengan username yang sama; jangan memulihkan cadangan uji ke akun pribadi.
+- [ ] Pastikan aplikasi tetap dapat dibuka kembali setelah ditutup dan dijalankan ulang.
+
+## Catatan hasil pengujian
+Isi hanya informasi teknis yang diperlukan; jangan kirim password, kode pemulihan, token, atau isi cadangan pribadi.
+
+- Tanggal pengujian:
+- Versi/build APK:
+- Menu atau fitur yang diuji:
+- Langkah yang dilakukan:
+- Hasil yang diharapkan:
+- Hasil yang benar-benar terjadi:
+- Apakah aplikasi tertutup sendiri: Ya / Tidak
+- Pesan error (tanpa data pribadi):
+
