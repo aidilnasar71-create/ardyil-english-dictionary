@@ -147,11 +147,11 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 .modal-back{background:#171427a6}.modal{background:linear-gradient(145deg,#fffdf8,#f5efe5);border:1px solid #d8c396;box-shadow:0 22px 60px rgba(20,15,25,.24)}.modal-close{background:#f1eadd;color:#6f5838}.modal-note{background:#f3ede5;color:#776b7f}.toast{background:#241b31;color:#f7e9ca;border:1px solid #947548}
 @media(max-width:720px){.tabs{margin:12px 0;padding:8px 6px;border-radius:15px}.tab{padding:9px 11px;font-size:11px}.hero{border-radius:23px}.entry{border-radius:19px}}
 """
-if marker not in s:
+if "/* ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM */" not in s:
     head_close = s.find("</head>")
     if head_close < 0:
         raise SystemExit("Kamus HTML head closing tag not found")
-    s = s[:head_close] + '<style id="ardyil-word-studio-stage1">\\n' + word_studio_css + '\\n</style>\\n' + s[head_close:]
+    s = s[:head_close] + '<style id="ardyil-word-studio-stage1">\n' + word_studio_css + '\n</style>\n' + s[head_close:]
 
 if "window.ArdyilNative.speak" not in s or "window.ArdyilNative.startRecording" not in s:raise SystemExit("native bridge patch validation failed")
 p.write_text(s,encoding="utf-8")
