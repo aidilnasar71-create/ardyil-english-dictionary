@@ -97,7 +97,7 @@ Isi hanya informasi teknis yang diperlukan; jangan kirim password, kode pemuliha
 
 
 ## Catatan Tahap 4
-- Pengujian browser terbaru lulus pada run 46666185122. Browser test memeriksa 16 kelompok termasuk video-free Studio, Campus, Comic Universe, pengaturan aksesibilitas, share bridge simulasi, backup, navigasi, dan layout.
+- Pengujian browser terbaru lulus pada run 46667023449. Browser test memeriksa 17 kelompok termasuk video-free Studio, Campus, Comic Universe, pengaturan aksesibilitas, share bridge simulasi, backup, navigasi, dan layout.
 - MP4 tidak lagi menjadi bagian dari desain aplikasi atau workflow build. Build workflow juga menggagalkan pengemasan bila aset APK mengandung MP4/M4V.
 - APK QA signed video-free Tahap 4 berhasil dibuat (1.975.631 bytes / sekitar 1,9 MB); hasil internal APK menunjukkan 0 aset MP4/M4V.
 - SHA-256: 88d75762488280d3d569ca6666e8d7cab4c80f1a3caf3735e07044aefcaab5e3.
