@@ -451,6 +451,9 @@ def main() -> int:
             backup = json.loads(backup_bytes.decode("utf-8"))
             if backup.get("studentUsername") != "qa_student" or backup.get("backupVersion") != 2:
                 raise AssertionError("The exported backup identity or format version is incorrect.")
+            learning_plan = backup.get("profile", {}).get("learningPlan", {})
+            if learning_plan.get("placementLevel") != "B2 · Menengah atas" or learning_plan.get("quizScore") != 5:
+                raise AssertionError("The exported backup must retain the student's personalized learning route.")
             if "passwordHash" in json.dumps(backup) or "recoveryHash" in json.dumps(backup):
                 raise AssertionError("The exported backup must not contain account password or recovery hashes.")
 
@@ -484,8 +487,10 @@ def main() -> int:
             )
             if page.locator("#profileStudentName").inner_text() != "ARDYIL QA RESTORED":
                 raise AssertionError("The same account's backup did not restore its profile.")
+            if "B2" not in page.locator("#profileStudentLevel").inner_text():
+                raise AssertionError("The same account's backup did not restore the personalized learning level.")
 
-            passed.append("ekspor backup tanpa hash rahasia; impor menolak username lain dan menerima backup akun yang sama")
+            passed.append("ekspor backup tanpa hash rahasia; impor menolak username lain dan memulihkan profil, level, serta rute personal")
 
             # Portrait and landscape layout checks, including bottom-nav tap targets.
             for width, height in ((360, 800), (412, 915), (915, 412)):

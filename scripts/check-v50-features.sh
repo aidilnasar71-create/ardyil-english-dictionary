@@ -263,6 +263,10 @@ require_text "$HTML" 'id="guidedPlanCard"'
 require_text "$HTML" "account.profile.onboardingComplete=true"
 require_text "$HTML" 'id="profileStudentMotivation"'
 
+require_text "$HTML" "const allowedGuidedGoals=new Set(guidedGoalOptions.map(item=>item.id));"
+require_text "$HTML" "const allowedGuidedChallenges=new Set(guidedChallengeOptions.map(item=>item.id));"
+require_text "$HTML" "safeProfile.learningPlan={"
+require_text "$HTML" "safeProfile.onboardingComplete=true"
 # Student account, password recovery, and backup ownership checks.
 require_text "$HTML" 'id="forgotPasswordForm"'
 require_text "$HTML" 'function makeRecoveryCode()'

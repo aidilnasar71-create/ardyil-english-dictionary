@@ -1850,6 +1850,38 @@ $('importProgress').addEventListener('change',async e=>{
   const profileFields=['displayName','ageGroup','education','role','country','region','goal','motivation'];
   const safeProfile={...(active.profile||{})};
   for(const key of profileFields){if(typeof d.profile[key]==='string')safeProfile[key]=d.profile[key].slice(0,key==='motivation'?400:120);}
+  if(d.profile.onboardingComplete!==undefined&&typeof d.profile.onboardingComplete!=='boolean')throw new Error('Status asesmen akun pada cadangan tidak valid.');
+  const allowedGuidedGoals=new Set(guidedGoalOptions.map(item=>item.id));
+  const allowedGuidedChallenges=new Set(guidedChallengeOptions.map(item=>item.id));
+  const allowedGuidedStyles=new Set(guidedStyleOptions.map(item=>item.id));
+  const allowedGuidedLevels=new Set(guidedLevelOptions.map(item=>item.id));
+  const allowedPlacementLabels=new Set(['A1 · Pemula','A2 · Dasar','B1 · Menengah','B2 · Menengah atas','C1 · Mahir']);
+  const allowedTargetLabels=new Set(['C2 · Expert','C1 menuju C2','B2 menuju C1','Bertahap sesuai perkembangan']);
+  const allowedGuidedTimes=new Set(['5','10','15','20','30','45']);
+  if(d.profile.learningPlan!==undefined){
+   const lp=d.profile.learningPlan;
+   if(!lp||typeof lp!=='object'||Array.isArray(lp))throw new Error('Rencana belajar pada cadangan tidak valid.');
+   if(!allowedGuidedLevels.has(lp.selfLevel)||!allowedPlacementLabels.has(lp.placementLevel)||!allowedTargetLabels.has(lp.targetLevel))throw new Error('Level asesmen pada cadangan tidak dikenal.');
+   if(!Array.isArray(lp.goals)||!Array.isArray(lp.challenges)||!allowedGuidedStyles.has(lp.style)||!allowedGuidedTimes.has(String(lp.dailyMinutes)))throw new Error('Preferensi rencana belajar pada cadangan tidak valid.');
+   if(!Number.isInteger(Number(lp.quizScore))||Number(lp.quizScore)<0||Number(lp.quizScore)>5||!lessons.some(item=>item.id===lp.recommendedLessonId)||typeof lp.completedAt!=='string')throw new Error('Hasil mini asesmen pada cadangan tidak valid.');
+   safeProfile.learningPlan={
+    placementLevel:lp.placementLevel,
+    placementCode:lp.placementLevel.split(' · ')[0],
+    recommendedLessonId:lp.recommendedLessonId,
+    selfLevel:lp.selfLevel,
+    selfLevelLabel:guidedLevelOptions.find(item=>item.id===lp.selfLevel).self,
+    goals:[...new Set(lp.goals.filter(id=>allowedGuidedGoals.has(id)))],
+    challenges:[...new Set(lp.challenges.filter(id=>allowedGuidedChallenges.has(id)))],
+    style:lp.style,
+    dailyMinutes:String(lp.dailyMinutes),
+    quizScore:Number(lp.quizScore),
+    targetLevel:lp.targetLevel,
+    completedAt:lp.completedAt
+   };
+   safeProfile.onboardingComplete=true;
+  }else if(d.profile.onboardingComplete!==undefined){
+   safeProfile.onboardingComplete=d.profile.onboardingComplete;
+  }
   active.profile=safeProfile;
   persistAccounts();save();renderLessons();renderRegions();renderCampus();renderComicSeries();renderProfile();
   toast('Profil dan progres akun berhasil dipulihkan.');
