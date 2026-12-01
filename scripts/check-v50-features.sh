@@ -29,6 +29,7 @@ require_text() {
 
 # Validate the complete offline academy and the one-to-one core quiz map.
 python3 - "$HTML" <<'PY'
+import ast
 import re
 import sys
 
@@ -111,6 +112,46 @@ selectors = set(re.findall(r"""\$\(\s*['"]([^'"]+)['"]\s*\)""", source))
 missing_selectors = sorted(selectors - set(all_ids))
 if missing_selectors:
     fail(f"Selector JavaScript tidak memiliki elemen ID: {missing_selectors}")
+
+
+# The 50 authored questions must map one-to-one to the right lesson and valid options.
+question_source = section("const questions=[")
+question_blocks = re.findall(r"\{[^{}]*\}", question_source)
+core_questions = {}
+for block in question_blocks:
+    lesson_match = re.search(r"""["']?lessonId["']?\s*:\s*["']l(\d+)["']""", block)
+    if not lesson_match:
+        continue
+    lesson_id = int(lesson_match.group(1))
+    q_match = re.search(r"""["']?q["']?\s*:\s*(['"])([\s\S]*?)\1""", block)
+    options_match = re.search(r"""["']?a["']?\s*:\s*(\[[\s\S]*?\])""", block)
+    correct_match = re.search(r"""["']?c["']?\s*:\s*(\d+)""", block)
+    why_match = re.search(r"""["']?why["']?\s*:\s*(['"])([\s\S]*?)\1""", block)
+    if not q_match or not options_match or not correct_match or not why_match:
+        fail(f"Soal inti l{lesson_id} memiliki kolom yang tidak lengkap.")
+    try:
+        options = ast.literal_eval(options_match.group(1))
+    except (ValueError, SyntaxError):
+        fail(f"Opsi soal inti l{lesson_id} tidak dapat dibaca.")
+    correct = int(correct_match.group(1))
+    if len(options) != 4 or len(set(options)) != 4 or correct < 0 or correct >= 4:
+        fail(f"Soal inti l{lesson_id} harus memiliki empat opsi unik dan indeks jawaban valid.")
+    core_questions[lesson_id] = {
+        "q": q_match.group(2),
+        "options": options,
+        "correct": correct,
+        "why": why_match.group(2),
+    }
+if len(question_blocks) != 50 or set(core_questions) != set(range(1, 51)):
+    fail(f"Bank soal inti harus memetakan tepat satu soal ke l1-l50; ditemukan {len(core_questions)} pemetaan.")
+if core_questions[1]["options"][core_questions[1]["correct"]] != "I learn English.":
+    fail("Soal materi 1 tidak menguji pola Subject + Verb + Object.")
+if "very" not in core_questions[8]["q"].lower() or core_questions[8]["options"][core_questions[8]["correct"]] != "She is very helpful.":
+    fail("Soal materi 8 tidak menguji penggunaan very dengan adjective.")
+if "what do you mean" not in core_questions[9]["q"].lower():
+    fail("Soal materi 9 harus menguji ungkapan speaking harian, bukan materi had better.")
+if "had better" not in core_questions[5]["q"].lower() and "had better" not in core_questions[5]["options"][core_questions[5]["correct"]].lower():
+    fail("Soal materi 5 tidak menguji should/had better.")
 
 print("ARDYIL academy OK: 50 materi, 50 soal inti, contoh bilingual, enam menu, dan selector DOM.")
 PY
@@ -217,17 +258,22 @@ cat > "$PATCH_FIXTURE" <<'HTML'
 <!doctype html>
 <html><head><title>ARDYIL English Dictionary 2.0 — Offline</title><style></style></head>
 <body><div class="brandmark">A</div>ARDYIL ENGLISH DICTIONARY
-<script>
+<script type="application/json" id="dictionaryData">[{"en":"existing","id":"sudah ada","category":"Nouns","letter":"E","variants":[],"page":1}]</script>
+<div id="resultCount"></div><script>
 function speak(text,multiplier=1,repeats=1){return;}
 function updateRate(){return;}
 function updateMicCapability(){return;}
 function pickRandom(arr){return arr[0];}
+count.textContent='4.000 entri tersimpan';
 </script></body></html>
 HTML
 python3 "$PATCHER" "$PATCH_FIXTURE"
 grep -Fq "window.ArdyilNative.speak" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang Text-to-Speech native."
 grep -Fq "window.ArdyilNative.startRecording" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang perekam native."
 grep -Fq "premium-brandmark" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang logo premium."
+grep -Fq "miss someone" "$PATCH_FIXTURE" || fail "Patcher kamus tidak menambahkan frasa kangen/rindu."
+grep -Fq "it seems" "$PATCH_FIXTURE" || fail "Patcher kamus tidak menambahkan padanan sepertinya."
+grep -Fq "DICTIONARY.length.toLocaleString('id-ID')" "$PATCH_FIXTURE" || fail "Penghitung kamus masih statis."
 
 # Re-run the protected audio checks against the standalone offline app shell.
 mkdir -p "$TEMP_DIR/audio"
