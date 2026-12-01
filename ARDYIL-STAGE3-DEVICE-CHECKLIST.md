@@ -1,8 +1,8 @@
 # ARDYIL — Checklist Uji Perangkat Tahap 3
 
 **Perangkat target:** Infinix Smart 8 · Android 13  
-**Status:** untuk dipakai setelah APK rilis hasil pembaruan tersedia dan disetujui.  
-**Penting:** kode Tahap 1–3 saat ini masih berada di cabang kerja. APK baru belum dibuat. APK lama yang mungkin terpasang belum berisi seluruh pembaruan tersebut.
+**Status:** checklist perangkat fisik; uji browser otomatis telah lulus pada run 46656310566, tetapi checklist di bawah belum dijalankan pada ponsel.  
+**Penting:** kode Tahap 1–3 masih berada di cabang kerja. APK kandidat dari pembaruan ini belum dibuat. APK lama yang mungkin terpasang belum berisi seluruh pembaruan tersebut.
 
 ## Sebelum mulai
 - [ ] Pastikan file APK yang diuji adalah rilis ARDYIL terbaru yang sudah disetujui.
