@@ -35,6 +35,14 @@ The WebView callbacks for microphone readiness, recording start/completion/error
 7. Test the native file picker separately by exporting a backup and a certificate to user-selected storage on the target Android device.
 8. Do not claim audio or file exports have been device-tested unless those tests were actually performed on a physical device.
 
+## Student account and recovery safeguards
+
+- Each student profile and learning state must remain isolated by username. Login must not unlock a different student's data.
+- Recovery codes are generated locally, shown only once, and stored only as a salted password hash. Password reset must verify the code and rotate it after use.
+- Existing accounts created before recovery codes were introduced must be able to create one from Profile > Keamanan Akun after a successful login.
+- Progress backups must include the owner username and reject imports into a different logged-in account. Never put plaintext passwords or plaintext recovery codes in a backup.
+- The current account and backup design is local to the device. Restoring a progress backup requires an existing account with the same username on that device; do not claim cloud sync or account recovery after app data has been erased.
+
 ## Device and data safeguards
 
 - Keep the app compatible with Android 13 and the existing Android WebView asset origin.
