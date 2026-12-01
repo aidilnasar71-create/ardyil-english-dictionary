@@ -499,18 +499,32 @@ def main() -> int:
                     raise AssertionError(
                         f"Bottom navigation extends below the viewport at {width}x{height}."
                     )
-                if len(nav_geometry["buttons"]) != 6:
-                    raise AssertionError("Bottom navigation must expose all six buttons.")
+                if len(nav_geometry["buttons"]) != 4:
+                    raise AssertionError("Bottom navigation must expose exactly four primary tabs.")
                 for index, button in enumerate(nav_geometry["buttons"]):
                     if button["width"] < 40 or button["height"] < 40:
                         raise AssertionError(
-                            f"Navigation button {index + 1} has a small tap target "
+                            f"Bottom tab {index + 1} has a small tap target "
                             f"({button['width']:.1f}x{button['height']:.1f}) "
                             f"at viewport {width}x{height}."
                         )
+
+            # Secondary destinations must remain reachable from the drawer.
+            page.locator("#menuToggle").click()
+            page.locator("#navDrawerBackdrop.open").wait_for()
+            drawer_links = page.locator(".nav-drawer .drawer-link")
+            if drawer_links.count() != 6:
+                raise AssertionError("Side drawer must expose all six destinations.")
+            for index in range(drawer_links.count()):
+                box = drawer_links.nth(index).bounding_box()
+                if not box or box["width"] < 160 or box["height"] < 40:
+                    raise AssertionError(f"Drawer destination {index + 1} has an invalid tap target.")
+            page.locator("#closeNavDrawer").click()
+            page.locator("#navDrawerBackdrop.open").wait_for(state="detached")
+
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "tanpa overflow, nav tidak terpotong, enam target sentuh minimal 40px"
+                "empat tab utama dan enam tujuan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
