@@ -4,6 +4,9 @@ set -euo pipefail
 HTML="$1"
 NATIVE="$2"
 MANIFEST="$3"
+PATCHER="${4:-scripts/patch-kamus-native.py}"
+GENERATOR="${5:-scripts/generate-cinema-mp4.py}"
+AUDIO_CHECK="${6:-scripts/check-audio-core.sh}"
 
 fail() {
   echo "::error::ARDYIL v50 source check failed: $1" >&2
@@ -20,6 +23,9 @@ require_text() {
 [[ -s "$HTML" ]] || fail "Sumber HTML kosong."
 [[ -s "$NATIVE" ]] || fail "Jembatan Android native tidak ditemukan."
 [[ -s "$MANIFEST" ]] || fail "AndroidManifest tidak ditemukan."
+[[ -s "$PATCHER" ]] || fail "Skrip patch kamus tidak ditemukan."
+[[ -s "$GENERATOR" ]] || fail "Generator film offline tidak ditemukan."
+[[ -s "$AUDIO_CHECK" ]] || fail "Pemeriksaan audio core tidak ditemukan."
 
 # Validate the complete offline academy and the one-to-one core quiz map.
 python3 - "$HTML" <<'PY'
@@ -115,6 +121,18 @@ require_text "$HTML" "library:["
 require_text "$HTML" "bridge:["
 require_text "$HTML" "kindness:["
 require_text "$HTML" "music:["
+require_text "$HTML" 'src="kamus.html"'
+require_text "$HTML" "const offlineFilms=["
+for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
+  require_text "$HTML" "$film"
+  require_text "$GENERATOR" "\"slug\":\"$film\""
+done
+require_text "$GENERATOR" "DURATION=300"
+require_text "$GENERATOR" "espeak-ng"
+require_text "$PATCHER" "window.ArdyilNative.speak"
+require_text "$PATCHER" "window.ArdyilNative.startRecording"
+require_text "$PATCHER" "window.ArdyilNative.stopRecording"
+require_text "$PATCHER" "window.ardyilNativeRecordComplete=function"
 
 # Audio, microphone, and native file export are protected independently.
 require_text "$NATIVE" 'public final class ArdyilNativeBridge'
@@ -130,8 +148,9 @@ require_text "$NATIVE" 'Intent.ACTION_CREATE_DOCUMENT'
 require_text "$MANIFEST" 'android.permission.RECORD_AUDIO'
 
 # Parse, but do not execute, the app's inline JavaScript.
-TEMP_JS="$(mktemp --suffix=.js)"
-trap 'rm -f "$TEMP_JS"' EXIT
+TEMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEMP_DIR"' EXIT
+TEMP_JS="$TEMP_DIR/ardyil-app.js"
 python3 - "$HTML" "$TEMP_JS" <<'PY'
 import re
 import sys
@@ -146,4 +165,44 @@ open(sys.argv[2], "w", encoding="utf-8").write("\n;\n".join(inline))
 PY
 node --check "$TEMP_JS"
 
-echo "ARDYIL v50 source OK: academy, quiz mapping, account recovery, account-safe backups, certificate, stories, Android audio, microphone, and file export."
+# Compile Python utilities without building the Android app.
+python3 -m py_compile "$PATCHER" "$GENERATOR"
+bash -n "$AUDIO_CHECK"
+
+# Parse the Android manifest and verify its microphone permission.
+python3 - "$MANIFEST" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+android = "{http://schemas.android.com/apk/res/android}"
+permissions = {node.attrib.get(android + "name") for node in root.findall("uses-permission")}
+if "android.permission.RECORD_AUDIO" not in permissions:
+    raise SystemExit("::error::Izin RECORD_AUDIO tidak ada di manifest.")
+print("Android manifest OK: izin mikrofon tersedia.")
+PY
+
+# Test the dictionary patcher on a disposable fixture with its required anchors.
+PATCH_FIXTURE="$TEMP_DIR/kamus-fixture.html"
+cat > "$PATCH_FIXTURE" <<'HTML'
+<!doctype html>
+<html><head><title>ARDYIL English Dictionary 2.0 — Offline</title><style></style></head>
+<body><div class="brandmark">A</div>ARDYIL ENGLISH DICTIONARY
+<script>
+function speak(text,multiplier=1,repeats=1){return;}
+function updateRate(){return;}
+function updateMicCapability(){return;}
+function pickRandom(arr){return arr[0];}
+</script></body></html>
+HTML
+python3 "$PATCHER" "$PATCH_FIXTURE"
+grep -Fq "window.ArdyilNative.speak" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang Text-to-Speech native."
+grep -Fq "window.ArdyilNative.startRecording" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang perekam native."
+grep -Fq "premium-brandmark" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang logo premium."
+
+# Re-run the protected audio checks against the standalone offline app shell.
+mkdir -p "$TEMP_DIR/audio"
+cp "$HTML" "$TEMP_DIR/audio/index.html"
+bash "$AUDIO_CHECK" "$TEMP_DIR/audio" "$NATIVE" "$MANIFEST"
+
+echo "ARDYIL v50 source OK: academy, six menus, DOM selectors, recovery, backup, profile history, certificate, stories, four offline films, dictionary audio patcher, native microphone, and file export. No APK was built."
