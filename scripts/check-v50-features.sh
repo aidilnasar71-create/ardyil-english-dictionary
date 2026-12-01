@@ -129,6 +129,48 @@ if len(episode_groups) != 8 or any(len(re.findall(r"'[^']+'", group)) != 8 for g
 if "function openComicEpisode(" not in source or "function renderComicSeries()" not in source:
     fail("Pembaca komik bilingual belum terhubung.")
 
+# Stage 5 reading and practice modules must be real, populated offline data.
+required_playground = [
+    'id="study-playground"', 'id="dailyQuestCard"', 'id="playNovel"',
+    'id="playPuzzle"', 'id="playMath"', 'id="playPhrases"',
+    "function renderDailyQuest()", "function recordDailyWordReview(",
+    "function startWordPuzzle()", "function startMathChallenge()",
+    "function renderPhrases()", "function applyDictionaryTheme()",
+]
+for token in required_playground:
+    if token not in source:
+        fail(f"Modul Stage 5 tidak ditemukan atau belum tersambung: {token}")
+
+def js_array_segment(declaration, next_declaration):
+    start = source.find(declaration)
+    end = source.find(next_declaration, start + len(declaration))
+    if start < 0 or end < 0:
+        fail(f"Data array tidak ditemukan: {declaration}")
+    return source[start:end]
+
+novel_source = js_array_segment("const novelChapters=[", "let novelIndex=")
+novel_chapters = re.findall(r"\{title:'[^']+'", novel_source)
+if len(novel_chapters) != 5:
+    fail(f"Novel Reader harus memiliki lima bab; ditemukan {len(novel_chapters)}.")
+puzzle_source = js_array_segment("const puzzleQuestions=[", "let puzzleIndex=")
+if len(re.findall(r"\{q:'", puzzle_source)) != 5:
+    fail("Word Puzzle harus memiliki lima soal offline.")
+math_source = js_array_segment("const mathQuestions=[", "let mathIndex=")
+if len(re.findall(r"\{q:'", math_source)) != 5:
+    fail("Math in English harus memiliki lima soal offline.")
+phrase_source = js_array_segment("const phraseItems=[", "let activePhraseCategory=")
+phrase_ids = re.findall(r"id:'(p\d+)'", phrase_source)
+if len(phrase_ids) != 24 or len(set(phrase_ids)) != 24:
+    fail(f"Phrase Library harus memiliki 24 ID ungkapan unik; ditemukan {len(phrase_ids)}.")
+if "state.dailyQuest={date:now,quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false}" not in source:
+    fail("Misi harian tidak direset saat pergantian hari.")
+if "function completeDailyQuestIfReady()" not in source or "award(25,10)" not in source:
+    fail("Hadiah misi harian belum terhubung.")
+if "restored.novelCompleted" not in source or "restored.phraseFavorites" not in source or "restored.dailyQuest=" not in source:
+    fail("Backup belum menyimpan dan memvalidasi progres modul Stage 5.")
+if "document.body.classList.toggle('darkmode',!!state.dark)" not in source or "applyDictionaryTheme()" not in source:
+    fail("Tema global utama dan kamus belum disinkronkan.")
+
 story_buttons = re.findall(r'data-story-open="([^"]+)"', source)
 expected_stories = {"clock", "library", "bridge", "kindness", "music"}
 if set(story_buttons) != expected_stories or len(story_buttons) != len(expected_stories):
@@ -223,6 +265,17 @@ require_text "$HTML" 'src="kamus.html"'
 require_text "$HTML" "const campusTracks=["
 require_text "$HTML" "const comicSeries=["
 require_text "$HTML" "function shareArdyilText(title,text)"
+require_text "$HTML" 'id="study-playground"'
+require_text "$HTML" 'id="dailyQuestCard"'
+require_text "$HTML" "const novelChapters=["
+require_text "$HTML" "const puzzleQuestions=["
+require_text "$HTML" "const mathQuestions=["
+require_text "$HTML" "const phraseItems=["
+require_text "$HTML" "function ensureDailyQuest()"
+require_text "$HTML" "function completeDailyQuestIfReady()"
+require_text "$HTML" "function recordDailyWordReview("
+require_text "$HTML" "function applyDictionaryTheme()"
+require_text "$PATCHER" ".darkmode{--ink:#f3effb"
 require_text "$HTML" 'id="reducedMotionToggle"'
 require_text "$HTML" 'id="effectsToggle"'
 require_text "$HTML" 'id="fontScaleSetting"'
@@ -309,4 +362,4 @@ mkdir -p "$TEMP_DIR/audio"
 cp "$HTML" "$TEMP_DIR/audio/index.html"
 bash "$AUDIO_CHECK" "$TEMP_DIR/audio" "$NATIVE" "$MANIFEST"
 
-echo "ARDYIL v50 source OK: academy, six menus, campus, comics, stories, preferences, share chooser, recovery, backup, certificate, dictionary, native microphone, and file export. Video assets excluded. No APK was built."
+echo "ARDYIL v50 source OK: academy, campus, comics, stories, daily quests, novel, puzzles, math, phrase library, premium theme, preferences, sharing, recovery, backup, dictionary, and native audio. Video assets excluded. No APK was built."
