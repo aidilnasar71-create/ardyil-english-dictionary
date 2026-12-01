@@ -10,7 +10,7 @@ on:
       - 'native-android/**'
       - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
-    branches: [main, 'update/ardyil-student-recovery-and-learning-50']
+    branches: [main]
 permissions:
   contents: read
 jobs:
