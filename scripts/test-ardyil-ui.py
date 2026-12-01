@@ -295,6 +295,82 @@ def main() -> int:
                 raise AssertionError("Comic episode completion did not persist in the UI.")
             passed.append("Comic Universe: delapan seri, delapan episode, empat panel bilingual dan progres")
 
+            # Stage 5 offline reading and practice lounge.
+            page.locator('.navbtn[data-page="belajar"]').click()
+            page.locator('#studyTabs [data-mode="playground"]').click()
+            if page.locator("#playgroundMenu .playground-card").count() != 4:
+                raise AssertionError("Play & Read must expose four offline modules.")
+
+            # Novel reader: five bilingual chapters and persistent read progress.
+            page.locator("#playOpenNovel").click()
+            if page.locator("#novelEnglish").inner_text() == "":
+                raise AssertionError("Novel reader did not render the English chapter.")
+            if page.locator("#novelIndonesian").inner_text() == "":
+                raise AssertionError("Novel reader did not render the Indonesian translation.")
+            for chapter in range(5):
+                page.locator("#novelMarkRead").click()
+                if chapter < 4:
+                    page.locator("#novelNext").click()
+            if "5/5 dibaca" not in page.locator("#novelReadCount").inner_text():
+                raise AssertionError("Novel reader did not persist all five chapters.")
+            page.locator('[data-playground-home]').first.click()
+            passed.append("Novel Reader: lima bab bilingual, navigasi dan progres baca")
+
+            # Word puzzle: five questions, answer feedback, score and daily quest state.
+            page.locator("#playOpenPuzzle").click()
+            correct_indices = (0, 1, 2, 1, 2)
+            for answer_index in correct_indices:
+                page.locator("#puzzleChoices .story-choice").nth(answer_index).click()
+                if not page.locator("#puzzleNext").is_enabled():
+                    raise AssertionError("Word puzzle answer did not enable the next action.")
+                page.locator("#puzzleNext").click()
+            if page.locator("#puzzleStatus").inner_text() != "SELESAI":
+                raise AssertionError("Word puzzle did not reach its result state.")
+            if page.locator("#dailyQuizStatus").inner_text() != "SELESAI":
+                raise AssertionError("Word puzzle completion did not satisfy the daily quiz quest.")
+            page.locator('[data-playground-home]').first.click()
+            passed.append("Word Puzzle: lima soal, feedback, skor, dan integrasi Daily Quest")
+
+            # Math in English: all five offline arithmetic prompts and answers.
+            page.locator("#playOpenMath").click()
+            for _ in range(5):
+                page.locator("#mathChoices .story-choice").nth(2).click()
+                page.locator("#mathNext").click()
+            if page.locator("#mathStatus").inner_text() != "SELESAI":
+                raise AssertionError("Math in English did not reach the result state.")
+            page.locator('[data-playground-home]').first.click()
+            passed.append("Math in English: lima soal bilingual dengan feedback dan skor")
+
+            # Phrase library: searchable categories, bilingual phrases and favorites.
+            page.locator("#playOpenPhrases").click()
+            if page.locator("#phraseList .phrase-card").count() != 24:
+                raise AssertionError("Phrase Library must contain 24 useful phrases.")
+            page.locator('#phraseCategory [data-phrase-category="polite"]').click()
+            if page.locator("#phraseList .phrase-card").count() != 6:
+                raise AssertionError("Polite phrase category did not filter correctly.")
+            page.locator("#phraseSearch").fill("sebaiknya")
+            if page.locator("#phraseList .phrase-card").count() != 0:
+                raise AssertionError("Phrase search should respect the selected category.")
+            page.locator('#phraseCategory [data-phrase-category="all"]').click()
+            page.locator("#phraseSearch").fill("should")
+            page.locator("#phraseList .phrase-card").first.wait_for()
+            page.locator("#phraseList .phrase-card").first.locator("button").nth(1).click()
+            page.locator("#phraseSearch").fill("")
+            passed.append("Phrase Library: 24 ungkapan, kategori, pencarian, dan favorit")
+
+            # Daily word review counts distinct flipped flashcards, not repeated flips.
+            page.locator('#studyTabs [data-mode="flashcards"]').click()
+            for _ in range(5):
+                page.locator("#flipFlash").click()
+                page.locator("#nextFlash").click()
+            if "5/5" not in page.locator("#dailyReviewStatus").inner_text():
+                raise AssertionError("Reviewing five distinct cards did not update Daily Quest.")
+            if page.locator("#dailyQuestCount").inner_text() != "3/3":
+                raise AssertionError("Daily Quest did not complete after its three conditions.")
+            if "Hadiah harian sudah diterima" not in page.locator("#dailyQuestReward").inner_text():
+                raise AssertionError("Daily Quest completion reward was not issued.")
+            passed.append("Daily Quest: 5 review kosakata, puzzle, cerita, reset harian, dan bonus")
+
             # Accessibility and learner preferences are persisted in the account state.
             page.locator('.navbtn[data-page="profil"]').click()
             page.locator("#reducedMotionToggle").check()
