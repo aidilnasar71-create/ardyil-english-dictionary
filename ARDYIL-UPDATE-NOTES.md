@@ -80,3 +80,13 @@
 - Pemeriksaan otomatis diperluas pada commit `d5f1d01d26c3628974a6d48e54f6bdec47e665f9`: kini memvalidasi bahwa enam tombol navigasi mengarah ke halaman unik, empat tombol film cocok dengan ID film, dan lima tombol cerita cocok dengan ID cerita.
 - Perubahan pemeriksaan ini sudah disimpan di branch kerja. **Hasil workflow untuk commit pemeriksaan terbaru belum dikonfirmasi**, jadi tidak dicatat sebagai lulus sampai status GitHub Actions diperiksa.
 - APK tetap belum dibuat/ditandatangani. Uji perangkat nyata pada Infinix Smart 8 masih menjadi tahap yang harus dilakukan setelah persetujuan build.
+
+
+## Audit koreksi daftar materi — 1 Desember 2026
+
+- Audit dinamis lanjutan menemukan bahwa daftar materi sebelumnya berisi 80 record: materi l1–l20, lalu dua versi materi l21–l50. Pemeriksaan lama hanya menghitung satu format penulisan properti ID, sehingga pemeriksaan workflow yang sebelumnya lulus belum menangkap duplikasi tersebut.
+- Blok duplikat versi lama untuk l21–l50 telah dihapus. Versi materi yang lebih baru dipertahankan, sehingga daftar akademi berisi tepat 50 materi dengan ID l1–l50 yang unik.
+- Skrip pemeriksaan diperbaiki agar mengenali nama properti id baik dengan maupun tanpa tanda kutip, dan menolak ID atau record materi yang duplikat.
+- Audit dinamis lokal pada sumber yang telah dikoreksi: 50 materi unik; 50 soal inti; 50 soal pada tiap materi; total 2.500 soal; semua soal memiliki empat opsi unik dan indeks jawaban benar yang valid; tidak ditemukan opsi placeholder.
+- Audit dinamis ini memeriksa pembentukan bank soal di JavaScript, tetapi bukan penilaian editorial manual atas setiap terjemahan atau distraktor.
+- Perubahan masih berada pada cabang kerja. Workflow validasi sumber tanpa APK perlu selesai kembali pada commit koreksi ini. APK tidak dibuat atau ditandatangani. Pengujian Android fisik untuk akun, ekspor-impor, mikrofon, TTS, video, cerita, dan sertifikat tetap belum dilakukan.
