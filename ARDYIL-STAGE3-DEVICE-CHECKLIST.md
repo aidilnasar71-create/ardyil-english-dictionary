@@ -103,3 +103,18 @@ Isi hanya informasi teknis yang diperlukan; jangan kirim password, kode pemuliha
 - SHA-256: 88d75762488280d3d569ca6666e8d7cab4c80f1a3caf3735e07044aefcaab5e3.
 - Tanda tangan v1/v2/v3 diverifikasi oleh workflow build. Kecocokan sertifikat dengan aplikasi yang saat ini terpasang masih perlu dipastikan melalui uji update di HP.
 - Tidak ada pengujian Android fisik yang dilakukan oleh workflow browser. Lakukan checklist ini pada APK QA video-free di Infinix Smart 8.
+
+
+## Tahap 6 — Uji ARDYIL 50.3
+- [ ] Keempat layar intro dapat maju/mundur, dan tombol Lewati/Masuk berfungsi.
+- [ ] Form registrasi berjalan dalam tiga tahap; validasi wajib dan nilai semua tahap tersimpan.
+- [ ] Panduan siswa tampil pada akun baru setelah kode pemulihan disimpan.
+- [ ] Panduan siswa tampil sekali untuk akun lama setelah update.
+- [ ] Menu Peta Perjalanan tampil di navigasi bawah dan drawer.
+- [ ] Lima dunia dan 50 node ditampilkan; node terkunci tidak dapat dibuka.
+- [ ] Menyelesaikan satu pelajaran membuka node berikutnya, dan peta langsung diperbarui.
+- [ ] Tombol lanjutkan membuka pelajaran berikutnya yang belum selesai.
+- [ ] Efek suara tap, navigasi, map, success, dan error terdengar pada Android.
+- [ ] Sakelar Efek visual & suara mematikan bunyi antarmuka.
+- [ ] Akun lama, riwayat belajar, kode pemulihan, dan backup tidak hilang setelah update.
+- [ ] APK 50.3 dapat dipasang sebagai update di Infinix Smart 8 tanpa menghapus data.

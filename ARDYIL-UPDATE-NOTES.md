@@ -214,3 +214,15 @@
 - Workflow ini hanya memvalidasi source dan browser. Tidak membuat APK, tidak menguji native permission, mesin TTS, mikrofon fisik, pemilih file Android, maupun performa perangkat.
 
 **Status Tahap 4: SOURCE, UJI BROWSER, DAN APK QA VIDEO-FREE LULUS.** Tahap berikutnya adalah pengujian fisik di Infinix Smart 8: instalasi/pembaruan, suara, mikrofon, Share chooser Android, penyimpanan backup, dan performa. Jangan menghapus aplikasi lama atau data lokal saat menguji pembaruan.
+
+
+## Tahap 6 — Perjalanan belajar terarah dan intro interaktif (2 Desember 2026)
+
+- Splash awal diubah menjadi empat layar pengenalan yang dapat dinavigasi manual: arah belajar personal, peta perjalanan, praktik multi-skill, dan dashboard.
+- Form pendaftaran dipecah menjadi wizard tiga tahap: identitas akun, profil siswa, lalu tujuan/gaya belajar. Field dan validasi asli dipertahankan; nilai yang diisi tetap dipakai oleh proses registrasi.
+- Panduan siswa pertama kali ditambahkan setelah kode pemulihan disimpan dan pada login pertama akun lama setelah update. Panduan menjelaskan profil, tes penempatan, peta, checkpoint, dan dashboard.
+- Peta Perjalanan menjadi menu utama tersendiri: lima dunia, 50 node, indikator langkah aktif/selesai/terkunci, progres total, dan tombol lanjutkan. Node berikutnya dibuka berdasarkan penyelesaian node sebelumnya.
+- Efek suara UI sintetis offline menggunakan Web Audio API: tap, navigasi, peta, keberhasilan, error, intro, dan completion. Suara mengikuti sakelar Efek visual & suara; tidak memerlukan file audio eksternal atau internet.
+- Build tetap APK privat, bukan AAB. VersionName 50.3 / versionCode 5004. Keystore release yang sama dipertahankan agar dapat dipasang sebagai pembaruan jika aplikasi yang terpasang memakai package ID dan signature yang sama.
+- Tidak ada file kosong atau data palsu yang ditambahkan untuk memaksakan ukuran 120 MB. Build 50.2 sengaja video-free; APK 50.3 tetap mengemas UI dan suara sintetis tanpa MP4.
+- Pengujian fisik pada Infinix Smart 8 belum dilakukan; ukuran akhir dan kompatibilitas update harus diverifikasi dari file build serta pemasangan langsung di perangkat.

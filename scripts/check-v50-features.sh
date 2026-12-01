@@ -32,6 +32,15 @@ require_text "$HTML" 'id="registerFocusSkill"'
 require_text "$HTML" 'id="registerLearningStyle"'
 require_text "$HTML" 'id="registerDailyTime"'
 require_text "$HTML" 'id="registerConfidence"'
+require_text "$HTML" 'id="page-map"'
+require_text "$HTML" 'function renderJourneyMap()'
+require_text "$HTML" 'function startStudentGuide(index)'
+require_text "$HTML" 'function prepareRegistrationWizard()'
+require_text "$HTML" 'function playUiSound(kind)'
+require_text "$HTML" 'id="splashNext"'
+require_text "$HTML" 'id="journeyWorlds"'
+require_text "$HTML" 'data-journey-lesson'
+
 
 
 # Validate the complete offline academy and the one-to-one core quiz map.
@@ -89,21 +98,21 @@ for token in required_logic:
         fail(f"Logika akademi wajib tidak ditemukan: {token}")
 
 
-# All six primary pages must exist with unique IDs and selector references.
+# All seven primary pages must exist with unique IDs and selector references.
 page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', source)
-expected_pages = {"page-home", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
+expected_pages = {"page-home", "page-map", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
-    fail(f"Enam menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
+    fail(f"Tujuh menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
 
-# Four primary destinations live in the bottom bar; Jelajah and Studio live in the drawer.
+# Five primary destinations live in the bottom bar; Jelajah and Studio remain in the drawer.
 nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
-expected_nav = {"home", "belajar", "kamus", "profil"}
-if set(nav_ids) != expected_nav or len(nav_ids) != 4:
-    fail(f"Navigasi bawah harus memiliki empat target unik: {nav_ids}")
+expected_nav = {"home", "map", "belajar", "kamus", "profil"}
+if set(nav_ids) != expected_nav or len(nav_ids) != 5:
+    fail(f"Navigasi bawah harus memiliki lima target unik: {nav_ids}")
 drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)
-expected_drawer = {"home", "belajar", "kamus", "profil", "jelajah", "studio"}
-if set(drawer_ids) != expected_drawer or len(drawer_ids) != 6:
-    fail(f"Drawer harus memiliki enam target unik: {drawer_ids}")
+expected_drawer = {"home", "map", "belajar", "kamus", "profil", "jelajah", "studio"}
+if set(drawer_ids) != expected_drawer or len(drawer_ids) != 7:
+    fail(f"Drawer harus memiliki tujuh target unik: {drawer_ids}")
 for token in ['id="menuToggle"', 'id="navDrawerBackdrop"', 'id="navDrawer"', 'function openNavDrawer()', "function closeNavDrawer()"]:
     if token not in source:
         fail(f"Navigasi drawer tidak lengkap: {token}")
