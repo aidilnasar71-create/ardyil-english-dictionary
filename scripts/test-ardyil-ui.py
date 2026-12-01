@@ -277,16 +277,58 @@ def main() -> int:
                 raise AssertionError("The exported backup must not contain account password or recovery hashes.")
             passed.append("ekspor cadangan memanggil bridge dan tidak membawa hash password/pemulihan")
 
-            # Phone-sized layout checks at two common CSS viewport widths.
-            for width, height in ((360, 800), (412, 915)):
+            # Portrait and landscape layout checks, including bottom-nav tap targets.
+            for width, height in ((360, 800), (412, 915), (915, 412)):
                 page.set_viewport_size({"width": width, "height": height})
                 overflow = page.evaluate(
                     "document.documentElement.scrollWidth > "
                     "document.documentElement.clientWidth"
                 )
                 if overflow:
-                    raise AssertionError(f"Unexpected horizontal overflow at {width}px.")
-            passed.append("tampilan ponsel 360px dan 412px tanpa overflow horizontal")
+                    raise AssertionError(
+                        f"Unexpected horizontal overflow at viewport {width}x{height}."
+                    )
+                nav_geometry = page.locator(".bottomnav").evaluate(
+                    """el => {
+                      const nav = el.getBoundingClientRect();
+                      const buttons = [...el.querySelectorAll(".navbtn")].map(button => {
+                        const rect = button.getBoundingClientRect();
+                        return {
+                          width: rect.width,
+                          height: rect.height,
+                          left: rect.left,
+                          right: rect.right
+                        };
+                      });
+                      return {
+                        navLeft: nav.left,
+                        navRight: nav.right,
+                        navBottom: nav.bottom,
+                        buttons
+                      };
+                    }"""
+                )
+                if nav_geometry["navLeft"] < -1 or nav_geometry["navRight"] > width + 1:
+                    raise AssertionError(
+                        f"Bottom navigation is clipped at viewport {width}x{height}."
+                    )
+                if nav_geometry["navBottom"] > height + 1:
+                    raise AssertionError(
+                        f"Bottom navigation extends below the viewport at {width}x{height}."
+                    )
+                if len(nav_geometry["buttons"]) != 6:
+                    raise AssertionError("Bottom navigation must expose all six buttons.")
+                for index, button in enumerate(nav_geometry["buttons"]):
+                    if button["width"] < 40 or button["height"] < 40:
+                        raise AssertionError(
+                            f"Navigation button {index + 1} has a small tap target "
+                            f"({button['width']:.1f}x{button['height']:.1f}) "
+                            f"at viewport {width}x{height}."
+                        )
+            passed.append(
+                "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
+                "tanpa overflow, nav tidak terpotong, enam target sentuh minimal 40px"
+            )
 
             if page_errors:
                 raise AssertionError("Uncaught JavaScript errors: " + " | ".join(page_errors))
