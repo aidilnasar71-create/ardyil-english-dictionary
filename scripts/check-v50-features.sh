@@ -127,7 +127,7 @@ for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kind
   require_text "$HTML" "$film"
   require_text "$GENERATOR" "\"slug\":\"$film\""
 done
-require_text "$GENERATOR" "DURATION=300"
+require_text "$GENERATOR" "W,H,FPS,DURATION,SR=640,360,10,300,22050"
 require_text "$GENERATOR" "espeak-ng"
 require_text "$PATCHER" "window.ArdyilNative.speak"
 require_text "$PATCHER" "window.ArdyilNative.startRecording"
