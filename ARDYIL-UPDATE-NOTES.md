@@ -159,4 +159,8 @@
 - `ff66c1cc399e194e6cf02872cb1dbcf4f0879869` — menunda pemuatan iframe kamus sampai dibuka.
 - `dcd65dd93c045ba66ab1848d6deda626e9a2a150` — memperluas skenario browser QA dan memperbaiki restart pemilihan jumlah kuis.
 
+- Skenario layout Playwright diperluas untuk portrait 360×800 dan 412×915 serta landscape 915×412. Test kini memeriksa overflow horizontal, posisi navigasi bawah, enam tombol navigasi, dan ukuran area sentuh minimal 40×40 px.
+- Perluasan QA disimpan pada commit `c885c1d9696d95c1615969026a47f32355922438`.
+- Status workflow untuk commit ini belum dapat diverifikasi melalui hasil status yang tersedia; karena itu perubahan ini belum dicatat sebagai uji otomatis lulus.
+
 **Tahap 3 belum ditutup.** Tahap ini baru dapat dinyatakan selesai setelah hasil uji otomatis diverifikasi dan pengujian APK rilis dilakukan pada Infinix Smart 8.
