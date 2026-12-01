@@ -241,6 +241,32 @@ def main() -> int:
                 raise AssertionError("Interactive story share action did not call the native bridge.")
             passed.append("berbagi cerita interaktif memanggil native share bridge")
 
+            # Exercise the guided pronunciation and shadowing workflow with the simulated native bridge.
+            page.locator("#pronunciationPhrase").select_option("a2-clarify")
+            expected_phrase = "Could you say that again, please?"
+            if page.locator("#pronunciationEnglish").inner_text() != expected_phrase:
+                raise AssertionError("Pronunciation phrase selection did not update the English prompt.")
+            page.locator("#usePronunciationPhrase").click()
+            if page.locator("#speakingText").input_value() != expected_phrase:
+                raise AssertionError("Selected pronunciation phrase was not copied into the speaking editor.")
+            page.locator("#pronunciationRate").select_option("0.75")
+            page.locator("#speakText").click()
+            calls_before_repeat = page.evaluate("() => window.__ardyilNativeCalls.slice()")
+            selected_speech = [call for call in calls_before_repeat if call[0] == "speak" and call[1] == expected_phrase]
+            if not selected_speech or float(selected_speech[-1][3]) != 0.75:
+                raise AssertionError("Pronunciation listen did not use the selected phrase and speech rate.")
+            page.locator("#repeatSpeech").click()
+            calls_after_repeat = page.evaluate("() => window.__ardyilNativeCalls.slice()")
+            repeated_speech = [call for call in calls_after_repeat if call[0] == "speak" and call[1] == expected_phrase]
+            if not repeated_speech or int(repeated_speech[-1][4]) != 2:
+                raise AssertionError("Pronunciation repeat control did not request two native speech repetitions.")
+            page.locator("#pronunciationCheckWords").check()
+            page.locator("#pronunciationCheckRhythm").check()
+            page.locator("#markPronunciationDone").click()
+            if "1 sesi" not in page.locator("#pronunciationProgress").inner_text() or "1 frasa" not in page.locator("#pronunciationProgress").inner_text():
+                raise AssertionError("Pronunciation self-review was not saved to the active student state.")
+            passed.append("Pronunciation & Shadowing Lab: phrase levels, bilingual prompt, TTS speed/repeat, and account-scoped self-review")
+            
             page.locator("#speakText").click()
             page.locator("#testMic").click()
             if "Izin mikrofon sudah aktif" not in page.locator("#recordStatus").inner_text():
