@@ -169,22 +169,19 @@ if dictionary_stage2_marker not in s:
 
     additions = [
         {"en": "miss someone", "id": "kangen / merindukan seseorang", "category": "Culture, Society & Relationships"},
-        {"en": "I miss you.", "id": "Aku kangen kamu / Aku merindukanmu.", "category": "Culture, Society & Relationships"},
-        {"en": "I miss you so much.", "id": "Aku sangat merindukanmu / Aku kangen sekali.", "category": "Culture, Society & Relationships"},
-        {"en": "I miss home.", "id": "Saya rindu rumah / Saya kangen rumah.", "category": "Culture, Society & Relationships"},
         {"en": "homesick", "id": "rindu rumah / kangen rumah", "category": "Character, Personality & Emotions"},
-        {"en": "long for", "id": "merindukan / mendambakan", "category": "Verbs"},
-        {"en": "longing", "id": "kerinduan / rasa rindu", "category": "Nouns"},
+        {"en": "I am homesick.", "id": "Saya rindu rumah / saya kangen rumah.", "category": "Character, Personality & Emotions"},
         {"en": "it seems", "id": "sepertinya / tampaknya", "category": "Beliefs, Doubts & Probability"},
-        {"en": "it looks like", "id": "sepertinya / tampaknya", "category": "Beliefs, Doubts & Probability"},
-        {"en": "apparently", "id": "rupanya / sepertinya", "category": "Beliefs, Doubts & Probability"},
         {"en": "seemingly", "id": "tampaknya / seolah-olah", "category": "Beliefs, Doubts & Probability"},
+        {"en": "longing", "id": "kerinduan / rasa rindu", "category": "Nouns"},
     ]
     def norm_entry(value):
-        return " ".join(str(value or "").casefold().split())
+        value = str(value or "").casefold()
+        value = re.sub(r"[^a-z0-9]+", " ", value)
+        return " ".join(value.split())
 
-    known_pairs = {
-        (norm_entry(item.get("en")), norm_entry(item.get("id")))
+    known_english = {
+        norm_entry(item.get("en"))
         for item in dictionary_entries
         if isinstance(item, dict)
     }
@@ -193,8 +190,8 @@ if dictionary_stage2_marker not in s:
         + [0]
     ) + 1
     for item in additions:
-        pair = (norm_entry(item["en"]), norm_entry(item["id"]))
-        if pair in known_pairs:
+        normalized_english = norm_entry(item["en"])
+        if normalized_english in known_english:
             continue
         first_letter = re.search(r"[A-Za-z]", item["en"])
         dictionary_entries.append({
@@ -203,7 +200,7 @@ if dictionary_stage2_marker not in s:
             "variants": [],
             "page": next_page,
         })
-        known_pairs.add(pair)
+        known_english.add(normalized_english)
     updated_json = json.dumps(dictionary_entries, ensure_ascii=False, separators=(",", ":"))
     s = s[:data_match.start(2)] + updated_json + s[data_match.end(2):]
     s = s.replace(
@@ -212,6 +209,8 @@ if dictionary_stage2_marker not in s:
     )
     if "count.textContent='4.000 entri tersimpan';" in s:
         raise SystemExit("Label jumlah entri kamus masih statis.")
+    if "byId.length.toLocaleString('id-ID')" not in s and "DICTIONARY.length.toLocaleString('id-ID')" not in s:
+        raise SystemExit("Penghitung kamus tidak mengambil jumlah entri secara dinamis.")
     s = s.replace("</body>", dictionary_stage2_marker + "\n</body>", 1)
 
 if "/* ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM */" not in s:
