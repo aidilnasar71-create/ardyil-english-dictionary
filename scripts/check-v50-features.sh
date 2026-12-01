@@ -62,7 +62,7 @@ if len(lesson_records) != 50 or {int(record[0]) for record in lesson_records} !=
     fail(f"Semua 50 materi harus memiliki data contoh; ditemukan {len(lesson_records)} record.")
 for lesson_id, examples in lesson_records:
     example_count = len(re.findall(r"\s—\s", examples))
-    if example_count < 2:
+    if example_count < 3:
         fail(f"Materi l{lesson_id} harus memiliki sedikitnya tiga contoh bilingual.")
 
 questions = section("const questions=[")
