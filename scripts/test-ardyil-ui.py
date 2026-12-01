@@ -243,6 +243,12 @@ def main() -> int:
                     raise AssertionError(f"Native bridge method was not called: {method}.")
             passed.append("lima kartu cerita terhubung dan tiga checkpoint berjalan (uji browser)")
 
+            # Re-open Studio after story completion, then exercise all film controls.
+            page.locator('.navbtn[data-page="studio"]').click()
+            page.wait_for_function(
+                "document.getElementById('page-studio').classList.contains('active')"
+            )
+            page.locator("#modalWrap").wait_for(state="hidden")
             # All four film cards must choose the expected packaged local MP4 path.
             film_ids = (
                 "the-paper-bridge",
@@ -254,11 +260,17 @@ def main() -> int:
                 raise AssertionError("Expected four offline film cards.")
             for film_id in film_ids:
                 page.locator(f'[data-film="{film_id}"]').click()
-                video_src = page.locator("#offlineVideo").get_attribute("src")
+                video = page.locator("#offlineVideo")
+                page.wait_for_function(
+                    "() => { const v=document.getElementById('offlineVideo'); "
+                    "return !!v && v.style.display !== 'none' && "
+                    "getComputedStyle(v).display !== 'none' && "
+                    "document.getElementById('page-studio').classList.contains('active'); }",
+                    timeout=5000,
+                )
+                video_src = video.get_attribute("src")
                 if not video_src or f"media/{film_id}.mp4" not in video_src:
                     raise AssertionError(f"Film selection did not set the local MP4 path for {film_id}.")
-                if page.locator("#offlineVideo").is_hidden():
-                    raise AssertionError("Offline video element did not become visible.")
             passed.append("empat kartu film memilih jalur MP4 lokal dan membuka pemutar (decoding tidak diuji)")
 
             # Test that the native file-export bridge receives a safe student backup.
