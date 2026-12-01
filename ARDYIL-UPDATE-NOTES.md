@@ -104,3 +104,33 @@
 - Batas validasi: pengujian ini bukan pengujian fisik di Infinix Smart 8. Sentuhan, ukuran font, animasi, aksesibilitas, TTS, dan tampilan akhir tetap perlu diverifikasi pada perangkat nyata di tahap pengujian perangkat.
 
 **Status Tahap 1: LULUS validasi sumber dan uji navigasi/tampilan lokal.** Belum dibuat APK baru dari perubahan Tahap 1.
+
+
+## Tahap 2 — Audit dan penyempurnaan fitur serta konten (1 Desember 2026)
+
+### Akademi dan bank latihan
+- Audit isi menemukan lima materi yang sebelumnya hanya memiliki dua contoh bilingual: l10, l15, l18, l19, dan l20. Masing-masing mendapat satu contoh tambahan yang sesuai dengan topik.
+- Sekarang semua 50 materi memiliki sedikitnya tiga contoh bilingual. Pemeriksaan data terakhir: 49 materi memiliki tiga contoh dan satu materi memiliki empat contoh, total **151 contoh bilingual**.
+- Tiga soal inti yang sebelumnya kurang sesuai dengan topik diperbaiki: l1 kini menguji Subject + Verb + Object, l8 menguji penggunaan *very* dengan adjective, dan l9 menguji ungkapan speaking harian “What do you mean?”.
+- Pemeriksaan soal inti sekarang memvalidasi 50 soal yang dipetakan satu per satu ke l1–l50, empat opsi unik, indeks jawaban benar yang valid, alasan jawaban, serta kesesuaian tiga soal yang diperbaiki.
+- Bank latihan per materi tetap berisi 50 soal: satu soal inti dan 49 soal yang dibentuk dari contoh bilingual. Total bank lintas 50 materi adalah **2.500 soal** (50 soal inti + 2.450 soal berbasis template). Jenis latihan meliputi terjemahan English–Indonesia, Indonesia–English, melengkapi kata, dan menyusun kalimat. Soal generatif tidak ditulis satu per satu secara manual.
+
+### Kamus offline
+- File sumber kamus offline mandiri `ARDYIL_English_Dictionary_Offline.html` sekarang berisi **4.011 entri** setelah ditambah 11 ungkapan yang belum ada pada file tersebut; penghitung jumlah entri mengambil nilai dari panjang data, bukan angka statis.
+- Audit aset `kamus.html` yang diekstrak dari rilis sebelumnya menemukan 4.568 entri di basis kamus yang benar-benar digunakan saat pengemasan aplikasi. Karena basis ini sudah memiliki beberapa frasa seperti *miss*, *I miss you*, *I miss home*, *long for*, dan *apparently*, patcher paket hanya menambahkan enam entri yang memang belum ada: *miss someone*, *homesick*, *I am homesick*, *it seems*, *seemingly*, dan *longing*.
+- Penambahan enam entri memakai deduplikasi berdasarkan frasa English yang dinormalisasi. Simulasi terhadap struktur aset kamus dari rilis sebelumnya menghasilkan 4.574 entri setelah patch; ini merupakan hasil yang diharapkan pada build berikutnya, **belum isi APK yang saat ini sudah diunduh**.
+- Fungsi pencarian kamus yang diaudit mencocokkan teks Inggris, terjemahan Indonesia, kategori, dan variasi frasa. Kamus mandiri dan aset paket adalah dua sumber terpisah dengan jumlah entri yang berbeda.
+
+### Studio, cerita, film, dan suara
+- Lima cerita interaktif offline (clock, library, bridge, kindness, music) tetap terhubung ke menu Studio dan data tantangannya.
+- Empat film offline dan generator lima menit dipertahankan. Dokumentasi generator dikoreksi: video dirender pada **640×360 (360p), 10 fps**, bukan 720p. Skrip membuat audio English dan musik latar; workflow build memeriksa durasi 300 detik, keberadaan file, dan tingkat audio.
+- Jembatan native mikrofon dan Text-to-Speech tetap dilindungi oleh pemeriksaan regresi. Paket suara English pada perangkat tetap diperlukan untuk TTS offline.
+
+### Validasi dan batasan
+- GitHub Actions **Validate ARDYIL v50 Source (No APK)** lulus pada run **46650674660**, commit `a99af2961f9c66c1b7699a8a38a11846420bc9c3`.
+- Validasi mencakup 50 materi, minimal tiga contoh bilingual per materi, 50 soal inti, opsi jawaban, enam menu, selector halaman, pemulihan akun, backup, sertifikat, lima cerita, empat film, patcher kamus, sintaks JavaScript/Python, dan pemeriksaan audio/native bridge.
+- Tidak ada APK yang dibuat pada Tahap 2. Pemicu build di cabang kerja tetap dibatasi ke `main`.
+- Pengujian perangkat nyata di Infinix Smart 8 belum dilakukan. Perekaman mikrofon, suara English offline, ekspor-impor di penyimpanan Android, kualitas tampilan video di perangkat, dan instalasi pembaruan masih memerlukan Tahap 3.
+- Audit otomatis bukan pemeriksaan editorial manusia untuk setiap pilihan terjemahan/distraktor. Bank 2.500 soal tetap mengandung soal generatif berbasis template.
+
+**Status Tahap 2: LULUS validasi sumber.** Tidak ada APK baru yang dibuat; perubahan Tahap 2 menunggu proses build setelah tahap berikutnya selesai dan disetujui.
