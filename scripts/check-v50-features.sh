@@ -68,7 +68,7 @@ required_logic = [
     "return generated.slice(0,50)",
     "return [...manual,...buildLessonPracticeBank(id)].slice(0,50)",
     "function buildQuizPool()",
-    "const count=Math.min(50,Math.max(10,Number($('quizQuestionCount').value)||10))",
+    "count=Math.min(50,Math.max(10,Number($('quizQuestionCount').value)||10))",
 ]
 for token in required_logic:
     if token not in source:
