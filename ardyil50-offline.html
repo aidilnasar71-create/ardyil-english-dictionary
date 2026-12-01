@@ -334,7 +334,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </div>
   <div class="home-orb orb-one"></div><div class="home-orb orb-two"></div>
  </div>
- <div class="home-stats">
+ <div class="surface daily-quest-card" id="dailyQuestCard">
+   <div class="daily-quest-head"><div><span class="eyebrow">DAILY QUEST · PERSONAL GOALS</span><h3>Three small wins today</h3><p class="muted">Selesaikan tiga aktivitas singkat untuk mendapatkan bonus XP dan koin.</p></div><div class="daily-quest-ring"><b id="dailyQuestCount">0/3</b><small>SELESAI</small></div></div>
+   <div class="daily-quest-progress"><i id="dailyQuestProgress" style="width:0%"></i></div>
+   <div class="daily-quest-list">
+    <div class="daily-quest-row"><span class="daily-quest-icon">⚡</span><div><b>Kuis mini · 5 soal</b><small>Selesaikan satu putaran puzzle kosakata.</small></div><strong id="dailyQuizStatus">BELUM</strong><button class="btn soft" id="dailyStartQuiz" type="button">Mulai</button></div>
+    <div class="daily-quest-row"><span class="daily-quest-icon">🔤</span><div><b>Review 5 kosakata</b><small>Buka arti lima kartu yang berbeda.</small></div><strong id="dailyReviewStatus">0/5</strong><button class="btn soft" id="dailyStartReview" type="button">Review</button></div>
+    <div class="daily-quest-row"><span class="daily-quest-icon">📖</span><div><b>Selesaikan satu cerita</b><small>Baca seluruh adegan dan checkpoint.</small></div><strong id="dailyStoryStatus">BELUM</strong><button class="btn soft" id="dailyStartStory" type="button">Baca</button></div>
+   </div>
+   <p id="dailyQuestReward" class="daily-quest-reward">Hadiah setelah lengkap: +25 XP dan +10 koin.</p>
+  </div>
+  <div class="home-stats">
   <div class="stat"><span class="stat-ico">⭐</span><div><strong id="xpValue">0</strong><small>TOTAL XP</small></div></div>
   <div class="stat"><span class="stat-ico">🏅</span><div><strong id="levelValue">1</strong><small>LEVEL</small></div></div>
   <div class="stat"><span class="stat-ico">❤️</span><div><strong id="energyValue">5/5</strong><small>SEMANGAT</small></div></div>
@@ -361,7 +371,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <section class="page" id="page-belajar">
  <div class="eyebrow">LEARNING ACADEMY · PERSONAL PATH</div><h1 class="page-title">Belajar & Berlatih 🎓</h1><p class="page-intro">Akademi bahasa Inggris dengan pelajaran bertahap, latihan aktif, dan catatan progres yang disimpan lokal.</p><div class="academy-banner"><div class="academy-banner-top"><span>✦ ARDYIL LEARNING SYSTEM</span><span class="academy-live">OFFLINE READY</span></div><h2>Learn it. Practice it. Make it yours.</h2><p>Pahami konsep, coba contoh, lalu latih sampai pola kalimat terasa alami.</p><div class="academy-points"><span>📘 50 materi</span><span>🗂️ Flashcard</span><span>⚡ Kuis</span><span>💡 Tutor lokal</span></div></div>
- <div class="pillrow" id="studyTabs"><button class="pill active" data-mode="academy">📘 Akademi</button><button class="pill" data-mode="flashcards">🗂️ Flashcard</button><button class="pill" data-mode="patterns">🧩 Pola kalimat</button><button class="pill" data-mode="quiz">⚡ Kuis</button><button class="pill" data-mode="tutor">💡 Tutor offline</button><button class="pill" data-mode="campus">🏫 Learning Campus</button></div>
+ <div class="pillrow" id="studyTabs"><button class="pill active" data-mode="academy">📘 Akademi</button><button class="pill" data-mode="flashcards">🗂️ Flashcard</button><button class="pill" data-mode="patterns">🧩 Pola kalimat</button><button class="pill" data-mode="quiz">⚡ Kuis</button><button class="pill" data-mode="tutor">💡 Tutor offline</button><button class="pill" data-mode="campus">🏫 Learning Campus</button><button class="pill" data-mode="playground">🎮 Play & Read</button></div>
  <div id="study-academy" class="study-mode">
   <div class="surface"><h3>Belajar dari dasar sampai mahir</h3><p class="muted" style="font-size:12px;margin:0">50 materi bertahap, masing-masing dilengkapi 50 soal latihan, contoh kalimat, checkpoint, dan ringkasan. Tandai selesai untuk menyimpan progres.</p></div>
   <div class="pillrow" id="lessonFilters"><button class="pill active" data-filter="Semua">Semua</button><button class="pill" data-filter="Dasar">Dasar</button><button class="pill" data-filter="Grammar">Grammar</button><button class="pill" data-filter="Vocabulary">Vocabulary</button><button class="pill" data-filter="Speaking">Speaking</button><button class="pill" data-filter="Writing">Writing</button><button class="pill" data-filter="Reading">Reading</button></div>
@@ -387,6 +397,37 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="surface campus-banner"><div class="eyebrow">PERSONAL LEARNING CAMPUS</div><h3>Choose your learning path</h3><p class="muted" style="font-size:12px">Lima jalur belajar dengan delapan unit praktis per jalur. Pilih satu topik, pelajari frasa bilingual, lalu jawab tantangan mini.</p><div class="academy-points"><span>5 jalur belajar</span><span>40 unit</span><span>Offline</span></div></div>
   <div class="surface"><label class="account-label" for="campusTrackSelect">Jalur belajar</label><select class="field" id="campusTrackSelect"><option value="sd">SD · Dasar</option><option value="smp">SMP · Menengah awal</option><option value="sma">SMA · Menengah lanjut</option><option value="university">Universitas</option><option value="professional">Dunia kerja</option></select><div class="progress-meta"><span id="campusTrackMeta">0 / 8 unit selesai</span><b id="campusTrackPercent">0%</b></div><div class="progress"><i id="campusTrackBar" style="width:0"></i></div><div class="lesson-list" id="campusUnitGrid"></div></div>
   <div class="surface" id="campusUnitDetail" hidden><div class="eyebrow">UNIT PRACTICE</div><h3 id="campusUnitTitle">Pilih satu unit</h3><p class="muted" id="campusUnitFocus" style="font-size:11px"></p><div class="flashcard" style="min-height:150px"><div class="kicker">TARGET PHRASE</div><div class="word" id="campusPhrase"></div><div class="meaning" id="campusMeaning"></div></div><div class="surface" style="background:#f5f2ff"><span class="tag">CONTOH · EXAMPLE</span><b id="campusExample" style="display:block;margin-top:8px"></b><p id="campusExampleId" class="muted" style="font-size:12px"></p></div><h4 style="margin:14px 0 7px">Cek pemahaman</h4><p id="campusQuizQuestion" class="muted" style="font-size:12px"></p><div class="story-choices" id="campusQuizChoices"></div><p id="campusQuizFeedback" class="story-feedback" aria-live="polite"></p><div class="actions"><button class="btn soft" id="campusShareUnit" type="button">Bagikan unit</button><button class="btn ghost" id="campusCloseUnit" type="button">Tutup</button></div></div>
+ </div>
+<div id="study-playground" class="study-mode" hidden>
+  <div class="surface playground-banner"><div class="eyebrow">OFFLINE PRACTICE LOUNGE</div><h3>Read. Think. Play. Grow.</h3><p class="muted">Ruang latihan tambahan berisi novel bilingual, puzzle kosakata, matematika dalam bahasa Inggris, dan pustaka ungkapan. Seluruh konten inti bisa digunakan tanpa internet.</p><div class="academy-points"><span>📖 Novel reader</span><span>🧩 Word puzzle</span><span>➗ Math in English</span><span>💬 Phrase library</span></div></div>
+  <div class="two-grid playground-grid" id="playgroundMenu">
+   <button class="playground-card" id="playOpenNovel" type="button"><span>📖</span><b>Novel Reader</b><small>Baca cerita lima bab English–Indonesia.</small><i>BUKA BACAAN →</i></button>
+   <button class="playground-card" id="playOpenPuzzle" type="button"><span>🧩</span><b>Word Puzzle</b><small>Uji makna dan pemahaman 5 pertanyaan.</small><i>MULAI PUZZLE →</i></button>
+   <button class="playground-card" id="playOpenMath" type="button"><span>➗</span><b>Math in English</b><small>Latihan angka dan operasi sederhana.</small><i>MULAI LATIHAN →</i></button>
+   <button class="playground-card" id="playOpenPhrases" type="button"><span>💬</span><b>Phrase Library</b><small>Ungkapan harian, sopan, ekspresi, dan connector.</small><i>JELAJAH UNGKAPAN →</i></button>
+  </div>
+  <div class="surface playground-module" id="playNovel" hidden>
+   <div class="actions"><button class="btn ghost" data-playground-home type="button">← Semua aktivitas</button><span class="tag">BILINGUAL READER</span></div>
+   <div class="novel-cover"><span>ARDYIL SHORT NOVEL · 01</span><div class="novel-cover-art">🌱</div><h3>The Little Seed's Big Journey</h3><p>Sebuah cerita pendek tentang kesabaran, usaha, dan pertumbuhan.</p></div>
+   <div class="novel-reader"><div class="progress-meta"><span id="novelChapterLabel">CHAPTER 1 / 5</span><b id="novelReadCount">0/5 dibaca</b></div><div class="progress"><i id="novelProgress" style="width:0%"></i></div><h3 id="novelChapterTitle"></h3><p id="novelEnglish" class="novel-english"></p><p id="novelIndonesian" class="novel-indonesian"></p><div class="actions"><button class="btn soft" id="novelPrev" type="button">← Sebelumnya</button><button class="btn soft" id="novelListen" type="button">🔊 Dengarkan</button><button class="btn primary" id="novelMarkRead" type="button">Tandai dibaca</button><button class="btn soft" id="novelNext" type="button">Berikutnya →</button></div><p id="novelFeedback" class="story-feedback" aria-live="polite"></p></div>
+  </div>
+  <div class="surface playground-module" id="playPuzzle" hidden>
+   <div class="actions"><button class="btn ghost" data-playground-home type="button">← Semua aktivitas</button><span class="tag">WORD PUZZLE</span></div>
+   <div class="progress-meta"><span id="puzzleStatus">SOAL 1 / 5</span><b id="puzzleScore">Skor 0</b></div><div class="progress"><i id="puzzleProgress" style="width:0%"></i></div>
+   <h3 id="puzzleQuestion" class="challenge-question"></h3><p id="puzzleHint" class="muted" style="font-size:12px"></p><div id="puzzleChoices" class="story-choices"></div><p id="puzzleFeedback" class="story-feedback" aria-live="polite"></p><div class="actions"><button class="btn primary" id="puzzleNext" type="button" disabled>Soal berikutnya →</button><button class="btn soft" id="puzzleRestart" type="button">Ulangi</button></div>
+  </div>
+  <div class="surface playground-module" id="playMath" hidden>
+   <div class="actions"><button class="btn ghost" data-playground-home type="button">← Semua aktivitas</button><span class="tag">MATH IN ENGLISH</span></div>
+   <div class="progress-meta"><span id="mathStatus">SOAL 1 / 5</span><b id="mathScore">Skor 0</b></div><div class="progress"><i id="mathProgress" style="width:0%"></i></div>
+   <h3 id="mathQuestion" class="challenge-question"></h3><p id="mathTranslation" class="muted" style="font-size:12px"></p><div id="mathChoices" class="story-choices"></div><p id="mathFeedback" class="story-feedback" aria-live="polite"></p><div class="actions"><button class="btn primary" id="mathNext" type="button" disabled>Soal berikutnya →</button><button class="btn soft" id="mathRestart" type="button">Ulangi</button></div>
+  </div>
+  <div class="surface playground-module" id="playPhrases" hidden>
+   <div class="actions"><button class="btn ghost" data-playground-home type="button">← Semua aktivitas</button><span class="tag">ENGLISH PHRASE LIBRARY</span></div>
+   <h3>Ungkapan yang bisa langsung dipakai</h3><p class="muted" style="font-size:12px">Cari berdasarkan kata, makna, atau situasi. Simpan ungkapan favorit pada akun siswa.</p>
+   <input id="phraseSearch" class="field" type="search" placeholder="Cari: sebaiknya, actually, thank you..." autocomplete="off"/>
+   <div class="pillrow" id="phraseCategory"><button class="pill active" data-phrase-category="all" type="button">Semua</button><button class="pill" data-phrase-category="daily" type="button">Harian</button><button class="pill" data-phrase-category="polite" type="button">Sopan</button><button class="pill" data-phrase-category="emotion" type="button">Ekspresi</button><button class="pill" data-phrase-category="connector" type="button">Penghubung</button></div>
+   <div id="phraseList" class="phrase-list"></div><p id="phraseCount" class="muted" style="font-size:11px"></p>
+  </div>
  </div>
 </section>
 
@@ -444,7 +485,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,comicCompleted:[],campusCompleted:[],learnerTrack:'sd',fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
 function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
