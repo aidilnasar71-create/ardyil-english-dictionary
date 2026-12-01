@@ -89,38 +89,11 @@ jobs:
           echo "Installed native Android Text-to-Speech and microphone bridge."
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Applied redesigned offline ARDYIL 50 interface."
-      - name: Generate four original offline MP4 films
-        shell: bash
-        run: |
-          set -euo pipefail
-          ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
-          mkdir -p "$ASSET_DIR/media"
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core python3-venv espeak-ng
-          python3 -m venv .venv-cinema
-          . .venv-cinema/bin/activate
-          python -m pip install --disable-pip-version-check Pillow numpy
-          python scripts/generate-cinema-mp4.py "$ASSET_DIR/media"
-          TOTAL_BYTES=0
-          for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
-            test -s "$ASSET_DIR/media/$film.mp4"
-            test -s "$ASSET_DIR/media/$film-poster.jpg"
-            DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$ASSET_DIR/media/$film.mp4")
-            test "$DURATION" = "300.000000"
-            CODEC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,profile -of csv=p=0 "$ASSET_DIR/media/$film.mp4")
-            echo "$film: $DURATION seconds | $CODEC"
-            BYTES=$(stat -c%s "$ASSET_DIR/media/$film.mp4")
-            TOTAL_BYTES=$((TOTAL_BYTES + BYTES))
-          done
-          echo "Offline cinema total: $((TOTAL_BYTES / 1048576)) MiB"
-          for film in the-paper-bridge little-music-makers the-cloud-library a-map-of-kindness; do
-            AUDIO_LOG=$(ffmpeg -hide_banner -i "$ASSET_DIR/media/$film.mp4" -af volumedetect -f null - 2>&1)
-            echo "$AUDIO_LOG" | grep -E "mean_volume|max_volume" | tail -n 2
-            MAX_VOLUME=$(echo "$AUDIO_LOG" | awk -F'max_volume: ' '/max_volume:/ {split($2,a," "); print a[1]}' | tail -n 1)
-            test -n "$MAX_VOLUME"
-            awk -v v="$MAX_VOLUME" 'BEGIN { if (v < -35.0) exit 1 }'
-          done
-          test "$TOTAL_BYTES" -gt 75000000
+          if find "$ASSET_DIR" -type f \( -iname '*.mp4' -o -iname '*.m4v' \) -print -quit | grep -q .; then
+            echo "::error::Video assets are not permitted in the ARDYIL APK."
+            exit 1
+          fi
+          echo "Verified that no MP4/M4V media assets will be packaged."
       - name: Build release APK variant
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Package release APK
