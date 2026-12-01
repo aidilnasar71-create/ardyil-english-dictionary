@@ -74,7 +74,20 @@ for token in required_logic:
     if token not in source:
         fail(f"Logika akademi wajib tidak ditemukan: {token}")
 
-print("ARDYIL academy OK: 50 materi unik, 50 soal inti terhubung satu per materi, dan minimal tiga contoh bilingual per materi.")
+# All six primary pages must exist with unique IDs and selector references.
+page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', source)
+expected_pages = {"page-home", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
+if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
+    fail(f"Enam menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
+all_ids = re.findall(r'\\bid=["\\']([^"\\']+)["\\']', source)
+if len(all_ids) != len(set(all_ids)):
+    fail("Ditemukan ID HTML yang duplikat.")
+selectors = set(re.findall(r"\\$\\(\\s*['\\"]([^'\\"]+)['\\"]\\s*\\)", source))
+missing_selectors = sorted(selectors - set(all_ids))
+if missing_selectors:
+    fail(f"Selector JavaScript tidak memiliki elemen ID: {missing_selectors}")
+
+print("ARDYIL academy OK: 50 materi, 50 soal inti, contoh bilingual, enam menu, dan selector DOM.")
 PY
 
 # Student account, password recovery, and backup ownership checks.
@@ -92,6 +105,9 @@ require_text "$HTML" "2*1024*1024"
 require_text "$HTML" "state.quizHistory.unshift("
 require_text "$HTML" "function getAchievements()"
 require_text "$HTML" "function downloadCompletionCertificate()"
+require_text "$HTML" "Array.isArray(state.lessonQuizHistory)"
+require_text "$HTML" "kind:'practice'"
+require_text "$HTML" "Kuis umum"
 require_text "$HTML" "done<50"
 require_text "$HTML" "const stories={"
 require_text "$HTML" "clock:["
