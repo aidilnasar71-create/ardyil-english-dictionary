@@ -22,6 +22,25 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def activate_destination(page, name: str) -> None:
+    primary = {"home", "belajar", "kamus", "profil"}
+    if name in primary:
+        page.locator(f'.navbtn[data-page="{name}"]').click()
+        active_selector = f'.navbtn[data-page="{name}"]'
+    else:
+        page.locator("#menuToggle").click()
+        page.locator("#navDrawerBackdrop.open").wait_for()
+        page.locator(f'.drawer-link[data-page="{name}"]').click()
+        active_selector = f'.drawer-link[data-page="{name}"]'
+    page.wait_for_function(
+        "(name) => document.getElementById('page-' + name).classList.contains('active')",
+        arg=name,
+    )
+    active_class = page.locator(active_selector).get_attribute("class") or ""
+    if "active" not in active_class:
+        raise AssertionError(f"Navigation state failed for {name}.")
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: test-ardyil-ui.py <android-assets-directory>", file=sys.stderr)
@@ -105,18 +124,10 @@ def main() -> int:
                 raise AssertionError("The test password must not be stored as plaintext.")
             passed.append("registrasi akun uji, kode pemulihan ditampilkan, dan aplikasi terbuka")
 
-            # All six main destinations must activate the matching page and nav button.
+            # Four bottom tabs and two secondary drawer destinations must all work.
             for name in ("home", "kamus", "belajar", "jelajah", "studio", "profil"):
-                page.locator(f'.navbtn[data-page="{name}"]').click()
-                page.wait_for_function(
-                    "(name) => document.getElementById('page-' + name)"
-                    ".classList.contains('active')",
-                    arg=name,
-                )
-                active_class = page.locator(f'.navbtn[data-page="{name}"]').get_attribute("class")
-                if "active" not in active_class:
-                    raise AssertionError(f"Navigation state failed for {name}.")
-            passed.append("enam navigasi utama dan status menu aktif")
+                activate_destination(page, name)
+            passed.append("empat tab utama, dua menu drawer, dan status halaman aktif")
 
             # Exercise the packaged offline dictionary, not just the outer iframe.
             # The main page defers this iframe until the Kamus destination is opened.
@@ -195,7 +206,7 @@ def main() -> int:
             passed.append("kuis umum 10 soal, hasil akhir, dan riwayat profil")
 
             # Exploration area.
-            page.locator('.navbtn[data-page="jelajah"]').click()
+            activate_destination(page, "jelajah")
             page.locator("#regionGrid .region").first.click()
             if "Misi wilayah" not in page.locator("#modalBody").inner_text():
                 raise AssertionError("Region mission detail did not open.")
@@ -203,7 +214,7 @@ def main() -> int:
             passed.append("Jelajah: kartu wilayah dan detail misi")
 
             # Verify all five story cards open their matching three-scene story.
-            page.locator('.navbtn[data-page="studio"]').click()
+            activate_destination(page, "studio")
             story_cards = page.locator("[data-story-open]")
             if story_cards.count() != 5:
                 raise AssertionError(f"Expected five interactive story cards, found {story_cards.count()}.")
@@ -278,7 +289,7 @@ def main() -> int:
             passed.append("Learning Campus: lima jalur, delapan unit per jalur, kuis mini, progres dan berbagi")
 
             # Comic Universe has eight series with eight episodes and four bilingual panels.
-            page.locator('.navbtn[data-page="studio"]').click()
+            activate_destination(page, "studio")
             if page.locator("#comicSeriesGrid [data-comic-series]").count() != 8:
                 raise AssertionError("Comic Universe must contain eight series.")
             page.locator('[data-comic-series="sd"]').click()

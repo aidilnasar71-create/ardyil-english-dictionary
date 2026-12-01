@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - update/ardyil-student-recovery-and-learning-50
+      - main
     paths:
       - 'ardyil50-offline.html'
       - 'ARDYIL_50_Online_Android_Project_Source.zip'

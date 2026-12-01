@@ -86,11 +86,18 @@ expected_pages = {"page-home", "page-kamus", "page-belajar", "page-jelajah", "pa
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
     fail(f"Enam menu utama tidak lengkap atau memiliki ID ganda: {page_ids}")
 
-# Verify the six visible navigation buttons actually target each page exactly once.
+# Four primary destinations live in the bottom bar; Jelajah and Studio live in the drawer.
 nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
-expected_nav = {"home", "kamus", "belajar", "jelajah", "studio", "profil"}
-if set(nav_ids) != expected_nav or len(nav_ids) != len(expected_nav):
-    fail(f"Navigasi utama harus memiliki enam target unik: {nav_ids}")
+expected_nav = {"home", "belajar", "kamus", "profil"}
+if set(nav_ids) != expected_nav or len(nav_ids) != 4:
+    fail(f"Navigasi bawah harus memiliki empat target unik: {nav_ids}")
+drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)
+expected_drawer = {"home", "belajar", "kamus", "profil", "jelajah", "studio"}
+if set(drawer_ids) != expected_drawer or len(drawer_ids) != 6:
+    fail(f"Drawer harus memiliki enam target unik: {drawer_ids}")
+for token in ['id="menuToggle"', 'id="navDrawerBackdrop"', 'id="navDrawer"', 'function openNavDrawer()', "function closeNavDrawer()"]:
+    if token not in source:
+        fail(f"Navigasi drawer tidak lengkap: {token}")
 if "function go(page,mode)" not in source or "b.dataset.page===page" not in source:
     fail("Handler navigasi go(page,mode) tidak ditemukan atau tidak mengaktifkan menu yang dipilih.")
 
