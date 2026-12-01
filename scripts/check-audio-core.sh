@@ -66,6 +66,10 @@ require_text "$HTML" 'window.ardyilNativeFileError=function'
 require_text "$HTML" 'id="recordPlayer"'
 require_text "$HTML" 'id="startRecord"'
 require_text "$HTML" 'id="stopRecord"'
+require_text "$HTML" 'id="pronunciationLab"'
+require_text "$HTML" 'function renderPronunciationLab()'
+require_text "$HTML" 'id="markPronunciationDone"'
+require_text "$HTML" 'id="repeatSpeech"'
 
 # Android runtime microphone permission is part of the app contract.
 require_text "$MANIFEST" 'android.permission.RECORD_AUDIO'
