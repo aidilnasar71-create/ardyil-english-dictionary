@@ -459,6 +459,45 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .drawer-note span{display:block;color:#d0c9e5;font-size:10px;margin-top:5px}
 @media(max-width:380px){.menu-toggle{flex-basis:38px;width:38px;height:38px}.brandmark{width:40px;height:40px;border-radius:14px}.brandname{font-size:15px}.brandtag{font-size:8px}.offline{font-size:8px;padding:6px 7px}.iconbtn#quickSettings{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.nav-drawer-backdrop,.nav-drawer{transition:none!important}}
+
+/* PRONUNCIATION & SHADOWING LAB */
+.pronunciation-lab{background:linear-gradient(145deg,#fffdf8,#f4eee2);border:1px solid #dfd0b2!important;box-shadow:0 12px 30px rgba(37,28,47,.07)}
+.pronunciation-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pronunciation-heading h3{font-size:19px;margin:3px 0 4px;color:#30283b;letter-spacing:-.035em}
+.pronunciation-heading p{font-size:11px;color:#7d7480;margin:0;max-width:460px}
+.pronunciation-seal{flex:0 0 auto;border:1px solid #c9ad72;border-radius:13px;padding:7px 9px;color:#8e6d35;background:#fffaf0;font-size:9px;font-weight:950;letter-spacing:.1em}
+.pronunciation-select-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr);gap:9px;margin:12px 0}
+.pronunciation-label{display:block;font-size:10px;font-weight:900;color:#716675;margin:0 0 6px;letter-spacing:.04em}
+.pronunciation-phrase-card{border-radius:19px;padding:17px;background:linear-gradient(130deg,#1b192d,#3d3152 72%,#66513f);color:#f8efdf;border:1px solid #8f7958;position:relative;overflow:hidden}
+.pronunciation-phrase-card:after{content:"A";position:absolute;right:12px;bottom:-57px;font:900 155px Georgia,serif;color:#ffffff0b;pointer-events:none}
+.pronunciation-phrase-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:9px;font-weight:900;letter-spacing:.09em;color:#e4cf9b}
+.pronunciation-level{border:1px solid #c4a96d;border-radius:99px;padding:4px 8px;color:#f1dca8}
+.pronunciation-phrase-card h4{font:700 22px/1.35 Georgia,serif;letter-spacing:-.02em;margin:11px 0 7px;color:#fff8ed;position:relative;z-index:1}
+.pronunciation-translation{font-size:12px;color:#e5dcca;margin:0;position:relative;z-index:1}
+.pronunciation-focus{margin-top:13px;padding:10px 11px;border-radius:12px;background:#ffffff12;border:1px solid #ffffff20;font-size:11px;color:#f2e7d5;position:relative;z-index:1}
+.pronunciation-focus b{color:#edcf8e}
+.pronunciation-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pronunciation-step{padding:10px;border:1px solid #e5dac7;border-radius:14px;background:#fffaf2;min-width:0}
+.pronunciation-step strong{display:block;font-size:10px;color:#403447;margin-bottom:3px}
+.pronunciation-step span{font-size:10px;line-height:1.45;color:#837a84}
+.pronunciation-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pronunciation-speed{width:115px;min-height:39px;border:1px solid #d8cbb7;border-radius:12px;background:#fffaf2;color:#44394d;padding:7px 9px;font-size:11px}
+.pronunciation-checks{display:grid;gap:8px;margin:13px 0;padding:12px;border:1px solid #e4d9c7;border-radius:15px;background:#fffaf2}
+.pronunciation-check{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#645b69;line-height:1.45}
+.pronunciation-check input{margin-top:2px;accent-color:#80654a}
+.pronunciation-progress{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:#796f7b;padding-top:9px;border-top:1px solid #e9dfd0}
+.pronunciation-progress strong{color:#80613a}
+.pronunciation-status{font-size:11px;line-height:1.55;color:#756b7a;margin:9px 0 0;min-height:18px}
+.pronunciation-note{font-size:10px;color:#857d87;line-height:1.55;margin:9px 0 0}
+.darkmode .pronunciation-lab{background:linear-gradient(145deg,#292437,#302b3c);border-color:#66553e!important}
+.darkmode .pronunciation-heading h3,.darkmode .pronunciation-step strong{color:#f3eadb}
+.darkmode .pronunciation-heading p,.darkmode .pronunciation-label,.darkmode .pronunciation-step span,.darkmode .pronunciation-check,.darkmode .pronunciation-progress,.darkmode .pronunciation-status,.darkmode .pronunciation-note{color:#c3b8c3}
+.darkmode .pronunciation-seal{background:#332c39;color:#e7c986;border-color:#786344}
+.darkmode .pronunciation-step,.darkmode .pronunciation-checks{background:#282438;border-color:#4a4052}
+.darkmode .pronunciation-speed{background:#292438;color:#f1e8dc;border-color:#5c4d53}
+.darkmode .pronunciation-phrase-card{background:linear-gradient(130deg,#171522,#32283f 72%,#443528)}
+@media(max-width:430px){.pronunciation-heading h3{font-size:17px}.pronunciation-phrase-card{padding:14px}.pronunciation-phrase-card h4{font-size:19px}.pronunciation-steps{gap:6px}.pronunciation-step{padding:8px 7px}.pronunciation-step strong{font-size:9px}.pronunciation-step span{font-size:9px}.pronunciation-select-grid{grid-template-columns:1fr}.pronunciation-seal{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -635,7 +674,49 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <div class="story-vocabulary" id="storyVocabulary"></div>
  </div>
  <label class="setting"><span>Tampilkan terjemahan Indonesia</span><input type="checkbox" class="switch" id="showTranslation" checked></label></div>
- <div class="surface"><h3>🎙️ Speaking Studio</h3><p class="muted" style="font-size:12px">Tulis kalimat, dengarkan jika suara perangkat tersedia, lalu rekam latihanmu. Rekaman hanya berada di perangkat/sesi ini.</p><textarea class="field textarea" id="speakingText">I am learning English every day. Small steps make me better.</textarea><div class="actions"><button class="btn primary" id="speakText">▶ Dengarkan</button><button class="btn soft" id="speakSlow">🐢 Lebih lambat</button><button class="btn ghost" id="stopSpeak">■ Hentikan</button><button class="btn ghost" id="speechHelp">Bantuan suara English</button></div><p id="speechStatus" class="muted" style="font-size:11px">Suara menggunakan Text-to-Speech yang tersedia di perangkat.</p><div class="surface" style="background:#f8f6ff"><b style="font-size:12px">Latihan rekaman suara</b><p id="recordStatus" class="muted" style="font-size:11px">Tekan mulai rekam, ucapkan kalimat, lalu dengarkan hasilnya.</p><div class="recordbar"><button class="btn mint" id="startRecord">● Mulai rekam</button><button class="btn danger" id="stopRecord" disabled>■ Berhenti</button><button class="btn soft" id="testMic">🎤 Tes mikrofon</button></div><audio id="recordPlayer" controls style="width:100%;margin-top:10px;display:none"></audio></div></div>
+ <div class="surface pronunciation-lab" id="pronunciationLab">
+  <div class="pronunciation-heading"><div><div class="eyebrow">SPEAKING SKILLS · GUIDED PRACTICE</div><h3>Pronunciation &amp; Shadowing Lab</h3><p>Dengarkan model, perhatikan irama, tirukan dengan suara sendiri, lalu dengarkan kembali rekamanmu.</p></div><span class="pronunciation-seal">ARDYIL · VOICE LAB</span></div>
+  <div class="pronunciation-select-grid">
+   <div><label class="pronunciation-label" for="pronunciationPhrase">PILIH LATIHAN</label><select class="field" id="pronunciationPhrase"></select></div>
+   <div><label class="pronunciation-label" for="pronunciationRate">KECEPATAN SUARA</label><select class="pronunciation-speed" id="pronunciationRate"><option value="0.75">0,75× lambat</option><option value="0.85" selected>0,85× santai</option><option value="1">1× normal</option><option value="1.15">1,15× cepat</option></select></div>
+  </div>
+  <div class="pronunciation-phrase-card">
+   <div class="pronunciation-phrase-meta"><span class="pronunciation-level" id="pronunciationLevel">A1</span><span id="pronunciationTopic">DAILY ENGLISH</span></div>
+   <h4 id="pronunciationEnglish">I study English every day.</h4>
+   <p class="pronunciation-translation" id="pronunciationIndonesian">Saya belajar bahasa Inggris setiap hari.</p>
+   <div class="pronunciation-focus"><b>Fokus pelafalan:</b> <span id="pronunciationFocus">Tekankan kata penting, lalu ucapkan dengan irama yang stabil.</span></div>
+  </div>
+  <div class="pronunciation-steps">
+   <div class="pronunciation-step"><strong>01 · LISTEN</strong><span>Dengarkan contoh satu atau dua kali.</span></div>
+   <div class="pronunciation-step"><strong>02 · SHADOW</strong><span>Tirukan tempo dan jeda kalimat.</span></div>
+   <div class="pronunciation-step"><strong>03 · REVIEW</strong><span>Rekam, putar ulang, lalu evaluasi diri.</span></div>
+  </div>
+  <div class="pronunciation-controls">
+   <button class="btn soft" id="usePronunciationPhrase" type="button">Gunakan kalimat</button>
+   <button class="btn primary" id="speakText" type="button">▶ Dengarkan contoh</button>
+   <button class="btn ghost" id="speakSlow" type="button">🐢 Lebih lambat</button>
+   <button class="btn ghost" id="repeatSpeech" type="button">↻ Ulangi 2×</button>
+   <button class="btn ghost" id="stopSpeak" type="button">■ Hentikan</button>
+   <button class="btn ghost" id="speechHelp" type="button">Bantuan suara</button>
+  </div>
+  <label class="pronunciation-label" for="speakingText" style="margin-top:13px">KALIMAT LATIHAN · BOLEH DISESUAIKAN</label>
+  <textarea class="field textarea" id="speakingText">I study English every day.</textarea>
+  <p id="speechStatus" class="pronunciation-status" aria-live="polite">Suara contoh menggunakan Android Text-to-Speech bila tersedia di perangkat.</p>
+  <div class="surface" style="background:#f8f6ff;margin-top:12px">
+   <b style="font-size:12px">🎙️ Rekam &amp; dengarkan ulang</b>
+   <p id="recordStatus" class="muted" style="font-size:11px" aria-live="polite">Tes izin mikrofon, rekam beberapa detik, berhenti, lalu putar hasilnya.</p>
+   <div class="recordbar"><button class="btn mint" id="startRecord" type="button">● Mulai rekam</button><button class="btn danger" id="stopRecord" type="button" disabled>■ Berhenti</button><button class="btn soft" id="testMic" type="button">🎤 Tes mikrofon</button></div>
+   <audio id="recordPlayer" controls playsinline style="width:100%;margin-top:10px;display:none"></audio>
+  </div>
+  <div class="pronunciation-checks">
+   <label class="pronunciation-check"><input type="checkbox" id="pronunciationCheckWords"> Saya sudah mengucapkan semua kata dengan jelas.</label>
+   <label class="pronunciation-check"><input type="checkbox" id="pronunciationCheckRhythm"> Saya sudah mencoba mengikuti tekanan kata dan irama contoh.</label>
+   <button class="btn dark" id="markPronunciationDone" type="button">Simpan evaluasi latihan</button>
+   <div class="pronunciation-progress"><span id="pronunciationProgress">0 sesi · 0 frasa diselesaikan</span><strong>PROGRES AKUN</strong></div>
+  </div>
+  <p class="pronunciation-note">Evaluasi dilakukan sendiri berdasarkan checklist. ARDYIL belum mengukur ketepatan aksen atau menilai suara secara otomatis. Rekaman disimpan secara lokal melalui aplikasi.</p>
+  <p id="pronunciationStatus" class="pronunciation-status" aria-live="polite">Pilih kalimat, dengarkan model, lalu mulai berlatih.</p>
+ </div>
 
  <div class="surface"><h3>📖 Lima Cerita Interaktif</h3><p class="muted" style="font-size:12px">Pilih cerita tiga adegan. Baca dialog English–Indonesia, jawab checkpoint, dan kumpulkan XP.</p><div class="two-grid" id="offlineStoryGrid"><button class="feature story-card" data-story-open="bridge"><span class="big">🌉</span><b>The Paper Bridge</b><p>Kerja sama · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="music"><span class="big">🎵</span><b>Little Music Makers</b><p>Musik & persahabatan · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="library"><span class="big">☁️</span><b>The Cloud Library</b><p>Membaca & imajinasi · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="kindness"><span class="big">💛</span><b>A Map of Kindness</b><p>Kebaikan · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="clock"><span class="big">🗝️</span><b>The Clocktower Mystery</b><p>Misteri & petunjuk · 3 adegan</p><small class="tag">BUKA CERITA →</small></button></div>
   <div class="surface comic-universe"><div class="sectionhead"><h3>🗯️ ARDYIL Comic Universe</h3><span>64 EPISODE</span></div><p class="muted" style="font-size:11px">Delapan seri bertema sekolah, persahabatan, misteri, sains, dan kehidupan sehari-hari. Setiap episode berisi empat panel dialog bilingual berbasis template untuk latihan kosakata.</p><div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">BILINGUAL COMIC · PANEL 1–4</div><h4 id="comicEpisodeTitle"></h4><div id="comicPanelList"></div><p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Catatan: dialog saat ini merupakan prototipe teks berbasis template; ilustrasi komik penuh belum tersedia.</p></div></div>
@@ -683,7 +764,7 @@ $('menuToggle').addEventListener('click',()=>{$('navDrawerBackdrop').hidden?open
 $('closeNavDrawer').addEventListener('click',closeNavDrawer);
 $('navDrawerBackdrop').addEventListener('click',e=>{if(e.target===$('navDrawerBackdrop'))closeNavDrawer();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('navDrawerBackdrop').hidden){closeNavDrawer();$('menuToggle').focus();}});
-function go(page,mode){closeNavDrawer();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.drawer-link').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='studio')renderComicSeries();if(page==='profil')renderProfile();if(page==='home')renderStats();}
+function go(page,mode){closeNavDrawer();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.drawer-link').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='studio'){renderComicSeries();renderPronunciationLab();}if(page==='profil')renderProfile();if(page==='home')renderStats();}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
@@ -1355,11 +1436,79 @@ function speak(text,rate=0.85,repeats=1){
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)
 }
 function stopArdyilSpeech(){if(window.ArdyilNative&&typeof window.ArdyilNative.stopSpeech==='function')window.ArdyilNative.stopSpeech();if('speechSynthesis'in window)speechSynthesis.cancel()}
+
+const pronunciationBank=[
+ {id:'a1-daily',level:'A1',topic:'DAILY ROUTINE',english:'I study English every day.',indonesian:'Saya belajar bahasa Inggris setiap hari.',focus:'Tekankan kata English dan every day. Jaga jeda tetap alami.'},
+ {id:'a1-greeting',level:'A1',topic:'GREETINGS',english:'Good morning. How are you?',indonesian:'Selamat pagi. Apa kabar?',focus:'Gunakan nada ramah pada sapaan. Naikkan intonasi secara ringan pada pertanyaan.'},
+ {id:'a1-help',level:'A1',topic:'ASKING FOR HELP',english:'Could you help me, please?',indonesian:'Bisakah Anda membantu saya?',focus:'Tekankan help. Ucapkan please dengan lembut di akhir.'},
+ {id:'a2-clarify',level:'A2',topic:'CLARIFICATION',english:'Could you say that again, please?',indonesian:'Bisakah Anda mengatakannya sekali lagi?',focus:'Buat jeda kecil setelah again, lalu tutup dengan intonasi sopan.'},
+ {id:'a2-order',level:'A2',topic:'EVERYDAY REQUESTS',english:'I would like a glass of water, please.',indonesian:'Saya ingin segelas air, tolong.',focus:'Ucapkan would like sebagai satu rangkaian yang mengalir. Jangan terburu-buru.'},
+ {id:'a2-direction',level:'A2',topic:'ASKING DIRECTIONS',english:'Where is the nearest bus station?',indonesian:'Di mana halte atau stasiun bus terdekat?',focus:'Tekankan nearest dan bus station. Akhiri dengan intonasi pertanyaan.'},
+ {id:'b1-learning',level:'B1',topic:'LEARNING JOURNEY',english:'I have been learning English for a few months.',indonesian:'Saya sudah belajar bahasa Inggris selama beberapa bulan.',focus:'Pertahankan ritme pada have been learning. Jangan menghilangkan bunyi akhir kata.'},
+ {id:'b1-confidence',level:'B1',topic:'EXPRESSING IDEAS',english:'Although it was difficult, I kept practicing.',indonesian:'Meskipun sulit, saya terus berlatih.',focus:'Beri jeda singkat setelah difficult. Tekankan kept dan practicing.'}
+];
+function getPronunciationProgress(){
+ if(!state.pronunciationPractice||typeof state.pronunciationPractice!=='object')state.pronunciationPractice={sessions:0,completed:[],lastPhraseId:'',lastPracticedAt:''};
+ const p=state.pronunciationPractice;
+ if(!Array.isArray(p.completed))p.completed=[];
+ p.sessions=Math.max(0,Number(p.sessions)||0);
+ return p;
+}
+function selectedPronunciationPhrase(){return pronunciationBank.find(item=>item.id===$('pronunciationPhrase').value)||pronunciationBank[0]}
+function updatePronunciationPhrase(){
+ const item=selectedPronunciationPhrase();
+ $('pronunciationLevel').textContent=item.level;
+ $('pronunciationTopic').textContent=item.topic;
+ $('pronunciationEnglish').textContent=item.english;
+ $('pronunciationIndonesian').textContent=item.indonesian;
+ $('pronunciationFocus').textContent=item.focus;
+ $('pronunciationCheckWords').checked=false;
+ $('pronunciationCheckRhythm').checked=false;
+ $('pronunciationStatus').textContent='Contoh dipilih. Dengarkan model sebelum mulai merekam.';
+}
+function updatePronunciationProgress(){
+ const p=getPronunciationProgress();
+ $('pronunciationProgress').textContent=p.sessions+' sesi · '+p.completed.length+' frasa diselesaikan';
+}
+function renderPronunciationLab(){
+ const select=$('pronunciationPhrase');
+ if(!select)return;
+ const current=select.value||'a1-daily';
+ select.innerHTML=pronunciationBank.map(item=>'<option value="'+item.id+'">'+item.level+' · '+item.topic.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())+'</option>').join('');
+ select.value=pronunciationBank.some(item=>item.id===current)?current:'a1-daily';
+ updatePronunciationPhrase();
+ updatePronunciationProgress();
+}
+$('pronunciationPhrase').addEventListener('change',updatePronunciationPhrase);
+$('usePronunciationPhrase').addEventListener('click',()=>{
+ const item=selectedPronunciationPhrase();
+ $('speakingText').value=item.english;
+ $('speechStatus').textContent='Kalimat '+item.level+' siap digunakan untuk latihan.';
+ $('speakingText').focus();
+});
+$('markPronunciationDone').addEventListener('click',()=>{
+ const item=selectedPronunciationPhrase();
+ if(!$('pronunciationCheckWords').checked||!$('pronunciationCheckRhythm').checked){
+  $('pronunciationStatus').textContent='Lengkapi kedua evaluasi diri setelah mendengarkan dan mencoba latihan.';
+  toast('Centang kedua evaluasi setelah berlatih.');
+  return;
+ }
+ const p=getPronunciationProgress();
+ p.sessions+=1;
+ if(!p.completed.includes(item.id))p.completed.push(item.id);
+ p.lastPhraseId=item.id;
+ p.lastPracticedAt=new Date().toISOString();
+ save();
+ updatePronunciationProgress();
+ $('pronunciationStatus').textContent='Evaluasi tersimpan di progres akun ini. Ulangi latihan untuk membangun konsistensi.';
+ toast('Progres latihan pelafalan tersimpan.');
+});
+
 function forwardNativeToDictionary(name,value){try{const frame=$('dictionaryFrame');const win=frame&&frame.contentWindow;if(win&&typeof win[name]==='function')win[name](value||'');}catch(e){}}
 window.ardyilNativeSpeechError=function(message){const detail=message||'Suara tidak tersedia.';if($('speechStatus'))$('speechStatus').textContent=detail+' Buka Bantuan suara English untuk panduan.';toast(detail);forwardNativeToDictionary('ardyilNativeSpeechError',message)};
 window.ardyilNativeMicReady=function(message){if($('recordStatus'))$('recordStatus').textContent='Izin mikrofon sudah aktif. Tekan Mulai rekam untuk merekam latihan.';forwardNativeToDictionary('ardyilNativeMicReady',message)};
-window.ardyilNativeRecordStarted=function(message){if($('recordStatus'))$('recordStatus').textContent='Sedang merekam melalui mikrofon Android. Ucapkan kalimatmu.';if($('startRecord'))$('startRecord').disabled=true;if($('stopRecord'))$('stopRecord').disabled=false;forwardNativeToDictionary('ardyilNativeRecordStarted',message)};
-window.ardyilNativeRecordComplete=function(url){if($('recordPlayer')){$('recordPlayer').src=url;$('recordPlayer').style.display='block'}if($('recordStatus'))$('recordStatus').textContent='Rekaman selesai. Tekan Putar untuk mendengarkan hasilnya.';if($('startRecord'))$('startRecord').disabled=false;if($('stopRecord'))$('stopRecord').disabled=true;forwardNativeToDictionary('ardyilNativeRecordComplete',url)};
+window.ardyilNativeRecordStarted=function(message){if($('recordStatus'))$('recordStatus').textContent='Sedang merekam melalui mikrofon Android. Ucapkan kalimatmu.';if($('pronunciationStatus'))$('pronunciationStatus').textContent='Perekaman aktif. Ucapkan kalimat dengan tempo nyaman.';if($('startRecord'))$('startRecord').disabled=true;if($('stopRecord'))$('stopRecord').disabled=false;forwardNativeToDictionary('ardyilNativeRecordStarted',message)};
+window.ardyilNativeRecordComplete=function(url){if($('recordPlayer')){$('recordPlayer').src=url;$('recordPlayer').style.display='block'}if($('recordStatus'))$('recordStatus').textContent='Rekaman selesai. Tekan Putar untuk mendengarkan hasilnya.';if($('pronunciationStatus'))$('pronunciationStatus').textContent='Rekaman tersedia. Putar ulang dan bandingkan dengan contoh.';if($('startRecord'))$('startRecord').disabled=false;if($('stopRecord'))$('stopRecord').disabled=true;forwardNativeToDictionary('ardyilNativeRecordComplete',url)};
 window.ardyilNativeRecordError=function(message){if($('recordStatus'))$('recordStatus').textContent=message||'Rekaman gagal. Periksa izin mikrofon.';if($('startRecord'))$('startRecord').disabled=false;if($('stopRecord'))$('stopRecord').disabled=true;forwardNativeToDictionary('ardyilNativeRecordError',message)};
 
 
@@ -1449,7 +1598,7 @@ function advanceStory(){
  $('replayStory').addEventListener('click',()=>{closeModal();sceneIndex=0;drawScene()});
 }
 $('storySelect').addEventListener('change',()=>{sceneIndex=0;drawScene()});$('showTranslation').addEventListener('change',drawScene);$('prevScene').addEventListener('click',()=>{sceneIndex=Math.max(0,sceneIndex-1);drawScene()});$('nextScene').addEventListener('click',advanceStory);$('speakStory').addEventListener('click',()=>{const s=stories[$('storySelect').value][sceneIndex];speak(s[0])});drawScene();
-$('speakText').addEventListener('click',()=>{if($('speechStatus'))$('speechStatus').textContent='Meminta suara English dari perangkat...';speak($('speakingText').value)});$('speakSlow').addEventListener('click',()=>{if($('speechStatus'))$('speechStatus').textContent='Meminta suara English dengan tempo lebih lambat...';speak($('speakingText').value,.65)});$('stopSpeak').addEventListener('click',()=>{stopArdyilSpeech();if($('speechStatus'))$('speechStatus').textContent='Suara dihentikan.'});$('speechHelp').addEventListener('click',()=>openModal('Bantuan suara English','<p style="font-size:13px;line-height:1.7">Jika ARDYIL tidak mengeluarkan suara:</p><ol style="font-size:12px;line-height:1.8;padding-left:20px"><li>Buka Setelan Android.</li><li>Cari menu Bahasa & masukan atau Text-to-Speech.</li><li>Pilih mesin Text-to-Speech, misalnya Speech Services by Google bila tersedia.</li><li>Unduh atau aktifkan data suara English (United States).</li><li>Kembali ke ARDYIL, lalu tekan Dengarkan lagi.</li></ol><p class="muted" style="font-size:11px">Nama menu dapat berbeda menurut versi Android dan layanan yang terpasang.</p>'));
+$('speakText').addEventListener('click',()=>{const rate=Number($('pronunciationRate').value)||.85;if($('speechStatus'))$('speechStatus').textContent='Meminta contoh English dari Text-to-Speech...';speak($('speakingText').value,rate)});$('speakSlow').addEventListener('click',()=>{const rate=Math.max(.55,(Number($('pronunciationRate').value)||.85)*.75);if($('speechStatus'))$('speechStatus').textContent='Meminta contoh English dengan tempo lebih lambat...';speak($('speakingText').value,rate)});$('repeatSpeech').addEventListener('click',()=>{const rate=Number($('pronunciationRate').value)||.85;if($('speechStatus'))$('speechStatus').textContent='Mengulang contoh English dua kali...';speak($('speakingText').value,rate,2)});$('stopSpeak').addEventListener('click',()=>{stopArdyilSpeech();if($('speechStatus'))$('speechStatus').textContent='Suara dihentikan.'});$('speechHelp').addEventListener('click',()=>openModal('Bantuan suara English','<p style="font-size:13px;line-height:1.7">Jika ARDYIL tidak mengeluarkan suara:</p><ol style="font-size:12px;line-height:1.8;padding-left:20px"><li>Buka Setelan Android.</li><li>Cari menu Bahasa & masukan atau Text-to-Speech.</li><li>Pilih mesin Text-to-Speech, misalnya Speech Services by Google bila tersedia.</li><li>Unduh atau aktifkan data suara English (United States).</li><li>Kembali ke ARDYIL, lalu tekan Dengarkan lagi.</li></ol><p class="muted" style="font-size:11px">Nama menu dapat berbeda menurut versi Android dan layanan yang terpasang.</p>'));
 let recorder=null,stream=null,chunks=[];
 $('startRecord').addEventListener('click',async()=>{
  if(window.ArdyilNative&&typeof window.ArdyilNative.startRecording==='function'){
