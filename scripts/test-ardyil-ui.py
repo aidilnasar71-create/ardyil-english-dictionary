@@ -124,6 +124,26 @@ def main() -> int:
                 raise AssertionError("The test password must not be stored as plaintext.")
             passed.append("registrasi akun uji, kode pemulihan ditampilkan, dan aplikasi terbuka")
 
+            # Complete the account-scoped 12-question placement assessment.
+            page.locator("#homeStartPlacement").click()
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            for answer_index in placement_answers:
+                page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
+                page.locator("#placementNext").click()
+            if page.locator("#placementResultLevel").inner_text() != "B1":
+                raise AssertionError("A fully correct placement assessment should estimate the B1 starting band.")
+            if page.locator("#placementResultScore").inner_text() != "12 / 12":
+                raise AssertionError("Placement assessment score did not reflect all 12 correct answers.")
+            page.locator("#savePlacementResult").click()
+            page.locator('.navbtn[data-page="profil"]').click()
+            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+                raise AssertionError("Placement result was not saved to the student profile.")
+            account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
+            assessment = account_store.get("qa_student", {}).get("state", {}).get("placementAssessment")
+            if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
+                raise AssertionError("Placement result was not stored in the active account state.")
+            passed.append("tes penempatan 12 soal, perkiraan level, rekomendasi materi, dan penyimpanan akun")
+
             # Four bottom tabs and two secondary drawer destinations must all work.
             for name in ("home", "kamus", "belajar", "jelajah", "studio", "profil"):
                 activate_destination(page, name)
@@ -452,6 +472,9 @@ def main() -> int:
                 raise AssertionError("The exported backup identity or format version is incorrect.")
             if "passwordHash" in json.dumps(backup) or "recoveryHash" in json.dumps(backup):
                 raise AssertionError("The exported backup must not contain account password or recovery hashes.")
+            placement_backup = backup.get("state", {}).get("placementAssessment", {})
+            if placement_backup.get("level") != "B1" or placement_backup.get("score") != 12:
+                raise AssertionError("The account backup did not preserve its placement assessment.")
 
             # A backup from another username must be rejected without changing the profile.
             wrong_owner = json.loads(json.dumps(backup))
@@ -485,6 +508,34 @@ def main() -> int:
                 raise AssertionError("The same account's backup did not restore its profile.")
 
             passed.append("ekspor backup tanpa hash rahasia; impor menolak username lain dan menerima backup akun yang sama")
+
+            # A second local student account must not inherit the first student's assessment.
+            page.locator("#switchStudentAccount").click()
+            page.locator("#showRegister").click()
+            page.locator("#registerName").fill("ARDYIL QA SECOND")
+            page.locator("#registerUsername").fill("qa_second")
+            page.locator("#registerPassword").fill("SecondOnly!2026")
+            page.locator("#registerPasswordConfirm").fill("SecondOnly!2026")
+            page.locator("#registerAge").select_option("13-17")
+            page.locator("#registerGoal").select_option(label="Meningkatkan speaking dan listening")
+            page.locator("#registerConsent").check()
+            page.locator('#registerForm button[type="submit"]').click()
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            page.locator("#closeRecoveryCode").click()
+            page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
+            page.locator('.navbtn[data-page="profil"]').click()
+            if page.locator("#profilePlacementLevel").inner_text() != "Belum dites":
+                raise AssertionError("The second student account inherited another student's placement result.")
+            page.locator("#switchStudentAccount").click()
+            page.locator("#showLogin").click()
+            page.locator("#loginUsername").fill("qa_student")
+            page.locator("#loginPassword").fill("TestOnly!2026")
+            page.locator('#loginForm button[type="submit"]').click()
+            page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
+            page.locator('.navbtn[data-page="profil"]').click()
+            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+                raise AssertionError("Switching accounts did not restore the first student's placement result.")
+            passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
             # Portrait and landscape layout checks, including bottom-nav tap targets.
             for width, height in ((360, 800), (412, 915), (915, 412)):

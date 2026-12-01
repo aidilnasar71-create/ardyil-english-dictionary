@@ -573,6 +573,12 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <div class="stat"><span class="stat-ico">🏅</span><div><strong id="levelValue">1</strong><small>LEVEL</small></div></div>
   <div class="stat"><span class="stat-ico">❤️</span><div><strong id="energyValue">5/5</strong><small>SEMANGAT</small></div></div>
  </div>
+ <div class="surface learning-path-card" id="homeLearningPathCard">
+  <div class="learning-path-top"><span class="learning-path-kicker">PERSONAL LEARNING PATH</span><span class="tag">AKUN PRIBADI</span></div>
+  <h3 id="homeLearningPathTitle">Temukan titik awal belajarmu</h3>
+  <p id="homeLearningPathDetail">Tes penempatan 12 soal akan membantu ARDYIL memilih materi awal yang sesuai. Hasil tersimpan pada akun siswa ini.</p>
+  <div class="learning-path-actions"><button class="btn primary" id="homeStartPlacement" type="button">Mulai tes penempatan · 12 soal</button><button class="btn soft" id="homeOpenRecommendation" type="button" hidden>Buka materi rekomendasi →</button></div>
+ </div>
  <div class="sectionhead"><h2>Ruang belajar</h2><span>PILIH AKTIVITAS</span></div>
  <div class="home-action-grid">
   <button class="home-action home-action-purple" data-go="kamus"><span>🔤</span><b>Word Explorer</b><small>Kamus lokal lengkap</small><i>BUKA KAMUS →</i></button>
@@ -723,7 +729,16 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 </section>
 
 <section class="page" id="page-profil">
- <div class="eyebrow">LEARNER SPACE · YOUR PROGRESS</div><h1 class="page-title">Profil & Pengaturan 👤</h1><p class="page-intro">Pusat kendali pengalaman belajarmu: pencapaian, preferensi, dan cadangan data.</p><div class="profile-identity"><div class="profile-avatar"><img src="ardyil-logo.svg" alt="ARDYIL"/></div><div><span>ARDYIL LEARNER</span><b id="profileIdentityGreeting">Keep growing, one word at a time.</b><small>Profil dan progres akun aktif di perangkat ini.</small></div><div class="profile-level-chip">LV <b id="profileLevelChip">1</b></div></div><div class="account-profile-card"><h3>👤 Identitas Siswa</h3><div class="account-profile-row"><span>Nama siswa</span><b id="profileStudentName">—</b></div><div class="account-profile-row"><span>Kelompok usia</span><b id="profileStudentAge">—</b></div><div class="account-profile-row"><span>Pendidikan</span><b id="profileStudentEducation">Belum diisi</b></div><div class="account-profile-row"><span>Profesi/peran</span><b id="profileStudentRole">Belum diisi</b></div><div class="account-profile-row"><span>Asal</span><b id="profileStudentOrigin">Belum diisi</b></div><div class="account-profile-row"><span>Tujuan belajar</span><b id="profileStudentGoal">—</b></div><div class="account-profile-row"><span>Nama akun</span><b id="profileStudentUsername">—</b></div><div class="account-profile-actions"><button class="btn soft" id="editStudentProfile" type="button">Edit profil</button><button class="btn ghost" id="switchStudentAccount" type="button">Ganti akun</button></div></div>
+ <div class="eyebrow">LEARNER SPACE · YOUR PROGRESS</div><h1 class="page-title">Profil & Pengaturan 👤</h1><p class="page-intro">Pusat kendali pengalaman belajarmu: pencapaian, preferensi, dan cadangan data.</p><div class="profile-identity"><div class="profile-avatar"><img src="ardyil-logo.svg" alt="ARDYIL"/></div><div><span>ARDYIL LEARNER</span><b id="profileIdentityGreeting">Keep growing, one word at a time.</b><small>Profil dan progres akun aktif di perangkat ini.</small></div><div class="profile-level-chip">LV <b id="profileLevelChip">1</b></div></div><div class="account-profile-card"><h3>👤 Identitas Siswa</h3><div class="account-profile-row"><span>Nama siswa</span><b id="profileStudentName">—</b></div><div class="account-profile-row"><span>Kelompok usia</span><b id="profileStudentAge">—</b></div><div class="account-profile-row"><span>Pendidikan</span><b id="profileStudentEducation">Belum diisi</b></div><div class="account-profile-row"><span>Profesi/peran</span><b id="profileStudentRole">Belum diisi</b></div><div class="account-profile-row"><span>Asal</span><b id="profileStudentOrigin">Belum diisi</b></div><div class="account-profile-row"><span>Tujuan belajar</span><b id="profileStudentGoal">—</b></div><div class="account-profile-row"><span>Motivasi</span><b id="profileStudentMotivation">Belum diisi</b></div><div class="account-profile-row"><span>Nama akun</span><b id="profileStudentUsername">—</b></div><div class="account-profile-actions"><button class="btn soft" id="editStudentProfile" type="button">Edit profil</button><button class="btn ghost" id="switchStudentAccount" type="button">Ganti akun</button></div></div>
+ <div class="surface placement-card" id="placementAssessmentCard">
+  <div class="eyebrow">PERSONAL STUDENT INTELLIGENCE</div>
+  <h3>🧭 Tes Penempatan Awal ARDYIL</h3>
+  <p class="muted">12 soal bertingkat untuk memperkirakan titik awal grammar dan pola kalimat. Tidak ada batas waktu dan hasil hanya digunakan untuk rekomendasi belajar akun ini.</p>
+  <div class="placement-result-row"><span>Perkiraan tingkat belajar</span><strong id="profilePlacementLevel">Belum dites</strong></div>
+  <p id="profilePlacementSummary" class="muted">Belum ada hasil tes. Mulai tes agar ARDYIL dapat menyarankan materi awal.</p>
+  <div class="actions"><button class="btn primary" id="startPlacementTest" type="button">Mulai tes · 12 soal</button><button class="btn soft" id="openPlacementRecommendation" type="button" hidden>Buka materi rekomendasi →</button></div>
+  <p class="placement-disclaimer">Hasil adalah perkiraan internal ARDYIL dari soal grammar dan penggunaan kalimat. Ini bukan tes resmi CEFR, bukan sertifikat, dan belum mengukur listening atau speaking.</p>
+ </div>
  <div class="surface"><h3>🔐 Keamanan Akun</h3><p id="accountRecoveryStatus" class="muted" style="font-size:12px">Status kode pemulihan akan ditampilkan di sini.</p><p class="muted" style="font-size:11px">Kode pemulihan berguna jika password terlupa. Untuk akun lama, buat kode saat sudah login. Akun dan kode hanya berlaku pada data ARDYIL di perangkat ini.</p><button class="btn soft" id="createRecoveryCode" type="button">Buat / perbarui kode pemulihan</button></div>
  <div class="hero"><div class="kicker">ARDYIL LEARNER</div><h2>Keep growing, one word at a time.</h2><p>Semua progres tersimpan lokal di perangkat ini.</p><div class="progress-meta"><span>LEVEL</span><b id="profileLevel">1</b></div><div class="progress"><i id="profileBar"></i></div><div class="progress-meta"><span>TOTAL XP</span><b id="profileXp">0 XP</b></div></div>
  <div class="three-grid" style="margin-top:17px"><div class="stat"><span class="stat-ico">📘</span><div><strong id="profileLessons">0</strong><small>PELAJARAN</small></div></div><div class="stat"><span class="stat-ico">⭐</span><div><strong id="profileWords">0</strong><small>KATA FAVORIT</small></div></div><div class="stat"><span class="stat-ico">🏅</span><div><strong id="profileBadges">0</strong><small>BADGE</small></div></div></div>
@@ -749,7 +764,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
 function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
@@ -768,7 +783,7 @@ function go(page,mode){closeNavDrawer();document.querySelectorAll('.page').forEa
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
-function renderStats(){const lv=level(),done=state.completed.length,progress=Math.min(100,done/50*100);$('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 50 pelajaran';$('homeProgress').style.width=progress+'%';$('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=state.favorites.length;$('profileBadges').textContent=getAchievements().filter(item=>item.unlocked).length;$('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,state.favorites.length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,state.favorites.length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+(state.favorites.length>=3?1:0))+' dari 3 tantangan selesai.';renderDailyQuest();}
+function renderStats(){const lv=level(),done=state.completed.length,progress=Math.min(100,done/50*100);$('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 50 pelajaran';$('homeProgress').style.width=progress+'%';$('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=state.favorites.length;$('profileBadges').textContent=getAchievements().filter(item=>item.unlocked).length;$('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,state.favorites.length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,state.favorites.length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+(state.favorites.length>=3?1:0))+' dari 3 tantangan selesai.';renderLearningPathCard();renderDailyQuest();}
 const lessons=[
 {id:'l1',icon:'🌱',title:'Perkenalan & kalimat sederhana',cat:'Dasar',time:'8 menit',desc:'Kenalkan diri dan susun kalimat dasar dengan percaya diri.',body:'Mulailah dengan pola sederhana: I am + nama/kondisi. Contoh: “I am Ardyil.” berarti “Saya Ardyil.” Untuk menyebut kegiatan, gunakan Subject + Verb + Object: “I learn English.” = “Saya belajar bahasa Inggris.”',examples:['I am a student. — Saya seorang pelajar.','I like English. — Saya suka bahasa Inggris.','I learn every day. — Saya belajar setiap hari.'],xp:15},
 {id:'l2',icon:'🔤',title:'Kata kerja yang sering dipakai',cat:'Vocabulary',time:'10 menit',desc:'Kenali kata kerja inti untuk aktivitas sehari-hari.',body:'Kata kerja menjelaskan tindakan. Pelajari kata kerja bentuk dasar: learn (belajar), make (membuat), take (mengambil), bring (membawa), choose (memilih), dan improve (meningkatkan). Setelah can, must, should, dan will, gunakan bentuk dasar kata kerja.',examples:['I can swim. — Saya bisa berenang.','You should study. — Kamu sebaiknya belajar.','We will practice. — Kita akan berlatih.'],xp:15},
@@ -825,6 +840,159 @@ const lessons=[
 let lessonFilter='Semua';
 function renderLessons(){const root=$('lessonList');root.innerHTML='';lessons.filter(l=>lessonFilter==='Semua'||l.cat===lessonFilter).forEach(l=>{const done=state.completed.includes(l.id);const b=document.createElement('button');b.className='lesson-card';b.innerHTML='<span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+l.icon+'</span><span class="lesson-text"><b>'+l.title+'</b><small>'+l.desc+' · '+l.time+'</small><small style="color:'+(done?'#239b73':'#8b879a')+';font-weight:900">'+(done?'✓ SELESAI':'+'+l.xp+' XP · '+l.cat.toUpperCase())+'</small></span><span class="go">›</span>';b.addEventListener('click',()=>openLesson(l.id));root.appendChild(b)})}
 function openLesson(id){const l=lessons.find(x=>x.id===id);if(!l)return;const practiceCount=buildLessonQuestionPool(id).length;openModal(l.title,'<p class="muted" style="font-size:12px">'+l.desc+' · '+l.time+'</p><div class="surface" style="background:#f8f6ff"><span class="tag">MATERI INTI</span><p style="font-size:13px;line-height:1.7;margin:10px 0 0">'+l.body+'</p></div><div class="surface"><b>Contoh kalimat</b>'+l.examples.map(x=>'<p style="font-size:12px;margin:8px 0">'+x+'</p>').join('')+'</div><div class="surface"><b>Latihan pemahaman</b><p class="muted" style="font-size:11px">Ada '+practiceCount+' soal checkpoint untuk materi ini. Hasil latihan tercatat pada akun siswa.</p><button class="btn soft" id="practiceLesson">Mulai latihan topik →</button></div><button class="btn primary" id="completeLesson">'+(state.completed.includes(id)?'Sudah selesai ✓':'Tandai selesai · +'+l.xp+' XP')+'</button>');$('practiceLesson').addEventListener('click',()=>startLessonPractice(id));$('completeLesson').addEventListener('click',()=>{if(!state.completed.includes(id)){state.completed.push(id);state.lessonDoneToday=true;award(l.xp,5)}else toast('Pelajaran ini sudah selesai.');closeModal();renderLessons();renderStats()})}
+
+const placementQuestions=[
+ {id:'a1-01',stage:'A1',topic:'To be',lessonId:'l3',question:'I ___ a student.',options:['am','is','are'],answer:0,explanation:'Gunakan am bersama subject I.'},
+ {id:'a1-02',stage:'A1',topic:'Simple present',lessonId:'l4',question:'She ___ English every day.',options:['study','studies','studying'],answer:1,explanation:'Untuk he, she, atau it pada simple present, kata kerja biasanya memakai -s atau -es.'},
+ {id:'a1-03',stage:'A1',topic:'To be',lessonId:'l3',question:'They ___ ready for class.',options:['am','is','are'],answer:2,explanation:'They berpasangan dengan are.'},
+ {id:'a1-04',stage:'A1',topic:'Verb dasar',lessonId:'l4',question:'We ___ rice every morning.',options:['eat','eats','eating'],answer:0,explanation:'Setelah we, gunakan kata kerja dasar eat.'},
+ {id:'a2-01',stage:'A2',topic:'Present perfect',lessonId:'l35',question:'I have lived here ___ 2020.',options:['since','for','during'],answer:0,explanation:'Since digunakan untuk menyebut titik awal waktu.'},
+ {id:'a2-02',stage:'A2',topic:'Simple past',lessonId:'l11',question:'Yesterday, they ___ to the museum.',options:['go','went','going'],answer:1,explanation:'Yesterday menandakan waktu lampau; bentuk kedua go adalah went.'},
+ {id:'a2-03',stage:'A2',topic:'First conditional',lessonId:'l20',question:'If it rains, we ___ at home.',options:['will stay','stayed','stay'],answer:0,explanation:'First conditional memakai if + simple present, lalu will + verb dasar.'},
+ {id:'a2-04',stage:'A2',topic:'Gerund',lessonId:'l33',question:'I enjoy ___ English stories.',options:['read','reading','to read'],answer:1,explanation:'Enjoy biasanya diikuti gerund, yaitu verb-ing.'},
+ {id:'b1-01',stage:'B1',topic:'Second conditional',lessonId:'l42',question:'If I ___ more time, I would join the course.',options:['had','have','will have'],answer:0,explanation:'Second conditional memakai if + simple past untuk situasi imajiner.'},
+ {id:'b1-02',stage:'B1',topic:'Passive voice',lessonId:'l19',question:'The report ___ by the manager yesterday.',options:['was written','wrote','is writing'],answer:0,explanation:'Passive simple past memakai was/were + past participle; write menjadi written.'},
+ {id:'b1-03',stage:'B1',topic:'Reported speech',lessonId:'l41',question:'She asked me where I ___.',options:['lived','do live','am living'],answer:0,explanation:'Dalam reported speech dengan kata kerja lampau, tense sering mundur menjadi lived.'},
+ {id:'b1-04',stage:'B1',topic:'Gerund after preposition',lessonId:'l33',question:'Despite ___ tired, he finished the task.',options:['being','be','was'],answer:0,explanation:'Setelah preposition despite, gunakan noun atau gerund; di sini bentuknya being.'}
+];
+function placementStageScores(answers){
+ const scores={A1:0,A2:0,B1:0};
+ placementQuestions.forEach((question,index)=>{if(answers[index]&&answers[index].selected===question.answer)scores[question.stage]+=1;});
+ return scores;
+}
+function placementLevelFromScores(scores){
+ if(scores.A1<3||scores.A2<3)return 'A1';
+ if(scores.B1<3)return 'A2';
+ return 'B1';
+}
+function placementFocusStage(scores){
+ if(scores.A1<3)return 'A1';
+ if(scores.A2<3)return 'A2';
+ if(scores.B1<3)return 'B1';
+ return 'B1';
+}
+function placementRecommendationId(answers,scores){
+ const focus=placementFocusStage(scores);
+ const missed=placementQuestions.find((question,index)=>question.stage===focus&&answers[index]&&answers[index].selected!==question.answer);
+ if(missed)return missed.lessonId;
+ return focus==='A1'?'l1':focus==='A2'?'l35':'l43';
+}
+function normalizePlacementAssessment(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!Array.isArray(raw.answers))return null;
+ const answerMap=new Map();
+ for(const entry of raw.answers){
+  if(!entry||typeof entry!=='object'||typeof entry.id!=='string'||!Number.isInteger(entry.selected)||answerMap.has(entry.id))return null;
+  answerMap.set(entry.id,entry.selected);
+ }
+ if(answerMap.size!==placementQuestions.length)return null;
+ const answers=[];
+ for(const question of placementQuestions){
+  const selected=answerMap.get(question.id);
+  if(!Number.isInteger(selected)||selected<0||selected>=question.options.length)return null;
+  answers.push({id:question.id,selected:selected});
+ }
+ if(typeof raw.completedAt!=='string'||!Number.isFinite(Date.parse(raw.completedAt)))return null;
+ const scores=placementStageScores(answers);
+ const score=scores.A1+scores.A2+scores.B1;
+ return {version:1,completedAt:raw.completedAt,answers:answers,score:score,total:placementQuestions.length,stageScores:scores,level:placementLevelFromScores(scores),recommendedLessonId:placementRecommendationId(answers,scores)};
+}
+function getSavedPlacementAssessment(){return normalizePlacementAssessment(state.placementAssessment);}
+function placementLevelDescription(level){return level==='A1'?'Pemula':level==='A2'?'Dasar berkembang':'Menengah awal';}
+function getPlacementLesson(assessment){return assessment?lessons.find(lesson=>lesson.id===assessment.recommendedLessonId)||lessons[0]:null;}
+function renderLearningPathCard(){
+ const title=$('homeLearningPathTitle'),detail=$('homeLearningPathDetail'),start=$('homeStartPlacement'),open=$('homeOpenRecommendation');
+ if(!title||!detail||!start||!open)return;
+ const assessment=getSavedPlacementAssessment();
+ const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{};
+ if(!assessment){
+  title.textContent='Temukan titik awal belajarmu';
+  detail.textContent='Tujuan belajar: '+(profile.goal||'pengembangan bahasa Inggris')+'. Tes 12 soal tanpa batas waktu akan membantu memilih materi awal.';
+  start.textContent='Mulai tes penempatan · 12 soal';
+  open.hidden=true;
+  return;
+ }
+ const lesson=getPlacementLesson(assessment);
+ title.textContent='Perkiraan level '+assessment.level+' · '+placementLevelDescription(assessment.level);
+ detail.textContent=assessment.score+'/'+assessment.total+' jawaban tepat. Tujuan: '+(profile.goal||'pengembangan bahasa Inggris')+'. Fokus berikutnya: '+(lesson?lesson.title:'materi dasar')+'.';
+ start.textContent='Ulangi tes penempatan';
+ open.hidden=!lesson;
+}
+function renderPlacementProfile(){
+ const assessment=getSavedPlacementAssessment();
+ const level=$('profilePlacementLevel'),summary=$('profilePlacementSummary'),open=$('openPlacementRecommendation');
+ if(!level||!summary||!open)return;
+ if(!assessment){
+  level.textContent='Belum dites';
+  summary.textContent='Belum ada hasil tes. Mulai tes agar ARDYIL dapat menyarankan materi awal.';
+  open.hidden=true;
+  return;
+ }
+ const lesson=getPlacementLesson(assessment);
+ level.textContent=assessment.level+' · '+placementLevelDescription(assessment.level);
+ summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4. '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
+ open.hidden=!lesson;
+}
+let placementRun=null;
+function startPlacementTest(){
+ placementRun={index:0,answers:[]};
+ openModal('Tes Penempatan Awal ARDYIL','<div id="placementTestContent"></div>');
+ drawPlacementQuestion();
+}
+function drawPlacementQuestion(){
+ if(!placementRun)return;
+ const question=placementQuestions[placementRun.index];
+ const progress=Math.round((placementRun.index/placementQuestions.length)*100);
+ $('placementTestContent').innerHTML='<div class="placement-question-head"><span>SOAL '+(placementRun.index+1)+' DARI '+placementQuestions.length+'</span><span class="tag">LEVEL '+question.stage+'</span></div><div class="progress"><i style="width:'+progress+'%"></i></div><h3 class="placement-question-title">'+escapeAccountText(question.question)+'</h3><div id="placementChoices">'+question.options.map((option,index)=>'<button type="button" class="placement-choice" data-placement-choice="'+index+'">'+escapeAccountText(option)+'</button>').join('')+'</div><p class="placement-feedback" id="placementFeedback">Pilih satu jawaban. Tidak ada batas waktu.</p><button class="btn primary" id="placementNext" type="button" disabled>Berikutnya →</button><p class="placement-disclaimer">Tes ini memeriksa grammar dan pola kalimat tertulis. Kamu dapat menutup tes kapan saja; hasil hanya disimpan setelah tes selesai dan kamu menekan Simpan.</p>';
+ $('placementChoices').querySelectorAll('[data-placement-choice]').forEach(button=>button.addEventListener('click',()=>{
+  if(placementRun.answers[placementRun.index]!==undefined)return;
+  const selected=Number(button.dataset.placementChoice);
+  placementRun.answers[placementRun.index]={id:question.id,selected:selected};
+  $('placementChoices').querySelectorAll('button').forEach((choice,index)=>{
+   choice.disabled=true;
+   if(index===question.answer)choice.classList.add('correct');
+   else if(index===selected)choice.classList.add('wrong');
+  });
+  $('placementFeedback').textContent=(selected===question.answer?'Benar. ':'Belum tepat. ')+question.explanation;
+  $('placementNext').disabled=false;
+  $('placementNext').textContent=placementRun.index===placementQuestions.length-1?'Lihat hasil →':'Berikutnya →';
+ }));
+ $('placementNext').addEventListener('click',()=>{
+  if(!placementRun||!placementRun.answers[placementRun.index])return;
+  if(placementRun.index<placementQuestions.length-1){placementRun.index+=1;drawPlacementQuestion();}
+  else drawPlacementResult();
+ });
+}
+function drawPlacementResult(){
+ if(!placementRun)return;
+ const draft=normalizePlacementAssessment({version:1,completedAt:new Date().toISOString(),answers:placementRun.answers});
+ if(!draft){toast('Jawaban tes belum lengkap.');return;}
+ const lesson=getPlacementLesson(draft);
+ const stageRows=[['A1 · Dasar',draft.stageScores.A1],['A2 · Berkembang',draft.stageScores.A2],['B1 · Menengah',draft.stageScores.B1]];
+ $('placementTestContent').innerHTML='<div class="eyebrow">HASIL TES PENEMPATAN</div><div class="placement-result-score" id="placementResultScore">'+draft.score+' / '+draft.total+'</div><h3 style="text-align:center;margin:0">Perkiraan level <span id="placementResultLevel">'+draft.level+'</span></h3><p class="muted" style="font-size:12px;text-align:center">'+placementLevelDescription(draft.level)+'</p><div class="placement-stage-list">'+stageRows.map(row=>'<div class="placement-stage-item"><span>'+row[0]+'</span><b>'+row[1]+' / 4 benar</b></div>').join('')+'</div><div class="surface"><b>Materi yang disarankan berikutnya</b><p style="font-size:12px;margin:7px 0">'+escapeAccountText(lesson?lesson.title:'Perkenalan & kalimat sederhana')+'</p><p class="muted" style="font-size:11px;margin:0">Tujuan utama rekomendasi ini adalah memberi titik awal, bukan memberi label kemampuan permanen.</p></div><p class="placement-disclaimer">Hasil ini merupakan perkiraan internal ARDYIL dari 12 soal grammar/pola kalimat tertulis. Ini bukan tes resmi CEFR dan tidak mengukur seluruh kemampuan bahasa.</p><div class="actions"><button class="btn primary" id="savePlacementResult" type="button">Simpan ke profil siswa</button><button class="btn ghost" id="retryPlacementTest" type="button">Ulangi tes</button></div>';
+ $('savePlacementResult').addEventListener('click',()=>{
+  const saved=normalizePlacementAssessment({version:1,completedAt:new Date().toISOString(),answers:placementRun.answers});
+  if(!saved)return;
+  state.placementAssessment=saved;
+  save();
+  renderProfile();
+  closeModal();
+  placementRun=null;
+  toast('Hasil tes tersimpan pada akun siswa ini.');
+ });
+ $('retryPlacementTest').addEventListener('click',startPlacementTest);
+}
+function openPlacementRecommendation(){
+ const assessment=getSavedPlacementAssessment();
+ const lesson=getPlacementLesson(assessment);
+ if(!lesson){toast('Selesaikan tes penempatan terlebih dahulu.');return;}
+ go('belajar');
+ openLesson(lesson.id);
+}
+$('homeStartPlacement').addEventListener('click',startPlacementTest);
+$('startPlacementTest').addEventListener('click',startPlacementTest);
+$('homeOpenRecommendation').addEventListener('click',openPlacementRecommendation);
+$('openPlacementRecommendation').addEventListener('click',openPlacementRecommendation);
+
 function getBilingualExamples(lesson){
  const result=[];
  (lesson.examples||[]).forEach(raw=>{
@@ -962,7 +1130,7 @@ function makeRecoveryCode(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',by
 async function rotateRecoveryCode(account){const code=makeRecoveryCode(),salt=makeSalt(),hash=await hashLocalPassword(code.toUpperCase(),salt);account.recoverySalt=salt;account.recoveryHash=hash;account.recoveryUpdatedAt=new Date().toISOString();return code;}
 function showRecoveryCodeModal(code,title,description){openModal(title,'<div style="text-align:center;padding:8px 2px"><div style="font-size:42px">🔐</div><p style="font-size:12px;line-height:1.6">'+description+'</p><div style="padding:15px;border-radius:14px;background:#f2efff;color:#33265f;font-size:18px;font-weight:950;letter-spacing:.08em;overflow-wrap:anywhere">'+escapeAccountText(code)+'</div><p class="muted" style="font-size:11px">Simpan kode ini di tempat aman. Kode tidak dapat ditampilkan kembali.</p><button class="btn primary" id="closeRecoveryCode">Saya sudah menyimpan kode</button></div>');$('closeRecoveryCode').addEventListener('click',closeModal);}
 async function hashLocalPassword(password,salt){if(!window.crypto||!crypto.subtle)throw Error('Pengamanan akun tidak tersedia. Perbarui Android System WebView.');const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits)).map(v=>v.toString(16).padStart(2,'0')).join('');}
-function finishAccountLogin(username){activeAccountId=username;lastAccountId=username;state={...initial,...(accountDb[username].state||{})};persistAccounts();localStorage.removeItem(KEY);document.body.classList.add('app-unlocked');$('accountGate').hidden=true;visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();go('home');}
+function finishAccountLogin(username){activeAccountId=username;lastAccountId=username;state={...initial,...(accountDb[username].state||{})};state.placementAssessment=normalizePlacementAssessment(state.placementAssessment);persistAccounts();localStorage.removeItem(KEY);document.body.classList.add('app-unlocked');$('accountGate').hidden=true;visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();go('home');}
 function ageGroupLabel(v){return ({'13-17':'13–17 tahun','18-24':'18–24 tahun','25-34':'25–34 tahun','35-44':'35–44 tahun','45+':'45 tahun ke atas'})[v]||'Belum diisi';}
 function escapeAccountText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('showRegister').addEventListener('click',()=>{showAccountGate('register');$('registerName').focus();});$('showLogin').addEventListener('click',()=>{showAccountGate('login');$('loginUsername').focus();});$('backToLanding').addEventListener('click',()=>showAccountGate('landing'));$('backToLandingLogin').addEventListener('click',()=>showAccountGate('landing'));$('forgotPasswordOpen').addEventListener('click',()=>{showAccountGate('forgot');$('recoveryUsername').value=$('loginUsername').value.trim().toLowerCase();$('recoveryUsername').focus();});$('backToLoginFromRecovery').addEventListener('click',()=>showAccountGate('login'));$('recoverySavedButton').addEventListener('click',()=>showAccountGate('login'));
@@ -1618,10 +1786,46 @@ $('testMic').addEventListener('click',()=>{
 });
 
 document.querySelectorAll('[data-story-open]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.storyOpen;$('storySelect').value=id;sceneIndex=0;drawScene();$('storySelect').scrollIntoView({behavior:'smooth',block:'center'});toast('Cerita '+b.querySelector('b').textContent+' dibuka.');}));
-function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;$('accountRecoveryStatus').textContent=active&&active.recoveryHash?'Kode pemulihan sudah aktif.':'Kode pemulihan belum disiapkan.';$('darkToggle').checked=!!state.dark;$('translationToggle').checked=!!state.translation;$('autoVoice').checked=!!state.autoVoice;$('reducedMotionToggle').checked=!!state.reducedMotion;$('effectsToggle').checked=state.effectsEnabled!==false;$('fontScaleSetting').value=state.fontScale||'normal';$('learnerTrackPref').value=state.learnerTrack||'sd';applyExperiencePreferences();$('showTranslation').checked=!!state.translation;$('campusTrackSelect').value=state.learnerTrack||'sd';const a=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null,p=a&&a.profile?a.profile:{};$('profileStudentName').textContent=p.displayName||'Belum diisi';$('profileStudentAge').textContent=ageGroupLabel(p.ageGroup);$('profileStudentEducation').textContent=p.education||'Belum diisi';$('profileStudentRole').textContent=p.role||'Belum diisi';$('profileStudentOrigin').textContent=[p.region,p.country].filter(Boolean).join(', ')||'Belum diisi';$('profileStudentGoal').textContent=p.goal||'Belum diisi';$('profileStudentUsername').textContent=activeAccountId||'—';$('profileIdentityGreeting').textContent=p.displayName?'Belajar terus, '+p.displayName+'.':'Keep growing, one word at a time.';drawScene();renderStats();renderQuizHistory();renderAchievements()}
+function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;$('accountRecoveryStatus').textContent=active&&active.recoveryHash?'Kode pemulihan sudah aktif.':'Kode pemulihan belum disiapkan.';$('darkToggle').checked=!!state.dark;$('translationToggle').checked=!!state.translation;$('autoVoice').checked=!!state.autoVoice;$('reducedMotionToggle').checked=!!state.reducedMotion;$('effectsToggle').checked=state.effectsEnabled!==false;$('fontScaleSetting').value=state.fontScale||'normal';$('learnerTrackPref').value=state.learnerTrack||'sd';applyExperiencePreferences();$('showTranslation').checked=!!state.translation;$('campusTrackSelect').value=state.learnerTrack||'sd';const a=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null,p=a&&a.profile?a.profile:{};$('profileStudentName').textContent=p.displayName||'Belum diisi';$('profileStudentAge').textContent=ageGroupLabel(p.ageGroup);$('profileStudentEducation').textContent=p.education||'Belum diisi';$('profileStudentRole').textContent=p.role||'Belum diisi';$('profileStudentOrigin').textContent=[p.region,p.country].filter(Boolean).join(', ')||'Belum diisi';$('profileStudentGoal').textContent=p.goal||'Belum diisi';$('profileStudentMotivation').textContent=p.motivation||'Belum diisi';$('profileStudentUsername').textContent=activeAccountId||'—';$('profileIdentityGreeting').textContent=p.displayName?'Belajar terus, '+p.displayName+'.':'Keep growing, one word at a time.';drawScene();renderPlacementProfile();renderStats();renderQuizHistory();renderAchievements()}
 function getAchievements(){const done=Array.isArray(state.completed)?state.completed:[],favorites=Array.isArray(state.favorites)?state.favorites:[],storiesDone=Array.isArray(state.storyCompleted)?state.storyCompleted:[],history=Array.isArray(state.quizHistory)?state.quizHistory:[],grammarDone=lessons.filter(l=>l.cat==='Grammar'&&done.includes(l.id)).length,best=history.reduce((max,item)=>Math.max(max,Number(item.percent)||0),0);return [{id:'first',icon:'🌱',title:'Langkah Pertama',desc:'Selesaikan 1 materi',unlocked:done.length>=1},{id:'five',icon:'📘',title:'Pembelajar Tekun',desc:'Selesaikan 5 materi',unlocked:done.length>=5},{id:'grammar',icon:'🧠',title:'Penjelajah Grammar',desc:'Selesaikan 5 materi grammar',unlocked:grammarDone>=5},{id:'words',icon:'⭐',title:'Pengumpul Kosakata',desc:'Simpan 10 kata favorit',unlocked:favorites.length>=10},{id:'stories',icon:'📖',title:'Penjelajah Cerita',desc:'Selesaikan 3 cerita interaktif',unlocked:storiesDone.length>=3},{id:'quiz',icon:'⚡',title:'Bintang Kuis',desc:'Raih nilai minimal 80%',unlocked:best>=80},{id:'half',icon:'🏅',title:'Setengah Perjalanan',desc:'Selesaikan 25 materi',unlocked:done.length>=25},{id:'master',icon:'👑',title:'ARDYIL Master',desc:'Selesaikan seluruh 50 materi',unlocked:done.length>=50}]}
 function renderAchievements(){const root=$('achievementList');if(!root)return;root.innerHTML='';const list=getAchievements();list.forEach(item=>{const card=document.createElement('div');card.className='lesson-card';const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=item.unlocked?item.icon:'🔒';const body=document.createElement('span');body.className='lesson-text';const title=document.createElement('b');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;body.append(title,desc);const status=document.createElement('span');status.className='tag';status.textContent=item.unlocked?'TERBUKA':'BELUM';card.append(icon,body,status);root.appendChild(card);});const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;$('downloadCertificate').disabled=done<50;}
-function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}} </style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
+function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}} 
+/* PERSONAL STUDENT INTELLIGENCE · ACCOUNT-SCOPED LEARNING PATH */
+.learning-path-card{background:linear-gradient(135deg,#fffdf8,#f0f5ff);border:1px solid #e4d8bd;box-shadow:0 8px 22px rgba(34,28,53,.055)}
+.learning-path-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.learning-path-kicker{font-size:9px;font-weight:950;letter-spacing:.13em;color:#8a7044}
+.learning-path-card h3{font-size:17px;line-height:1.25;margin:5px 0;color:#30283d}
+.learning-path-card p{font-size:11px;line-height:1.6;margin:5px 0 0;color:#716b7b}
+.learning-path-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.placement-card{border:1px solid #e4d8bd!important;background:linear-gradient(145deg,#fffdf8,#f7f3eb)}
+.placement-card h3{margin:4px 0 7px}
+.placement-card p{font-size:11px;line-height:1.6}
+.placement-result-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:12px 0;border:1px solid #e8ddca;background:#fffaf1;border-radius:14px;font-size:11px;color:#71677a}
+.placement-result-row strong{color:#775c30;font-size:13px}
+.placement-question-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.placement-question-head span{font-size:10px;color:#81788a;font-weight:900}
+.placement-question-title{font-size:17px;line-height:1.45;margin:14px 0}
+.placement-choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px;margin:8px 0;color:var(--ink);font-size:12px}
+.placement-choice:disabled{opacity:1;cursor:default}
+.placement-choice.correct{border-color:#81d6b4;background:#eafff4;color:#166d55}
+.placement-choice.wrong{border-color:#f0a5b2;background:#fff0f2;color:#a13e54}
+.placement-feedback{min-height:38px;border-radius:12px;padding:10px;background:#f6f3fb;color:#665b79;font-size:11px;line-height:1.55;margin:10px 0}
+.placement-result-score{font-size:30px;font-weight:950;letter-spacing:-.04em;color:#4b3d78;text-align:center;margin:8px 0}
+.placement-stage-list{display:grid;gap:7px;margin:12px 0}
+.placement-stage-item{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;background:#f8f6fb;border:1px solid #ebe7f1;border-radius:11px;font-size:11px}
+.placement-disclaimer{font-size:10px;color:#81798a;line-height:1.6;margin:10px 0 0}
+.darkmode .learning-path-card,.darkmode .placement-card{background:linear-gradient(145deg,#28263d,#312d3e);border-color:#62553e!important}
+.darkmode .learning-path-card h3,.darkmode .placement-card h3{color:#f2eadb}
+.darkmode .learning-path-card p,.darkmode .placement-card p,.darkmode .placement-disclaimer{color:#c0b6c7}
+.darkmode .placement-result-row{background:#302a3a;border-color:#5a4b48;color:#d4c6bd}
+.darkmode .placement-result-row strong{color:#e6cc91}
+.darkmode .placement-choice{background:#29263d;border-color:#4b455d;color:#f1eff8}
+.darkmode .placement-choice.correct{background:#183b32;border-color:#398b70;color:#b6f0d4}
+.darkmode .placement-choice.wrong{background:#452b38;border-color:#a35b6b;color:#ffd6df}
+.darkmode .placement-feedback,.darkmode .placement-stage-item{background:#29263d;border-color:#4b455d;color:#d1c9dd}
+@media(max-width:430px){.learning-path-card h3{font-size:16px}.placement-question-title{font-size:16px}.placement-result-score{font-size:27px}}
+
+</style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
  const root=$('quizHistoryList');
  if(!root)return;
@@ -1697,6 +1901,8 @@ $('importProgress').addEventListener('change',async e=>{
   const allowedTracks=new Set(campusTracks.map(track=>track.id));
   const allowedFontScales=new Set(['small','normal','large','xlarge']);
   const restored={...initial,...d.state};
+  restored.placementAssessment=d.state.placementAssessment===undefined||d.state.placementAssessment===null?null:normalizePlacementAssessment(d.state.placementAssessment);
+  if(d.state.placementAssessment!==undefined&&d.state.placementAssessment!==null&&!restored.placementAssessment)throw new Error('Hasil tes penempatan pada cadangan tidak valid.');
   restored.completed=[...new Set(d.state.completed.filter(id=>validLessonIds.has(id)))];
   restored.visited=[...new Set(d.state.visited.filter(id=>validRegionIds.has(id)))];
   restored.favorites=[...new Set(d.state.favorites.filter(word=>typeof word==='string'&&word.length>0&&word.length<=100))].slice(0,500);

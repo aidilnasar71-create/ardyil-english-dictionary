@@ -369,4 +369,15 @@ mkdir -p "$TEMP_DIR/audio"
 cp "$HTML" "$TEMP_DIR/audio/index.html"
 bash "$AUDIO_CHECK" "$TEMP_DIR/audio" "$NATIVE" "$MANIFEST"
 
+# Account-scoped placement assessment and adaptive learning recommendations.
+require_text "$HTML" 'id="homeLearningPathCard"'
+require_text "$HTML" 'id="placementAssessmentCard"'
+require_text "$HTML" 'const placementQuestions=['
+require_text "$HTML" 'function normalizePlacementAssessment(raw)'
+require_text "$HTML" 'function startPlacementTest()'
+require_text "$HTML" 'function renderLearningPathCard()'
+require_text "$HTML" 'id="savePlacementResult"'
+require_text "$HTML" "restored.placementAssessment=d.state.placementAssessment"
+require_text "$HTML" "profile.goal||'pengembangan bahasa Inggris'"
+
 echo "ARDYIL v50 source OK: academy, campus, comics, stories, daily quests, novel, puzzles, math, phrase library, premium theme, preferences, sharing, recovery, backup, dictionary, and native audio. Video assets excluded. No APK was built."
