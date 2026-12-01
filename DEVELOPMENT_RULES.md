@@ -20,6 +20,7 @@ The following JavaScript methods must keep working:
 - `ArdyilNative.stopRecording()`
 - `ArdyilNative.speak(text, language, rate, repeats)`
 - `ArdyilNative.stopSpeech()`
+- `ArdyilNative.saveFile(fileName, mimeType, base64Data)`
 
 The WebView callbacks for microphone readiness, recording start/completion/errors, and speech errors must also remain connected to the page.
 
@@ -28,9 +29,11 @@ The WebView callbacks for microphone readiness, recording start/completion/error
 1. Keep the native audio bridge and recording playback endpoint intact when editing `MainActivity.java`.
 2. Keep the recording controls and native-bridge calls intact when editing `index.html`.
 3. Do not remove the `RECORD_AUDIO` permission from the manifest.
-4. Run `bash scripts/check-audio-core.sh .` before building. GitHub Actions runs this guard automatically and the build must fail if a required audio component is missing.
-5. After any change to the audio code, test on a real Android phone: grant microphone permission, record for at least 3 seconds, stop, play the saved recording, play an English TTS example, and stop speech.
-6. Do not claim audio has been device-tested unless that test was actually performed on a physical device.
+4. Keep the Android Storage Access Framework export bridge intact. Student backups and certificates must use the system document picker, validate account ownership on restore, and never export plaintext passwords or recovery codes.
+5. Run `bash scripts/check-audio-core.sh .` before building. GitHub Actions runs this guard automatically and the build must fail if a required audio or file-export component is missing.
+6. After any change to the audio code, test on a real Android phone: grant microphone permission, record for at least 3 seconds, stop, play the saved recording, play an English TTS example, and stop speech.
+7. Test the native file picker separately by exporting a backup and a certificate to user-selected storage on the target Android device.
+8. Do not claim audio or file exports have been device-tested unless those tests were actually performed on a physical device.
 
 ## Device and data safeguards
 
