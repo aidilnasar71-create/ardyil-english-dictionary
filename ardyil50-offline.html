@@ -195,6 +195,36 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 @media(max-width:430px){.home-v2{padding:19px;border-radius:27px}.home-v2 h1{font-size:31px;line-height:1.08}.home-progress-card{padding:12px}.home-action{min-height:148px}.page-title{font-size:28px}.dictionary-overview,.academy-banner,.adventure-intro,.studio-banner,.profile-identity{border-radius:21px}.bottomnav{bottom:calc(8px + var(--safe));width:calc(100% - 18px);border-radius:21px}}
 
 .account-gate{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(circle at 10% 0%,#584766 0,transparent 35%),radial-gradient(circle at 100% 95%,#25454b 0,transparent 34%),#171427;display:flex;align-items:center;justify-content:center;padding:22px 14px}.account-gate[hidden]{display:none!important}.account-shell{width:min(100%,560px);margin:auto}.account-brand{text-align:center;color:#f6eedf;padding:10px 10px 22px}.account-brandmark{width:66px;height:66px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #d6b979;border-radius:21px;color:#e8cf8c;font-family:Georgia,serif;font-weight:700;font-size:42px;box-shadow:0 0 30px #d6b97925,inset 0 0 18px #d6b97914}.account-brandname{font-family:Georgia,serif;font-size:28px;letter-spacing:.22em;font-weight:700;color:#f0d99d}.account-brandtag{font-size:9px;letter-spacing:.22em;color:#d4c5a6;font-weight:800;margin-top:3px}.account-brandline{width:48px;height:1px;background:#c3a567;margin:13px auto}.account-brand p{margin:0;color:#cfc5d5;font-size:11px}.account-panel{background:linear-gradient(145deg,#fffdf8,#f3eee4);border:1px solid #d9c89f;border-radius:25px;padding:22px;box-shadow:0 22px 60px #08061170;color:#292337}.account-panel h1,.account-panel h2{font-family:Georgia,serif;color:#292137;letter-spacing:-.03em;margin:7px 0 9px;font-size:27px}.account-eyebrow{font-size:9px;font-weight:900;letter-spacing:.18em;color:#927348}.account-copy{font-size:12px;line-height:1.6;color:#777080;margin:0 0 16px}.account-label{display:block;font-size:11px;font-weight:800;color:#4c4355;margin:13px 0 6px}.account-input{display:block;width:100%;border:1px solid #ded5c6;background:#fffefa;color:#292337;border-radius:12px;padding:12px 13px;font-size:13px;min-height:44px}.account-textarea{min-height:78px;resize:vertical}.account-hint{display:block;font-size:9px;color:#888091;margin-top:5px}.account-primary,.account-secondary{width:100%;min-height:46px;border-radius:13px;padding:12px 14px;font-size:12px;font-weight:900;margin-top:13px}.account-primary{border:1px solid #b79a62;background:linear-gradient(120deg,#2a2238,#4a3854);color:#f4e5bf;box-shadow:0 4px 0 #d9c8a4}.account-primary span{float:right}.account-secondary{border:1px solid #e3d9c9;background:#f8f4eb;color:#5e5265;margin-top:9px}.account-note{font-size:10px;line-height:1.55;color:#80788a;margin-top:15px;padding:10px 11px;background:#f3eee5;border-radius:11px}.account-consent{display:flex;align-items:flex-start;gap:9px;margin:15px 0 4px;font-size:10px;line-height:1.5;color:#655c6d}.account-consent input{margin-top:2px;accent-color:#745b83}.account-message{color:#9a4255;font-size:11px;font-weight:700;margin-top:9px;min-height:0}.account-footer{text-align:center;color:#a99eb4;font-size:8px;letter-spacing:.16em;margin:17px 0 2px}body:not(.app-unlocked) .app,body:not(.app-unlocked) .bottomnav,body:not(.app-unlocked) .modalwrap{display:none!important}body.app-unlocked #accountGate{display:none}.account-profile-card{background:linear-gradient(145deg,#fffdf8,#f3eee4);border:1px solid #e5dbc9;border-radius:19px;padding:15px;margin:12px 0;box-shadow:0 7px 20px #2b21300b}.account-profile-card h3{margin:0 0 11px;font-size:14px;color:#2c2439}.account-profile-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e9e1d5;font-size:11px}.account-profile-row:last-of-type{border-bottom:0}.account-profile-row span{color:#817889}.account-profile-row b{text-align:right;color:#3d3349}.account-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.account-profile-actions button{flex:1}.darkmode .account-profile-card{background:linear-gradient(145deg,#2a263c,#302b43);border-color:#453c57}.darkmode .account-profile-card h3,.darkmode .account-profile-row b{color:#f2e9da}.darkmode .account-profile-row{border-color:#494157}.darkmode .account-profile-row span{color:#c0b5c6}@media(prefers-reduced-motion:reduce){.account-gate *{animation:none!important;transition:none!important}}@media(max-width:420px){.account-panel{padding:18px}.account-panel h1,.account-panel h2{font-size:24px}}
+/* ARDYIL navigation refresh: four primary tabs + accessible side drawer */
+.bottomnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.topbar{gap:8px}
+.menu-toggle{flex:0 0 42px;display:grid;place-items:center;padding:0;font-size:20px;font-weight:800}
+.brand{flex:1;min-width:0}
+.nav-drawer-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:stretch;background:rgba(18,15,35,.58);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.nav-drawer-backdrop[hidden]{display:none!important}
+.nav-drawer-backdrop.open{opacity:1;visibility:visible}
+.nav-drawer{width:min(88vw,360px);height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top,0px)) 17px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b3b 0%,#2d2750 58%,#17152b 100%);color:#fff;box-shadow:16px 0 48px rgba(0,0,0,.24);transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.nav-drawer-backdrop.open .nav-drawer{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:19px;border-bottom:1px solid #ffffff22}
+.drawer-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.drawer-monogram{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#d8b76b,#8f6b31);color:#211a32;font-size:25px;font-weight:950;box-shadow:0 7px 18px #0003}
+.drawer-brand b{display:block;font-size:16px;letter-spacing:.1em}
+.drawer-brand small{display:block;color:#c7bfe7;font-size:8px;font-weight:900;letter-spacing:.14em;margin-top:3px}
+.drawer-close{background:#ffffff16;color:#fff;border-color:#ffffff25;font-size:23px}
+.drawer-section-label{padding:20px 8px 8px;color:#bdb3e2;font-size:9px;font-weight:950;letter-spacing:.16em}
+.drawer-link{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;margin:3px 0;border:1px solid transparent;border-radius:15px;background:transparent;color:#f6f2ff;text-align:left}
+.drawer-link:active,.drawer-link:focus-visible{background:#ffffff16;border-color:#ffffff28}
+.drawer-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#ffffff14;color:#f3d38b;font-weight:900;font-size:17px}
+.drawer-link>span:nth-child(2){flex:1;min-width:0}
+.drawer-link b{display:block;font-size:12px}
+.drawer-link small{display:block;color:#c2bad9;font-size:10px;margin-top:2px}
+.drawer-link i{font-style:normal;color:#c1b5e4;font-size:22px}
+.drawer-note{margin-top:22px;padding:14px;border:1px solid #ffffff25;border-radius:16px;background:#ffffff0d}
+.drawer-note b{display:block;color:#f0d18b;font-size:9px;letter-spacing:.13em}
+.drawer-note span{display:block;color:#d0c9e5;font-size:10px;margin-top:5px}
+.darkmode .bottomnav{background:#211f34f2;border-color:#3a3652}
+@media(max-width:380px){.menu-toggle{flex-basis:38px;width:38px;height:38px}.brandmark{width:40px;height:40px;border-radius:14px}.brandname{font-size:15px}.brandtag{font-size:8px}.offline{font-size:8px;padding:6px 7px}.iconbtn#quickSettings{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.nav-drawer-backdrop,.nav-drawer{transition:none!important}}
 </style>
 </head>
 <body>
@@ -220,9 +250,25 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 <div id="accountMessage" class="account-message" role="status" aria-live="polite"></div></div><div class="account-footer">ARDYIL ENGLISH ACADEMY · OFFLINE STUDENT PROFILE</div></div></div>
 <div class="app">
 <header class="topbar">
+ <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="navDrawer" aria-expanded="false">☰</button>
  <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
+
+<div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden>
+ <aside class="nav-drawer" id="navDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head"><div class="drawer-brand"><span class="drawer-monogram">A</span><div><b id="drawerTitle">ARDYIL</b><small>LEARNING NAVIGATION</small></div></div><button class="iconbtn drawer-close" id="closeNavDrawer" type="button" aria-label="Tutup menu">×</button></div>
+  <div class="drawer-section-label">MENU UTAMA</div>
+  <button class="drawer-link" type="button" data-page="home"><span class="drawer-icon">⌂</span><span><b>Beranda</b><small>Ringkasan dan target belajar</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="belajar"><span class="drawer-icon">✧</span><span><b>Belajar</b><small>Materi, latihan, dan kuis</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="kamus"><span class="drawer-icon">Aa</span><span><b>Kamus Offline</b><small>Kata, frasa, dan terjemahan</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="profil"><span class="drawer-icon">◉</span><span><b>Profil</b><small>Akun dan progres pribadi</small></span><i>›</i></button>
+  <div class="drawer-section-label">RUANG PENGEMBANGAN</div>
+  <button class="drawer-link" type="button" data-page="jelajah"><span class="drawer-icon">⌖</span><span><b>Jelajah</b><small>Peta perjalanan belajar</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="studio"><span class="drawer-icon">▷</span><span><b>Studio</b><small>Film dan cerita pembelajaran</small></span><i>›</i></button>
+  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION</b><span>Materi inti tersedia langsung di perangkat.</span></div>
+ </aside>
+</div>
 
 <main>
 <section class="page active" id="page-home">
@@ -234,7 +280,7 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
   <h1>Bangun kemampuan English-mu, satu langkah setiap hari.</h1>
   <p class="home-lead">Belajar lewat kata, pola kalimat, latihan bicara, kuis, dan cerita. Semua materi utama bisa dibuka tanpa internet.</p>
   <div class="home-progress-card">
-   <div class="home-progress-left"><span class="home-progress-icon">🧭</span><div><small>LEARNING JOURNEY</small><b id="homeProgressMeta">0 / 20 pelajaran</b></div></div>
+   <div class="home-progress-left"><span class="home-progress-icon">🧭</span><div><small>LEARNING JOURNEY</small><b id="homeProgressMeta">0 / 50 pelajaran</b></div></div>
    <div class="progress"><i id="homeProgress" style="width:0"></i></div>
    <div class="home-progress-actions"><button class="btn white" data-go="belajar">Lanjutkan belajar <span>→</span></button><button class="btn glass" data-go="jelajah">Peta belajar</button></div>
   </div>
@@ -327,10 +373,8 @@ body{background:radial-gradient(ellipse at 5% 0%,#fffaf0 0,transparent 36%),radi
 
 <nav class="bottomnav" aria-label="Navigasi utama">
  <button class="navbtn active" data-page="home"><span class="nicon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span><span class="nav-label">Beranda</span></button>
- <button class="navbtn" data-page="kamus"><span class="nicon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span><span class="nav-label">Kamus</span></button>
  <button class="navbtn" data-page="belajar"><span class="nicon"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="M5 10v6c4 3 10 3 14 0v-6M21 8v7"/></svg></span><span class="nav-label">Belajar</span></button>
- <button class="navbtn" data-page="jelajah"><span class="nicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.4 5.1-4.6 2 2-4.7z"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="nav-label">Jelajah</span></button>
- <button class="navbtn" data-page="studio"><span class="nicon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="nav-label">Studio</span></button>
+ <button class="navbtn" data-page="kamus"><span class="nicon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span><span class="nav-label">Kamus</span></button>
  <button class="navbtn" data-page="profil"><span class="nicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nav-label">Profil</span></button>
 </nav>
 <div class="modalwrap" id="modalWrap"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Detail pelajaran</h2><button class="close" id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
@@ -349,7 +393,13 @@ function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+
 function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDay){const prev=new Date(state.lastDay+'T00:00:00');const cur=new Date(now+'T00:00:00');const diff=Math.round((cur-prev)/86400000);state.streak=diff===1?state.streak+1:1;}else state.streak=1;state.lastDay=now;state.energy=5;save();}}
 function level(){return Math.floor(state.xp/100)+1}
 function award(xp,coins=0){state.xp+=xp;state.coins+=coins;save();toast('+'+xp+' XP'+(coins?' · +'+coins+' koin':''))}
-function go(page,mode){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='profil')renderProfile();if(page==='home')renderStats();}
+function closeNavDrawer(){const backdrop=$('navDrawerBackdrop');if(!backdrop)return;backdrop.classList.remove('open');backdrop.hidden=true;$('menuToggle').setAttribute('aria-expanded','false');}
+function openNavDrawer(){const backdrop=$('navDrawerBackdrop');backdrop.hidden=false;requestAnimationFrame(()=>backdrop.classList.add('open'));$('menuToggle').setAttribute('aria-expanded','true');$('closeNavDrawer').focus();}
+$('menuToggle').addEventListener('click',()=>{$('navDrawerBackdrop').hidden?openNavDrawer():closeNavDrawer();});
+$('closeNavDrawer').addEventListener('click',closeNavDrawer);
+$('navDrawerBackdrop').addEventListener('click',e=>{if(e.target===$('navDrawerBackdrop'))closeNavDrawer();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('navDrawerBackdrop').hidden){closeNavDrawer();$('menuToggle').focus();}});
+function go(page,mode){closeNavDrawer();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='profil')renderProfile();if(page==='home')renderStats();}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
