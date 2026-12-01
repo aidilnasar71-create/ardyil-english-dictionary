@@ -71,3 +71,12 @@
 8. Uji sertifikat setelah seluruh 50 materi ditandai selesai.
 
 **Penting:** jangan jalankan build atau sign workflow sampai pemilik proyek menyetujuinya.
+
+
+## Audit lanjutan — 1 Desember 2026
+
+- Pemeriksaan sumber terbaru yang sudah terkonfirmasi sebelum audit lanjutan: run **46635568911** lulus; run tersebut memeriksa sumber dan sintaks, bukan build APK.
+- Audit langsung terhadap sumber branch memastikan enam target navigasi utama, 50 materi, bank soal inti, lima cerita interaktif, dan empat film offline tersedia dalam kode.
+- Pemeriksaan otomatis diperluas pada commit `d5f1d01d26c3628974a6d48e54f6bdec47e665f9`: kini memvalidasi bahwa enam tombol navigasi mengarah ke halaman unik, empat tombol film cocok dengan ID film, dan lima tombol cerita cocok dengan ID cerita.
+- Perubahan pemeriksaan ini sudah disimpan di branch kerja. **Hasil workflow untuk commit pemeriksaan terbaru belum dikonfirmasi**, jadi tidak dicatat sebagai lulus sampai status GitHub Actions diperiksa.
+- APK tetap belum dibuat/ditandatangani. Uji perangkat nyata pada Infinix Smart 8 masih menjadi tahap yang harus dilakukan setelah persetujuan build.
