@@ -208,8 +208,8 @@
 - APK ini adalah kandidat QA untuk pengujian fisik; bukan rilis final dan belum diuji instalasi/perangkat secara langsung.
 - Pemicu build push telah dikembalikan ke branch `main` saja setelah workflow QA dimulai.
 
-- Pemeriksaan sumber dan browser interaction test lulus pada GitHub Actions run **46666185122**, commit `e4b73503aefc5bb6e226e73f7314e9e5c9627a6f`.
-- Runner melaporkan 16 kelompok uji berhasil: registrasi/pemulihan akun, enam navigasi, pencarian kamus, 50 materi/checkpoint, flashcard/pola/tutor, kuis dan riwayat, Jelajah, lima cerita dan checkpoint, Studio tanpa video/MP4, Campus (lima jalur dan delapan unit), Comic Universe (delapan seri/delapan episode/empat panel), pengaturan aksesibilitas, native share bridge simulasi, ekspor-impor backup pemilik, layout portrait/landscape, dan tanpa JavaScript exception.
+- Pemeriksaan sumber dan browser interaction test lulus pada GitHub Actions run **46667023449**, commit `0f57a6734c3748d9b007170699a158cf0722a398`.
+- Runner melaporkan 17 kelompok uji berhasil: registrasi/pemulihan akun, enam navigasi, pencarian kamus, 50 materi/checkpoint, flashcard/pola/tutor, kuis dan riwayat, Jelajah, lima cerita dan checkpoint, Studio tanpa video/MP4, Campus (lima jalur dan delapan unit), Comic Universe (delapan seri/delapan episode/empat panel), pengaturan aksesibilitas, native share bridge simulasi, ekspor-impor backup pemilik, layout portrait/landscape, dan tanpa JavaScript exception.
 - Uji Share di browser memeriksa pemanggilan jembatan JavaScript. Itu **belum** membuktikan dialog berbagi Android benar-benar muncul pada perangkat.
 - Workflow ini hanya memvalidasi source dan browser. Tidak membuat APK, tidak menguji native permission, mesin TTS, mikrofon fisik, pemilih file Android, maupun performa perangkat.
 
