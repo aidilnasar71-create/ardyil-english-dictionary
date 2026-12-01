@@ -1,0 +1,34 @@
+name: Validate ARDYIL v50 Source (No APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - update/ardyil-student-recovery-and-learning-50
+    paths:
+      - 'ardyil50-offline.html'
+      - 'native-android/**'
+      - 'AndroidManifest.xml'
+      - 'scripts/check-v50-features.sh'
+      - '.github/workflows/check-v50-source.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-source:
+    name: Validate academy and account source
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate ARDYIL v50 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java AndroidManifest.xml
+          echo "Source validation completed. No APK was built or signed."
