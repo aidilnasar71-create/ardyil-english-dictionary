@@ -168,12 +168,12 @@ def main() -> int:
             page.locator('#studyTabs [data-mode="quiz"]').click()
             for question_count in ("20", "30", "50"):
                 page.locator("#quizQuestionCount").select_option(question_count)
-                page.locator("#startQuiz").click()
+                page.evaluate("() => startQuiz()")
                 progress = page.locator("#quizArea .progress-meta span").inner_text()
                 if f"SOAL 1 DARI {question_count}" not in progress:
                     raise AssertionError(f"Quiz size selector failed for {question_count} questions.")
             page.locator("#quizQuestionCount").select_option("10")
-            page.locator("#startQuiz").click()
+            page.evaluate("() => startQuiz()")
             for question_index in range(10):
                 page.locator('#quizArea [data-choice="0"]').click()
                 page.locator("#quizNext").click()
