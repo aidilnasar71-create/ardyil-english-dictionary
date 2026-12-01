@@ -369,6 +369,7 @@ mkdir -p "$TEMP_DIR/audio"
 cp "$HTML" "$TEMP_DIR/audio/index.html"
 bash "$AUDIO_CHECK" "$TEMP_DIR/audio" "$NATIVE" "$MANIFEST"
 
+# Placement results are recalculated from the saved answer IDs before display or restore.
 # Account-scoped placement assessment and adaptive learning recommendations.
 require_text "$HTML" 'id="homeLearningPathCard"'
 require_text "$HTML" 'id="placementAssessmentCard"'
