@@ -13,7 +13,6 @@ on:
       - 'scripts/check-v50-features.sh'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
-      - 'scripts/generate-cinema-mp4.py'
       - 'scripts/test-ardyil-ui.py'
       - 'ardyil-logo.svg'
       - '.github/workflows/check-v50-source.yml'
