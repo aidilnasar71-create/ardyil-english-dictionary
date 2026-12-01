@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Browser-level interaction tests for the ARDYIL offline WebView source.
+
+This test uses a temporary local HTTP server and a simulated Android bridge.
+It verifies web UI wiring; it does not claim to test Android permissions,
+hardware microphone capture, Text-to-Speech engines, or MP4 decoding.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, _format: str, *args: object) -> None:
+        pass
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("Usage: test-ardyil-ui.py <android-assets-directory>", file=sys.stderr)
+        return 2
+
+    asset_dir = Path(sys.argv[1]).resolve()
+    required = [
+        asset_dir / "index.html",
+        asset_dir / "kamus.html",
+        asset_dir / "ardyil-logo.svg",
+    ]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        raise SystemExit("Required browser test assets are missing: " + ", ".join(missing))
+
+    handler = lambda *args, **kwargs: QuietHandler(*args, directory=str(asset_dir), **kwargs)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+    base_url = f"http://127.0.0.1:{server.server_port}"
+    passed: list[str] = []
+    page_errors: list[str] = []
+
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.add_init_script(
+                """
+                window.__ardyilNativeCalls = [];
+                window.ArdyilNative = {
+                  speak: (...args) => window.__ardyilNativeCalls.push(["speak", ...args]),
+                  stopSpeech: () => window.__ardyilNativeCalls.push(["stopSpeech"]),
+                  testMic: () => {
+                    window.__ardyilNativeCalls.push(["testMic"]);
+                    window.ardyilNativeMicReady("");
+                  },
+                  startRecording: () => {
+                    window.__ardyilNativeCalls.push(["startRecording"]);
+                    window.ardyilNativeRecordStarted("");
+                  },
+                  stopRecording: () => {
+                    window.__ardyilNativeCalls.push(["stopRecording"]);
+                    window.ardyilNativeRecordComplete(
+                      "https://appassets.androidplatform.net/recordings/latest.m4a"
+                    );
+                  },
+                  saveFile: (...args) => window.__ardyilNativeCalls.push(["saveFile", ...args])
+                };
+                HTMLMediaElement.prototype.play = function () {
+                  return Promise.resolve();
+                };
+                HTMLMediaElement.prototype.pause = function () {};
+                """
+            )
+            page.goto(base_url + "/index.html", wait_until="domcontentloaded")
+
+            # Use a disposable test account only; no personal data or real credentials.
+            page.locator("#showRegister").click()
+            page.locator("#registerName").fill("ARDYIL QA")
+            page.locator("#registerUsername").fill("qa_student")
+            page.locator("#registerPassword").fill("TestOnly!2026")
+            page.locator("#registerPasswordConfirm").fill("TestOnly!2026")
+            page.locator("#registerAge").select_option("13-17")
+            page.locator("#registerGoal").select_option(label="Belajar bahasa Inggris dari nol")
+            page.locator("#registerConsent").check()
+            page.locator('#registerForm button[type="submit"]').click()
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            page.locator("#closeRecoveryCode").click()
+            page.wait_for_function(
+                "document.getElementById('accountGate').hidden === true",
+                timeout=15000,
+            )
+            stored = page.evaluate(
+                "() => localStorage.getItem('ardyil_student_accounts_v1') || ''"
+            )
+            if "TestOnly!2026" in stored:
+                raise AssertionError("The test password must not be stored as plaintext.")
+            passed.append("registrasi akun uji, kode pemulihan ditampilkan, dan aplikasi terbuka")
+
+            # All six main destinations must activate the matching page and nav button.
+            for name in ("home", "kamus", "belajar", "jelajah", "studio", "profil"):
+                page.locator(f'.navbtn[data-page="{name}"]').click()
+                page.wait_for_function(
+                    "(name) => document.getElementById('page-' + name)"
+                    ".classList.contains('active')",
+                    arg=name,
+                )
+                active_class = page.locator(f'.navbtn[data-page="{name}"]').get_attribute("class")
+                if "active" not in active_class:
+                    raise AssertionError(f"Navigation state failed for {name}.")
+            passed.append("enam navigasi utama dan status menu aktif")
+
+            # Exercise the packaged offline dictionary, not just the outer iframe.
+            dictionary = page.frame_locator("#dictionaryFrame")
+            search = dictionary.locator("#searchInput")
+            search.wait_for(timeout=20000)
+            search.fill("kangen")
+            dictionary.locator("#results .entry").first.wait_for(timeout=15000)
+            terms = dictionary.locator("#results .entry-en").all_text_contents()
+            if not any("miss" in term.lower() for term in terms):
+                raise AssertionError("The offline dictionary did not return the expected 'miss' entry.")
+            passed.append("iframe kamus offline: pencarian bahasa Indonesia 'kangen'")
+
+            # Lesson detail and the per-lesson generated question flow.
+            page.locator('.navbtn[data-page="belajar"]').click()
+            page.locator("#lessonList .lesson-card").first.wait_for()
+            lesson_count = page.locator("#lessonList .lesson-card").count()
+            if lesson_count != 50:
+                raise AssertionError(f"Expected 50 visible lessons, found {lesson_count}.")
+            page.locator("#lessonList .lesson-card").first.click()
+            page.locator("#practiceLesson").click()
+            page.locator("#lessonPracticeChoices [data-practice-choice]").first.wait_for()
+            if "SOAL 1 / 50" not in page.locator("#modalBody").inner_text():
+                raise AssertionError("Per-lesson practice did not start at question 1/50.")
+            page.locator("#lessonPracticeChoices [data-practice-choice]").first.click()
+            if not page.locator("#lessonPracticeNext").is_enabled():
+                raise AssertionError("Answering a lesson checkpoint did not enable Next.")
+            page.locator("#lessonPracticeNext").click()
+            if "SOAL 2 / 50" not in page.locator("#modalBody").inner_text():
+                raise AssertionError("Lesson checkpoint did not advance to question 2.")
+            page.locator("#modalClose").click()
+            passed.append("50 materi tampil dan checkpoint materi bergerak setelah jawaban")
+
+            # Flashcards, editable sentence patterns, and the offline tutor.
+            page.locator('#studyTabs [data-mode="flashcards"]').click()
+            page.locator("#flipFlash").click()
+            if page.locator("#flashMeaning").is_hidden():
+                raise AssertionError("Flashcard meaning did not appear after flipping.")
+            page.locator("#nextFlash").click()
+            page.locator('#studyTabs [data-mode="patterns"]').click()
+            page.locator("#patternEnding").fill("learn English")
+            if "learn English" not in page.locator("#patternResult").inner_text():
+                raise AssertionError("Sentence pattern did not update from the ending input.")
+            page.locator('#studyTabs [data-mode="tutor"]').click()
+            page.locator('[data-ask="Jelaskan simple present."]').click()
+            if "SIMPLE PRESENT" not in page.locator("#tutorChat").inner_text():
+                raise AssertionError("Offline tutor did not return the Simple Present guide.")
+            passed.append("flashcard, pembentuk pola kalimat, dan tutor offline")
+
+            # Complete a short general quiz and verify it is recorded in the profile.
+            page.locator('#studyTabs [data-mode="quiz"]').click()
+            page.locator("#quizQuestionCount").select_option("10")
+            page.locator("#startQuiz").click()
+            for question_index in range(10):
+                page.locator('#quizArea [data-choice="0"]').click()
+                page.locator("#quizNext").click()
+                if question_index < 9:
+                    page.wait_for_function(
+                        "(expected) => document.querySelector('#quizArea .progress-meta span')"
+                        "?.textContent.includes('SOAL ' + expected + ' DARI 10')",
+                        arg=question_index + 2,
+                    )
+            if "benar" not in page.locator("#quizArea").inner_text().lower():
+                raise AssertionError("The quiz result screen did not appear.")
+            page.locator('.navbtn[data-page="profil"]').click()
+            if "Kuis umum" not in page.locator("#quizHistoryList").inner_text():
+                raise AssertionError("General quiz result was not saved to profile history.")
+            passed.append("kuis umum 10 soal, hasil akhir, dan riwayat profil")
+
+            # Exploration area.
+            page.locator('.navbtn[data-page="jelajah"]').click()
+            page.locator("#regionGrid .region").first.click()
+            if "Misi wilayah" not in page.locator("#modalBody").inner_text():
+                raise AssertionError("Region mission detail did not open.")
+            page.locator("#modalClose").click()
+            passed.append("Jelajah: kartu wilayah dan detail misi")
+
+            # Story checkpoints and native bridge callbacks (simulated, not hardware).
+            page.locator('.navbtn[data-page="studio"]').click()
+            if not page.locator("#storySceneCount").inner_text().startswith("SCENE 1 / 3"):
+                raise AssertionError("Story did not begin at scene 1/3.")
+            for scene_index in range(3):
+                page.locator("#storyChoices [data-story-choice]").first.click()
+                page.locator("#nextScene").click()
+                if scene_index < 2:
+                    expected_scene = f"SCENE {scene_index + 2} / 3"
+                    if not page.locator("#storySceneCount").inner_text().startswith(expected_scene):
+                        raise AssertionError("Story checkpoint did not advance.")
+            page.locator("#replayStory").wait_for(timeout=10000)
+            page.locator("#replayStory").click()
+
+            page.locator("#speakText").click()
+            page.locator("#testMic").click()
+            if "Izin mikrofon sudah aktif" not in page.locator("#recordStatus").inner_text():
+                raise AssertionError("Microphone permission callback did not update the UI.")
+            page.locator("#startRecord").click()
+            if "Sedang merekam" not in page.locator("#recordStatus").inner_text():
+                raise AssertionError("Recording-start callback did not update the UI.")
+            page.locator("#stopRecord").click()
+            if "Rekaman selesai" not in page.locator("#recordStatus").inner_text():
+                raise AssertionError("Recording-complete callback did not update the UI.")
+            calls = page.evaluate(
+                "() => window.__ardyilNativeCalls.map((call) => call[0])"
+            )
+            for method in ("speak", "testMic", "startRecording", "stopRecording"):
+                if method not in calls:
+                    raise AssertionError(f"Native bridge method was not called: {method}.")
+            passed.append("lima alur cerita dan callback TTS/mikrofon native (simulasi)")
+
+            # The selected film must resolve to its packaged offline MP4 path.
+            page.locator('[data-film="the-paper-bridge"]').click()
+            video_src = page.locator("#offlineVideo").get_attribute("src")
+            if not video_src or "media/the-paper-bridge.mp4" not in video_src:
+                raise AssertionError("Film selection did not set its expected local MP4 path.")
+            if page.locator("#offlineVideo").is_hidden():
+                raise AssertionError("Offline video element did not become visible.")
+            passed.append("kartu film memilih jalur MP4 lokal dan membuka pemutar")
+
+            # Phone-sized layout checks at two common CSS viewport widths.
+            for width, height in ((360, 800), (412, 915)):
+                page.set_viewport_size({"width": width, "height": height})
+                overflow = page.evaluate(
+                    "document.documentElement.scrollWidth > "
+                    "document.documentElement.clientWidth"
+                )
+                if overflow:
+                    raise AssertionError(f"Unexpected horizontal overflow at {width}px.")
+            passed.append("tampilan ponsel 360px dan 412px tanpa overflow horizontal")
+
+            if page_errors:
+                raise AssertionError("Uncaught JavaScript errors: " + " | ".join(page_errors))
+            passed.append("tidak ada JavaScript exception pada skenario uji browser")
+
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    print("ARDYIL browser interaction test: PASS")
+    for item in passed:
+        print("PASS - " + item)
+    print("Catatan: native bridge, izin perangkat, mesin TTS, mikrofon fisik, dan decoding MP4 tidak disimulasikan sebagai tes perangkat nyata.")
+    print(json.dumps({"passed": passed, "page_errors": page_errors}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
