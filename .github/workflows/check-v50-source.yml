@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - update/ardyil-student-recovery-and-learning-50
+      - update/ardyil-50-4-guided-dashboard
       - main
     paths:
       - 'ardyil50-offline.html'
