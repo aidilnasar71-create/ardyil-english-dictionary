@@ -6,6 +6,7 @@ on:
     branches:
       - update/ardyil-student-recovery-and-learning-50
       - update/ardyil-50-4-guided-dashboard
+      - update/ardyil-50-6-three-dot-student-tools
       - main
     paths:
       - 'ardyil50-offline.html'
