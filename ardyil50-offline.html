@@ -1260,7 +1260,7 @@ const ACCOUNTS_KEY='ardyil_student_accounts_v1';
 const ACCOUNTS_BACKUP_KEY='ardyil_student_accounts_backup_v1';
 const ACTIVE_KEY='ardyil_active_student_v1';
 const STORAGE_META_KEY='ardyil_storage_meta_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false,guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0}};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false,guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0},currentRun:null};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;
 function normalizeAccountStore(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
@@ -3253,6 +3253,7 @@ function ensureGuidedLearningState(){
   if(typeof gl.activeLessonId!=='string')gl.activeLessonId='';
   if(!Number.isInteger(gl.activeStage))gl.activeStage=0;
   if(!gl.mastery||typeof gl.mastery!=='object'||Array.isArray(gl.mastery))gl.mastery={};
+  if(!Object.prototype.hasOwnProperty.call(gl,'currentRun'))gl.currentRun=null;
   return gl;
 }
 function getGuidedPathLessons(){
@@ -3385,24 +3386,60 @@ renderJourneyMap=function(){
    playUiSound('map');openLesson(id);
   }));
 };
-function renderAiglsQuestion(question,index,total,mode){
-  const options=(question.a||[]).map((option,i)=>'<button type="button" class="aigls-option" data-aigls-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+escapeAccountText(option)+'</button>').join('');
+function renderAiglsQuestion(question,index,total,mode,run,lesson){
+  const answered=!!run.answered,selected=run.selectedAnswer;
+  const options=(question.a||[]).map((option,i)=>{
+    const correct=answered&&i===question.c,wrong=answered&&i===selected&&selected!==question.c;
+    return '<button type="button" class="aigls-option'+(correct?' correct':wrong?' wrong':'')+'" data-aigls-answer="'+i+'" '+(answered?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+escapeAccountText(option)+'</button>';
+  }).join('');
   const modeLabel=mode==='guided'?'PRAKTIK DENGAN ARAHAN':'CHECKPOINT MANDIRI';
-  return '<div class="aigls-head"><span class="aigls-step-badge">'+modeLabel+'</span><small>SOAL '+(index+1)+' / '+total+'</small></div><div class="aigls-progress"><i style="width:'+((index)/total*100)+'%"></i></div><div class="aigls-panel"><div class="eyebrow">'+(mode==='guided'?'LATIHAN BERTAHAP':'UJI PEMAHAMAN')+'</div><div class="aigls-question">'+escapeAccountText(question.q)+'</div>'+(mode==='guided'?'<div class="aigls-hint" id="aiglsHint" hidden>Petunjuk: periksa subjek, kata kerja, dan konteks waktu dalam kalimat. Cari pilihan yang memenuhi seluruh petunjuk.</div><button type="button" class="btn soft" id="aiglsShowHint">Tampilkan petunjuk</button>':'<p class="muted" style="font-size:10px">Kerjakan sendiri. Setelah memilih, baca umpan balik sebelum lanjut.</p>')+'<div class="aigls-options" id="aiglsOptions">'+options+'</div><p class="aigls-feedback" id="aiglsFeedback" aria-live="polite">Pilih satu jawaban untuk melihat pembahasan.</p></div><div class="aigls-footer"><small>Jawabanmu dicatat pada sesi belajar ini.</small><button type="button" class="btn primary" id="aiglsQuestionNext" disabled>Berikutnya →</button></div>';
+  const hintText=String(question.hint||lesson.desc||'Perhatikan konteks dan pola yang sedang dipelajari.');
+  const hint=mode==='guided'?'<div class="aigls-hint" id="aiglsHint" '+(run.showHint?'':'hidden')+'>Petunjuk: '+escapeAccountText(hintText)+'</div><button type="button" class="btn soft" id="aiglsShowHint" '+(run.showHint?'disabled':'')+'>Tampilkan petunjuk</button>':'<p class="muted" style="font-size:10px">Kerjakan sendiri. Setelah memilih, baca umpan balik sebelum lanjut.</p>';
+  const feedback=answered?((selected===question.c?'Jawaban tepat. ':'Jawaban belum tepat. ')+String(question.why||'Baca kembali penjelasan konsep dan perhatikan pola kalimatnya.')):'Pilih satu jawaban untuk melihat pembahasan.';
+  return '<div class="aigls-head"><span class="aigls-step-badge">'+modeLabel+'</span><small>SOAL '+(index+1)+' / '+total+'</small></div><div class="aigls-progress"><i style="width:'+((index)/total*100)+'%"></i></div><div class="aigls-panel"><div class="eyebrow">'+(mode==='guided'?'LATIHAN BERTAHAP':'UJI PEMAHAMAN')+'</div><div class="aigls-question">'+escapeAccountText(question.q)+'</div>'+hint+'<div class="aigls-options" id="aiglsOptions">'+options+'</div><p class="aigls-feedback" id="aiglsFeedback" aria-live="polite">'+escapeAccountText(feedback)+'</p></div><div class="aigls-footer"><small>Jawabanmu dicatat pada akun ini.</small><button type="button" class="btn primary" id="aiglsQuestionNext" '+(answered?'':'disabled')+'>Berikutnya →</button></div>';
 }
 function openLesson(id){
   const lesson=lessons.find(item=>item.id===id);if(!lesson)return;
-  const pool=buildLessonQuestionPool(id);if(!pool||pool.length<8){toast('Latihan topik ini belum cukup untuk checkpoint.');return;}
-  const gl=ensureGuidedLearningState(),completed=Array.isArray(state.completed)?state.completed:[];
-  const resume=gl.activeLessonId===id&&!completed.includes(id);
-  const run={lessonId:id,questions:shuffledCopy(pool),guidedIndex:0,checkpointIndex:0,guidedScore:0,checkpointScore:0,answered:false,stage:resume&&gl.activeStage<=2?Math.max(0,gl.activeStage):0,attempts:Number((gl.mastery[id]||{}).attempts)||0};
-  run.guidedSet=run.questions.slice(0,3);run.checkpointSet=run.questions.slice(3,8);
-  gl.activeLessonId=id;gl.activeStage=run.stage;save();
-  function persistStage(){gl.activeLessonId=id;gl.activeStage=run.stage;gl.lastSessionAt=new Date().toISOString();save();}
+  const pool=buildLessonQuestionPool(id);
+  if(!Array.isArray(pool)||pool.length<8){toast('Latihan topik ini belum cukup untuk checkpoint.');return;}
+  const gl=ensureGuidedLearningState(),saved=gl.currentRun;
+  const validSaved=!!saved&&saved.lessonId===id&&Array.isArray(saved.questionIndexes)&&saved.questionIndexes.length===8&&
+    new Set(saved.questionIndexes).size===8&&saved.questionIndexes.every(index=>Number.isInteger(index)&&index>=0&&index<pool.length)&&
+    Number.isInteger(saved.stage)&&saved.stage>=0&&saved.stage<=5;
+  const indexes=validSaved?[...saved.questionIndexes]:shuffledCopy(pool.map((_question,index)=>index)).slice(0,8);
+  const run={
+    lessonId:id,questionIndexes:indexes,questions:indexes.map(index=>pool[index]),
+    guidedIndex:validSaved?Math.max(0,Math.min(2,Number(saved.guidedIndex)||0)):0,
+    checkpointIndex:validSaved?Math.max(0,Math.min(4,Number(saved.checkpointIndex)||0)):0,
+    guidedScore:validSaved?Math.max(0,Math.min(3,Number(saved.guidedScore)||0)):0,
+    checkpointScore:validSaved?Math.max(0,Math.min(5,Number(saved.checkpointScore)||0)):0,
+    answered:validSaved&&!!saved.answered,selectedAnswer:validSaved&&Number.isInteger(saved.selectedAnswer)?saved.selectedAnswer:null,
+    showHint:validSaved&&!!saved.showHint,stage:validSaved?saved.stage:0,
+    attempts:Number((gl.mastery[id]||{}).attempts)||0
+  };
+  if(run.stage===3&&run.guidedIndex>2)run.guidedIndex=0;
+  if(run.stage===4&&run.checkpointIndex>4)run.checkpointIndex=0;
+  if(run.stage!==3&&run.stage!==4){run.answered=false;run.selectedAnswer=null;run.showHint=false;}
+  if(run.answered&&(!Number.isInteger(run.selectedAnswer)||run.selectedAnswer<0||run.selectedAnswer>3)){
+    run.answered=false;run.selectedAnswer=null;
+  }
+  gl.activeLessonId=id;gl.activeStage=run.stage;
+  function persistStage(){
+    gl.activeLessonId=id;gl.activeStage=run.stage;gl.lastSessionAt=new Date().toISOString();
+    gl.currentRun={
+      lessonId:id,questionIndexes:[...run.questionIndexes],stage:run.stage,
+      guidedIndex:run.guidedIndex,checkpointIndex:run.checkpointIndex,
+      guidedScore:run.guidedScore,checkpointScore:run.checkpointScore,
+      answered:run.answered,selectedAnswer:run.selectedAnswer,showHint:run.showHint,
+      updatedAt:gl.lastSessionAt
+    };
+    save();
+  }
+  persistStage();
   function render(){
     const totalStages=6,labels=['ORIENTASI','PAHAMI KONSEP','CONTOH BILINGUAL','PRAKTIK TERBIMBING','CHECKPOINT','HASIL'];
     const percent=(run.stage+1)/totalStages*100;
-    const shellTop='<div class="aigls-shell"><div class="aigls-head"><span class="aigls-step-badge">ARDYIL GUIDED LEARNING</span><small>LANGKAH '+(run.stage+1)+' / '+totalStages+'</small></div><div class="aigls-progress"><i style="width:'+percent+'%"></i></div>';
+    const shellTop='<div class="aigls-shell" data-aigls-guided-lesson="'+id+'" data-aigls-stage="'+run.stage+'" data-aigls-question="'+(run.stage===3?run.guidedIndex:run.stage===4?run.checkpointIndex:0)+'"><div class="aigls-head"><span class="aigls-step-badge">ARDYIL GUIDED LEARNING</span><small>LANGKAH '+(run.stage+1)+' / '+totalStages+' · '+labels[run.stage]+'</small></div><div class="aigls-progress"><i style="width:'+percent+'%"></i></div>';
     let body='';
     if(run.stage===0){
       body='<div class="aigls-panel"><div class="eyebrow">TUJUAN SESI</div><h3>'+escapeAccountText(lesson.title)+'</h3><p>'+escapeAccountText(lesson.desc)+' · '+escapeAccountText(lesson.time)+'</p><div class="aigls-objective"><span>🎯</span><div><b>Target belajarmu</b><small>Memahami konsep, mengenali contoh, menyelesaikan latihan dengan arahan, lalu mencapai minimal 80% pada checkpoint mandiri.</small></div></div><div class="aigls-objective"><span>🧭</span><div><b>ARDYIL akan mengarahkan setiap langkah</b><small>Ikuti satu instruksi pada satu waktu. Tombol berikutnya muncul setelah aktivitas yang diperlukan selesai.</small></div></div></div><div class="aigls-footer"><small>Progres sesi tersimpan pada akun siswa.</small><button class="btn primary" id="aiglsStartLesson" type="button">Mulai pelajaran →</button></div>';
@@ -3413,34 +3450,35 @@ function openLesson(id){
         const parts=String(example).split(' — '),en=parts[0]||example,idn=parts.slice(1).join(' — ');
         return '<article class="aigls-example"><div><b>'+escapeAccountText(en)+'</b><small>'+escapeAccountText(idn)+'</small></div><button class="btn soft" type="button" data-aigls-speak="'+escapeAccountText(en)+'">🔊 Dengarkan</button></article>';
       }).join('');
-      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 2 · LIHAT DAN DENGARKAN</div><h3>Amati contoh kalimat</h3><p>Dengarkan contoh bila suara English tersedia pada perangkat, lalu baca maknanya. Perhatikan bagaimana pola materi digunakan.</p><div class="aigls-examples">'+examples+'</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBackExamples" type="button">← Kembali</button><button class="btn primary" id="aiglsStartGuidedPractice" type="button">Mulai praktik dengan arahan →</button></div>';
+      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 2 · LIHAT, DENGARKAN, DAN TIRUKAN</div><h3>Amati contoh kalimat</h3><p>Dengarkan contoh jika suara English tersedia, baca artinya, lalu tirukan dengan suara sendiri. Bila suara perangkat tidak tersedia, baca contoh dengan saksama dan lanjutkan.</p><div class="aigls-examples">'+examples+'</div><div class="aigls-hint">Saran: ulangi setiap kalimat satu atau dua kali. Tidak perlu terburu-buru.</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBackExamples" type="button">← Kembali</button><button class="btn primary" id="aiglsStartGuidedPractice" type="button">Saya siap praktik →</button></div>';
     }else if(run.stage===3){
-      body=renderAiglsQuestion(run.guidedSet[run.guidedIndex],run.guidedIndex,run.guidedSet.length,'guided');
+      body=renderAiglsQuestion(run.questions[run.guidedIndex],run.guidedIndex,3,'guided',run,lesson);
     }else if(run.stage===4){
-      body=renderAiglsQuestion(run.checkpointSet[run.checkpointIndex],run.checkpointIndex,run.checkpointSet.length,'checkpoint');
+      body='<div class="aigls-hint" style="margin-bottom:10px">Praktik terbimbing sebelumnya: '+run.guidedScore+' / 3 benar. Sekarang kerjakan checkpoint sendiri tanpa petunjuk.</div>'+renderAiglsQuestion(run.questions[3+run.checkpointIndex],run.checkpointIndex,5,'checkpoint',run,lesson);
     }else{
-      const passed=run.checkpointScore>=4,percentScore=Math.round(run.checkpointScore/run.checkpointSet.length*100);
+      const passed=run.checkpointScore>=4,percentScore=Math.round(run.checkpointScore/5*100);
       const next=getHomeRecommendedLesson().lesson;
-      body='<div class="aigls-panel" style="text-align:center"><div style="font-size:38px">'+(passed?'🏆':'📘')+'</div><div class="eyebrow">'+(passed?'TARGET PENGUASAAN TERCAPAI':'ULANGI DENGAN ARAHAN')+'</div><div class="aigls-result-score">'+run.checkpointScore+' / '+run.checkpointSet.length+'</div><h3>'+percentScore+'% · '+(passed?'Materi dikuasai':'Perlu latihan tambahan')+'</h3><p>'+(passed?'Kamu telah mencapai standar checkpoint ARDYIL. Materi berikutnya sekarang terbuka.':'Belum mencapai target 80%. Baca kembali konsep dan contoh, lalu coba checkpoint baru dengan soal yang diacak.')+'</p>'+(passed?'<div class="aigls-success">Materi tersimpan sebagai selesai. XP dan progres sudah masuk ke akunmu.</div>':'<div class="aigls-review">Saran ARDYIL: kembali ke penjelasan, dengarkan contoh, lalu ulangi praktik terbimbing sebelum checkpoint berikutnya.</div>')+'</div><div class="aigls-footer">'+(passed?'<button class="btn soft" id="aiglsBackToMap" type="button">Lihat peta perjalanan</button><button class="btn primary" id="aiglsNextLesson" type="button">'+(next?'Lanjut ke materi berikutnya →':'Jelajahi pengayaan CEFR →')+'</button>':'<button class="btn primary" id="aiglsRetryLesson" type="button">Ulangi dengan bimbingan →</button>')+'</div>';
+      body='<div class="aigls-panel" style="text-align:center"><div style="font-size:38px">'+(passed?'🏆':'📘')+'</div><div class="eyebrow">'+(passed?'TARGET PENGUASAAN TERCAPAI':'ULANGI DENGAN ARAHAN')+'</div><div class="aigls-result-score">'+run.checkpointScore+' / 5</div><h3>'+percentScore+'% · '+(passed?'Materi dikuasai':'Perlu latihan tambahan')+'</h3><p>'+(passed?'Kamu telah mencapai standar checkpoint ARDYIL. Materi berikutnya sekarang terbuka.':'Belum mencapai target 80%. Baca kembali konsep dan contoh, lalu coba checkpoint baru dengan soal yang diacak.')+'</p><div class="aigls-objective"><span>✦</span><div><b>Hasil praktik terbimbing</b><small>'+run.guidedScore+' dari 3 soal berhasil dijawab pada tahap latihan dengan arahan.</small></div></div>'+(passed?'<div class="aigls-success">Materi tersimpan sebagai selesai. XP dan progres sudah masuk ke akunmu.</div>':'<div class="aigls-review">Saran ARDYIL: kembali ke penjelasan, dengarkan contoh, lalu ulangi praktik terbimbing sebelum checkpoint berikutnya.</div>')+'</div><div class="aigls-footer">'+(passed?'<button class="btn soft" id="aiglsBackToMap" type="button">Lihat peta perjalanan</button><button class="btn primary" id="aiglsNextLesson" type="button">'+(next?'Lanjut ke materi berikutnya →':'Jelajahi pengayaan CEFR →')+'</button>':'<button class="btn primary" id="aiglsRetryLesson" type="button">Ulangi dengan bimbingan →</button>')+'</div>';
     }
-    openModal(lesson.title,'<div class="aigls-shell" data-aigls-guided-lesson="'+id+'" data-aigls-stage="'+run.stage+'">'+shellTop+body+'</div>');
-    if(run.stage===0)$('aiglsStartLesson').addEventListener('click',()=>{run.stage=1;persistStage();render();});
+    openModal(lesson.title,'<div class="aigls-shell">'+shellTop+body+'</div>');
+    if(run.stage===0)$('aiglsStartLesson').addEventListener('click',()=>{run.stage=1;run.answered=false;run.selectedAnswer=null;persistStage();render();});
     if(run.stage===1||run.stage===2){
       $(run.stage===1?'aiglsBackConcept':'aiglsBackExamples')?.addEventListener('click',()=>{run.stage=Math.max(0,run.stage-1);persistStage();render();});
       $('aiglsNextStep')?.addEventListener('click',()=>{run.stage=2;persistStage();render();});
-      $('aiglsStartGuidedPractice')?.addEventListener('click',()=>{run.stage=3;persistStage();render();});
+      $('aiglsStartGuidedPractice')?.addEventListener('click',()=>{run.stage=3;run.guidedIndex=0;run.answered=false;run.selectedAnswer=null;run.showHint=false;persistStage();render();});
       document.querySelectorAll('[data-aigls-speak]').forEach(button=>button.addEventListener('click',()=>speak(button.dataset.aiglsSpeak,.85,1)));
     }
     if(run.stage===3||run.stage===4){
-      const question=run.stage===3?run.guidedSet[run.guidedIndex]:run.checkpointSet[run.checkpointIndex];
+      const question=run.questions[run.stage===3?run.guidedIndex:3+run.checkpointIndex];
       const guided=run.stage===3;
-      $('aiglsShowHint')?.addEventListener('click',()=>{$('aiglsHint').hidden=false;$('aiglsShowHint').disabled=true;});
+      $('aiglsShowHint')?.addEventListener('click',()=>{run.showHint=true;$('aiglsHint').hidden=false;$('aiglsShowHint').disabled=true;persistStage();});
       document.querySelectorAll('[data-aigls-answer]').forEach(button=>button.addEventListener('click',()=>{
         if(run.answered)return;
-        run.answered=true;
         const selected=Number(button.dataset.aiglsAnswer),correct=selected===question.c;
+        run.answered=true;run.selectedAnswer=selected;
         if(guided){if(correct)run.guidedScore++;}
         else if(correct)run.checkpointScore++;
+        persistStage();
         document.querySelectorAll('[data-aigls-answer]').forEach((choice,index)=>{choice.disabled=true;if(index===question.c)choice.classList.add('correct');else if(index===selected)choice.classList.add('wrong');});
         $('aiglsFeedback').textContent=(correct?'Jawaban tepat. ':'Jawaban belum tepat. ')+String(question.why||'Baca kembali penjelasan konsep dan perhatikan pola kalimatnya.');
         $('aiglsQuestionNext').disabled=false;
@@ -3449,12 +3487,12 @@ function openLesson(id){
         if(!run.answered)return;
         if(guided){
           run.guidedIndex++;
-          if(run.guidedIndex>=run.guidedSet.length){run.stage=4;run.checkpointIndex=0;run.answered=false;}
+          if(run.guidedIndex>=3){run.stage=4;run.checkpointIndex=0;}
         }else{
           run.checkpointIndex++;
-          if(run.checkpointIndex>=run.checkpointSet.length){recordAiglsAttempt();return;}
+          if(run.checkpointIndex>=5){recordAiglsAttempt();return;}
         }
-        run.answered=false;persistStage();render();
+        run.answered=false;run.selectedAnswer=null;run.showHint=false;persistStage();render();
       });
     }
     if(run.stage===5){
@@ -3465,13 +3503,14 @@ function openLesson(id){
         else{go('belajar','cefr');}
       });
       $('aiglsRetryLesson')?.addEventListener('click',()=>{
-        run.questions=shuffledCopy(pool);run.guidedSet=run.questions.slice(0,3);run.checkpointSet=run.questions.slice(3,8);
-        run.guidedIndex=0;run.checkpointIndex=0;run.guidedScore=0;run.checkpointScore=0;run.answered=false;run.stage=1;persistStage();render();
+        const fresh=shuffledCopy(pool.map((_question,index)=>index)).slice(0,8);
+        run.questionIndexes=fresh;run.questions=fresh.map(index=>pool[index]);
+        run.guidedIndex=0;run.checkpointIndex=0;run.guidedScore=0;run.checkpointScore=0;run.answered=false;run.selectedAnswer=null;run.showHint=false;run.stage=1;persistStage();render();
       });
     }
   }
   function recordAiglsAttempt(){
-    const total=run.checkpointSet.length,percent=Math.round(run.checkpointScore/total*100),passed=percent>=80;
+    const total=5,percent=Math.round(run.checkpointScore/total*100),passed=percent>=80;
     state.lessonQuizHistory=Array.isArray(state.lessonQuizHistory)?state.lessonQuizHistory:[];
     state.lessonQuizHistory.unshift({lessonId:id,date:new Date().toISOString(),total:total,score:run.checkpointScore,percent:percent,kind:'guided-checkpoint'});
     state.lessonQuizHistory=state.lessonQuizHistory.slice(0,100);
@@ -3485,16 +3524,16 @@ function openLesson(id){
       if(firstCompletion)state.completed.push(id);
       if(!state.practiceCompleted.includes(id))state.practiceCompleted.push(id);
       gl.mastery[id].mastered=true;gl.mastery[id].masteredAt=new Date().toISOString();
-      gl.activeLessonId='';gl.activeStage=0;gl.lastCompletedLessonId=id;
+      gl.activeLessonId='';gl.activeStage=0;gl.lastCompletedLessonId=id;gl.currentRun=null;
       if(gl.startLessonId===id)gl.startLessonId='';
       state.lessonDoneToday=true;
       save();
       if(firstCompletion)award(lesson.xp,5);
       renderLessons();renderStats();
     }else{
-      gl.activeLessonId=id;gl.activeStage=1;save();
+      gl.activeLessonId=id;gl.activeStage=5;
     }
-    run.stage=5;render();
+    run.stage=5;persistStage();render();
   }
   render();
 }
