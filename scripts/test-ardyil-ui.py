@@ -538,6 +538,92 @@ def main() -> int:
             page.locator("#modalClose").click()
             passed.append("50 materi tampil dan setiap pelajaran melewati orientasi, konsep, contoh, praktik terbimbing, dan checkpoint")
 
+            # Complete CEFR A1-C2 curriculum: every syllabus topic has its own deep workbook.
+            page.locator('#studyTabs [data-mode="cefr"]').click()
+            page.wait_for_function(
+                "() => window.ARDYIL_CURRICULUM_STATS && window.ARDYIL_CURRICULUM_STATS.cefrTopics === 34"
+            )
+            cefr_inventory = page.evaluate("""() => {
+                const topics = ardyilCefrBands.flatMap(band => band.groups.flatMap(group => group.topics));
+                const deepIds = Object.keys(ARDYIL_CEFR_DEEP);
+                return {
+                    topicCount: topics.length,
+                    deepCount: deepIds.length,
+                    missing: topics.filter(topic => !Object.prototype.hasOwnProperty.call(ARDYIL_CEFR_DEEP, topic.id)).map(topic => topic.id),
+                    skillPaths: ardyilCefrSkillPaths.map(path => ({id:path.id,levels:path.levels.map(level=>level.level)})),
+                    specialtyIds: ardyilCefrSpecialties.map(item=>item.id)
+                };
+            }""")
+            if cefr_inventory["topicCount"] != 34 or cefr_inventory["deepCount"] != 34 or cefr_inventory["missing"]:
+                raise AssertionError("Every A1-C2 CEFR syllabus topic must have a dedicated deep guide.")
+            expected_skill_ids = {"listening", "speaking", "reading", "writing"}
+            if {path["id"] for path in cefr_inventory["skillPaths"]} != expected_skill_ids:
+                raise AssertionError("The four CEFR skill paths are incomplete.")
+            if any(path["levels"] != ["A1", "A2", "B1", "B2", "C1", "C2"] for path in cefr_inventory["skillPaths"]):
+                raise AssertionError("Every skill path must cover A1 through C2 in order.")
+            expected_specialties = {"business", "toefl", "ielts", "toeic"}
+            if set(cefr_inventory["specialtyIds"]) != expected_specialties:
+                raise AssertionError("Business English and test-preparation programs are incomplete.")
+            for band_id in ("a1a2", "b1b2", "c1c2"):
+                page.locator(f'#ardyilCefrBandFilters [data-cefr-band="{band_id}"]').click()
+                topic_ids = page.locator("#ardyilCefrTopicGroups [data-cefr-topic]").evaluate_all(
+                    "(items) => items.map(item => item.dataset.cefrTopic)"
+                )
+                if not topic_ids:
+                    raise AssertionError(f"CEFR band {band_id} did not render any topics.")
+                for topic_id in topic_ids:
+                    page.locator(f'#ardyilCefrTopicGroups [data-cefr-topic="{topic_id}"]').click()
+                    page.locator("#ardyilBookNext").wait_for()
+                    if page.locator(".abook-count").inner_text() != "Halaman 1 / 7":
+                        raise AssertionError(f"CEFR topic {topic_id} must open its seven-page workbook.")
+                    page.locator("#ardyilBookNext").click()
+                    if page.locator(".abook-term").count() < 3:
+                        raise AssertionError(f"CEFR topic {topic_id} is missing its dedicated terminology guide.")
+                    page.locator("#modalClose").click()
+            # The CEFR topic checkpoint must launch and accept an answer.
+            page.locator('#ardyilCefrBandFilters [data-cefr-band="a1a2"]').click()
+            page.locator('#ardyilCefrTopicGroups [data-cefr-topic="a1-wh-questions"]').click()
+            for _ in range(6):
+                page.locator("#ardyilBookNext").click()
+            page.locator("#ardyilCefrWorkbookNext").click()
+            if page.locator("[data-cefr-choice]").count() != 4:
+                raise AssertionError("CEFR workbook did not launch its four-choice checkpoint.")
+            page.locator("[data-cefr-choice]").first.click()
+            if page.locator("#ardyilCefrWorkbookNext").is_disabled():
+                raise AssertionError("CEFR checkpoint answer did not unlock the next question.")
+            page.locator("#modalClose").click()
+            # Each practical skill has a six-level guide and persists level completion.
+            for skill_id in ("listening", "speaking", "reading", "writing"):
+                page.locator(f'#ardyilCefrSkills [data-cefr-skill-path="{skill_id}"]').click()
+                if page.locator(".abook-count").inner_text() != "Halaman 1 / 7":
+                    raise AssertionError(f"{skill_id} must have an introduction and six CEFR level pages.")
+                page.locator("#ardyilBookNext").click()
+                mark_level = page.locator("#ardyilSkillMarkLevel")
+                if not mark_level.is_visible() or skill_id not in page.locator("#modalTitle").inner_text().lower():
+                    raise AssertionError(f"{skill_id} skill path did not render its A1 level guide.")
+                mark_level.click()
+                if not mark_level.is_disabled():
+                    raise AssertionError(f"{skill_id} A1 completion was not saved.")
+                page.locator("#modalClose").click()
+            # Specialist tracks have a full guide, four topic units, and a capstone.
+            for specialty_id in ("business", "toefl", "ielts", "toeic"):
+                page.locator(f'#ardyilCefrSpecialties [data-cefr-specialty="{specialty_id}"]').click()
+                if page.locator(".abook-count").inner_text() != "Halaman 1 / 6":
+                    raise AssertionError(f"{specialty_id} must open a six-page specialist program.")
+                page.locator("#ardyilBookNext").click()
+                if page.locator(".abook-task").count() < 1:
+                    raise AssertionError(f"{specialty_id} is missing its unit practice.")
+                for _ in range(4):
+                    page.locator("#ardyilBookNext").click()
+                capstone = page.locator("#ardyilSpecialtyMarkDone")
+                if not capstone.is_visible():
+                    raise AssertionError(f"{specialty_id} is missing its capstone evaluation.")
+                capstone.click()
+                if not capstone.is_disabled():
+                    raise AssertionError(f"{specialty_id} completion did not persist.")
+                page.locator("#modalClose").click()
+            passed.append("CEFR 34/34 panduan mendalam; checkpoint CEFR; Listening/Speaking/Reading/Writing A1-C2; Business, TOEFL, IELTS, TOEIC four-unit programs and capstones")
+
             # Flashcards, editable sentence patterns, and the offline tutor.
             page.locator('#studyTabs [data-mode="flashcards"]').click()
             page.locator("#flipFlash").click()
