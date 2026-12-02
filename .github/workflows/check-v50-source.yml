@@ -9,6 +9,7 @@ on:
       - update/ardyil-56-3-intro-notifications
     paths:
       - 'ardyil50-offline.html'
+      - 'AndroidManifest.xml'
       - 'native-android/**'
       - 'scripts/check-v50-features.sh'
       - 'scripts/test-storage-foundation.js'
