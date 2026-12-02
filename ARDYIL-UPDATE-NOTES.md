@@ -337,3 +337,26 @@
 - Build dinaikkan ke versionName **50.8** dan versionCode **5009**, di atas 50.7 / 5008.
 - Workflow, pemeriksaan sumber, dan skrip konfigurasi Android diselaraskan ke 50.8.
 - Browser QA mencakup pencarian drawer, alur pilih/hapus huruf di Word Quest, dan empat SVG panel komik. Uji browser tidak menggantikan pengujian native Android dan instalasi perangkat.
+
+
+## Tahap 11 — Foundation Upgrade ARDYIL 50.9 (2 Desember 2026)
+
+### Ketahanan data akun
+- Penyimpanan akun utama tetap memakai format localStorage yang kompatibel dengan akun versi sebelumnya; migrasi paksa ke database native tidak dilakukan.
+- Ditambahkan snapshot akun lokal berversi setelah penyimpanan utama berhasil.
+- Jika data utama tidak terbaca, kosong, atau rusak sementara snapshot valid tersedia, aplikasi memulihkan snapshot terakhir dan memperbaiki penyimpanan utama.
+- Struktur dasar setiap record akun, profil, dan state diperiksa sebelum data digunakan. Snapshot dengan skema yang tidak dikenal ditolak.
+- Jika penyimpanan utama berhasil tetapi penulisan snapshot cadangan gagal karena kuota, progres utama tetap disimpan dan aplikasi meminta ekspor cadangan berkala.
+- Ekspor/impor manual tetap menjadi mekanisme cadangan lintas perangkat. Snapshot baru ini bukan sinkronisasi cloud.
+
+### Batas keamanan dan siklus hidup Android
+- WebView hanya menerima subresource dari origin lokal appassets.androidplatform.net; permintaan subresource eksternal ditolak.
+- Akses file URL dan akses universal dari JavaScript berbasis file dinonaktifkan secara eksplisit.
+- Kontrol zoom WebView dinonaktifkan untuk menjaga layout aplikasi. Pengaturan aksesibilitas teks aplikasi tetap dipertahankan.
+- Perekaman mikrofon dan Text-to-Speech dihentikan ketika Activity masuk ke latar belakang; WebView mengikuti siklus pause/resume Activity.
+
+### Validasi dan identitas build
+- Ditambahkan regresi otomatis untuk penyimpanan utama, snapshot berversi, pemulihan JSON rusak, fallback ketika kuota snapshot penuh, dan penolakan snapshot tidak valid.
+- Workflow validasi sumber diaktifkan untuk pull request ke main; workflow ini tidak membuat APK dan tidak menggunakan secret signing.
+- Target identitas build berikutnya: versionName 50.9 / versionCode 5010.
+- Belum ada klaim bahwa APK 50.9 sudah dibuat, ditandatangani, diuji di perangkat, atau siap rilis. Semua itu menunggu hasil CI setelah perubahan digabungkan serta pengujian fisik Infinix Smart 8.

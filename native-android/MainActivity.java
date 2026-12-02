@@ -96,6 +96,11 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -110,8 +115,12 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(
                     WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (uri != null && APP_ASSET_HOST.equalsIgnoreCase(uri.getHost())
-                        && "/recordings/latest.m4a".equals(uri.getPath())) {
+                if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())
+                        || !APP_ASSET_HOST.equalsIgnoreCase(uri.getHost())) {
+                    return new WebResourceResponse("text/plain", "UTF-8", 403, "Blocked",
+                            Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+                }
+                if ("/recordings/latest.m4a".equals(uri.getPath())) {
                     return serveRecording(request);
                 }
                 return assetLoader.shouldInterceptRequest(uri);
@@ -567,6 +576,21 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             dispatchJs("ardyilNativeFileError", "Gagal menyimpan file: " + safeMessage(e));
         }
+    }
+
+    @Override
+    protected void onPause() {
+        // Do not leave the microphone or speech engine active after ARDYIL goes to background.
+        if (nativeRecording) stopNativeRecording();
+        if (textToSpeech != null) textToSpeech.stop();
+        if (webView != null) webView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
     }
 
     @Override
