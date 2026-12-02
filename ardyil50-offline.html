@@ -877,7 +877,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 @media(max-width:380px){.drawer-journey-top b{font-size:13px}.drawer-journey-card{padding:12px}.drawer-section-label{padding-top:13px}}
 </style>
 <style>
-/* ARDYIL 51.3 · accessible tactile navigation and adjustable interface audio */
+/* ARDYIL 51.4 · accessible tactile navigation and adjustable interface audio */
 .nav-drawer{width:min(91vw,400px);max-width:calc(100vw - 18px);overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#9b8ac4 #ffffff0d}
 .drawer-section-label{min-height:54px;padding:13px 10px 10px;font-size:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .drawer-group .drawer-link{min-height:60px;padding:10px 11px;margin:3px 0;gap:12px;border:1px solid #ffffff10;border-radius:16px;background:linear-gradient(105deg,#ffffff0a,#ffffff03);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s ease,border-color .12s ease,transform .12s ease,box-shadow .12s ease}
@@ -983,7 +983,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 <div class="app">
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 51.3</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 51.4</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 <div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden>
@@ -1034,7 +1034,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
    <button class="drawer-link" type="button" data-drawer-action="sound" data-keywords="suara audio efek volume bunyi tombol sound"><span class="drawer-icon">🔊</span><span><b>Suara & Volume</b><small>Atur dan uji efek suara aplikasi</small></span><i>›</i></button>
    <button class="drawer-link" type="button" data-drawer-action="accessibility" data-keywords="aksesibilitas tampilan ukuran teks gerakan animasi"><span class="drawer-icon">⚙</span><span><b>Tampilan & Aksesibilitas</b><small>Ukuran teks dan kenyamanan tampilan</small></span><i>›</i></button>
   </details>
-  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 51.3</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
+  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 51.4</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
  </aside>
 </div>
 <main>
@@ -1121,7 +1121,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 </section>
 <section class="page" id="page-fitur">
  <div class="page-heading"><span class="eyebrow">ARDYIL LEARNING TOOLS</span><h1 class="page-title">Fitur Belajar</h1><p class="page-intro">Pilih alat sesuai kebutuhan belajarmu. Setiap alat membuka ruang latihan tersendiri dan menyimpan hasil pada profil siswa di perangkat ini.</p></div>
- <div class="surface release-intro"><span class="tag">ARDYIL 51.3 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
+ <div class="surface release-intro"><span class="tag">ARDYIL 51.4 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
  <h2 class="release-section-title">Alat belajar personal</h2><div class="release-grid">
   <article class="release-card" data-tool-card="review"><span class="release-icon">🧠</span><div><b>Review adaptif terjadwal</b><p>Jadwal pengulangan berubah berdasarkan penilaian ingatanmu pada setiap kata.</p><span class="tag">AKTIF · JADWAL PER AKUN</span><button class="btn soft" type="button" data-tool="review">Buka review →</button></div></article>
   <article class="release-card" data-tool-card="dialog"><span class="release-icon">🎭</span><div><b>Dialog bercabang</b><p>Latihan percakapan sekolah, meminta arah, dan rapat kerja dengan pilihan respons serta umpan balik.</p><span class="tag">AKTIF · 3 SKENARIO OFFLINE</span><button class="btn soft" type="button" data-tool="dialog">Mulai dialog →</button></div></article>
@@ -1593,7 +1593,7 @@ function renderLearningIntelligence(){
  const weakestLabel=report.weakestCategory?report.weakestCategory.category+' · '+report.weakestCategory.average+'%':'Belum ada data';
  const strongestLabel=report.strongestCategory?report.strongestCategory.category+' · '+report.strongestCategory.average+'%':'Belum ada data';
  const advice=low?'Nilai terbaru terendah ada pada '+report.weakestLesson.title+' ('+report.weakestLesson.percent+'%). Ulangi konsep dan coba checkpoint kembali.':target?'Belum ada nilai di bawah ambang penguasaan pada riwayat materi. Lanjutkan langkah berikutnya yang terbuka.':'Gunakan peta belajar untuk mengulang atau memilih pengayaan setelah materi inti selesai.';
- root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 51.3 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
+ root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 51.4 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
  const action=$('learningIntelligenceAction');
  if(action)action.addEventListener('click',()=>{if(target){go('belajar');openLesson(target.id);}else go('map');});
 }
