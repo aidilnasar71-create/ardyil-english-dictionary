@@ -1580,7 +1580,9 @@ body[data-ardyil-theme] #page-studio .story-quest-panel p{font-size:13px;line-he
  <div class="surface"><h3>📖 Lima Cerita Interaktif</h3><p class="muted" style="font-size:12px">Pilih cerita tiga adegan. Baca dialog English–Indonesia, jawab checkpoint, dan kumpulkan XP.</p><div class="two-grid" id="offlineStoryGrid"><button class="feature story-card" data-story-open="bridge"><span class="big">🌉</span><b>The Paper Bridge</b><p>Kerja sama · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="music"><span class="big">🎵</span><b>Little Music Makers</b><p>Musik & persahabatan · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="library"><span class="big">☁️</span><b>The Cloud Library</b><p>Membaca & imajinasi · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="kindness"><span class="big">💛</span><b>A Map of Kindness</b><p>Kebaikan · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="clock"><span class="big">🗝️</span><b>The Clocktower Mystery</b><p>Misteri & petunjuk · 3 adegan</p><small class="tag">BUKA CERITA →</small></button></div>
   <div class="surface comic-universe"><div class="sectionhead"><h3>🗯️ ARDYIL Comic Universe</h3><span>200 EPISODE · 6.000 HALAMAN</span></div><p class="muted" style="font-size:11px">20 seri orisinal tentang sekolah, sains, lingkungan, budaya, seni, teknologi, literasi keuangan, persahabatan, dan pengembangan diri. Setiap seri memiliki 10 episode; setiap episode terdiri dari 30 halaman ilustrasi dengan dialog Inggris–Indonesia dan kosakata.</p><div class="comic-library-tools"><div class="pillrow" id="comicGenreFilters" aria-label="Filter genre komik"><button class="pill active" type="button" data-comic-genre="Semua">Semua genre</button><button class="pill" type="button" data-comic-genre="Sekolah">Sekolah</button><button class="pill" type="button" data-comic-genre="Misteri">Misteri</button><button class="pill" type="button" data-comic-genre="Persahabatan">Persahabatan</button><button class="pill" type="button" data-comic-genre="Sains">Sains</button><button class="pill" type="button" data-comic-genre="Lingkungan">Lingkungan</button><button class="pill" type="button" data-comic-genre="Kreativitas">Kreativitas</button><button class="pill" type="button" data-comic-genre="Budaya">Budaya</button><button class="pill" type="button" data-comic-genre="Kesehatan">Kesehatan</button><button class="pill" type="button" data-comic-genre="Teknologi">Teknologi</button><button class="pill" type="button" data-comic-genre="Komunitas">Komunitas</button><button class="pill" type="button" data-comic-genre="Alam">Alam</button><button class="pill" type="button" data-comic-genre="Bahasa">Bahasa</button><button class="pill" type="button" data-comic-genre="Inspirasi">Inspirasi</button><button class="pill" type="button" data-comic-genre="Keuangan">Keuangan</button><button class="pill" type="button" data-comic-genre="Kehidupan">Kehidupan</button></div><input class="field" id="comicSearch" type="search" placeholder="Cari judul komik atau genre..." autocomplete="off"></div>
 <div class="comic-spotlight" id="comicSpotlight"><div><span>REKOMENDASI ARDYIL</span><b id="comicSpotlightTitle">The Missing Notebook</b><small id="comicSpotlightDescription">Misteri ringan dengan petunjuk dan teka-teki.</small></div><button class="btn white" id="comicSpotlightOpen" type="button">Baca episode →</button></div>
-<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">ARDYIL VERTICAL COMIC · BACA DENGAN SCROLL</div><h4 id="comicEpisodeTitle"></h4><div class="comic-reader-progress"><span id="comicReadProgress">4 PANEL · BILINGUAL</span><span>SCROLL TO READ ↓</span></div><div id="comicPanelList" class="comic-vertical-panels"></div><p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions comic-episode-navigation"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></div><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Catatan: dialog saat ini merupakan prototipe teks berbasis template; ilustrasi komik penuh belum tersedia.</p></div></div>
+<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden class="comic-reader-shell" aria-label="Pembaca komik vertikal ARDYIL">
+<header class="comic-reader-header"><button class="comic-reader-back" id="comicBackToEpisodes" type="button" aria-label="Kembali ke daftar episode">← Episode</button><div class="comic-reader-brand"><span>ARDYIL ORIGINAL COMIC</span><small id="comicReaderSeriesLabel">STORY UNIVERSE</small></div><div class="comic-reader-progressbox"><span id="comicReadProgress" aria-live="polite">HALAMAN 1 / 30</span><div class="comic-reader-progress-track"><i id="comicReadProgressBar"></i></div></div></header>
+<main class="comic-reader-main"><div class="comic-reader-intro"><span>VERTICAL STORY EXPERIENCE · BILINGUAL</span><h4 id="comicEpisodeTitle"></h4><p id="comicEpisodeLearningGoal">30 halaman ilustrasi · English + Indonesia</p></div><div id="comicPanelList" class="comic-vertical-panels" aria-label="30 halaman komik"></div><div class="comic-reader-endnote"><span>ARDYIL LEARNING MOMENT</span><b>Setiap cerita adalah kesempatan untuk memahami kata, melihat sudut pandang, dan mencoba hal baru.</b><p>Baca kembali kosakata, lalu ceritakan pesan episode ini dengan kalimatmu sendiri.</p></div><p id="comicEpisodeStatus" class="comic-reader-status" aria-live="polite"></p><nav class="comic-reader-navigation" aria-label="Navigasi episode"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></nav><div class="comic-reader-actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></main></div><p class="muted comic-library-note" style="font-size:10px;margin:10px 0 0">Ilustrasi komik ARDYIL 52.1 dirender sebagai gambar vektor orisinal di perangkat. Satu episode dimuat saat dibuka, sehingga perpustakaan cerita dapat dibaca offline tanpa menyimpan ribuan berkas gambar terpisah.</p></div></div>
 </section>
 
 <section class="page" id="page-profil">
@@ -3110,58 +3112,103 @@ function renderComicEpisodes(seriesId){
 function escapeComicText(value){
  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
-function comicSceneSvg(series,panel,panelIndex,episodeIndex){
- const palettes={
-  sd:{sky:'#c8dce5',light:'#fff0c9',dark:'#38465d',accent:'#d28d52',second:'#6a9b91',skin:'#f2c6a2',hair:'#433049'},
-  smp:{sky:'#c8e2d7',light:'#f2edc9',dark:'#2d4a4d',accent:'#d99d58',second:'#7199ab',skin:'#dba983',hair:'#342b40'},
-  sma:{sky:'#d7d9ed',light:'#f6e5bd',dark:'#34405c',accent:'#d18a70',second:'#6998a1',skin:'#c98d70',hair:'#29283e'},
-  university:{sky:'#c9d8e9',light:'#f3e2c4',dark:'#333b5b',accent:'#c18a61',second:'#7891b1',skin:'#e8bd9b',hair:'#46334a'},
-  professional:{sky:'#cbd8dc',light:'#eee2c7',dark:'#303d4b',accent:'#b98550',second:'#71968d',skin:'#b98265',hair:'#2a2934'},
-  mystery:{sky:'#d0c9df',light:'#f2dfb7',dark:'#35324f',accent:'#c79a61',second:'#8291b2',skin:'#e6b998',hair:'#33273e'},
-  friendship:{sky:'#d1e5d3',light:'#f8e9c6',dark:'#38544d',accent:'#d98e9d',second:'#7aa78a',skin:'#e7bd98',hair:'#473143'},
-  science:{sky:'#c6dce2',light:'#e9ebcf',dark:'#2e4c5c',accent:'#d2a65f',second:'#78a6b5',skin:'#dba987',hair:'#303040'}
- };
- const theme=palettes[series.id]||palettes.sd,scene=(panelIndex+episodeIndex)%4,uid=('ardyil-comic-'+series.id+'-'+episodeIndex+'-'+panelIndex).replace(/[^a-z0-9-]/gi,'');
- const title=escapeComicText(series.title+' · '+series.episodes[episodeIndex]+' · '+panel.speaker);
- const names=[escapeComicText(series.characters[0]),escapeComicText(series.characters[1])];
- const activeIndex=panel.speaker===series.characters[0]?0:1;
- const prop=[
-  '<g transform="translate(144 82)"><rect x="-30" y="-23" width="60" height="48" rx="7" fill="'+theme.dark+'" stroke="'+theme.light+'" stroke-width="4"/><path d="M-18 -8h36M-18 1h25M-18 10h30" stroke="'+theme.light+'" stroke-width="3" stroke-linecap="round"/><path d="M-18 34h36" stroke="'+theme.accent+'" stroke-width="4" stroke-linecap="round"/></g>',
-  '<g transform="translate(180 116)"><path d="M-38 21Q-40-15 0-18Q40-15 38 21Z" fill="'+theme.light+'" stroke="'+theme.accent+'" stroke-width="3"/><path d="M0-15L0 19M-30-8L0 18L30-8" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><circle cx="0" cy="-2" r="5" fill="'+theme.accent+'"/></g>',
-  '<g transform="translate(180 105)"><rect x="-29" y="-31" width="58" height="66" rx="9" fill="'+theme.light+'" stroke="'+theme.accent+'" stroke-width="4"/><path d="M-15-10h30M-15 1h25M-15 12h30" stroke="'+theme.dark+'" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="-20" r="8" fill="'+theme.second+'" stroke="'+theme.light+'" stroke-width="3"/></g>',
-  '<g transform="translate(180 108)"><path d="M0-36L9-12L35-10L16 7L22 33L0 20L-22 33L-16 7L-35-10L-9-12Z" fill="'+theme.accent+'" stroke="'+theme.light+'" stroke-width="4"/><circle cx="0" cy="-3" r="8" fill="'+theme.light+'"/></g>'
+function comicSceneSvg(series,panel,pageIndex,episodeIndex){
+ const c=series.palette||{sky:'#d6e1ed',light:'#f5e4c4',dark:'#35435a',accent:'#d18e61',second:'#719d91',skin:'#e9bd9d',hair:'#423047'};
+ const scene=(pageIndex+episodeIndex*2)%8,uid=('ardyil-'+series.id+'-'+episodeIndex+'-'+pageIndex).replace(/[^a-z0-9-]/gi,'');
+ const settings=[
+ '<rect x="18" y="90" width="324" height="210" rx="12" fill="#fff9" stroke="'+c.light+'" stroke-width="5"/><path d="M180 90V300M18 190H342" stroke="'+c.second+'" stroke-width="4"/><rect x="36" y="110" width="70" height="52" rx="5" fill="'+c.sky+'"/><rect x="254" y="110" width="70" height="52" rx="5" fill="'+c.sky+'"/>',
+ '<path d="M0 278Q80 195 160 278T360 270V430H0Z" fill="'+c.second+'"/><path d="M0 314Q80 245 180 310T360 300V430H0Z" fill="'+c.dark+'" opacity=".38"/><g fill="'+c.dark+'"><path d="M24 274l35-100 35 100zM42 246v95h36v-95zM270 274l35-100 35 100zM288 246v95h36v-95z"/></g>',
+ '<rect x="18" y="88" width="92" height="230" rx="8" fill="'+c.dark+'"/><rect x="250" y="88" width="92" height="230" rx="8" fill="'+c.dark+'"/><g fill="'+c.light+'"><rect x="30" y="106" width="68" height="12" rx="3"/><rect x="30" y="132" width="68" height="12" rx="3"/><rect x="262" y="106" width="68" height="12" rx="3"/><rect x="262" y="132" width="68" height="12" rx="3"/></g><rect x="140" y="105" width="80" height="115" rx="8" fill="#fff9" stroke="'+c.accent+'" stroke-width="5"/>',
+ '<rect x="28" y="100" width="304" height="190" rx="16" fill="'+c.dark+'" opacity=".9"/><g fill="'+c.light+'"><circle cx="70" cy="135" r="12"/><circle cx="110" cy="135" r="12"/><circle cx="150" cy="135" r="12"/><circle cx="210" cy="135" r="12"/><circle cx="250" cy="135" r="12"/><circle cx="290" cy="135" r="12"/></g>',
+ '<path d="M0 285L55 175L108 264L180 130L250 267L310 172L360 274V430H0Z" fill="'+c.second+'"/><path d="M0 325L77 245L145 302L220 240L300 318L360 260V430H0Z" fill="'+c.dark+'" opacity=".4"/>',
+ '<path d="M0 260Q55 230 110 260T220 260T360 252V430H0Z" fill="'+c.second+'"/><path d="M0 316Q55 288 110 316T220 316T360 306V430H0Z" fill="'+c.dark+'" opacity=".3"/>',
+ '<path d="M24 78V310M336 78V310" stroke="'+c.accent+'" stroke-width="16"/><path d="M34 86Q180 188 326 86" fill="none" stroke="'+c.light+'" stroke-width="9"/><g fill="'+c.light+'"><circle cx="72" cy="120" r="7"/><circle cx="180" cy="105" r="7"/><circle cx="288" cy="120" r="7"/></g>',
+ '<rect x="28" y="102" width="90" height="175" rx="12" fill="'+c.dark+'"/><rect x="242" y="102" width="90" height="175" rx="12" fill="'+c.dark+'"/><rect x="42" y="122" width="62" height="52" rx="6" fill="'+c.light+'"/><rect x="256" y="122" width="62" height="52" rx="6" fill="'+c.light+'"/><path d="M0 310Q90 270 180 310T360 300V430H0Z" fill="'+c.second+'" opacity=".75"/>'
  ][scene];
- function character(x,name,person,active){
-  const shirt=person===0?theme.accent:theme.second,skin=theme.skin,hair=person===0?theme.hair:theme.dark,scale=active?'1':'0.91',head=person===0?
-   '<path d="M-23-7Q-23-37 2-33Q24-30 24-5L16-13Q3-20-13-12L-20 0Z" fill="'+hair+'"/>':
-   '<path d="M-24-4Q-18-36 10-30Q29-25 22 1L15-8Q1-18-16-8L-19 8Z" fill="'+hair+'"/><path d="M-23 1Q-34 13-25 28" fill="none" stroke="'+hair+'" stroke-width="7" stroke-linecap="round"/>';
-  const glasses=person===1?'<rect x="-16" y="-7" width="13" height="10" rx="4" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><rect x="4" y="-7" width="13" height="10" rx="4" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><path d="M-3-2H4" stroke="'+theme.dark+'" stroke-width="2"/>':'';
-  return '<g transform="translate('+x+' 160) scale('+scale+')"><ellipse cx="0" cy="53" rx="39" ry="8" fill="#20203425"/><path d="M-37 52Q-35 8-18-2H18Q35 8 37 52Z" fill="'+shirt+'" stroke="'+theme.light+'" stroke-width="3"/><path d="M-24 13L-43 39M24 13L43 39" stroke="'+skin+'" stroke-width="9" stroke-linecap="round"/><rect x="-8" y="-9" width="16" height="21" rx="7" fill="'+skin+'"/><ellipse cx="0" cy="-27" rx="25" ry="30" fill="'+skin+'" stroke="#704f50" stroke-opacity=".22" stroke-width="2"/>'+head+'<circle cx="-9" cy="-5" r="2.4" fill="#30263c"/><circle cx="9" cy="-5" r="2.4" fill="#30263c"/>'+glasses+'<path d="M-7 8Q0 15 8 8" fill="none" stroke="#9d5f58" stroke-width="2.5" stroke-linecap="round"/><path d="M-15-16Q0-24 15-16" fill="none" stroke="'+hair+'" stroke-width="3" stroke-linecap="round"/><path d="M-10 49L-10 60M10 49L10 60" stroke="'+theme.dark+'" stroke-width="7" stroke-linecap="round"/><rect x="-22" y="57" width="18" height="7" rx="3" fill="'+theme.dark+'"/><rect x="4" y="57" width="18" height="7" rx="3" fill="'+theme.dark+'"/><path d="M-29 17Q-22 26-15 30M29 17Q22 26 15 30" fill="none" stroke="#fff8e9" stroke-width="3" opacity=".8"/></g>';
+ const props=[
+ '<g transform="translate(180 198)"><rect x="-38" y="-30" width="76" height="66" rx="9" fill="'+c.light+'" stroke="'+c.accent+'" stroke-width="5"/><path d="M-22 -12H22M-22 2H16M-22 16H24" stroke="'+c.dark+'" stroke-width="4" stroke-linecap="round"/></g>',
+ '<g transform="translate(180 198)"><circle r="36" fill="'+c.light+'" stroke="'+c.accent+'" stroke-width="5"/><path d="M-20 0H20M0-20V20" stroke="'+c.dark+'" stroke-width="5" stroke-linecap="round"/></g>',
+ '<g transform="translate(180 198)"><path d="M0-44L12-13L44-10L19 12L25 44L0 26L-25 44L-19 12L-44-10L-12-13Z" fill="'+c.accent+'" stroke="'+c.light+'" stroke-width="5"/></g>',
+ '<g transform="translate(180 198)"><path d="M0-42C-48-3-30 34 0 40C30 34 48-3 0-42Z" fill="'+c.second+'" stroke="'+c.light+'" stroke-width="5"/><path d="M0-32V32" stroke="'+c.light+'" stroke-width="3"/></g>',
+ '<g transform="translate(180 198)"><rect x="-40" y="-29" width="80" height="58" rx="9" fill="'+c.dark+'" stroke="'+c.light+'" stroke-width="5"/><rect x="-27" y="-16" width="54" height="32" rx="4" fill="'+c.sky+'"/></g>',
+ '<g transform="translate(180 198)"><circle r="38" fill="'+c.sky+'" stroke="'+c.accent+'" stroke-width="5"/><path d="M-38 0H38M0-38V38M-26-26L26 26M26-26L-26 26" stroke="'+c.dark+'" stroke-width="3"/></g>',
+ '<g transform="translate(180 198)"><path d="M-42 25L-18-32L0 8L20-38L42 25Z" fill="'+c.second+'" stroke="'+c.light+'" stroke-width="5"/><path d="M-48 38H48" stroke="'+c.accent+'" stroke-width="8" stroke-linecap="round"/></g>',
+ '<g transform="translate(180 198)"><rect x="-34" y="-36" width="68" height="72" rx="12" fill="'+c.accent+'" stroke="'+c.light+'" stroke-width="5"/><circle cx="0" cy="-6" r="13" fill="'+c.light+'"/><path d="M-18 20H18" stroke="'+c.dark+'" stroke-width="5" stroke-linecap="round"/></g>'
+ ][(pageIndex+episodeIndex)%8];
+ function character(x,person,active){
+  const skin=c.skin,shirt=person===0?c.accent:c.second,hair=person===0?c.hair:c.dark,pose=(pageIndex+person*2)%6;
+  const arms=['<path d="M-22 62L-52 92M22 62L52 92" stroke="'+skin+'" stroke-width="14" stroke-linecap="round"/>','<path d="M-22 62L-46 24M22 62L48 39" stroke="'+skin+'" stroke-width="14" stroke-linecap="round"/>','<path d="M-22 62L-52 105M22 62L38 22" stroke="'+skin+'" stroke-width="14" stroke-linecap="round"/>','<path d="M-22 62L-48 46M22 62L52 105" stroke="'+skin+'" stroke-width="14" stroke-linecap="round"/>','<path d="M-22 62L-55 65M22 62L55 65" stroke="'+skin+'" stroke-width="14" stroke-linecap="round"/>','<path d="M-22 62L-44 22M22 62L44 22" stroke="'+skin+'" stroke-width="14" stroke-linecap="round"/>'][pose];
+  const hairShape=person===0?'<path d="M-29-10Q-28-49 2-46Q31-42 29-5L17-19Q0-30-18-15L-24 5Z" fill="'+hair+'"/>':'<path d="M-29-8Q-20-49 11-43Q34-37 27 8L15-13Q0-26-18-12L-23 15Z" fill="'+hair+'"/><path d="M-25 2Q-38 22-27 39" fill="none" stroke="'+hair+'" stroke-width="9" stroke-linecap="round"/>';
+  const glasses=person===1?'<rect x="-18" y="-9" width="14" height="12" rx="4" fill="none" stroke="'+c.dark+'" stroke-width="2.5"/><rect x="4" y="-9" width="14" height="12" rx="4" fill="none" stroke="'+c.dark+'" stroke-width="2.5"/><path d="M-4-3H4" stroke="'+c.dark+'" stroke-width="2"/>':'';
+  const smile=pageIndex%5===3?'<path d="M-9 10Q0 4 9 10" fill="none" stroke="#9d5f58" stroke-width="3" stroke-linecap="round"/>':'<path d="M-9 7Q0 18 9 7" fill="none" stroke="#9d5f58" stroke-width="3" stroke-linecap="round"/>';
+  return '<g transform="translate('+x+' 282) scale('+(active?'1.05':'1')+')"><ellipse cx="0" cy="137" rx="44" ry="9" fill="#20203430"/><path d="M-18 105L-22 137M18 105L22 137" stroke="'+c.dark+'" stroke-width="13" stroke-linecap="round"/><path d="M-30 43Q-42 60-38 112Q0 128 38 112Q42 60 30 43Z" fill="'+shirt+'" stroke="'+c.light+'" stroke-width="4"/>'+arms+'<rect x="-10" y="15" width="20" height="32" rx="9" fill="'+skin+'"/><ellipse cx="0" cy="-17" rx="29" ry="35" fill="'+skin+'" stroke="#704f50" stroke-opacity=".2" stroke-width="2"/>'+hairShape+'<circle cx="-10" cy="-5" r="3" fill="#30263c"/><circle cx="10" cy="-5" r="3" fill="#30263c"/>'+glasses+smile+'<path d="M-16-27Q0-36 16-27" stroke="'+hair+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-18 58Q0 74 18 58" stroke="#fff8e9" stroke-width="3" opacity=".7" fill="none"/></g>';
  }
- const action=['LET’S GO!','LOOK HERE!','FOUND IT!','WELL DONE!'][panelIndex];
- return '<svg class="comic-scene-illustration" viewBox="0 0 360 230" role="img" aria-label="'+title+'" data-scene="'+(panelIndex+1)+'" data-series="'+escapeComicText(series.id)+'"><defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.sky+'"/><stop offset="1" stop-color="'+theme.light+'"/></linearGradient></defs><rect width="360" height="230" rx="0" fill="url(#'+uid+'-bg)"/><circle cx="310" cy="36" r="22" fill="'+theme.light+'" opacity=".9"/><path d="M0 168Q58 143 120 165T240 161T360 154V230H0Z" fill="'+theme.second+'" opacity=".35"/><path d="M0 195Q80 181 157 197T360 188V230H0Z" fill="'+theme.dark+'" opacity=".17"/><rect x="18" y="30" width="84" height="57" rx="8" fill="#fff9" stroke="'+theme.light+'" stroke-width="4"/><path d="M60 31V87M19 59H101" stroke="'+theme.accent+'" stroke-width="3"/>'+prop+'<path d="M25 133Q36 113 48 133M310 132Q322 105 336 132" fill="none" stroke="'+theme.dark+'" stroke-width="4" stroke-linecap="round" opacity=".35"/>'+character(104,names[0],0,activeIndex===0)+character(255,names[1],1,activeIndex===1)+'<rect x="116" y="10" width="128" height="25" rx="12" fill="'+theme.dark+'" opacity=".9"/><text x="180" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing="1.4" fill="'+theme.light+'">'+action+'</text><text x="338" y="215" text-anchor="end" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="'+theme.dark+'" opacity=".65">ARDYIL COMIC</text></svg>';
+ const active=panel.speaker===series.characters[0]?0:1;
+ return '<svg class="comic-scene-illustration" viewBox="0 0 360 440" role="img" aria-label="'+escapeComicText(series.title+' · '+series.episodes[episodeIndex]+' · '+panel.speaker)+'" data-scene="'+(pageIndex+1)+'" data-series="'+escapeComicText(series.id)+'"><defs><linearGradient id="'+uid+'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c.sky+'"/><stop offset="1" stop-color="'+c.light+'"/></linearGradient></defs><rect width="360" height="440" fill="url(#'+uid+'bg)"/><circle cx="302" cy="48" r="28" fill="'+c.light+'"/><circle cx="302" cy="48" r="42" fill="none" stroke="#ffffff80" stroke-width="2"/>'+settings+'<path d="M0 345Q90 326 180 345T360 337V440H0Z" fill="'+c.dark+'" opacity=".18"/>'+props+character(105,0,active===0)+character(255,1,active===1)+'<rect x="91" y="18" width="178" height="31" rx="15" fill="'+c.dark+'" opacity=".94"/><text x="180" y="38" text-anchor="middle" fill="'+c.light+'" font-family="system-ui,sans-serif" font-size="10" font-weight="900" letter-spacing="1.3">'+escapeComicText(panel.action||("SCENE "+(pageIndex+1)))+'</text><text x="338" y="425" text-anchor="end" fill="'+c.dark+'" opacity=".65" font-family="system-ui,sans-serif" font-size="9" font-weight="900">ARDYIL ORIGINAL COMIC</text></svg>';
 }
+const COMIC_PAGE_COUNT=30;
 function openComicEpisode(seriesId,index){
  const series=comicSeries.find(item=>item.id===seriesId);if(!series||!series.episodes[index])return;
  comicActiveSeriesId=seriesId;comicActiveEpisodeIndex=index;
- const vocab=series.words[index],episode=series.episodes[index],a=series.characters[0],b=series.characters[1];
- const panels=[
-  {speaker:a,en:'Welcome to "'+episode+'". We have a new challenge today!',id:'Selamat datang di "'+episode+'". Hari ini ada tantangan baru!'},
-  {speaker:b,en:'I am ready. What should we look for first?',id:'Aku siap. Apa yang harus kita cari terlebih dahulu?'},
-  {speaker:a,en:'Remember the word "'+vocab[0]+'". It means "'+vocab[1]+'".',id:'Ingat kata "'+vocab[0]+'". Artinya "'+vocab[1]+'".'},
-  {speaker:b,en:'I got it! "'+vocab[2]+'" — now I can use this word!',id:'Aku paham! "'+vocab[3]+'" — sekarang aku bisa memakai kata ini!'}
+ const vocab=series.words[index%series.words.length],nextVocab=series.words[(index+1)%series.words.length],episode=series.episodes[index],a=series.characters[0],b=series.characters[1];
+ const beats=[
+ ['N','A new day begins in {series}. A small idea is ready to become a meaningful adventure.','Hari baru dimulai di {series}. Sebuah ide kecil siap menjadi petualangan yang bermakna.','OPENING'],
+ ['A','Our mission today is {episode}. Are you ready to explore it with me?','Misi kita hari ini adalah {episode}. Siap menjelajahinya bersamaku?','THE MISSION'],
+ ['B','I brought my notebook and an open mind. Let us begin with a careful look.','Aku membawa buku catatan dan pikiran terbuka. Mari mulai dengan mengamati dengan cermat.','READY TO LEARN'],
+ ['A','Before we act, we should understand the people and the problem.','Sebelum bertindak, kita perlu memahami orang-orang dan masalahnya.','LOOK CLOSER'],
+ ['N','The two friends pause, observe their surroundings, and notice a detail others missed.','Kedua sahabat berhenti sejenak, mengamati sekitar, dan melihat detail yang terlewat oleh orang lain.','A SMALL CLUE'],
+ ['B','Could this be the first clue? I want to check instead of guessing.','Mungkinkah ini petunjuk pertama? Aku ingin memeriksanya, bukan sekadar menebak.','ASK WHY'],
+ ['A','Good thinking. A useful question can lead us to a better answer.','Pemikiran bagus. Pertanyaan yang tepat dapat membawa kita pada jawaban yang lebih baik.','A GOOD QUESTION'],
+ ['B','Let us listen to each other. Your point of view may show something new.','Mari saling mendengarkan. Sudut pandangmu mungkin menunjukkan hal yang baru.','LISTEN FIRST'],
+ ['N','They compare what they know and separate clear facts from assumptions.','Mereka membandingkan hal yang diketahui dan memisahkan fakta dari dugaan.','CHECK THE FACTS'],
+ ['A','We have enough information to make a simple plan. Let us write it down.','Kita sudah memiliki cukup informasi untuk membuat rencana sederhana. Mari catat.','MAKE A PLAN'],
+ ['B','I can take the first task, and you can check the details. We can help each other.','Aku bisa mengerjakan tugas pertama, dan kamu memeriksa detailnya. Kita bisa saling membantu.','TEAMWORK'],
+ ['A','Today we are learning the word {word}. It means {meaning}.','Hari ini kita mempelajari kata {word}. Artinya {meaning}.','WORD FOCUS'],
+ ['N','Their first attempt does not go exactly as planned. A new challenge appears.','Percobaan pertama mereka tidak berjalan persis seperti rencana. Tantangan baru muncul.','A NEW CHALLENGE'],
+ ['B','That did not work yet. I feel disappointed, but I am not giving up.','Itu belum berhasil. Aku merasa kecewa, tetapi aku tidak akan menyerah.','TRY AGAIN'],
+ ['A','A mistake is information. Let us learn from it and change one small step.','Kesalahan adalah informasi. Mari belajar darinya dan mengubah satu langkah kecil.','LEARN FROM IT'],
+ ['N','They take a short pause, breathe, and look at the challenge from another angle.','Mereka beristirahat sebentar, menenangkan diri, dan melihat tantangan dari sudut lain.','A NEW VIEW'],
+ ['B','I noticed something important. We should test this idea before we decide.','Aku melihat sesuatu yang penting. Kita perlu menguji ide ini sebelum memutuskan.','TEST THE IDEA'],
+ ['A','Let us collect the evidence and explain why our idea makes sense.','Mari kumpulkan bukti dan jelaskan mengapa ide kita masuk akal.','SHOW THE EVIDENCE'],
+ ['N','One helpful conversation gives them a detail that changes their understanding.','Satu percakapan yang membantu memberi mereka detail yang mengubah pemahaman.','A HELPFUL VOICE'],
+ ['B','Now I understand more. The word {word} fits this moment because it means {meaning}.','Sekarang aku lebih paham. Kata {word} cocok untuk momen ini karena artinya {meaning}.','USE THE WORD'],
+ ['A','Our progress is real, even if the final answer is not here yet. Keep going.','Kemajuan kita nyata, meskipun jawaban akhirnya belum ditemukan. Teruslah melangkah.','KEEP GOING'],
+ ['B','Let us check the plan again and make sure everyone is included.','Mari periksa rencana sekali lagi dan pastikan semua orang dilibatkan.','CHECK THE PLAN'],
+ ['N','They turn the new knowledge into action and carefully try the improved solution.','Mereka mengubah pengetahuan baru menjadi tindakan dan mencoba solusi yang telah diperbaiki dengan hati-hati.','PUT IT INTO ACTION'],
+ ['A','Here is a sentence to practise: “We can {word} together.”','Ini kalimat untuk berlatih: “Kita dapat {word} bersama.”','PRACTISE ENGLISH'],
+ ['B','I can explain our steps clearly now. Understanding grows when we practise.','Sekarang aku bisa menjelaskan langkah-langkah kami dengan jelas. Pemahaman tumbuh saat kita berlatih.','EXPLAIN CLEARLY'],
+ ['N','The final obstacle feels smaller because they have prepared, shared ideas, and stayed patient.','Rintangan terakhir terasa lebih kecil karena mereka telah bersiap, berbagi ide, dan tetap sabar.','ONE LAST STEP'],
+ ['A','We did it by working together and checking the details. Let us share what we learned.','Kita berhasil dengan bekerja bersama dan memeriksa detail. Mari bagikan yang kita pelajari.','A SHARED RESULT'],
+ ['B','I will remember this lesson: progress comes from curiosity, practice, and kindness.','Aku akan mengingat pelajaran ini: kemajuan datang dari rasa ingin tahu, latihan, dan kebaikan.','THE LESSON'],
+ ['A','The next challenge may be different, but we can meet it with the same thoughtful spirit.','Tantangan berikutnya mungkin berbeda, tetapi kita dapat menghadapinya dengan semangat yang sama.','A NEW BEGINNING'],
+ ['N','Story finished. Read the key words again, then describe the lesson in your own English.','Cerita selesai. Baca kembali kata-kata penting, lalu ceritakan pesan episode ini dengan bahasa Inggrismu sendiri.','YOUR TURN']
  ];
- $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
- $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
- $('comicReadProgress').textContent='4 PANEL · '+comicGenre(series).toUpperCase();
- $('comicPrevEpisode').disabled=index===0;
- $('comicNextEpisode').disabled=index===series.episodes.length-1;
+ const values={series:series.title,episode,word:vocab[0],meaning:vocab[1]};
+ const fillText=t=>t.replace(/\{([^}]+)\}/g,(m,key)=>values[key]===undefined?m:String(values[key]));
+ const panels=beats.map(beat=>({speaker:beat[0]==='A'?a:beat[0]==='B'?b:'NARRATOR',en:fillText(beat[1]),id:fillText(beat[2]),action:beat[3]}));
+ $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;document.body.classList.add('comic-reader-active');
+ $('comicReaderSeriesLabel').textContent=(comicGenre(series)+' · '+series.audience).toUpperCase();
+ $('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+' / 10: '+episode;
+ $('comicEpisodeLearningGoal').textContent='30 halaman ilustrasi · English + Indonesia · Kosakata: '+vocab[0]+' ('+vocab[1]+')';
+ $('comicPanelList').innerHTML=panels.map((panel,i)=>{
+  const card=i===9?'<aside class="comic-vocab-card"><span>VOCABULARY · PAGE 10</span><b>'+escapeComicText(vocab[0])+' · '+escapeComicText(vocab[1])+'</b><p>'+escapeComicText(vocab[2])+'</p><small>'+escapeComicText(vocab[3])+'</small></aside>':i===19?'<aside class="comic-vocab-card"><span>VOCABULARY · PAGE 20</span><b>'+escapeComicText(nextVocab[0])+' · '+escapeComicText(nextVocab[1])+'</b><p>'+escapeComicText(nextVocab[2])+'</p><small>'+escapeComicText(nextVocab[3])+'</small></aside>':i===29?'<aside class="comic-vocab-card comic-vocab-recap"><span>EPISODE WORD REVIEW</span><b>'+escapeComicText(vocab[0])+' · '+escapeComicText(vocab[1])+'</b><p>'+escapeComicText(vocab[2])+'</p><small>'+escapeComicText(vocab[3])+'</small></aside>':'';
+  return '<article class="comic-page-card comic-vertical-panel" data-comic-page="'+(i+1)+'"><div class="comic-page-art">'+comicSceneSvg(series,panel,i,index)+'<span class="comic-page-number">PAGE '+String(i+1).padStart(2,'0')+' / 30</span></div><div class="comic-dialogue"><div class="comic-dialogue-meta"><small>'+escapeComicText(panel.speaker)+'</small><span>SCENE '+String(i+1).padStart(2,'0')+'</span></div><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p>'+card+'</div></article>';
+ }).join('');
+ $('comicReadProgress').textContent='HALAMAN 1 / 30';$('comicReadProgressBar').style.width='0%';$('comicEpisodeReader').scrollTop=0;
+ $('comicPrevEpisode').disabled=index===0;$('comicNextEpisode').disabled=index===series.episodes.length-1;
  const key=series.id+'-ep'+(index+1),done=(state.comicCompleted||[]).includes(key);
- $('comicEpisodeStatus').textContent=done?'Episode ini sudah ditandai selesai.':'Baca empat panel, lalu tandai episode selesai untuk menyimpan progres.';
- $('comicMarkRead').textContent=done?'Episode sudah selesai':'Tandai episode selesai';$('comicMarkRead').disabled=done;
+ $('comicEpisodeStatus').textContent=done?'Episode ini sudah ditandai selesai.':'Selesaikan 30 halaman, lalu tandai episode selesai untuk menyimpan progres.';
+ $('comicMarkRead').textContent=done?'Episode sudah selesai':'Tandai episode selesai';$('comicMarkRead').disabled=done;updateComicReaderProgress();
 }
+function updateComicReaderProgress(){
+ const reader=$('comicEpisodeReader');if(!reader||reader.hidden)return;
+ const max=Math.max(1,reader.scrollHeight-reader.clientHeight),percent=Math.max(0,Math.min(1,reader.scrollTop/max));
+ const page=Math.min(COMIC_PAGE_COUNT,Math.max(1,Math.floor(percent*(COMIC_PAGE_COUNT-1))+1));
+ $('comicReadProgress').textContent='HALAMAN '+page+' / '+COMIC_PAGE_COUNT;$('comicReadProgressBar').style.width=Math.round(percent*100)+'%';
+}
+$('comicEpisodeReader').addEventListener('scroll',updateComicReaderProgress,{passive:true});
 $('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;renderComicSeries();});
-$('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
+$('comicBackToEpisodes').addEventListener('click',()=>{document.body.classList.remove('comic-reader-active');renderComicEpisodes(comicActiveSeriesId);});
 $('comicPrevEpisode').addEventListener('click',()=>{if(comicActiveEpisodeIndex>0)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex-1);});
 $('comicNextEpisode').addEventListener('click',()=>{const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(series&&comicActiveEpisodeIndex<series.episodes.length-1)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex+1);});
 $('comicMarkRead').addEventListener('click',()=>{
@@ -3588,7 +3635,7 @@ $('importProgress').addEventListener('change',async e=>{
    if(q.date!==undefined&&typeof q.date!=='string')throw new Error('Tanggal misi harian tidak valid.');
    restored.dailyQuest={date:typeof q.date==='string'?q.date:'',quickQuizDone:!!q.quickQuizDone,reviewedWords:[...new Set((q.reviewedWords||[]).filter(word=>typeof word==='string'&&word.length<=100))].slice(0,100),storyDone:!!q.storyDone,rewarded:!!q.rewarded};
   }else{restored.dailyQuest={...initial.dailyQuest};}
-  restored.comicCompleted=[...new Set((d.state.comicCompleted||[]).filter(id=>validComicIds.has(id)))].slice(0,64);
+  restored.comicCompleted=[...new Set((d.state.comicCompleted||[]).filter(id=>validComicIds.has(id)))].slice(0,200);
   restored.campusCompleted=[...new Set((d.state.campusCompleted||[]).filter(id=>validCampusIds.has(id)))].slice(0,40);
   const validReviewIds=new Set(adaptiveReviewBank.map(item=>item.id));
   const reviewData=d.state.adaptiveReview&&typeof d.state.adaptiveReview==='object'&&!Array.isArray(d.state.adaptiveReview)?d.state.adaptiveReview:{};
@@ -4438,6 +4485,54 @@ document.head.insertAdjacentHTML('beforeend','<style id="ardyilCurriculumStyles"
 .darkmode .abook-page p,.darkmode .abook-term span,.darkmode .abook-rule span,.darkmode .abook-example small,.darkmode .abook-task p{color:#c3bdd4}\
 .darkmode .abook-callout{background:#322c50;color:#e0d9ff}.darkmode .abook-count{background:#37314f;color:#e0d9ff}\
 @media(max-width:430px){.modal.ardyil-book-modal{padding:13px 11px 15px;max-height:95dvh}.abook-page{padding:15px 12px;min-height:310px}.abook-page h3{font-size:19px}.abook-grid{grid-template-columns:1fr 1fr}.abook-nav .btn{min-width:88px;padding:10px 9px}.abook-nav small{font-size:8px}}\
+
+/* ARDYIL 52.1 · original vertical comic reading room */
+#page-studio #comicGenreFilters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:2px 1px 9px;scrollbar-width:thin;overscroll-behavior-x:contain}
+#page-studio #comicGenreFilters .pill{flex:0 0 auto;min-height:36px}
+#page-studio .comic-library-note{line-height:1.65}
+body.comic-reader-active{overflow:hidden!important}
+#page-studio #comicEpisodeReader.comic-reader-shell:not([hidden]){display:block;position:fixed;inset:0;z-index:100500;width:100vw;max-width:none;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#171521;color:#f8f3e8;padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom));margin:0;border:0;border-radius:0}
+#page-studio .comic-reader-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto 1fr minmax(100px,150px);align-items:center;gap:10px;padding:10px clamp(12px,3vw,24px);background:rgba(25,22,36,.96);border-bottom:1px solid #ffffff20;backdrop-filter:blur(16px)}
+#page-studio .comic-reader-back{min-height:42px;border:1px solid #ffffff35;border-radius:13px;padding:0 12px;background:#ffffff12;color:#f7e9cf;font:700 12px system-ui;white-space:nowrap}
+#page-studio .comic-reader-brand{min-width:0;text-align:center}
+#page-studio .comic-reader-brand span{display:block;color:#e9c98d;font-size:9px;font-weight:950;letter-spacing:.16em}
+#page-studio .comic-reader-brand small{display:block;margin-top:3px;color:#f8f1e7a8;font-size:8px;font-weight:800;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-studio .comic-reader-progressbox{min-width:0;text-align:right;color:#f5dca8;font-size:9px;font-weight:950;letter-spacing:.07em}
+#page-studio .comic-reader-progress-track{height:4px;border-radius:99px;background:#ffffff28;overflow:hidden;margin-top:7px}
+#page-studio .comic-reader-progress-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#bca1ed,#edcf8d);border-radius:99px;transition:width .18s ease}
+#page-studio .comic-reader-main{width:min(100%,820px);margin:0 auto;padding:18px clamp(0px,2.2vw,18px) 30px}
+#page-studio .comic-reader-intro{padding:14px 18px 18px;text-align:center}
+#page-studio .comic-reader-intro>span{color:#d9bc83;font-size:9px;font-weight:950;letter-spacing:.16em}
+#page-studio .comic-reader-intro h4{margin:9px auto 7px;color:#fff8ed;font:700 clamp(21px,4.8vw,32px)/1.24 Georgia,serif;max-width:700px}
+#page-studio .comic-reader-intro p{margin:0;color:#f1e7d2ad;font-size:11px;line-height:1.6}
+#page-studio .comic-vertical-panels{display:grid;gap:23px;margin:0 auto 25px;max-width:680px}
+#page-studio .comic-page-card{overflow:hidden;background:#201d2a;border:1px solid #ffffff18;border-radius:18px;box-shadow:0 15px 42px #0005}
+#page-studio .comic-page-art{position:relative;background:#363043;overflow:hidden}
+#page-studio .comic-page-art .comic-scene-illustration{display:block;width:100%;height:auto;min-height:0;max-height:none;object-fit:initial;background:#363043}
+#page-studio .comic-page-number{position:absolute;right:12px;bottom:12px;color:#fff5dc;background:#1b172acc;border:1px solid #ffffff35;border-radius:99px;padding:6px 10px;font-size:8px;font-weight:950;letter-spacing:.12em;box-shadow:0 4px 15px #0003}
+#page-studio .comic-dialogue{padding:16px 18px 19px;background:#fbf8f0;color:#282332;border-top:1px solid #ffffff20}
+#page-studio .comic-dialogue-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#page-studio .comic-dialogue-meta small{color:#8b6b42;font-size:9px;font-weight:950;letter-spacing:.11em}
+#page-studio .comic-dialogue-meta span{color:#9a92a0;font-size:8px;font-weight:900;letter-spacing:.1em}
+#page-studio .comic-dialogue>b{display:block;margin:9px 0 7px;color:#292438;font:700 clamp(16px,3.9vw,20px)/1.48 Georgia,serif}
+#page-studio .comic-dialogue>p{margin:0;color:#665d70;font-size:13px;line-height:1.7}
+#page-studio .comic-vocab-card{margin-top:14px;padding:13px 14px;border:1px solid #d9c69a;border-radius:13px;background:linear-gradient(135deg,#fff4d7,#f7f0e5)}
+#page-studio .comic-vocab-card span{display:block;color:#8a6c3b;font-size:8px;font-weight:950;letter-spacing:.13em}
+#page-studio .comic-vocab-card b{display:block;margin:6px 0;color:#382c43;font:700 16px Georgia,serif}
+#page-studio .comic-vocab-card p{margin:0;color:#594e60;font-size:12px;line-height:1.55}
+#page-studio .comic-vocab-card small{display:block;margin-top:5px;color:#796d7c;font-size:11px;line-height:1.55}
+#page-studio .comic-vocab-recap{background:linear-gradient(135deg,#e5f2eb,#fff4dd);border-color:#a9c6b1}
+#page-studio .comic-reader-endnote{margin:20px auto;padding:20px 18px;max-width:680px;border:1px solid #e2c98f55;border-radius:18px;background:linear-gradient(135deg,#29233a,#3b3046);text-align:center}
+#page-studio .comic-reader-endnote span{color:#e8c985;font-size:8px;font-weight:950;letter-spacing:.16em}
+#page-studio .comic-reader-endnote b{display:block;margin:9px 0;color:#fff5e4;font:700 18px/1.45 Georgia,serif}
+#page-studio .comic-reader-endnote p{margin:0;color:#f0e6d1c9;font-size:12px;line-height:1.7}
+#page-studio .comic-reader-status{max-width:680px;margin:12px auto;padding:10px 13px;color:#e9dcbf;background:#ffffff0b;border:1px solid #ffffff18;border-radius:12px;font-size:11px;line-height:1.5}
+#page-studio .comic-reader-navigation,#page-studio .comic-reader-actions{display:flex;gap:9px;max-width:680px;margin:10px auto}
+#page-studio .comic-reader-navigation button,#page-studio .comic-reader-actions button{flex:1;min-height:44px}
+#page-studio .comic-reader-actions{padding-bottom:12px}
+@media(max-width:480px){#page-studio .comic-reader-header{grid-template-columns:auto 1fr auto;gap:7px;padding:8px 9px}#page-studio .comic-reader-back{min-height:40px;padding:0 9px;font-size:11px}#page-studio .comic-reader-brand span{font-size:8px}#page-studio .comic-reader-brand small{font-size:7px}#page-studio .comic-reader-progressbox{font-size:8px;min-width:83px}#page-studio .comic-reader-main{padding:9px 0 24px}#page-studio .comic-reader-intro{padding:15px 18px}#page-studio .comic-page-card{border-radius:0;border-left:0;border-right:0}#page-studio .comic-vertical-panels{gap:16px}#page-studio .comic-dialogue{padding:14px 16px 18px}#page-studio .comic-reader-navigation,#page-studio .comic-reader-actions{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){#page-studio .comic-reader-progress-track i{transition:none!important}}
+
 </style>');
 
 const ARDYIL_LESSON_DEEP = {
