@@ -3667,6 +3667,7 @@ $('wordQuestLevelSelect').addEventListener('change',event=>{wordQuestActiveLevel
 $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestClear').addEventListener('click',clearWordQuestAnswer);$('wordQuestHint').addEventListener('click',hintWordQuest);$('wordQuestShuffle').addEventListener('click',shuffleWordQuestLetters);
 (function bindWordQuestSwipe(){
  const wheel=$('wordQuestLetters');if(!wheel||wheel.dataset.swipeBound==='true')return;wheel.dataset.swipeBound='true';
+ wheel.addEventListener('click',event=>{const button=event.target.closest('.wordquest-letter');if(button&&!button.disabled)wordQuestSelectLetter(Number(button.dataset.letterIndex));});
  let pointerId=null,startIndex=-1,hasMoved=false;
  wheel.addEventListener('pointerdown',event=>{
   const button=event.target.closest('.wordquest-letter');if(!button||button.disabled)return;
