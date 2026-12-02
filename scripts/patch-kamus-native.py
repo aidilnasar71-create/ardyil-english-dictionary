@@ -459,7 +459,7 @@ if dictionary_stage2_marker not in s:
         )
 
     if dictionary_10k_marker not in s:
-        s = s.replace("</body>", dictionary_10k_marker + "\\n</body>", 1)
+        s = s.replace("</body>", dictionary_10k_marker + "\n</body>", 1)
 
     updated_json = json.dumps(dictionary_entries, ensure_ascii=False, separators=(",", ":"))
     s = s[:data_match.start(2)] + updated_json + s[data_match.end(2):]
