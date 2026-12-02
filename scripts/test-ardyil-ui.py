@@ -794,7 +794,7 @@ def main() -> int:
             page.mouse.up()
             connected_letters = page.locator("#wordQuestSelection [data-remove-position]").count()
             if connected_letters < 2:
-                swipe_debug = page.locator("#wordQuestLetters").evaluate("(node) => ({starts:node.dataset.swipeStarts || '0', moves:node.dataset.swipeMoves || '0', connections:node.dataset.swipeConnections || '0'})")
+                swipe_debug = page.locator("#wordQuestLetters").evaluate("(node) => ({starts:node.dataset.swipeStarts || '0', startIndex:node.dataset.swipeStartIndex || '-', eventCount:node.dataset.swipeEventCount || '0', moves:node.dataset.swipeMoves || '0', overs:node.dataset.swipeOvers || '0', connections:node.dataset.swipeConnections || '0', candidate:node.dataset.swipeCandidateIndex || '-', lastIndex:node.dataset.swipeLastIndex || '-', rectIndex:node.dataset.swipeRectIndex || '-', elementIndex:node.dataset.swipeElementIndex || '-', blocked:node.dataset.swipeBlocked || '-', point:node.dataset.swipeLastPoint || '-'})")
                 raise AssertionError(f"Dragging across the letter wheel did not connect the selected letters: {swipe_debug}")
             page.locator("#wordQuestClear").click()
             for letter in "APPLE":
