@@ -61,7 +61,7 @@ for manifest_path in manifest_files:
         <receiver
             android:name=".MainActivity$ArdyilBootReceiver"
             android:enabled="true"
-            android:exported="true"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
