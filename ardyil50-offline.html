@@ -670,6 +670,14 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .darkmode #page-game .wordquest-clue{background:#302b45;border-color:#4a425f}.darkmode #page-game .wordquest-clue.active{background:#3d3551;border-color:#d0b36d}.darkmode #page-game .wordquest-clue.solved{background:#1d3b35;border-color:#3f806a}
 .darkmode #page-game .wordquest-grid{color:#392c43}.darkmode #page-game .wordquest-stats>div{background:#29253c;border-color:#4a425f}.darkmode #page-game .wordquest-stats b{color:#f2e9d3}.darkmode #page-game .wordquest-toolbar label{color:#dfc68d}
 @media(max-width:430px){#page-home .home-action{min-height:116px;padding:12px}#page-home .home-action>span{font-size:25px}#page-game .wordquest-board-card,#page-game .wordquest-play-card{padding:12px}#page-game .wordquest-letter{width:39px;height:39px}#page-studio .comic-spotlight{align-items:flex-start;flex-direction:column}#page-studio .comic-spotlight .btn{width:100%}#page-studio .comic-art-scene{min-height:155px}}
+
+/* Character badges and speech-scene treatment for the vertical reader */
+#page-studio .comic-art-scene{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 15px}
+#page-studio .comic-avatar{grid-column:2;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:2}
+#page-studio .comic-avatar b{width:70px;height:70px;display:grid;place-items:center;border:3px solid #f4e5c6;border-radius:50%;background:linear-gradient(145deg,#f4dba8,#c79e75);color:#3b2b45;font:800 32px Georgia,serif;box-shadow:0 8px 18px #0004}
+#page-studio .comic-avatar small{color:#fff;background:#21182cbd;border-radius:99px;padding:4px 8px;font-size:8px;font-weight:900}
+#page-studio .comic-scene-mark{position:absolute;right:13px;top:13px;z-index:1;font-size:28px}
+#page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:1;color:#fff8e9;background:#1b172a88;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -1211,7 +1219,17 @@ function renderJourneyMap(){
 }
 
 let lessonFilter='Semua';
-function renderLessons(){const root=$('lessonList');root.innerHTML='';lessons.filter(l=>lessonFilter==='Semua'||l.cat===lessonFilter).forEach(l=>{const done=state.completed.includes(l.id);const b=document.createElement('button');b.className='lesson-card';b.innerHTML='<span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+l.icon+'</span><span class="lesson-text"><b>'+l.title+'</b><small>'+l.desc+' · '+l.time+'</small><small style="color:'+(done?'#239b73':'#8b879a')+';font-weight:900">'+(done?'✓ SELESAI':'+'+l.xp+' XP · '+l.cat.toUpperCase())+'</small></span><span class="go">›</span>';b.addEventListener('click',()=>openLesson(l.id));root.appendChild(b)})}
+function renderLessons(){
+ const root=$('lessonList');root.innerHTML='';
+ const currentIndex=lessons.findIndex(item=>!state.completed.includes(item.id));
+ lessons.filter(l=>lessonFilter==='Semua'||l.cat===lessonFilter).forEach(l=>{
+  const globalIndex=lessons.indexOf(l),done=state.completed.includes(l.id),isNext=globalIndex===currentIndex,locked=currentIndex>=0&&globalIndex>currentIndex;
+  const b=document.createElement('button');b.className='lesson-card lesson-path-card'+(done?' is-complete':'')+(isNext?' is-next':'')+(locked?' is-locked':'');
+  b.innerHTML='<span class="lesson-path-number">'+String(globalIndex+1).padStart(2,'0')+'</span><span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+l.icon+'</span><span class="lesson-text"><b>'+l.title+'</b><small>'+l.desc+' · '+l.time+'</small><small style="color:'+(done?'#239b73':isNext?'#9a7437':'#8b879a')+';font-weight:900">'+(done?'✓ SELESAI':isNext?'LANJUTKAN · +'+l.xp+' XP':locked?'🔒 SELESAIKAN LANGKAH SEBELUMNYA':'+'+l.xp+' XP · '+l.cat.toUpperCase())+'</small></span><span class="go">'+(done?'✓':locked?'🔒':'›')+'</span>';
+  b.addEventListener('click',()=>{if(locked){toast('Selesaikan materi sebelumnya untuk membuka langkah ini.');return;}openLesson(l.id);});
+  root.appendChild(b);
+ });
+}
 function openLesson(id){
  const lesson=lessons.find(entry=>entry.id===id);if(!lesson)return;
  const pool=buildLessonQuestionPool(id),quickQuestion=pool[0]||null;let step=0,answered=false;
@@ -2135,13 +2153,13 @@ function openComicEpisode(seriesId,index){
  comicActiveSeriesId=seriesId;comicActiveEpisodeIndex=index;
  const vocab=series.words[index],episode=series.episodes[index],a=series.characters[0],b=series.characters[1];
  const panels=[
-  {speaker:a,en:'Today we explore the word "'+vocab[0]+'".',id:'Hari ini kita mempelajari kata "'+vocab[0]+'".'},
-  {speaker:b,en:'What does "'+vocab[0]+'" mean?',id:'Apa arti kata "'+vocab[0]+'"?'},
-  {speaker:a,en:'It means "'+vocab[1]+'". For example: "'+vocab[2]+'"',id:'Artinya "'+vocab[1]+'". Contohnya: "'+vocab[3]+'"'},
-  {speaker:b,en:'I understand. I can use "'+vocab[0]+'" in a new sentence.',id:'Aku paham. Aku bisa memakai "'+vocab[0]+'" dalam kalimat baru.'}
+  {speaker:a,en:'Welcome to "'+episode+'". We have a new challenge today!',id:'Selamat datang di "'+episode+'". Hari ini ada tantangan baru!'},
+  {speaker:b,en:'I am ready. What should we look for first?',id:'Aku siap. Apa yang harus kita cari terlebih dahulu?'},
+  {speaker:a,en:'Remember the word "'+vocab[0]+'". It means "'+vocab[1]+'".',id:'Ingat kata "'+vocab[0]+'". Artinya "'+vocab[1]+'".'},
+  {speaker:b,en:'I got it! "'+vocab[2]+'" — now I can use this word!',id:'Aku paham! "'+vocab[3]+'" — sekarang aku bisa memakai kata ini!'}
  ];
  $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
- $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene"><span>'+escapeComicText(series.icon)+'</span><small>'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
+ $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene"><div class="comic-avatar"><b>'+escapeComicText(panel.speaker.charAt(0))+'</b><small>'+escapeComicText(panel.speaker)+'</small></div><span class="comic-scene-mark">'+escapeComicText(series.icon)+'</span><small class="comic-scene-caption">'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
  $('comicReadProgress').textContent='4 PANEL · '+comicGenre(series).toUpperCase();
  $('comicPrevEpisode').disabled=index===0;
  $('comicNextEpisode').disabled=index===series.episodes.length-1;
