@@ -422,9 +422,12 @@ def main() -> int:
             lesson_count = page.locator("#lessonList .lesson-card").count()
             if lesson_count != 50:
                 raise AssertionError(f"Expected 50 visible lessons, found {lesson_count}.")
-            page.locator("#lessonList .lesson-card").first.click()
+            # The first lesson already has a saved checkpoint from the resume test; choose a fresh second lesson.
+            page.locator("#lessonList .lesson-card").nth(1).click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-guided-lesson") != "l2":
+                raise AssertionError("Selecting a fresh lesson must open the selected lesson.")
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "0":
-                raise AssertionError("A new lesson must begin at the guided orientation.")
+                raise AssertionError("A fresh lesson must begin at the guided orientation.")
             page.locator("#aiglsStartLesson").click()
             page.locator("#aiglsNextStep").click()
             page.locator("#aiglsStartGuidedPractice").click()
