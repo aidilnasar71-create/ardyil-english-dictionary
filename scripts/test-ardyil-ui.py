@@ -143,7 +143,9 @@ def main() -> int:
             # Returning learners still receive the full, skippable introduction.
             page.reload(wait_until="domcontentloaded")
             page.locator("#appSplash").wait_for(state="visible", timeout=10000)
-            page.locator('[data-intro-slide="0"].active').wait_for(timeout=5000)
+            page.locator("#splashSlides .splash-slide.active").first.wait_for(timeout=5000)
+            if page.locator("#splashSlides .splash-slide.active").count() != 1:
+                raise AssertionError("Returning intro must display exactly one active scene.")
             returning_welcome = page.locator("#splashWelcomeText").inner_text().lower()
             if "selamat datang kembali" not in returning_welcome:
                 raise AssertionError("Returning learners must receive a personalized welcome.")
