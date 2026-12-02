@@ -37,9 +37,9 @@ require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5011'
-require_text "$VERSION_PREPARER" 'versionName -> 50.10'
-require_text "$VERSION_PREPARER" 'versionCode 5011, versionName 50.10.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5012'
+require_text "$VERSION_PREPARER" 'versionName -> 50.11'
+require_text "$VERSION_PREPARER" 'versionCode 5012, versionName 50.11.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -88,6 +88,16 @@ require_text "$HTML" 'function playUiSound(kind)'
 require_text "$HTML" 'id="splashNext"'
 require_text "$HTML" 'id="journeyWorlds"'
 require_text "$HTML" 'data-journey-lesson'
+require_text "$HTML" "function ensureGuidedLearningState()"
+require_text "$HTML" "function renderAiglsQuestion(question,index,total,mode)"
+require_text "$HTML" "function startGuidedSession()"
+require_text "$HTML" "function startGuidedSessionPrompt()"
+require_text "$HTML" 'id="guidedSessionCard"'
+require_text "$HTML" 'id="startGuidedSessionButton"'
+require_text "$HTML" 'id="aiglsStartGuidedPractice"'
+require_text "$HTML" 'id="aiglsQuestionNext"'
+require_text "$HTML" "const ardyilBaseRecommendedLesson = getHomeRecommendedLesson;"
+require_text "$HTML" "percent>=80"
 
 
 
