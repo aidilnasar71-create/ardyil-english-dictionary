@@ -2,7 +2,15 @@ package com.ardyil.dictionary;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -34,6 +42,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
@@ -50,6 +59,15 @@ public class MainActivity extends Activity {
     private static final int REQUEST_WEB_AUDIO = 7314;
     private static final int REQUEST_NATIVE_AUDIO = 7315;
     private static final int REQUEST_SAVE_FILE = 7316;
+    private static final int REQUEST_POST_NOTIFICATIONS = 7317;
+    private static final int DAILY_REMINDER_REQUEST = 5604;
+    private static final int DAILY_REMINDER_OPEN_REQUEST = 5605;
+    private static final int DAILY_REMINDER_NOTIFICATION_ID = 5604;
+    private static final String DAILY_REMINDER_CHANNEL = "ardyil_daily_learning";
+    private static final String DAILY_REMINDER_PREFS = "ardyil_daily_reminder";
+    private static final String REMINDER_ENABLED_KEY = "enabled";
+    private static final String REMINDER_HOUR_KEY = "hour";
+    private static final String REMINDER_MINUTE_KEY = "minute";
     private static final int MAX_EXPORT_BYTES = 8 * 1024 * 1024;
     private static final String APP_ASSET_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_ASSET_HOST + "/assets/index.html";
@@ -67,6 +85,8 @@ public class MainActivity extends Activity {
     private boolean nativeRecording = false;
     private boolean pendingNativeStart = false;
     private boolean pendingNativeMicTest = false;
+    private int pendingReminderHour = 19;
+    private int pendingReminderMinute = 0;
 
     private TextToSpeech textToSpeech;
     private boolean ttsInitializing = false;
@@ -155,11 +175,158 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        ensureDailyReminderChannel(this);
+        restoreDailyReminder();
 
         if (savedInstanceState == null) {
             webView.loadUrl(START_URL);
         } else if (webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
+        }
+    }
+
+    private static void ensureDailyReminderChannel(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager = (NotificationManager)
+                context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        NotificationChannel channel = new NotificationChannel(
+                DAILY_REMINDER_CHANNEL,
+                "Pengingat belajar ARDYIL",
+                NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("Pengingat harian yang dipilih oleh siswa ARDYIL.");
+        channel.enableVibration(true);
+        manager.createNotificationChannel(channel);
+    }
+
+    private static boolean hasNotificationPermission(Context context) {
+        return Build.VERSION.SDK_INT < 33
+                || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private static PendingIntent dailyReminderPendingIntent(Context context) {
+        Intent reminder = new Intent(context, ArdyilReminderReceiver.class);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getBroadcast(context, DAILY_REMINDER_REQUEST, reminder, flags);
+    }
+
+    private static void cancelDailyReminder(Context context) {
+        AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (manager == null) return;
+        PendingIntent pending = dailyReminderPendingIntent(context);
+        manager.cancel(pending);
+        pending.cancel();
+    }
+
+    private static void scheduleDailyReminder(Context context, int hour, int minute) {
+        if (!hasNotificationPermission(context)) return;
+        AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (manager == null) return;
+        ensureDailyReminderChannel(context);
+        cancelDailyReminder(context);
+        Calendar next = Calendar.getInstance();
+        next.set(Calendar.HOUR_OF_DAY, Math.max(0, Math.min(23, hour)));
+        next.set(Calendar.MINUTE, Math.max(0, Math.min(59, minute)));
+        next.set(Calendar.SECOND, 0);
+        next.set(Calendar.MILLISECOND, 0);
+        if (!next.after(Calendar.getInstance())) {
+            next.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        manager.setInexactRepeating(
+                AlarmManager.RTC_WAKEUP,
+                next.getTimeInMillis(),
+                AlarmManager.INTERVAL_DAY,
+                dailyReminderPendingIntent(context));
+    }
+
+    private void restoreDailyReminder() {
+        SharedPreferences prefs = getSharedPreferences(DAILY_REMINDER_PREFS, MODE_PRIVATE);
+        if (!prefs.getBoolean(REMINDER_ENABLED_KEY, false)) return;
+        if (!hasNotificationPermission(this)) return;
+        int hour = prefs.getInt(REMINDER_HOUR_KEY, 19);
+        int minute = prefs.getInt(REMINDER_MINUTE_KEY, 0);
+        scheduleDailyReminder(this, hour, minute);
+    }
+
+    private void applyDailyReminder(boolean enabled, int hour, int minute) {
+        pendingReminderHour = Math.max(0, Math.min(23, hour));
+        pendingReminderMinute = Math.max(0, Math.min(59, minute));
+        SharedPreferences prefs = getSharedPreferences(DAILY_REMINDER_PREFS, MODE_PRIVATE);
+        prefs.edit()
+                .putBoolean(REMINDER_ENABLED_KEY, enabled)
+                .putInt(REMINDER_HOUR_KEY, pendingReminderHour)
+                .putInt(REMINDER_MINUTE_KEY, pendingReminderMinute)
+                .apply();
+        if (!enabled) {
+            cancelDailyReminder(this);
+            dispatchJs("ardyilReminderPermissionResult", "disabled");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_POST_NOTIFICATIONS);
+            return;
+        }
+        scheduleDailyReminder(this, pendingReminderHour, pendingReminderMinute);
+        dispatchJs("ardyilReminderPermissionResult", "scheduled");
+    }
+
+    public static class ArdyilReminderReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (!hasNotificationPermission(context)) return;
+            ensureDailyReminderChannel(context);
+            NotificationManager manager = (NotificationManager)
+                    context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager == null) return;
+            Intent launch = new Intent(context, MainActivity.class);
+            launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            PendingIntent content = PendingIntent.getActivity(
+                    context, DAILY_REMINDER_OPEN_REQUEST, launch, flags);
+            Notification.Builder builder;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder = new Notification.Builder(context, DAILY_REMINDER_CHANNEL);
+            } else {
+                builder = new Notification.Builder(context);
+                builder.setPriority(Notification.PRIORITY_DEFAULT);
+            }
+            int icon = context.getApplicationInfo().icon;
+            builder.setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_dialog_info)
+                    .setContentTitle("ARDYIL · Waktunya belajar")
+                    .setContentText("Sesi singkat hari ini menunggumu. Lanjutkan satu langkah kecil.")
+                    .setCategory(Notification.CATEGORY_REMINDER)
+                    .setAutoCancel(true)
+                    .setContentIntent(content)
+                    .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
+            manager.notify(DAILY_REMINDER_NOTIFICATION_ID, builder.build());
+        }
+    }
+
+    public static class ArdyilReminderBootReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) return;
+            SharedPreferences prefs = context.getSharedPreferences(
+                    DAILY_REMINDER_PREFS, Context.MODE_PRIVATE);
+            if (!prefs.getBoolean(REMINDER_ENABLED_KEY, false)
+                    || !hasNotificationPermission(context)) return;
+            scheduleDailyReminder(
+                    context,
+                    prefs.getInt(REMINDER_HOUR_KEY, 19),
+                    prefs.getInt(REMINDER_MINUTE_KEY, 0));
         }
     }
 
@@ -564,6 +731,11 @@ public class MainActivity extends Activity {
 
     public final class ArdyilNativeBridge {
         @JavascriptInterface
+        public void setDailyReminder(boolean enabled, int hour, int minute) {
+            runOnUiThread(() -> applyDailyReminder(enabled, hour, minute));
+        }
+
+        @JavascriptInterface
         public void testMic() {
             runOnUiThread(() -> requestNativeMic(false));
         }
@@ -624,6 +796,21 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_POST_NOTIFICATIONS) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                scheduleDailyReminder(this, pendingReminderHour, pendingReminderMinute);
+                dispatchJs("ardyilReminderPermissionResult", "scheduled");
+            } else {
+                getSharedPreferences(DAILY_REMINDER_PREFS, MODE_PRIVATE)
+                        .edit().putBoolean(REMINDER_ENABLED_KEY, false).apply();
+                cancelDailyReminder(this);
+                dispatchJs("ardyilReminderPermissionResult", "denied");
+            }
+            return;
+        }
+
         if (requestCode == REQUEST_NATIVE_AUDIO) {
             boolean granted = grantResults.length > 0
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
