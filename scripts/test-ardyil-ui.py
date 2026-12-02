@@ -278,7 +278,9 @@ def main() -> int:
             page.locator("#ardyilBookPrev").click()
             page.locator("#ardyilBookNext").wait_for()
             passed.append("context-aware offline tutor: simpler explanation, follow-up chat, examples, and sentence breakdown inside the textbook")
-            for _ in range(7):
+            # The test is already on textbook page 2; six next taps reach page 8 without
+            # pressing the final "Selesai" action, which would launch the tutor automatically.
+            for _ in range(6):
                 page.locator("#ardyilBookNext").click()
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
             page.locator("#ardyilStartTutorFromBook").click()
