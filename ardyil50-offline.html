@@ -3465,7 +3465,7 @@ function openArdyilSkillPath(id){
   const done=Array.isArray(stored[id])&&stored[id].includes(item.level);
   return {label:"LEVEL "+item.level+" · "+skill.title.toUpperCase(),title:"Target dan praktik "+item.level,html:'<p class="abook-lead">'+ardyilCurriculumEsc(item.goal)+'</p><h4>Unit pembelajaran</h4>'+ardyilCurriculumSteps(item.units)+'<div class="abook-example"><strong>'+ardyilCurriculumEsc(item.model.en)+'</strong><small>'+ardyilCurriculumEsc(item.model.id)+'</small><em>Contoh model untuk dianalisis dan ditiru.</em></div><h4>Praktik terarah</h4>'+ardyilCurriculumSteps(item.practice)+'<div class="abook-callout">Kriteria: selesaikan kedua tugas, periksa kembali hasilnya, dan jelaskan alasan pilihan bahasa yang digunakan.</div><button class="btn primary" id="ardyilSkillMarkLevel" data-skill-level="'+item.level+'" type="button" '+(done?'disabled':'')+'>'+(done?'✓ Level sudah ditandai selesai':'Tandai level '+item.level+' selesai')+'</button>'};
  }));
- ardyilOpenBookReader(skill.title+" · Jalur A1–C2",pages,()=>{closeModal();renderArdyilCefr();},function(pageIndex){
+ window.ARDYIL_OPEN_BOOK_READER(skill.title+" · Jalur A1–C2",pages,()=>{closeModal();renderArdyilCefr();},function(pageIndex){
   if(pageIndex<1||pageIndex>6)return;
   const level=path.levels[pageIndex-1],button=$('ardyilSkillMarkLevel');
   if(!button||button.dataset.hooked)return;
@@ -3483,7 +3483,7 @@ function openArdyilSpecialty(id){
  const pages=[{label:"PROGRAM SPESIALIS",title:item.title,html:'<p class="abook-lead">'+ardyilCurriculumEsc(item.purpose)+'</p><h4>Cakupan kompetensi</h4>'+ardyilCurriculumSteps(item.points)+'<div class="abook-callout">Materi dan contoh latihan pada program ini ditulis khusus untuk ARDYIL sebagai bahan belajar orisinal. Cocokkan latihan dengan versi ujian atau kebutuhan kerja yang sebenarnya.</div>'}]
  .concat(item.units.map((unit,index)=>({label:"UNIT "+(index+1)+" · "+item.title.toUpperCase(),title:unit.title,html:'<p class="abook-lead">'+ardyilCurriculumEsc(unit.goal)+'</p><h4>Istilah utama</h4>'+ardyilCurriculumSteps(unit.terms)+'<div class="abook-formula">'+ardyilCurriculumEsc(unit.pattern)+'</div><div class="abook-example"><strong>'+ardyilCurriculumEsc(unit.example.en)+'</strong><small>'+ardyilCurriculumEsc(unit.example.id)+'</small><em>Amati tujuan, susunan informasi, dan register kalimat.</em></div><div class="abook-task"><b>Praktik unit '+(index+1)+'</b><p>'+ardyilCurriculumEsc(unit.task)+'</p><details><summary>Panduan pemeriksaan</summary><p>Pastikan jawaban sesuai tujuan unit, informasi tersusun logis, tata bahasa jelas, dan terjemahan mempertahankan maksud.</p></details></div>'})))
  .concat([{label:"PRAKTIK AKHIR",title:"Tugas integrasi dan evaluasi",html:'<p class="abook-lead">'+ardyilCurriculumEsc(item.capstone)+'</p><h4>Daftar periksa sebelum menyatakan siap</h4>'+ardyilCurriculumSteps(["Saya dapat menjelaskan tujuan setiap unit dengan kata-kata sendiri.","Saya dapat menggunakan istilah dan pola utama dalam contoh baru.","Saya dapat menyelesaikan tugas praktik tanpa menyalin contoh.","Saya dapat menemukan dan memperbaiki kesalahan sendiri.","Saya mengetahui bagian yang masih perlu diulang."])+'<button class="btn primary" id="ardyilSpecialtyMarkDone" type="button">Tandai program selesai dipelajari</button>'}]);
- ardyilOpenBookReader(item.title+" · Panduan lengkap",pages,()=>{closeModal();renderArdyilCefr();},function(pageIndex){
+ window.ARDYIL_OPEN_BOOK_READER(item.title+" · Panduan lengkap",pages,()=>{closeModal();renderArdyilCefr();},function(pageIndex){
   if(pageIndex!==pages.length-1)return;
   const button=$("ardyilSpecialtyMarkDone");
   if(!button||button.dataset.hooked)return;button.dataset.hooked="yes";
@@ -3548,6 +3548,7 @@ function renderArdyilCefr(){
   $('ardyilCefrStrategies').innerHTML=ardyilCefrStrategies.map(item=>'<article class="cefr-supplement-card"><h4>'+escapeAccountText(item.title)+'</h4><p>'+escapeAccountText(item.body)+'</p></article>').join('');
 }
 function openArdyilCefrTopic(id){
+  if(typeof window.ARDYIL_OPEN_CEFR_WORKBOOK==='function'){window.ARDYIL_OPEN_CEFR_WORKBOOK(id);return;}
   const band=ardyilCefrBands.find(item=>item.groups.some(group=>group.topics.some(topic=>topic.id===id)));
   const topic=band?.groups.flatMap(group=>group.topics).find(item=>item.id===id);
   if(!topic)return;
@@ -4322,6 +4323,8 @@ function openArdyilCefrTopic(id){
  });
 }
 
+window.ARDYIL_OPEN_BOOK_READER=ardyilOpenBookReader;
+window.ARDYIL_OPEN_CEFR_WORKBOOK=openArdyilCefrTopic;
 window.ARDYIL_CURRICULUM_VERSION='51.5';
 window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrTopicIds:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).map(t=>t.id),cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP),skillPaths:ardyilCefrSkillPaths.length,skillPathLevels:ardyilCefrSkillPaths.map(p=>({id:p.id,levels:p.levels.map(l=>l.level)})),specialtyPrograms:ardyilCefrSpecialties.length,specialtyIds:ardyilCefrSpecialties.map(p=>p.id)};
 })();
