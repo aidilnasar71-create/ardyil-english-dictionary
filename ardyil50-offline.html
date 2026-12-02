@@ -1387,7 +1387,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 <div class="app">
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 56.2</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 56.3</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn notification-bell" id="notificationBell" type="button" aria-label="Buka notifikasi" aria-controls="notificationPanel" aria-expanded="false">♢<span class="notification-badge" id="notificationBadge" hidden>0</span></button><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 <section class="notification-panel" id="notificationPanel" role="dialog" aria-modal="false" aria-labelledby="notificationTitle" hidden>
@@ -4493,7 +4493,7 @@ function initArdyilNotificationSystem(){
   else if(result==='denied'){if(toggle)toggle.checked=false;state.notificationPreferences.dailyEnabled=false;save();if(status)status.textContent='Izin notifikasi ditolak. Aktifkan izin ARDYIL melalui Setelan Android untuk memakai pengingat.';}
   else if(result==='disabled'){if(status)status.textContent='Pengingat harian dimatikan.';}
  };
- if(state.notificationPreferences.dailyEnabled&&window.ArdyilNative&&typeof window.ArdyilNative.setDailyReminder==='function')window.ArdyilNative.setDailyReminder(true,Number(state.notificationPreferences.hour)||19,Number(state.notificationPreferences.minute)||0);
+ if(state.notificationPreferences.dailyEnabled&&window.ArdyilNative&&typeof window.ArdyilNative.setDailyReminder==='function')window.ArdyilNative.setDailyReminder(true,Number(state.notificationPreferences.hour??19),Number(state.notificationPreferences.minute??0));
  renderArdyilNotifications();
 }
 initArdyilNotificationSystem();
