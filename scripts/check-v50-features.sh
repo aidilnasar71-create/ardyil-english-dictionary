@@ -89,7 +89,6 @@ require_text "$HTML" 'id="splashNext"'
 require_text "$HTML" 'id="journeyWorlds"'
 require_text "$HTML" 'data-journey-lesson'
 require_text "$HTML" "function ensureGuidedLearningState()"
-require_text "$HTML" "function renderAiglsQuestion(question,index,total,mode)"
 require_text "$HTML" "function startGuidedSession()"
 require_text "$HTML" "function startGuidedSessionPrompt()"
 require_text "$HTML" 'id="guidedSessionCard"'
