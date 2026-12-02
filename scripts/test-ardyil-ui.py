@@ -10,6 +10,8 @@ from __future__ import annotations
 import base64
 import json
 import sys
+import struct
+import zlib
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -45,6 +47,23 @@ def activate_tool(page, name: str) -> None:
     destination.locator("xpath=ancestor::details[contains(@class, 'drawer-group')]").evaluate("(group) => { group.open = true; }")
     destination.click()
     page.locator("#modalWrap.open").wait_for()
+
+
+
+def one_pixel_png() -> bytes:
+    signature = b"\x89PNG\r\n\x1a\n"
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+    image_data = zlib.compress(b"\x00\xff\x00\x00\xff")
+    return signature + chunk(b"IHDR", header) + chunk(b"IDAT", image_data) + chunk(b"IEND", b"")
 
 
 def main() -> int:
@@ -110,7 +129,12 @@ def main() -> int:
                     window.__ardyilNativeCalls.push(["scheduleDailyNotification", ...args]);
                     window.ardyilNotificationScheduleResult("scheduled");
                   },
-                  cancelDailyNotification: () => window.__ardyilNativeCalls.push(["cancelDailyNotification"])
+                  cancelDailyNotification: () => window.__ardyilNativeCalls.push(["cancelDailyNotification"]),
+                  openAppSettings: () => window.__ardyilNativeCalls.push(["openAppSettings"]),
+                  requestProfileLocation: () => {
+                    window.__ardyilNativeCalls.push(["requestProfileLocation"]);
+                    window.ardyilNativeProfileLocationResult(JSON.stringify({region: "Ciparay, Bandung", country: "Indonesia"}));
+                  }
                 };
                 HTMLMediaElement.prototype.play = function () {
                   return Promise.resolve();
@@ -256,6 +280,16 @@ def main() -> int:
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
                 raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
+            page.locator("#ardyilBookTutor").wait_for(timeout=10000)
+            page.locator("#ardyilBookTutor").evaluate("(node) => { node.open = true; }")
+            page.locator('[data-tutor-quick="simple"]').click()
+            tutor_messages = page.locator("#ardyilBookTutorLog .abook-tutor-message.assistant")
+            if tutor_messages.count() < 2 or "Penjelasan sederhana" not in tutor_messages.last.inner_text():
+                raise AssertionError("The chapter tutor must respond with a simpler, topic-specific explanation.")
+            page.locator("#ardyilBookTutorInput").fill("Apa pola kalimat pada materi ini?")
+            page.locator("#ardyilBookTutorForm button[type='submit']").click()
+            if "Pola utama" not in tutor_messages.last.inner_text():
+                raise AssertionError("The offline tutor must answer a typed question about the lesson pattern.")
             for _ in range(7):
                 page.locator("#ardyilBookNext").click()
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
@@ -887,6 +921,41 @@ def main() -> int:
             if "Kuis umum" not in page.locator("#quizHistoryList").inner_text():
                 raise AssertionError("General quiz result was not saved to profile history.")
             passed.append("kuis umum 10 soal, hasil akhir, dan riwayat profil")
+
+            # Profile photo selection, local profile persistence, optional location, and Android settings bridge.
+            page.locator("#editStudentProfile").click()
+            page.locator("#editProfilePhoto").wait_for()
+            if page.locator("#editProfilePhoto").get_attribute("accept") != "image/*":
+                raise AssertionError("The student profile must accept a photo from the Android gallery/photo picker.")
+            page.locator("#editProfileGallery").wait_for()
+            page.locator("#editProfileCamera").wait_for()
+            page.locator("#editProfilePhoto").set_input_files({
+                "name": "student-avatar.png",
+                "mimeType": "image/png",
+                "buffer": one_pixel_png(),
+            })
+            page.wait_for_function(
+                "document.getElementById('editProfilePhotoPreview')?.src.startsWith('data:image/jpeg;base64,')",
+                timeout=10000,
+            )
+            page.locator("#editProfileLocation").click()
+            if page.locator("#editProfileRegion").input_value() != "Ciparay, Bandung":
+                raise AssertionError("The profile location action must fill the region after the permission bridge returns.")
+            if page.locator("#editProfileCountry").input_value() != "Indonesia":
+                raise AssertionError("The profile location action must fill the country.")
+            page.locator("#editStudentProfileForm button[type='submit']").click()
+            saved_avatar = page.evaluate(
+                "() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile.avatarDataUrl"
+            )
+            if not isinstance(saved_avatar, str) or not saved_avatar.startswith("data:image/jpeg;base64,"):
+                raise AssertionError("The resized profile photo must be stored on the active student profile.")
+            page.locator("#openAndroidAppSettings").click()
+            native_calls = page.evaluate("() => window.__ardyilNativeCalls")
+            if not any(call[0] == "openAppSettings" for call in native_calls):
+                raise AssertionError("The profile settings must provide a direct link to Android app permissions.")
+            if not any(call[0] == "requestProfileLocation" for call in native_calls):
+                raise AssertionError("The optional profile location must request permission only after the student taps it.")
+            passed.append("foto profil galeri/kamera, resize dan penyimpanan per akun, lokasi profil opsional, serta tautan izin Android")
 
             # Exploration area.
             activate_destination(page, "jelajah")
