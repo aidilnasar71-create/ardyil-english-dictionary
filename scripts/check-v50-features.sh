@@ -47,9 +47,9 @@ require_text "$NATIVE" 'textToSpeech.setPitch(1.0f);'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5200'
-require_text "$VERSION_PREPARER" 'versionName -> 52.0'
-require_text "$VERSION_PREPARER" 'versionCode 5200, versionName 52.0.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5210'
+require_text "$VERSION_PREPARER" 'versionName -> 52.1'
+require_text "$VERSION_PREPARER" 'versionCode 5210, versionName 52.1.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -126,8 +126,8 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 52.0 · ADAPTIVE LEARNING INTELLIGENCE'
-require_text "$HTML" 'ARDYIL 52.0 — COMPLETE MULTI-PAGE CURRICULUM'
+require_text "$HTML" 'ARDYIL 52.1 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 52.1 — COMPLETE MULTI-PAGE CURRICULUM'
 require_text "$HTML" 'const ARDYIL_LESSON_DEEP = {'
 require_text "$HTML" 'function ardyilCoreBookPages(lesson,guide)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
@@ -145,7 +145,7 @@ require_text "$HTML" 'function openArdyilSpecialty(id)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
 require_text "$HTML" "window.ARDYIL_CURRICULUM_STATS={" 
 require_text "$HTML" "cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP)"
-require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='52.0'"
+require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='52.1'"
 require_text "$HTML" 'id="splashWelcomeLine"'
 require_text "$HTML" 'id="ardyilBackAction"'
 require_text "$HTML" 'id="ardyilHomeAction"'
@@ -249,7 +249,7 @@ if source.count('<details class="drawer-group" open data-default-open="true">') 
     fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
 for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=3", 'id="effectsVolumeSetting"', 'id="effectsVolumeValue"', 'id="soundTestButton"', 'function runDrawerAction(action)', 'function openLearningHistorySummary()']:
     if token not in source:
-        fail(f"Alur menu dan panduan 52.0 tidak ditemukan: {token}")
+        fail(f"Alur menu dan panduan 52.1 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
@@ -263,7 +263,7 @@ expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound",
 if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 6:
     fail(f"Drawer harus memiliki enam akses cepat personal: {drawer_actions}")
 if "effectsVolume:80" not in source or "guidedTourVersion=3" not in source:
-    fail("Preferensi volume atau panduan navigasi versi 52.0 tidak ditemukan.")
+    fail("Preferensi volume atau panduan navigasi versi 52.1 tidak ditemukan.")
 tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
 expected_tools = {"review", "dialog", "listening", "writing", "skill"}
 if set(tool_ids) != expected_tools or len(tool_ids) != 5:
@@ -306,12 +306,34 @@ comic_end = source.find("function applyExperiencePreferences()", comic_start)
 if comic_start < 0 or comic_end < 0:
     fail("Data Comic Universe tidak ditemukan.")
 comic_source = source[comic_start:comic_end]
-series_ids = re.findall(r"id:'(sd|smp|sma|university|professional|mystery|friendship|science)',title:", comic_source)
-if len(series_ids) != 8 or len(set(series_ids)) != 8:
-    fail(f"Comic Universe harus memiliki delapan seri unik: {series_ids}")
+series_ids = re.findall(r"id:'([a-z][a-z0-9_-]*)',title:", comic_source)
+if len(series_ids) != 20 or len(set(series_ids)) != 20:
+    fail(f"Comic Universe harus memiliki tepat 20 seri unik: {series_ids}")
 episode_groups = re.findall(r"episodes:\[([\s\S]*?)\],words:", comic_source)
-if len(episode_groups) != 8 or any(len(re.findall(r"'[^']+'", group)) != 8 for group in episode_groups):
-    fail("Setiap seri komik harus memiliki delapan episode.")
+if len(episode_groups) != 20:
+    fail(f"Comic Universe harus memiliki 20 paket data seri; ditemukan {len(episode_groups)}.")
+base_episode_counts = [len(re.findall(r"'[^']+'", group)) for group in episode_groups]
+episode_additions = re.search(r"const comicEpisodeAdditions=\{([\s\S]*?)\};", comic_source)
+if not episode_additions:
+    fail("Penambahan episode pada delapan seri awal tidak ditemukan.")
+added_episode_groups = re.findall(r"([a-z]+):\[([^\]]+)\]", episode_additions.group(1))
+if len(added_episode_groups) != 8 or any(len(re.findall(r"'[^']+'", group)) != 2 for _, group in added_episode_groups):
+    fail("Delapan seri awal harus masing-masing mendapat dua episode tambahan.")
+if base_episode_counts[:8] != [8] * 8 or base_episode_counts[8:] != [10] * 12:
+    fail(f"Setiap seri harus menghasilkan 10 episode setelah penambahan; data dasar: {base_episode_counts}.")
+word_groups = re.findall(r"words:\[([\s\S]*?)\]\}", comic_source)
+if len(word_groups) != 20 or [len(re.findall(r"\['[^']+'", group)) for group in word_groups[8:]] != [10] * 12:
+    fail("Dua belas seri tambahan harus memiliki sepuluh kosakata bilingual.")
+word_additions = re.search(r"const comicWordAdditions=\{([\s\S]*?)\};", comic_source)
+if not word_additions or len(re.findall(r"\b[a-z]+:\[", word_additions.group(1))) != 8:
+    fail("Kosakata tambahan untuk delapan seri awal tidak lengkap.")
+if "comicSeries.push(...comicAdditionalSeries)" not in comic_source:
+    fail("Dua belas seri tambahan tidak disambungkan ke katalog.")
+if "comicNarrativeBeats=[" not in comic_source or len(re.findall(r"\{title:'", comic_source[comic_source.find("const comicNarrativeBeats=["):])) < 10:
+    fail("Sepuluh bab narasi bilingual belum tersedia.")
+for token in ["function comicBuildEpisodePanels(", "function comicUpdateReadingProgress(", "function normalizeComicReadingProgress(", 'id="comicReadProgressFill"', 'data-comic-page="']:
+    if token not in source:
+        fail(f"Pembaca Webtoon 30 halaman tidak lengkap: {token}")
 if "function openComicEpisode(" not in source or "function renderComicSeries()" not in source:
     fail("Pembaca komik bilingual belum terhubung.")
 
@@ -475,7 +497,7 @@ require_text "$HTML" 'body[data-ardyil-theme] #menuToggle{width:44px;min-width:4
 require_text "$HTML" 'data-ardyil-theme="ivory"'
 require_text "$HTML" "designTheme:'ivory'"
 require_text "$HTML" 'ardyil52-signature-styles'
-require_text "$HTML" 'ARDYIL SIGNATURE DESIGN SYSTEM 52.0'
+require_text "$HTML" 'ARDYIL SIGNATURE DESIGN SYSTEM 52.1'
 require_text "$HTML" 'font-family:var(--ardyil-display)'
 require_text "$HTML" 'id="learnerTrackPref"'
 require_text "$PATCHER" "window.ArdyilNative.speak"

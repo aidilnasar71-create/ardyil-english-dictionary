@@ -846,7 +846,7 @@ def main() -> int:
                 raise AssertionError("The professional campus track does not expose eight units.")
             passed.append("Learning Campus: lima jalur, delapan unit per jalur, kuis mini, progres dan berbagi")
 
-            # Comic Universe has eight series with eight episodes and four bilingual panels.
+            # Comic Universe: 20 series, 10 episodes per series, and 30 bilingual illustrated pages.
             activate_destination(page, "studio")
             page.locator('[data-comic-genre="Misteri"]').click()
             if page.locator("#comicSeriesGrid [data-comic-series]").count() != 1:
@@ -854,30 +854,46 @@ def main() -> int:
             if "The Missing Notebook" not in page.locator("#comicSeriesGrid").inner_text():
                 raise AssertionError("The mystery genre filter returned the wrong series.")
             page.locator('[data-comic-genre="Semua"]').click()
-            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 8:
-                raise AssertionError("Comic Universe must contain eight series.")
+            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 20:
+                raise AssertionError("Comic Universe must contain exactly twenty series.")
             page.locator('[data-comic-series="sd"]').click()
-            if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 8:
-                raise AssertionError("Each comic series must contain eight episodes.")
+            if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 10:
+                raise AssertionError("Each comic series must contain ten episodes.")
             page.locator('[data-comic-episode="0"]').click()
-            if page.locator("#comicPanelList .comic-panel").count() != 4:
-                raise AssertionError("Each comic episode must render four bilingual panels.")
+            comic_panel_count = page.locator("#comicPanelList .comic-panel").count()
+            if comic_panel_count != 30:
+                reader_text = page.locator("#comicEpisodeReader").inner_text()
+                reader_html = page.locator("#comicPanelList").inner_html()[:1200]
+                raise AssertionError(
+                    f"Expected 30 comic panels, found {comic_panel_count}. "
+                    f"Page errors: {page_errors}. Reader text: {reader_text!r}. "
+                    f"Panel HTML: {reader_html!r}"
+                )
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
-            if illustrations.count() != 4:
-                raise AssertionError("Vertical comic reader must render four illustrated SVG scenes.")
+            if illustrations.count() != 30:
+                raise AssertionError("The vertical reader must render thirty illustrated scenes.")
             shape_counts = illustrations.evaluate_all("(items) => items.map(svg => svg.querySelectorAll('path,circle,ellipse,rect').length)")
             if any(count < 20 for count in shape_counts):
-                raise AssertionError("Comic scene illustrations are missing detailed background or character shapes.")
+                raise AssertionError("Comic scene illustrations are missing character or background details.")
             scene_ids = set(illustrations.evaluate_all("(items) => items.map(svg => svg.getAttribute('data-scene'))"))
-            if scene_ids != {"1", "2", "3", "4"}:
-                raise AssertionError("Comic episode must render four distinct panel scene states.")
+            if scene_ids != {str(i) for i in range(1, 31)}:
+                raise AssertionError("Comic episode must render thirty uniquely numbered vertical pages.")
+            if not page.locator("#comicMarkRead").is_disabled():
+                raise AssertionError("An episode must not be marked complete before all thirty pages are read.")
             page.locator("#comicShareEpisode").click()
             if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
                 raise AssertionError("Comic share action did not call the native bridge.")
+            page.locator("#comicPanelList .comic-panel").last.scroll_into_view_if_needed()
+            page.wait_for_function("document.getElementById('comicMarkRead').disabled === false", timeout=10000)
+            if "30 / 30" not in page.locator("#comicReadProgress").inner_text():
+                raise AssertionError("The comic reading progress did not reach page 30.")
             page.locator("#comicMarkRead").click()
             if not page.locator("#comicMarkRead").is_disabled():
                 raise AssertionError("Comic episode completion did not persist in the UI.")
-            passed.append("Comic Universe: delapan seri, delapan episode, empat panel bilingual dan progres")
+            page.locator("#comicBackToEpisodes").click()
+            if "30 halaman · selesai" not in page.locator("#comicEpisodeGrid").inner_text():
+                raise AssertionError("Completed comic episode progress was not restored in the episode list.")
+            passed.append("Comic Universe: twenty series, ten episodes each, thirty illustrated bilingual pages per episode, scroll progress and completion persistence")
 
             # Stage 5 offline reading and practice lounge.
             activate_destination(page, "belajar")
@@ -978,7 +994,7 @@ def main() -> int:
                 raise AssertionError("Learner track preference did not update Learning Campus.")
             passed.append("Pengaturan ukuran teks, reduced motion, efek visual dan jalur belajar")
 
-            # ARDYIL 52.0 editorial theme switch updates app shell and offline dictionary.
+            # ARDYIL 52.1 editorial theme switch updates app shell and offline dictionary.
             page.locator("#ardyilThemeSetting").select_option("amethyst")
             page.wait_for_function("document.body.dataset.ardyilTheme === 'amethyst'", timeout=5000)
             page.wait_for_function(
@@ -1094,7 +1110,7 @@ def main() -> int:
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
             passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
-            # ARDYIL 52.0 navigation continuity, page resume, and safe exit.
+            # ARDYIL 52.1 navigation continuity, page resume, and safe exit.
             activate_destination(page, "belajar")
             saved_page = page.evaluate("localStorage.getItem('ardyil_last_page_51_9')")
             if saved_page != "belajar":

@@ -66,7 +66,7 @@ Setiap perubahan kode audio tetap perlu dites pada perangkat Android sungguhan: 
 
 - Jalur belajar berdasarkan jenjang SD, SMP, SMA, kuliah, dan profesional/dewasa.
 - Delapan unit per jenjang dengan kosakata offline, latihan pilihan ganda, XP, dan progres lokal.
-- Delapan seri komik orisinal; masing-masing delapan episode dengan empat panel ilustrasi per episode, scroll vertikal, dan terjemahan Indonesia.
+- Dua puluh seri komik orisinal; masing-masing sepuluh episode dan tiga puluh halaman panel ilustrasi vektor per episode, pembaca scroll vertikal, dialog bilingual, kosakata, serta progres baca per akun.
 - Delapan cerita animasi bergambar vektor bergerak dengan lima adegan, subtitle bilingual, narasi TTS, dan timeline 3 atau 5 menit. Ini animasi vektor ringan, bukan film MP4 streaming.
 - Berbagi progres melalui Android Sharesheet; pengguna dapat memilih aplikasi yang terpasang seperti WhatsApp, Telegram, email, dan lainnya.
 - Profil serta progres 7.9 tersimpan secara lokal. Ada kontrol reset progres lokal.
