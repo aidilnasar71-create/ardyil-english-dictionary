@@ -252,6 +252,17 @@ if dictionary_stage2_marker not in s:
         known_english.add(normalized)
         return True
 
+    def ensure_alphabet_entry(en, meaning):
+        normalized = norm_entry(en)
+        if not normalized or normalized in known_english:
+            return
+        # Keep the exact target count when patching an already expanded dictionary.
+        if len(dictionary_entries) >= dictionary_target:
+            removed = dictionary_entries.pop()
+            if isinstance(removed, dict):
+                known_english.discard(norm_entry(removed.get("en", "")))
+        add_dictionary_entry(en, meaning, "Nouns", "curated-alphabet-coverage")
+
     irregular_verbs = {
         "be": ("is", "was", "been"), "become": ("becomes", "became", "become"),
         "begin": ("begins", "began", "begun"), "break": ("breaks", "broke", "broken"),
@@ -329,7 +340,9 @@ if dictionary_stage2_marker not in s:
                 ing = "being"
             elif word in {"see", "flee", "agree"}:
                 ing = word + "ing"
-            elif word.endswith("e"):
+            elif word in {"begin", "forget", "get", "put", "run", "sit", "swim", "win"}:
+                ing = word + word[-1] + "ing"
+            elif word.endswith("e") and not word.endswith("ee"):
                 ing = word[:-1] + "ing"
             else:
                 ing = word + "ing"
@@ -414,6 +427,19 @@ if dictionary_stage2_marker not in s:
             for variant in variants:
                 if isinstance(variant, str) and re.fullmatch(r"[A-Za-z][A-Za-z -]*", variant.strip()):
                     add_dictionary_entry(variant.strip(), f"variasi bentuk dari {english} ({indonesian})", str(item.get("category", "Vocabulary")), "offline-variant")
+
+    # Ensure the searchable offline dictionary contains representative X and Z entries.
+    # These curated headwords preserve A-Z coverage even when the supplied base
+    # dictionary has no roots for those letters.
+    for english, indonesian in [
+        ("xylophone", "xilofon"),
+        ("x-ray", "sinar-X"),
+        ("zebra", "zebra"),
+        ("zero", "nol"),
+        ("zone", "zona"),
+        ("zoo", "kebun binatang"),
+    ]:
+        ensure_alphabet_entry(english, indonesian)
 
     # Second pass: add real, compositional adjective+noun vocabulary phrases.
     # Translations are assembled from the known Indonesian lemma, not invented.
