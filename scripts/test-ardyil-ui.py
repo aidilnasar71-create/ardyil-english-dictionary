@@ -812,9 +812,9 @@ def main() -> int:
                         "#wordQuestClues .wordquest-clue.active small",
                         "#wordQuestWorldMap .wordquest-world-card-copy small",
                         "#wordQuestWorldMap .wordquest-world-state",
-                        "#wordQuestWorldMap .wordquest-world-map-heading span",
+                        "#page-game .wordquest-world-map-heading span",
                         "#wordQuestSolvedCount",
-                        "#wordQuestWorldMap .wordquest-world-map-heading small"
+                        "#page-game .wordquest-world-map-heading small"
                     ];
                     const results = selectors.map(selector => {
                         const node = document.querySelector(selector);
@@ -840,7 +840,7 @@ def main() -> int:
                         f"Word Quest contrast must meet 4.5:1 in {theme}: {json.dumps(failures, ensure_ascii=False)}"
                     )
                 font_sizes = {item["selector"]: item["font"] for item in readability["results"]}
-                if font_sizes["#wordQuestActiveClue"] < 13 or font_sizes["#wordQuestWorldMap .wordquest-world-map-heading small"] < 11:
+                if font_sizes["#wordQuestActiveClue"] < 13 or font_sizes["#page-game .wordquest-world-map-heading small"] < 11:
                     raise AssertionError(f"Word Quest reading text is too small in {theme}: {font_sizes}")
             page.evaluate("document.body.dataset.ardyilTheme = 'ivory'")
             passed.append("Word Quest readability: WCAG AA contrast ≥4.5:1 in Ivory, Midnight, and Amethyst")
