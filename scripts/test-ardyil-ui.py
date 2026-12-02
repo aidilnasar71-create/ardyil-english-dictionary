@@ -298,6 +298,12 @@ def main() -> int:
             if page.locator("[data-aigls-guided-lesson]").count() != 1:
                 raise AssertionError("The textbook must launch exactly one guided lesson for the recommended topic.")
             page.locator("#aiglsStartLesson").click()
+            page.locator("#ardyilBookTutor").wait_for(timeout=10000)
+            page.locator("#ardyilBookTutor").evaluate("(node) => { node.open = true; }")
+            page.locator('[data-tutor-quick="why"]').click()
+            guided_tutor_messages = page.locator("#ardyilBookTutorLog .abook-tutor-message.assistant")
+            if "Mengapa aturan ini digunakan?" not in guided_tutor_messages.last.inner_text():
+                raise AssertionError("The offline tutor must remain available while the student is in a guided lesson.")
             page.locator("#aiglsNextStep").click()
             page.locator("#aiglsStartGuidedPractice").click()
             for _ in range(3):
