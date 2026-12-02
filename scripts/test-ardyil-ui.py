@@ -1,3 +1,4 @@
+# ARDYIL 56.6 follow-up: keep the placement textbook regression navigation deterministic.
 #!/usr/bin/env python3
 """Browser-level interaction tests for the ARDYIL offline WebView source.
 
