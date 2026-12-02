@@ -240,3 +240,47 @@
 - VersionName dinaikkan ke 50.4 dan versionCode ke 5005 untuk jalur pembaruan Android.
 - Validasi browser wajib memeriksa halaman dashboard terpisah, halaman fitur terbaru, terjemahan pola kalimat yang berubah, alur materi terpandu, 48 flashcard, serta pencarian tutor offline.
 - Mikrofon, Text-to-Speech, volume efek suara, performa, dan pemasangan update tetap perlu dicoba langsung pada perangkat Android.
+
+
+## Tahap 8 — Beranda ringkas, Comic Universe, Word Quest, dan versi build (2 Desember 2026)
+
+### Beranda dan navigasi
+- Beranda sekarang menampilkan tepat empat kartu akses utama: Belajar, Kamus, Peta Perjalanan, dan Game Kata.
+- Dashboard tetap menjadi halaman tersendiri, tidak dicampur dengan konten Beranda.
+- Tujuan lain seperti Jelajah, Studio, Game Kata, dan Fitur Terbaru tetap dapat dijangkau dari drawer navigasi.
+
+### ARDYIL Word Quest
+- Halaman Game Kata khusus ditambahkan ke aplikasi dan menu drawer.
+- Lima dunia kosakata offline disiapkan: Everyday Words, Food & Nature, School & Learning, People & Actions, dan Adventure & Journey.
+- Mekanika awal mencakup teka silang mendatar/menurun, petunjuk berbahasa Indonesia, roda huruf, pengecekan jawaban, XP/koin, serta pembukaan dunia berikutnya setelah dunia sebelumnya selesai.
+- Progres permainan disimpan pada state akun siswa dan ikut dimasukkan ke validasi pemulihan backup.
+- Audit data koordinat papan dilakukan untuk memeriksa huruf pada setiap titik perpotongan; tidak ditemukan konflik huruf.
+
+### ARDYIL Comic Universe
+- Pustaka komik ditambah filter genre, pencarian judul/genre, dan panel rekomendasi.
+- Pembaca episode diubah menjadi alur scroll vertikal dengan panel adegan, penanda karakter, dialog Inggris–Indonesia, serta tombol episode sebelumnya/berikutnya.
+- Delapan seri dan 64 slot episode tetap dipertahankan; progres baca tetap tersimpan pada akun.
+- **Batas konten:** panel masih merupakan prototipe visual ringan dan dialog berbasis template kosakata. Ini belum setara dengan komik Webtoon berilustrasi penuh yang memiliki storyboard dan dialog editorial khusus di setiap episode. Ilustrasi karakter dan latar penuh masih perlu dibuat.
+
+### Learning Academy
+- Daftar 50 materi ditata sebagai jalur belajar visual berurutan dengan status selesai, langkah berikutnya, dan langkah terkunci.
+- Detail setiap materi tetap menggunakan panduan tiga langkah, checkpoint, dan penyimpanan progres akun.
+- Ini merupakan pendekatan gamifikasi ARDYIL sendiri; bukan salinan tampilan atau aset aplikasi lain.
+
+### Versi Android
+- Konfigurasi internal Android dinaikkan dari versionName 50.4 / versionCode 5005 ke versionName 50.5 / versionCode 5006.
+- Workflow build dan nama artefak APK diselaraskan menjadi ARDYIL 50.5.
+- Jalur package/signing rilis dipertahankan agar kandidat APK dapat diuji sebagai pembaruan, dengan syarat application ID dan keystore yang dipakai sama dengan APK sebelumnya.
+- Pemeriksaan sumber ditambah untuk memastikan skrip penyiapan build benar-benar menetapkan versionCode 5006 dan versionName 50.5.
+
+### Status pemeriksaan
+- Pemeriksaan JavaScript statis pada sumber terbaru: lolos parsing.
+- Audit ID HTML: tidak ditemukan ID ganda.
+- Audit selector JavaScript yang memakai helper ID: tidak ditemukan selector yang merujuk elemen yang hilang.
+- Hitungan Beranda: tepat empat kartu akses.
+- Hitungan halaman: sepuluh halaman; drawer: sepuluh tujuan.
+- Data Word Quest: lima dunia; audit perpotongan huruf tidak menemukan konflik.
+- Perubahan sumber dan konfigurasi build telah disimpan pada branch utama.
+- **Status APK:** belum ada bukti hasil build/sign terbaru yang dapat dikonfirmasi dari sesi ini. Jangan menganggap APK 50.5 telah terbit atau siap instal hanya karena sumbernya tersimpan.
+- **Uji perangkat:** Infinix Smart 8, Android 13, masih perlu instalasi kandidat rilis dan pengujian native microphone, TTS, penyimpanan file, serta performa. Jangan menghapus aplikasi lama atau data akun saat pengujian pembaruan.
+
