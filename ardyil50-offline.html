@@ -5339,16 +5339,47 @@ function ardyilCoreBookPages(lesson,guide){
   {label:"08 · RINGKASAN & TUTOR",title:"Siapkan diri untuk checkpoint",html:'<span class="abook-tag">RINGKASAN BAB</span><p class="abook-lead">'+ardyilCurriculumEsc(guide.goal)+'</p><div class="abook-formula">'+ardyilCurriculumEsc(guide.pattern)+'</div><div class="abook-rule"><b>Ingat kesalahan utama</b><span>'+ardyilCurriculumEsc(guide.reason)+'</span></div><h4>Berikutnya: praktik bersama tutor</h4><p>ARDYIL akan memberi penjelasan bertahap, contoh bilingual, pertanyaan pemahaman, dan checkpoint. Target kelulusan tetap minimal 80%.</p><div class="abook-callout">Jangan terburu-buru. Kembali ke halaman sebelumnya bila istilah, rumus, atau contoh masih belum jelas.</div><button class="btn primary" id="ardyilStartTutorFromBook" type="button">Mulai tutor & checkpoint 80% →</button>'}
  ];
 }
-function ardyilOpenBookReader(title,pages,onDone,onPage){
+
+ function ardyilTutorNormalize(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim();}
+ function ardyilTutorRespond(question,context,mode){
+  const lesson=context.lesson||{},guide=context.guide||{},q=ardyilTutorNormalize(question),terms=guide.terms||[],examples=guide.examples||[],steps=guide.steps||[],practice=guide.practice||[];
+  const matched=terms.filter(term=>{const name=ardyilTutorNormalize(term[0]);return name&&q.includes(name);});
+  const exampleText=examples.slice(0,2).map(line=>{const parts=String(line).split(' — ');return parts[0]+(parts[1]?' = '+parts[1]:'');}).join('\n');
+  if(mode==='simple'||/lebih sederhana|bahasa mudah|belum paham|ulang dari awal|jelaskan mudah/.test(q))return 'Penjelasan sederhana tentang '+(lesson.title||'materi ini')+':\n'+(guide.goal||lesson.body||lesson.desc||'Pahami fungsi materi ini terlebih dahulu.')+'\n\nLangkah memahami:\n'+steps.slice(0,3).map((s,i)=>(i+1)+'. '+s).join('\n')+'\n\nInti: '+(guide.logic||guide.reason||'Pahami fungsi setiap unsur sebelum membuat contoh.');
+  if(mode==='example'||/contoh|example|kalimat baru/.test(q))return 'Contoh dari materi:\n'+(exampleText||guide.model||lesson.examples||'Ikuti pola '+(guide.pattern||lesson.title))+'\n\nModel tambahan:\n'+(guide.model||'Gunakan pola '+(guide.pattern||'materi ini')+' dan ganti kosakata sesuai situasi sehari-hari.');
+  if(mode==='why'||/mengapa|kenapa|alasan|why|fungsi aturan/.test(q))return 'Mengapa aturan ini digunakan?\n'+(guide.logic||guide.reason||lesson.desc||lesson.body||'Aturan membantu menyusun kalimat yang jelas.')+'\n\nAlasan pada bab ini: '+(guide.reason||guide.goal||'Cocokkan bentuk dengan maksud kalimat.');
+  if(mode==='pattern'||/rumus|pola|susunan|formula|struktur/.test(q))return 'Pola utama:\n'+(guide.pattern||lesson.title||'')+'\n\nCara menerapkan:\n'+steps.slice(0,4).map((s,i)=>(i+1)+'. '+s).join('\n');
+  if(mode==='mistake'||/kesalahan|salah|keliru|perbaiki|correct/.test(q))return 'Bandingkan:\n✕ '+(guide.wrong||'Bentuk yang tidak sesuai konteks.')+'\n✓ '+(guide.right||'Gunakan pola yang tepat.')+'\n\nMengapa: '+(guide.reason||guide.logic||'Periksa subject, verb, dan konteks kalimat.');
+  if(mode==='practice'||/latihan|kuis|soal|uji saya|quiz/.test(q)){const item=practice[0];return 'Coba jawab tanpa melihat panduan:\n'+(item?item[0]:'Buat satu contoh baru dengan pola '+(guide.pattern||lesson.title)+'.')+'\n\nKetik jawabanmu. Tutor akan membantu memeriksa berdasarkan materi bab ini.';}
+  if(matched.length)return matched.slice(0,3).map(term=>term[0]+': '+term[1]).join('\n\n')+'\n\nContoh terkait: '+(exampleText||guide.model||'')+'\n\nIngat: '+(guide.logic||guide.reason||'Gunakan istilah sesuai fungsinya.');
+  if(/beda|perbedaan|bandingkan|distinguish/.test(q))return 'Perbedaan istilah utama:\n'+terms.slice(0,4).map(term=>'• '+term[0]+': '+term[1]).join('\n')+'\n\nPerhatikan fungsi masing-masing, bukan hanya namanya.';
+  return 'Saya membantu materi “'+(lesson.title||'bab ini')+'”.\n\nTujuan: '+(guide.goal||lesson.body||lesson.desc||'')+'\nPola: '+(guide.pattern||'lihat rumus pada halaman ini')+'\n\nIstilah utama: '+terms.slice(0,3).map(t=>t[0]).join(', ')+'.\n\nTanyakan istilah tertentu, minta contoh, alasan aturan, perbedaan istilah, atau latihan satu soal.';
+ }
+ function ardyilTutorBuildPanel(context){
+  context.messages=Array.isArray(context.messages)?context.messages:[];
+  const messages=context.messages.map(message=>'<div class="abook-tutor-message '+(message.role==='user'?'user':'assistant')+'">'+ardyilCurriculumEsc(message.text)+'</div>').join('');
+  return '<details class="abook-tutor" id="ardyilBookTutor"><summary>Tanya ARDYIL · belum paham?</summary><p class="abook-tutor-note">Tutor offline • Jawaban berdasarkan tujuan, istilah, rumus, contoh, dan latihan bab ini.</p><div class="abook-tutor-log" id="ardyilBookTutorLog">'+messages+'</div><div class="abook-tutor-quick"><button type="button" data-tutor-quick="simple">Jelaskan lebih mudah</button><button type="button" data-tutor-quick="example">Contoh tambahan</button><button type="button" data-tutor-quick="why">Mengapa?</button><button type="button" data-tutor-quick="terms">Bedakan istilah</button><button type="button" data-tutor-quick="practice">Latihan satu soal</button></div><form class="abook-tutor-form" id="ardyilBookTutorForm"><input class="abook-tutor-input" id="ardyilBookTutorInput" maxlength="240" placeholder="Tulis bagian yang belum dipahami..." autocomplete="off"><button class="btn primary" type="submit">Tanya</button></form></details>';
+ }
+ function ardyilTutorBindPanel(context){
+  const details=$('ardyilBookTutor'),log=$('ardyilBookTutorLog'),form=$('ardyilBookTutorForm'),input=$('ardyilBookTutorInput');if(!details||!log||!form||!input)return;
+  const render=()=>{log.innerHTML=context.messages.map(message=>'<div class="abook-tutor-message '+(message.role==='user'?'user':'assistant')+'">'+ardyilCurriculumEsc(message.text)+'</div>').join('');log.scrollTop=log.scrollHeight;};
+  const send=(question,mode)=>{const q=String(question||'').trim();if(!q)return;details.open=true;context.messages.push({role:'user',text:q});context.messages.push({role:'assistant',text:ardyilTutorRespond(q,context,mode)});render();input.value='';};
+  form.addEventListener('submit',event=>{event.preventDefault();send(input.value,'');});
+  details.querySelectorAll('[data-tutor-quick]').forEach(button=>button.addEventListener('click',()=>{const mode=button.dataset.tutorQuick,prompts={simple:'Jelaskan materi ini dengan bahasa lebih sederhana.',example:'Berikan contoh tambahan yang mudah dipahami.',why:'Mengapa aturan ini digunakan?',terms:'Apa perbedaan istilah utama dalam materi ini?',practice:'Berikan satu soal latihan.'};send(prompts[mode]||'Jelaskan materi ini.',mode);}));
+  render();
+ }
+
+function ardyilOpenBookReader(title,pages,onDone,onPage,tutorContext){
  const wrapper=$('modalWrap');if(wrapper)wrapper.classList.add('open');
  const modal=wrapper?wrapper.querySelector('.modal'):null;if(modal)modal.classList.add('ardyil-book-modal');
  let index=0;
  function draw(){
   const page=pages[index];
   $('modalTitle').textContent=title;
-  $('modalBody').innerHTML='<div class="abook-wrap"><div class="abook-top"><span class="abook-kicker">ARDYIL INTERACTIVE TEXTBOOK</span><span class="abook-count">Halaman '+(index+1)+' / '+pages.length+'</span></div><div class="abook-track"><i style="width:'+((index+1)/pages.length*100)+'%"></i></div><article class="abook-page"><span class="abook-tag">'+page.label+'</span><h3>'+page.title+'</h3>'+page.html+'</article><div class="abook-nav"><button class="btn ghost" id="ardyilBookPrev" type="button" '+(index===0?'disabled':'')+'>← Kembali</button><small>Halaman '+(index+1)+' dari '+pages.length+'</small><button class="btn primary" id="ardyilBookNext" type="button">'+(index===pages.length-1?'Selesai':'Berikutnya →')+'</button></div></div>';
+  $('modalBody').innerHTML='<div class="abook-wrap"><div class="abook-top"><span class="abook-kicker">ARDYIL INTERACTIVE TEXTBOOK</span><span class="abook-count">Halaman '+(index+1)+' / '+pages.length+'</span></div><div class="abook-track"><i style="width:'+((index+1)/pages.length*100)+'%"></i></div><article class="abook-page"><span class="abook-tag">'+page.label+'</span><h3>'+page.title+'</h3>'+page.html+'</article>'+(tutorContext?ardyilTutorBuildPanel(tutorContext):'')+'<div class="abook-nav"><button class="btn ghost" id="ardyilBookPrev" type="button" '+(index===0?'disabled':'')+'>← Kembali</button><small>Halaman '+(index+1)+' dari '+pages.length+'</small><button class="btn primary" id="ardyilBookNext" type="button">'+(index===pages.length-1?'Selesai':'Berikutnya →')+'</button></div></div>';
   $('ardyilBookPrev').addEventListener('click',()=>{index=Math.max(0,index-1);draw();});
   $('ardyilBookNext').addEventListener('click',()=>{if(index<pages.length-1){index++;draw();}else if(onDone)onDone();});
+  if(tutorContext)ardyilTutorBindPanel(tutorContext);
   const speakButtons=$('modalBody').querySelectorAll('[data-ardyil-speak]');
   speakButtons.forEach(b=>b.addEventListener('click',()=>{if(typeof speakTutorNarration==='function')speakTutorNarration(b.dataset.ardyilSpeak,'en-US');else if(typeof speak==='function')speak(b.dataset.ardyilSpeak,.9,1);}));
   if(typeof onPage==='function')onPage(index);
@@ -5370,9 +5401,10 @@ openLesson = function(id){
  if(!placementEntry&&(!hasSavedRun||resumeFromMap)){ardyilOpenLessonBeforeCurriculum(id);return;}
  const pages=ardyilCoreBookPages(lesson,guide);
  const launchTutor=()=>{closeModal();ardyilOpenLessonBeforeCurriculum(id);};
+ const tutorContext={lesson:lesson,guide:guide,messages:[{role:'assistant',text:'Saya tutor offline ARDYIL untuk bab ini. Sebutkan istilah atau bagian yang belum jelas; saya akan menjelaskan dengan bahasa sederhana dan contoh dari materi.'}]};
  ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor,function(pageIndex){
   if(pageIndex===7){const button=$('ardyilStartTutorFromBook');if(button)button.addEventListener('click',launchTutor,{once:true});}
- });
+ },tutorContext);
 };
 
 const ardyilA1Group = ardyilCefrBands[0].groups;
