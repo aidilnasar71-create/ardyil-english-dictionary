@@ -354,12 +354,14 @@ def main() -> int:
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_groups = page.locator("#navDrawer .drawer-group")
-            if drawer_groups.count() != 4:
-                raise AssertionError("Drawer must contain four grouped accordion sections.")
+            if drawer_groups.count() != 6:
+                raise AssertionError("Drawer must contain six grouped accordion sections.")
             if not drawer_groups.nth(0).evaluate("(group) => group.open") or not drawer_groups.nth(1).evaluate("(group) => group.open"):
                 raise AssertionError("Start/Learn and Dashboard/Profile groups should be open by default.")
-            if drawer_groups.nth(2).evaluate("(group) => group.open") or drawer_groups.nth(3).evaluate("(group) => group.open"):
+            if any(drawer_groups.nth(index).evaluate("(group) => group.open") for index in (2, 3, 4, 5)):
                 raise AssertionError("Exploration and Personal Tools groups should start collapsed.")
+            if page.locator('#navDrawer [data-drawer-action]').count() != 6:
+                raise AssertionError("The drawer must expose six additional working shortcuts.")
             journey_card = page.locator("#drawerJourneyCard")
             if not journey_card.is_visible() or not page.locator("#drawerJourneyTitle").inner_text().strip():
                 raise AssertionError("The drawer must show a personalised next-step learning card.")
@@ -389,14 +391,14 @@ def main() -> int:
             if not drawer_groups.nth(0).evaluate("(group) => group.open") or not drawer_groups.nth(1).evaluate("(group) => group.open"):
                 raise AssertionError("Clearing search should restore the two default-open groups.")
             if drawer_groups.nth(2).evaluate("(group) => group.open") or drawer_groups.nth(3).evaluate("(group) => group.open"):
-                raise AssertionError("Clearing search should restore the two collapsed groups.")
+                raise AssertionError("Clearing search should restore the four collapsed groups.")
             drawer_groups.nth(2).locator("summary").click()
             if not page.locator('.drawer-link[data-page="game"]').is_visible():
                 raise AssertionError("Expanding the exploration group did not reveal its destinations.")
             drawer_search.fill("komik")
             studio_link.click()
             page.wait_for_function("document.getElementById('page-studio').classList.contains('active')")
-            passed.append("drawer accordion: four groups, personalized next step, search auto-expand, and compact focus")
+            passed.append("drawer accordion: six groups, personalized next step, search auto-expand, and compact focus")
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
