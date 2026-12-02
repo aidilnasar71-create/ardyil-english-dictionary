@@ -1612,7 +1612,15 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
   <div class="surface comic-universe"><div class="sectionhead"><h3>🗯️ ARDYIL Comic Universe</h3><span>20 JUDUL · 200 EPISODE</span></div><p class="muted" style="font-size:11px">Dua puluh kisah edukatif dan inspiratif. Setiap judul memiliki 10 episode; setiap episode berisi 30 panel ilustrasi vektor orisinal, dialog English–Indonesia, kosakata, dan alur cerita yang dibaca dengan gulir vertikal.</p><div class="comic-library-tools"><div class="pillrow" id="comicGenreFilters" aria-label="Filter genre komik">
 <button class="pill active" type="button" data-comic-genre="Semua">Semua genre</button><button class="pill" type="button" data-comic-genre="Sekolah">Sekolah</button><button class="pill" type="button" data-comic-genre="Misteri">Misteri</button><button class="pill" type="button" data-comic-genre="Persahabatan">Persahabatan</button><button class="pill" type="button" data-comic-genre="Sains">Sains</button><button class="pill" type="button" data-comic-genre="Kehidupan">Kehidupan</button><button class="pill" type="button" data-comic-genre="Lingkungan">Lingkungan</button><button class="pill" type="button" data-comic-genre="Digital">Digital</button><button class="pill" type="button" data-comic-genre="Budaya">Budaya</button><button class="pill" type="button" data-comic-genre="Kesehatan">Kesehatan</button><button class="pill" type="button" data-comic-genre="Keuangan">Keuangan</button><button class="pill" type="button" data-comic-genre="Komunitas">Komunitas</button></div><input class="field" id="comicSearch" type="search" placeholder="Cari judul komik atau genre..." autocomplete="off"></div>
 <div class="comic-spotlight" id="comicSpotlight"><div><span>REKOMENDASI ARDYIL</span><b id="comicSpotlightTitle">The Missing Notebook</b><small id="comicSpotlightDescription">Misteri ringan dengan petunjuk dan teka-teki.</small></div><button class="btn white" id="comicSpotlightOpen" type="button">Baca episode →</button></div>
-<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">ARDYIL VERTICAL COMIC · BACA DENGAN SCROLL</div><h4 id="comicEpisodeTitle"></h4><div class="comic-reader-progress"><span id="comicReadProgress">0 / 30 HALAMAN · OFFLINE</span><span>GULIR UNTUK MEMBACA ↓</span></div><div class="comic-read-progress-track" aria-hidden="true"><i id="comicReadProgressFill"></i></div><div id="comicPanelList" class="comic-vertical-panels"></div><p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions comic-episode-navigation"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></div><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Setiap episode dirender offline menjadi 30 panel bergambar vektor dengan dialog bilingual. Posisi baca disimpan per akun; lanjutkan dari halaman terakhir saat kembali.</p></div></div>
+<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">ARDYIL VERTICAL COMIC · BACA DENGAN SCROLL</div><h4 id="comicEpisodeTitle"></h4><div class="comic-reader-progress"><span id="comicReadProgress">0 / 30 HALAMAN · OFFLINE</span><span>GULIR UNTUK MEMBACA ↓</span></div><div class="comic-read-progress-track" aria-hidden="true"><i id="comicReadProgressFill"></i></div><div id="comicPanelList" class="comic-vertical-panels"></div>
+ <section id="comicEpisodeQuiz" class="comic-quiz-card" hidden aria-live="polite">
+  <div class="dash-kicker">EPISODE MASTERY CHECK</div><h4 id="comicQuizHeading">Kuis pemahaman episode</h4>
+  <p id="comicQuizIntro" class="muted">Baca 30 halaman, lalu jawab lima soal bilingual untuk menuntaskan episode.</p>
+  <button class="btn primary" id="comicQuizStart" type="button">Mulai kuis episode →</button>
+  <div id="comicQuizQuestions" hidden></div><p id="comicQuizFeedback" class="comic-quiz-feedback" aria-live="polite"></p>
+  <div class="actions"><button class="btn primary" id="comicQuizSubmit" type="button" hidden>Periksa jawaban</button><button class="btn soft" id="comicQuizRetry" type="button" hidden>Coba lagi</button></div>
+ </section>
+ <p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions comic-episode-navigation"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></div><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Setiap episode dirender offline menjadi 30 panel bergambar vektor dengan dialog bilingual. Posisi baca disimpan per akun; lanjutkan dari halaman terakhir saat kembali.</p></div></div>
 </section>
 
 <section class="page" id="page-profil">
@@ -3264,6 +3272,72 @@ function normalizeComicReadingProgress(value){
  });
  return safe;
 }
+let comicActivePanels=[];
+let comicQuizQuestions=[];
+function comicMakeQuizOptions(correct,source,episodeIndex,questionIndex){
+ const choices=[...new Set(source.map(value=>String(value||'').trim()).filter(Boolean))].filter(value=>value!==correct).slice(0,3);
+ const pool=[correct,...choices];while(pool.length<4)pool.push('—');
+ const correctSlot=(episodeIndex+questionIndex)%4,options=new Array(4);
+ options[correctSlot]={text:correct,correct:true};
+ let cursor=1;for(let index=0;index<4;index++){if(index!==correctSlot)options[index]={text:pool[cursor++]||'—',correct:false};}
+ return options;
+}
+function comicBuildEpisodeQuiz(panels,episodeIndex){
+ const vocabulary=panels.filter(panel=>panel.kind==='vocabulary'&&panel.word);
+ if(vocabulary.length<5)throw new Error('Comic episode needs at least five vocabulary panels.');
+ const sample=[0,2,4,6,8].map(index=>vocabulary[index%vocabulary.length]);
+ const words=vocabulary.map(panel=>panel.word),meanings=vocabulary.map(panel=>panel.meaning),examples=vocabulary.map(panel=>panel.example),translations=vocabulary.map(panel=>panel.exampleId);
+ const gap=sample[4],lower=gap.example.toLowerCase(),at=lower.indexOf(gap.word.toLowerCase());
+ const blank=at>=0?gap.example.slice(0,at)+'_____'+gap.example.slice(at+gap.word.length):'Focus word: _____';
+ return [
+  {question:'Apa arti kosakata "'+sample[0].word+'" dalam episode ini?',options:comicMakeQuizOptions(sample[0].meaning,meanings,episodeIndex,0)},
+  {question:'Kalimat bahasa Inggris mana yang memakai kata "'+sample[1].word+'"?',options:comicMakeQuizOptions(sample[1].example,examples,episodeIndex,1)},
+  {question:'Apa terjemahan dari "'+sample[2].example+'"?',options:comicMakeQuizOptions(sample[2].exampleId,translations,episodeIndex,2)},
+  {question:'Kata bahasa Inggris apa yang berarti "'+sample[3].meaning+'"?',options:comicMakeQuizOptions(sample[3].word,words,episodeIndex,3)},
+  {question:'Lengkapi kalimat: "'+blank+'"',options:comicMakeQuizOptions(gap.word,words,episodeIndex,4)}
+ ];
+}
+function comicRenderQuizIntro(){
+ const key=comicCurrentProgressKey,done=(state.comicCompleted||[]).includes(key),attempts=(state.comicQuizAttempts||{})[key]||0,best=(state.comicQuizBest||{})[key];
+ $('comicQuizQuestions').hidden=true;$('comicQuizQuestions').innerHTML='';$('comicQuizSubmit').hidden=true;$('comicQuizRetry').hidden=true;
+ $('comicQuizStart').hidden=done;$('comicQuizStart').disabled=done;
+ $('comicQuizFeedback').textContent=done?'Episode ini sudah dituntaskan. Kuis lulus dan hadiah akun telah disimpan.':'';
+ $('comicQuizIntro').textContent=done?'Selesai · '+attempts+' percobaan · skor terbaik '+(best===undefined?'—':best+'/5')+'.':'Baca 30 halaman, lalu jawab lima soal bilingual. Nilai minimal 4 dari 5 untuk menuntaskan episode dan memperoleh XP serta koin.';
+ $('comicMarkRead').disabled=true;$('comicMarkRead').textContent=done?'Episode sudah selesai':'Selesaikan kuis untuk menuntaskan episode';
+}
+function comicStartEpisodeQuiz(){
+ if(!comicCurrentProgressKey||!comicActivePanels.length)return;
+ comicQuizQuestions=comicBuildEpisodeQuiz(comicActivePanels,comicActiveEpisodeIndex);
+ $('comicQuizHeading').textContent='Kuis · '+comicQuizQuestions.length+' soal';
+ $('comicQuizIntro').textContent='Pilih satu jawaban pada setiap soal. Syarat lulus: minimal 4 jawaban benar dari 5.';
+ $('comicQuizStart').hidden=true;
+ $('comicQuizQuestions').innerHTML=comicQuizQuestions.map((question,index)=>'<fieldset class="comic-quiz-question"><legend><b>SOAL '+(index+1)+'</b> · '+escapeComicText(question.question)+'</legend>'+question.options.map((option,choice)=>'<label class="comic-quiz-option"><input type="radio" name="ardyilComicQuiz'+index+'" value="'+choice+'" data-correct="'+(option.correct?'true':'false')+'"><span>'+escapeComicText(option.text)+'</span></label>').join('')+'</fieldset>').join('');
+ $('comicQuizQuestions').hidden=false;$('comicQuizSubmit').hidden=false;$('comicQuizRetry').hidden=true;$('comicQuizFeedback').textContent='';
+}
+function comicSubmitEpisodeQuiz(){
+ if(!comicQuizQuestions.length||!comicCurrentProgressKey)return;
+ let score=0,answered=0;
+ comicQuizQuestions.forEach((question,index)=>{
+  const selected=$('comicQuizQuestions').querySelector('input[name="ardyilComicQuiz'+index+'"]:checked');
+  if(selected){answered++;if(selected.dataset.correct==='true')score++;}
+ });
+ if(answered!==comicQuizQuestions.length){toast('Jawab semua lima soal terlebih dahulu.');return;}
+ const key=comicCurrentProgressKey,attempts={...(state.comicQuizAttempts||{})},best={...(state.comicQuizBest||{})};
+ attempts[key]=(Number(attempts[key])||0)+1;best[key]=Math.max(Number(best[key])||0,score);
+ state.comicQuizAttempts=attempts;state.comicQuizBest=best;
+ if(score>=4){
+  const completed=Array.isArray(state.comicCompleted)?state.comicCompleted:[];
+  if(!completed.includes(key)){state.comicCompleted=[...completed,key];award(10,3);}
+  $('comicQuizFeedback').textContent='LULUS · '+score+'/5. Episode selesai! +10 XP dan +3 koin diberikan satu kali untuk episode ini.';
+  $('comicQuizSubmit').hidden=true;$('comicQuizRetry').hidden=true;$('comicQuizQuestions').hidden=true;$('comicQuizStart').hidden=true;
+  $('comicMarkRead').disabled=true;$('comicMarkRead').textContent='Episode selesai · kuis lulus';
+  $('comicEpisodeStatus').textContent='Kuis lulus. Progres baca dan hasil belajar tersimpan pada akun ini.';
+ }else{
+  $('comicQuizFeedback').textContent='Belum lulus · '+score+'/5. Baca kembali bagian yang belum jelas, lalu coba lagi. Skor terbaikmu tetap disimpan.';
+  $('comicQuizSubmit').hidden=true;$('comicQuizRetry').hidden=false;
+ }
+ save();
+}
 function comicBuildEpisodePanels(series,episodeIndex){
  const episode=series.episodes[episodeIndex],a=series.characters[0],b=series.characters[1],panels=[];
  comicNarrativeBeats.forEach((beat,beatIndex)=>{
@@ -3271,25 +3345,23 @@ function comicBuildEpisodePanels(series,episodeIndex){
   const fill=value=>String(value).replace(/\{a\}/g,a).replace(/\{b\}/g,b).replace(/\{episode\}/g,episode);
   panels.push({kind:'narration',act:beat.title,speaker:'NARRATOR',en:fill(beat.openEn),id:fill(beat.openId)});
   panels.push({kind:'dialogue',act:beat.title,speaker:beatIndex%2===0?a:b,en:fill(beat.questionEn),id:fill(beat.questionId)});
-  panels.push({kind:'vocabulary',act:beat.title,speaker:beatIndex%2===0?b:a,word:word[0],meaning:word[1],example:word[2],en:fill(beat.answerEn)+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:fill(beat.answerId)+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3]});
+  panels.push({kind:'vocabulary',act:beat.title,speaker:beatIndex%2===0?b:a,word:word[0],meaning:word[1],example:word[2],exampleId:word[3],en:fill(beat.answerEn)+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:fill(beat.answerId)+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3]});
  });
  return panels;
-}
-let comicCurrentProgressKey='';
+}let comicCurrentProgressKey='';
 function comicUpdateReadingProgress(){
  const reader=$('comicEpisodeReader');if(!reader||reader.hidden||!comicCurrentProgressKey)return;
  const panels=Array.from($('comicPanelList').querySelectorAll('[data-comic-page]'));if(!panels.length)return;
- let reached=0;
- panels.forEach((panel,index)=>{if(panel.getBoundingClientRect().top<window.innerHeight*.82)reached=index+1;});
+ let reached=0;panels.forEach((panel,index)=>{if(panel.getBoundingClientRect().top<window.innerHeight*.82)reached=index+1;});
  const store=normalizeComicReadingProgress(state.comicReadingProgress),previous=store[comicCurrentProgressKey]||0;
  if(reached>previous){store[comicCurrentProgressKey]=Math.min(30,reached);state.comicReadingProgress=store;save();}
  const current=Math.max(reached,store[comicCurrentProgressKey]||0),series=comicSeries.find(item=>item.id===comicActiveSeriesId);
  $('comicReadProgress').textContent=current+' / 30 HALAMAN · '+(series?comicGenre(series).toUpperCase():'COMIC');
  $('comicReadProgressFill').style.width=(current/30*100)+'%';
  const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
- $('comicMarkRead').disabled=done||current<30;
- $('comicMarkRead').textContent=done?'Episode sudah selesai':current>=30?'Tandai episode selesai':'Baca sampai halaman 30 ('+current+'/30)';
- if(!done)$('comicEpisodeStatus').textContent=current>=30?'Kamu telah mencapai halaman terakhir. Tandai episode selesai untuk menyimpan pencapaian.':'Progres tersimpan per akun · halaman '+current+' dari 30.';
+ $('comicMarkRead').disabled=true;$('comicMarkRead').textContent=done?'Episode sudah selesai':'Selesaikan kuis untuk menuntaskan episode';
+ if(current>=30&&$('comicEpisodeQuiz').hidden){$('comicEpisodeQuiz').hidden=false;comicRenderQuizIntro();}
+ if(!done)$('comicEpisodeStatus').textContent=current>=30?'Halaman terakhir tercapai. Kuis lima soal sudah terbuka di bawah.':'Progres tersimpan per akun · halaman '+current+' dari 30.';
 }
 function openComicEpisode(seriesId,index){
  const series=comicSeries.find(item=>item.id===seriesId);if(!series||!series.episodes[index])return;
@@ -3298,9 +3370,10 @@ function openComicEpisode(seriesId,index){
  comicCurrentProgressKey=series.id+'-ep'+(index+1);
  const saved=Math.max(0,Math.min(30,Number((state.comicReadingProgress||{})[comicCurrentProgressKey])||0));
  $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
+ comicActivePanels=panels;
  $('comicPanelList').innerHTML=panels.map((panel,i)=>{
-  const chip=panel.word?'<span class="comic-word-chip">'+escapeComicText(panel.word)+' · '+escapeComicText(panel.meaning)+'</span>':'';
-  return '<article class="comic-panel comic-vertical-panel panel-'+((i%4)+1)+'" data-comic-page="'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(panel.act)+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>HALAMAN '+(i+1)+' / 30 · '+escapeComicText(panel.speaker)+'</small>'+chip+'<b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>';
+  const chip=panel.word?'<button type="button" class="comic-word-chip" data-comic-word="'+i+'" aria-label="Dengarkan kata '+escapeComicText(panel.word)+'">'+escapeComicText(panel.word)+' · '+escapeComicText(panel.meaning)+' · 🔊</button>':'';
+  return '<article class="comic-panel comic-vertical-panel panel-'+((i%4)+1)+'" data-comic-page="'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(panel.act)+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>HALAMAN '+(i+1)+' / 30 · '+escapeComicText(panel.speaker)+'</small>'+chip+'<b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p><button type="button" class="btn ghost comic-audio-button" data-comic-audio="'+i+'">🔊 Dengarkan kalimat English</button></div></article>';
  }).join('');
  $('comicPrevEpisode').disabled=index===0;$('comicNextEpisode').disabled=index===series.episodes.length-1;
  const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
@@ -3308,6 +3381,8 @@ function openComicEpisode(seriesId,index){
  $('comicMarkRead').textContent=done?'Episode sudah selesai':'Baca sampai halaman 30 ('+saved+'/30)';
  $('comicMarkRead').disabled=done||saved<30;
  $('comicReadProgress').textContent=saved+' / 30 HALAMAN · '+comicGenre(series).toUpperCase();$('comicReadProgressFill').style.width=(saved/30*100)+'%';
+ $('comicMarkRead').disabled=true;$('comicMarkRead').textContent=done?'Episode sudah selesai':'Selesaikan kuis untuk menuntaskan episode';
+ $('comicEpisodeQuiz').hidden=saved<30;comicRenderQuizIntro();
  const resumeIndex=saved>0?Math.min(29,saved-1):0;
  window.requestAnimationFrame(()=>{
   const target=$('comicPanelList').querySelector('[data-comic-page="'+(resumeIndex+1)+'"]');
@@ -3315,17 +3390,27 @@ function openComicEpisode(seriesId,index){
   comicUpdateReadingProgress();
  });
 }
+
+$('comicQuizStart').addEventListener('click',comicStartEpisodeQuiz);
+$('comicQuizSubmit').addEventListener('click',comicSubmitEpisodeQuiz);
+$('comicQuizRetry').addEventListener('click',comicStartEpisodeQuiz);
+$('comicPanelList').addEventListener('click',event=>{
+ const audioButton=event.target.closest('[data-comic-audio]'),wordButton=event.target.closest('[data-comic-word]');
+ if(!audioButton&&!wordButton)return;
+ const button=audioButton||wordButton,index=Number(button.dataset.comicAudio??button.dataset.comicWord),panel=comicActivePanels[index];
+ if(!panel)return;
+ speakTutorNarration(wordButton?panel.word:panel.en,'en-US');
+});
+
 $('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;comicCurrentProgressKey='';renderComicSeries();});
 window.addEventListener('scroll',comicUpdateReadingProgress,{passive:true});
 $('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
 $('comicPrevEpisode').addEventListener('click',()=>{if(comicActiveEpisodeIndex>0)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex-1);});
 $('comicNextEpisode').addEventListener('click',()=>{const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(series&&comicActiveEpisodeIndex<series.episodes.length-1)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex+1);});
 $('comicMarkRead').addEventListener('click',()=>{
- const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series||!comicCurrentProgressKey)return;
- const done=Array.isArray(state.comicCompleted)?state.comicCompleted:[],progress=Number((state.comicReadingProgress||{})[comicCurrentProgressKey])||0;
- if(progress<30){toast('Baca sampai halaman 30 terlebih dahulu.');return;}
- if(!done.includes(comicCurrentProgressKey)){state.comicCompleted=[...done,comicCurrentProgressKey];save();award(10,3);}
- $('comicEpisodeStatus').textContent='Episode selesai. Seluruh 30 halaman telah dibaca dan progres tersimpan di akun ini.';$('comicMarkRead').textContent='Episode sudah selesai';$('comicMarkRead').disabled=true;
+ if((state.comicCompleted||[]).includes(comicCurrentProgressKey)){toast('Episode sudah selesai.');return;}
+ toast('Selesaikan kuis episode dengan nilai minimal 4 dari 5.');
+ $('comicEpisodeQuiz').scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'center'});
 });
 $('comicShareEpisode').addEventListener('click',()=>{
  const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
@@ -3655,6 +3740,25 @@ function downloadCompletionCertificate(){const done=(state.completed||[]).filter
 .motivation-365 .btn:focus-visible,#comicEpisodeQuiz button:focus-visible,#comicPanelList button:focus-visible{outline:3px solid #d9bc7b;outline-offset:3px}
 .darkmode .motivation-365{background:linear-gradient(135deg,#19172b,#30284f 65%,#59462f)}
 @media(max-width:430px){.motivation-quote p:first-child{font-size:17px}.motivation-navigation .btn{flex:1}}
+</style>
+<style id="ardyil-55-comic-quiz-styles">
+.comic-quiz-card{margin:18px 0;padding:18px;border-radius:20px;border:1px solid #d8c8a6;background:linear-gradient(145deg,#fffaf0,#f4f0e8);box-shadow:0 7px 20px #211a3d10}
+.comic-quiz-card h4{margin:7px 0;color:#30253e;font-size:19px}
+.comic-quiz-card>p{font-size:12px;line-height:1.55}
+.comic-quiz-question{margin:12px 0;padding:13px;border:1px solid #e6dcc9;border-radius:14px;background:#fff}
+.comic-quiz-question legend{padding:0 4px;color:#312840;font-size:13px;line-height:1.55}
+.comic-quiz-question legend b{color:#977342;font-size:10px;letter-spacing:.1em}
+.comic-quiz-option{display:flex;align-items:flex-start;gap:9px;padding:9px 7px;border-top:1px solid #f0ece4;font-size:12px;line-height:1.45;cursor:pointer}
+.comic-quiz-option input{margin-top:2px;accent-color:#6c55b5;flex:0 0 auto}
+.comic-quiz-feedback{font-weight:800;color:#4c3974;font-size:13px;line-height:1.55}
+.comic-word-chip{display:inline-flex;max-width:100%;margin:5px 0;padding:7px 10px;border:1px solid #ddcda8;border-radius:99px;background:#f8f0dd;color:#674b29;font-size:11px;font-weight:800;cursor:pointer}
+.comic-audio-button{margin-top:10px;font-size:10px!important}
+.darkmode .comic-quiz-card{background:#28263f;border-color:#5b526c}
+.darkmode .comic-quiz-card h4,.darkmode .comic-quiz-question legend{color:#f4ecff}
+.darkmode .comic-quiz-question{background:#211f34;border-color:#49415d}
+.darkmode .comic-quiz-option{border-color:#403950}
+.darkmode .comic-word-chip{background:#3a3045;color:#f1dfba;border-color:#68577a}
+@media(max-width:430px){.comic-quiz-card{padding:13px}}
 </style>
 </body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
