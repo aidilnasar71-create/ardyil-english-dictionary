@@ -309,7 +309,7 @@ comic_source = source[comic_start:comic_end]
 series_ids = re.findall(r"id:'([a-z0-9-]+)',title:", comic_source)
 if len(series_ids) != 20 or len(set(series_ids)) != 20:
     fail(f"Comic Universe harus memiliki 20 seri unik: {series_ids}")
-episode_groups = re.findall(r"episodes:\[([\\s\\S]*?)\],words:", comic_source)
+episode_groups = re.findall(r"episodes:\[([\s\S]*?)\],words:", comic_source)
 if len(episode_groups) != 20 or any(len(re.findall(r"'[^']+'", group)) != 10 for group in episode_groups):
     fail("Setiap seri komik harus memiliki tepat 10 episode.")
 for token in ["const COMIC_PAGE_COUNT=30", 'class="comic-reader-shell"', 'class="comic-page-card comic-vertical-panel"', 'id="comicReadProgressBar"', 'id="comicEpisodeLearningGoal"']:
