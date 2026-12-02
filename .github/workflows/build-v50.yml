@@ -1,4 +1,4 @@
-name: Build and sign ARDYIL 50.7 Private APK
+name: Build and sign ARDYIL 50.8 Private APK
 
 on:
   workflow_dispatch:
@@ -99,13 +99,13 @@ jobs:
           mkdir -p release-input
           APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' | head -n 1)
           test -n "$APK"
-          cp "$APK" release-input/ARDYIL-50.7-Private-unsigned.apk
+          cp "$APK" release-input/ARDYIL-50.8-Private-unsigned.apk
           ls -lh release-input/*
       - name: Upload unsigned private APK
         uses: actions/upload-artifact@v4
         with:
-          name: ARDYIL-50.7-Private-unsigned
-          path: release-input/ARDYIL-50.7-Private-unsigned.apk
+          name: ARDYIL-50.8-Private-unsigned
+          path: release-input/ARDYIL-50.8-Private-unsigned.apk
           retention-days: 14
 
   sign:
@@ -131,7 +131,7 @@ jobs:
       - name: Download unsigned APK
         uses: actions/download-artifact@v4
         with:
-          name: ARDYIL-50.7-Private-unsigned
+          name: ARDYIL-50.8-Private-unsigned
           path: release-input
       - name: Sign and verify APK
         env:
@@ -142,9 +142,9 @@ jobs:
           set -euo pipefail
           : "${KEYSTORE_BASE64:?Missing GitHub secret ARDYIL_KEYSTORE_BASE64}"
           : "${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
-          test -s release-input/ARDYIL-50.7-Private-unsigned.apk
+          test -s release-input/ARDYIL-50.8-Private-unsigned.apk
           KEYSTORE_FILE="$RUNNER_TEMP/ardyil-release.jks"
-          SIGNED_APK="$RUNNER_TEMP/ARDYIL-50.7-Private.apk"
+          SIGNED_APK="$RUNNER_TEMP/ARDYIL-50.8-Private.apk"
           mkdir -p release-output
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           test -s "$KEYSTORE_FILE"
@@ -154,14 +154,14 @@ jobs:
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
             --out "$SIGNED_APK" \
-            release-input/ARDYIL-50.7-Private-unsigned.apk
+            release-input/ARDYIL-50.8-Private-unsigned.apk
           apksigner verify --verbose --print-certs "$SIGNED_APK"
-          install -m 600 "$SIGNED_APK" release-output/ARDYIL-50.7-Private.apk
-          sha256sum release-output/ARDYIL-50.7-Private.apk | tee release-output/SHA256SUMS.txt
+          install -m 600 "$SIGNED_APK" release-output/ARDYIL-50.8-Private.apk
+          sha256sum release-output/ARDYIL-50.8-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
       - name: Upload signed private APK
         uses: actions/upload-artifact@v4
         with:
-          name: ARDYIL-50.7-Private-APK
+          name: ARDYIL-50.8-Private-APK
           path: release-output/*
           retention-days: 30
