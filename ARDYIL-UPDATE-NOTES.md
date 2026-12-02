@@ -312,3 +312,28 @@
 - Workflow release dan nama artifact diselaraskan ke ARDYIL 50.7. Proses penandatanganan tetap memakai secret keystore privat yang sama; tidak ada kredensial yang ditambahkan ke repository.
 - Build baru hanya dinyatakan siap diunduh setelah GitHub Actions build, signing, dan verifikasi signature sukses serta APK diperiksa sebagai artifact.
 - Instalasi dan pembaruan pada Infinix Smart 8, native TTS/mikrofon, pemilih file, backup/restore fisik, stabilitas, dan performa tetap perlu dikonfirmasi pada perangkat nyata sebelum menyatakan siap Play Store.
+
+
+## Tahap 10 — Search focus, Word Quest feedback, dan comic art (2 Desember 2026)
+
+### Pencarian menu tiga titik
+- Outline bawaan yang terlalu tebal pada input pencarian diganti dengan focus ring halus pada wadah pencarian. Input sendiri tidak lagi menggambar outline besar ketika keyboard Android terbuka.
+- Ukuran teks input ditingkatkan agar lebih mudah dibaca dan mengurangi perilaku zoom otomatis pada beberapa browser/WebView.
+- Pengujian browser memeriksa pencarian alias "komik", hasil kosong, reset pencarian, fokus input, dan perpindahan ke halaman Studio.
+
+### Word Quest
+- Petunjuk aktif sekarang menampilkan arah mendatar/menurun, panjang kata, dan teks clue yang sedang dipilih.
+- Slot jawaban dan jumlah huruf terisi ditampilkan secara eksplisit.
+- Huruf yang telah dipilih memiliki status visual dan chip yang dapat diketuk untuk menghapus huruf tertentu, kemudian huruf tersebut dapat dipilih ulang.
+- Jumlah huruf yang dapat dipilih dibatasi sesuai panjang kata pada petunjuk aktif.
+- Setelah jawaban benar, pilihan petunjuk berpindah ke kata belum terpecahkan berikutnya.
+
+### Comic Universe
+- Empat panel vertikal sekarang menggunakan ilustrasi SVG adegan yang menggambarkan dua karakter, latar, properti cerita, dan variasi adegan.
+- Palet dan ciri visual karakter ditetapkan per seri sehingga dua karakter mempertahankan identitas visual yang sama antarpanel/episode dalam seri tersebut.
+- Ilustrasi adalah vector art sederhana yang dibangun di dalam aplikasi, bukan gambar editorial/Webtoon penuh. Produksi komik profesional dengan storyboard dan ilustrasi unik per episode masih memerlukan pekerjaan konten terpisah.
+
+### Versi Android
+- Build dinaikkan ke versionName **50.8** dan versionCode **5009**, di atas 50.7 / 5008.
+- Workflow, pemeriksaan sumber, dan skrip konfigurasi Android diselaraskan ke 50.8.
+- Browser QA mencakup pencarian drawer, alur pilih/hapus huruf di Word Quest, dan empat SVG panel komik. Uji browser tidak menggantikan pengujian native Android dan instalasi perangkat.
