@@ -1078,6 +1078,44 @@ def main() -> int:
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
             passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
+            # ARDYIL 51.9 navigation continuity, page resume, and safe exit.
+            activate_destination(page, "belajar")
+            saved_page = page.evaluate("localStorage.getItem('ardyil_last_page_51_9')")
+            if saved_page != "belajar":
+                raise AssertionError(f"The last visited page was not persisted: {saved_page!r}.")
+            page.locator("#ardyilBackAction").click()
+            page.wait_for_function(
+                "document.getElementById('page-profil').classList.contains('active')",
+                timeout=5000,
+            )
+            page.locator("#ardyilHomeAction").click()
+            page.wait_for_function(
+                "document.getElementById('page-home').classList.contains('active')",
+                timeout=5000,
+            )
+            if page.evaluate("localStorage.getItem('ardyil_last_page_51_9')") is not None:
+                raise AssertionError("Returning Home must clear the saved resume destination.")
+            page.evaluate("""() => {
+                localStorage.setItem('ardyil_last_page_51_9', 'belajar');
+                window.ARDYIL_RESTORE_LAST_PAGE();
+            }""")
+            page.wait_for_function(
+                "document.getElementById('page-belajar').classList.contains('active')",
+                timeout=5000,
+            )
+            page.locator("#ardyilHomeAction").click()
+            page.wait_for_function(
+                "document.getElementById('page-home').classList.contains('active')",
+                timeout=5000,
+            )
+            page.keyboard.press("Escape")
+            page.locator("#ardyilExitOverlay.is-open").wait_for(timeout=5000)
+            if "Yakin keluar dari APK ARDYIL?" not in page.locator("#ardyilExitTitle").inner_text():
+                raise AssertionError("Escape must open the expected ARDYIL exit confirmation.")
+            page.locator("#ardyilExitStay").click()
+            page.locator("#ardyilExitOverlay").wait_for(state="hidden", timeout=5000)
+            passed.append("resume route, page history, Back/Home controls, Escape handling, and safe exit dialog")
+
             # Portrait and landscape checks: the fixed bottom navigation must be absent.
             for width, height in ((360, 800), (412, 915), (915, 412)):
                 page.set_viewport_size({"width": width, "height": height})
