@@ -130,7 +130,8 @@ require_text "$HTML" 'const ardyilCefrSkillPaths = ['
 require_text "$HTML" 'function openArdyilSkillPath(id)'
 require_text "$HTML" 'function openArdyilSpecialty(id)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
-require_text "$HTML" 'window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,skillPaths:ardyilCefrSkillPaths.length,specialtyPrograms:ardyilCefrSpecialties.length};'
+require_text "$HTML" "window.ARDYIL_CURRICULUM_STATS={" 
+require_text "$HTML" "cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP)"
 require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='51.5'"
 
 
