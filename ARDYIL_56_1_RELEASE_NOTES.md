@@ -43,6 +43,7 @@ Release type: incremental offline feature and navigation update
 - APK size: 2,225,487 bytes (about 2.12 MiB).
 - APK SHA-256: `6a560450d133bbd1536f5425a75c0d46dc4fab682c16a8817ace4557df2d76ac`.
 - Signing certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`.
+- Signing certificate fingerprint matches the ARDYIL 56.0 signed build (run 46916172329); the signing identity is unchanged, so an in-place update should be possible without uninstalling 56.0. Physical installation is still not tested here.
 - Physical installation/update on the target Android phone, native TTS/microphone behavior, and real-device performance remain to be verified.
 
 ## Scope note
