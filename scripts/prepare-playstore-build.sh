@@ -54,13 +54,13 @@ for manifest_path in manifest_files:
             close = manifest_text.find(">", manifest_text.find("<manifest"))
             if close < 0:
                 raise SystemExit("Could not safely add optional camera/location permission.")
-            manifest_text = manifest_text[:close + 1] + f'\\n    <uses-permission android:name="{permission}" />' + manifest_text[close + 1:]
+            manifest_text = manifest_text[:close + 1] + f'\n    <uses-permission android:name="{permission}" />' + manifest_text[close + 1:]
     for feature in ["android.hardware.camera", "android.hardware.location"]:
         if feature not in manifest_text:
             close = manifest_text.find(">", manifest_text.find("<manifest"))
             if close < 0:
                 raise SystemExit("Could not safely add optional device feature.")
-            manifest_text = manifest_text[:close + 1] + f'\\n    <uses-feature android:name="{feature}" android:required="false" />' + manifest_text[close + 1:]
+            manifest_text = manifest_text[:close + 1] + f'\n    <uses-feature android:name="{feature}" android:required="false" />' + manifest_text[close + 1:]
     if "android.permission.POST_NOTIFICATIONS" not in manifest_text:
         close = manifest_text.find(">", manifest_text.find("<manifest"))
         if close < 0:
