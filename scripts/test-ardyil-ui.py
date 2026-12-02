@@ -172,6 +172,7 @@ def main() -> int:
             passed.append("panduan akun, tes penempatan otomatis, pembukaan materi terpandu, tiga tahap arahan dan checkpoint, serta penyimpanan sesi per akun")
 
             # Complete the account-scoped 12-question placement assessment again to verify result persistence.
+            activate_destination(page, "map")
             page.locator("#journeyPlacement").click()
             placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
             for answer_index in placement_answers:
