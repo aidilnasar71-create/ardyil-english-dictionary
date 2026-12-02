@@ -390,7 +390,7 @@ def main() -> int:
                 raise AssertionError("Clearing menu search should restore the next-step card.")
             if not drawer_groups.nth(0).evaluate("(group) => group.open") or not drawer_groups.nth(1).evaluate("(group) => group.open"):
                 raise AssertionError("Clearing search should restore the two default-open groups.")
-            if drawer_groups.nth(2).evaluate("(group) => group.open") or drawer_groups.nth(3).evaluate("(group) => group.open"):
+            if any(drawer_groups.nth(index).evaluate("(group) => group.open") for index in (2, 3, 4, 5)):
                 raise AssertionError("Clearing search should restore the four collapsed groups.")
             drawer_groups.nth(2).locator("summary").click()
             if not page.locator('.drawer-link[data-page="game"]').is_visible():
