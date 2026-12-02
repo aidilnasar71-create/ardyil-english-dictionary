@@ -601,8 +601,8 @@ def object_block(name, next_marker):
 
 story = object_block("const comicStoryProfiles={", "\n};\nfunction comicBuildEpisodePanels")
 cast = object_block("const comicSupportingCastBySeries={", "\n};\nfunction makeComicStoryProfile")
-story_ids = re.findall(r"^\\s*([a-z][a-z0-9_-]*):makeComicStoryProfile\\(", story, re.M)
-cast_ids = re.findall(r"^\\s*([a-z][a-z0-9_-]*):\\[", cast, re.M)
+story_ids = [line.strip().split(":", 1)[0] for line in story.splitlines() if ":makeComicStoryProfile(" in line]
+cast_ids = [line.strip().split(":", 1)[0] for line in cast.splitlines() if ": [" in line or ":[" in line]
 if len(story_ids) != 20 or len(set(story_ids)) != 20:
     raise SystemExit(f"::error::Comic Universe harus punya 20 alur cerita terpisah; ditemukan {len(story_ids)}.")
 if len(cast_ids) != 20 or len(set(cast_ids)) != 20:
