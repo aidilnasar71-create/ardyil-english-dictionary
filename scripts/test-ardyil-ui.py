@@ -108,24 +108,42 @@ def main() -> int:
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
 
-            # Walk through the six rotating introduction scenes before creating the QA account.
-            for _ in range(5):
+            # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
+            page.locator("#splashNext").click()
+            page.locator('[data-intro-slide="1"].active').wait_for(timeout=5000)
+            for word, role in (("subject", "SUBJECT"), ("verb", "VERB"), ("object", "OBJECT")):
+                page.locator(f'[data-intro-word="{word}"]').click()
+                feedback = page.locator("#splashSentenceFeedback").inner_text().upper()
+                if role not in feedback:
+                    raise AssertionError(f"Mini lesson did not explain {role}: {feedback}")
+                if page.locator(f'[data-intro-word="{word}"]').get_attribute("aria-pressed") != "true":
+                    raise AssertionError(f"Mini lesson did not mark {word} as selected.")
+            if "saya belajar bahasa inggris" not in page.locator("#splashSentenceHint").inner_text().lower():
+                raise AssertionError("Mini lesson bilingual translation is missing.")
+
+            # Continue through the remaining scenes; the final call to action must wait for the learner.
+            for _ in range(4):
                 page.locator("#splashNext").click()
+            page.locator('[data-intro-slide="5"].active').wait_for(timeout=5000)
+            if page.locator("#splashNext").inner_text() != "Mulai perjalanan →":
+                raise AssertionError("Final intro scene must provide a clear start action.")
+            if not page.locator("#appSplash").is_visible():
+                raise AssertionError("Final intro scene must remain visible until the learner starts.")
             page.locator("#splashNext").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
 
-            # Returning learners receive a compact and skippable brand transition.
+            # Returning learners receive a compact, personalized and skippable transition.
             page.reload(wait_until="domcontentloaded")
             page.locator("#appSplash.is-returning").wait_for(timeout=10000)
             page.locator("#splashReturning").wait_for(state="visible", timeout=5000)
             returning_display = page.locator("#splashSlides").evaluate("(node) => getComputedStyle(node).display")
             if returning_display != "none":
                 raise AssertionError("Returning intro must skip the six-scene tour.")
-            if page.locator("#splashSkip").inner_text() != "Masuk sekarang":
-                raise AssertionError("Returning intro must provide a clear enter-now action.")
+            if page.locator("#splashSkip").inner_text() != "Lanjutkan belajar":
+                raise AssertionError("Returning intro must provide a clear continue-learning action.")
             page.locator("#splashSkip").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
-            passed.append("six-scene first introduction, progress indicator, and skippable compact returning intro")
+            passed.append("six-scene hook intro, interactive bilingual S-V-O mini lesson, final CTA, and compact returning transition")
 
 
             # Use a disposable test account only; no personal data or real credentials.
