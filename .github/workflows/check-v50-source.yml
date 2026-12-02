@@ -61,7 +61,13 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java AndroidManifest.xml
-          echo "Static source validation completed. No APK was built or signed."
+          grep -q "ardyil_cinematic_intro_seen_v2" ardyil50-offline.html
+          grep -q "notificationBell" ardyil50-offline.html
+          grep -q "scheduleDailyNotification" native-android/MainActivity.java
+          grep -q "ArdyilNotificationReceiver" native-android/MainActivity.java
+          grep -q "ArdyilBootReceiver" native-android/MainActivity.java
+          grep -q "POST_NOTIFICATIONS" scripts/prepare-playstore-build.sh
+          echo "Static source validation completed, including intro migration and native notifications. No APK was built or signed."
 
       - name: Set up Python
         uses: actions/setup-python@v5
