@@ -98,7 +98,11 @@ def main() -> int:
                     );
                   },
                   saveFile: (...args) => window.__ardyilNativeCalls.push(["saveFile", ...args]),
-                  shareText: (...args) => window.__ardyilNativeCalls.push(["shareText", ...args])
+                  shareText: (...args) => window.__ardyilNativeCalls.push(["shareText", ...args]),
+                  setDailyReminder: (enabled, hour, minute) => {
+                    window.__ardyilNativeCalls.push(["setDailyReminder", enabled, hour, minute]);
+                    window.ardyilReminderPermissionResult(enabled ? "scheduled" : "disabled");
+                  }
                 };
                 HTMLMediaElement.prototype.play = function () {
                   return Promise.resolve();
@@ -136,18 +140,19 @@ def main() -> int:
             page.locator("#splashNext").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
 
-            # Returning learners receive a compact, personalized and skippable transition.
+            # Returning learners still receive the full, skippable introduction.
             page.reload(wait_until="domcontentloaded")
-            page.locator("#appSplash.is-returning").wait_for(timeout=10000)
-            page.locator("#splashReturning").wait_for(state="visible", timeout=5000)
+            page.locator("#appSplash").wait_for(state="visible", timeout=10000)
+            page.locator('[data-intro-slide="0"].active').wait_for(timeout=5000)
+            returning_welcome = page.locator("#splashWelcomeText").inner_text().lower()
+            if "selamat datang kembali" not in returning_welcome:
+                raise AssertionError("Returning learners must receive a personalized welcome.")
             returning_display = page.locator("#splashSlides").evaluate("(node) => getComputedStyle(node).display")
-            if returning_display != "none":
-                raise AssertionError("Returning intro must skip the six-scene tour.")
-            if page.locator("#splashSkip").inner_text() != "Lanjutkan belajar":
-                raise AssertionError("Returning intro must provide a clear continue-learning action.")
+            if returning_display == "none":
+                raise AssertionError("Returning intro must not hide the six-scene tour.")
             page.locator("#splashSkip").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
-            passed.append("six-scene hook intro, interactive bilingual S-V-O mini lesson, final CTA, and compact returning transition")
+            passed.append("six-scene hook intro, interactive bilingual S-V-O mini lesson, final CTA, and repeatable returning intro")
 
 
             # Use a disposable test account only; no personal data or real credentials.
@@ -259,6 +264,28 @@ def main() -> int:
             if page.locator("#aiglsQuestionNext").is_disabled():
                 raise AssertionError("Selecting a checkpoint answer must unlock its explanation and next action.")
             page.locator("#modalClose").click()
+
+            # Verify the in-app notification center and the daily Android reminder bridge.
+            page.locator("#notificationBell").click()
+            page.locator("#notificationPanel").wait_for(state="visible")
+            if page.locator("#notificationList .notification-item").count() < 1:
+                raise AssertionError("The notification center must show at least one relevant learning update.")
+            page.locator("#notificationMarkAll").click()
+            if page.locator("#notificationBadge").is_visible():
+                raise AssertionError("Mark-all-read must clear the notification badge.")
+            page.locator("#notificationClose").click()
+            activate_destination(page, "profil")
+            page.locator("#ardyilDailyReminderToggle").check()
+            page.locator("#ardyilReminderTime").fill("19:30")
+            page.locator("#ardyilReminderSave").click()
+            reminder_call = page.evaluate("""() => window.__ardyilNativeCalls.findLast(call => call[0] === "setDailyReminder")""")
+            if not reminder_call or reminder_call[1:] != [True, 19, 30]:
+                raise AssertionError(f"Daily reminder did not reach the Android bridge: {reminder_call}")
+            if "aktif" not in page.locator("#ardyilReminderStatus").inner_text().lower():
+                raise AssertionError("The daily reminder status was not updated after scheduling.")
+            page.locator("#ardyilDailyReminderToggle").uncheck()
+            passed.append("notification center, read state, and optional daily Android reminder scheduling")
+
             stored_guided = page.evaluate(
                 "() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state.guidedLearning"
             )
