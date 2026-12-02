@@ -89,9 +89,9 @@ def main() -> int:
             browser = playwright.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 360, "height": 800})
             page = context.new_page()
-            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.on("pageerror", lambda error: page_errors.append(str(error) + " | " + str(getattr(error, "stack", ""))))
             page.add_init_script("window.__ardyilTestPageErrors = []")
-            page.on("pageerror", lambda error: page.evaluate("(message) => window.__ardyilTestPageErrors.push(message)", str(error)))
+            page.on("pageerror", lambda error: page.evaluate("(message) => window.__ardyilTestPageErrors.push(message)", str(error) + " | " + str(getattr(error, "stack", ""))))
             page.add_init_script(
                 """
                 window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
