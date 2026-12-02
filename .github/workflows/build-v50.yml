@@ -84,7 +84,7 @@ jobs:
           bash scripts/prepare-playstore-build.sh "$PROJECT_DIR"
           python3 scripts/prepare-android-icon.py "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'android.permission.POST_NOTIFICATIONS' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
-          grep -q 'MainActivity$ArdyilNotificationReceiver' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          grep -Fq 'MainActivity$ArdyilNotificationReceiver' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'ArdyilBootReceiver' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'scheduleDailyNotification' "$ACTIVITY_DIR/MainActivity.java"
           bash scripts/check-audio-core.sh "$ASSET_DIR" "$ACTIVITY_DIR/MainActivity.java" "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
