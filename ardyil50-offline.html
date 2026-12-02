@@ -593,6 +593,83 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .quiz-choice{min-height:58px;padding:16px 17px;margin:10px 0;border-radius:16px;font-size:14px;line-height:1.5}.quiz-choice:focus-visible{outline:3px solid #c9ae73;outline-offset:2px}#quizArea h3{font-size:18px;line-height:1.55}#quizArea .progress-meta{font-size:11px;padding:6px 0}#study-quiz .surface{padding:20px}#study-quiz #quizArea{width:100%;max-width:none}#modalBody .surface{padding:17px}
 .modalwrap{align-items:flex-end;padding:8px}.modal{width:min(100%,760px);max-height:94dvh;overflow:auto;padding:clamp(17px,4vw,26px)}@media(max-width:560px){.dashboard-shortcut{align-items:stretch;flex-direction:column}.dashboard-shortcut .btn{width:100%}.release-grid{grid-template-columns:1fr}.guided-example{align-items:flex-start;flex-direction:column}.guided-example .btn{width:100%}.guided-footer .btn{min-width:104px}.tutor-chat{height:42dvh;min-height:260px}.quiz-choice{font-size:14px;min-height:60px}.bottomnav .nav-label{font-size:8px}.modalwrap{padding:6px}.modal{max-height:96dvh;width:100%;border-radius:24px;padding:18px 16px calc(24px + var(--safe))}}
 @media(prefers-reduced-motion:reduce){.guided-progress i{transition:none!important}}
+
+/* ARDYIL 50.5 · compact home, guided path, vertical comics, and Word Quest */
+#page-home>.daily-quest-card,#page-home>.home-stats,#page-home>.dashboard-shortcut,#page-home>.learning-path-card,#page-home>.home-checklist,#page-home>.home-footer-note{display:none!important}
+#page-home>.sectionhead:not(:first-of-type){display:none!important}
+#page-home .home-progress-actions button:not(:first-child){display:none!important}
+#page-home .home-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 22px}
+#page-home .home-action{min-height:126px;border-radius:22px;padding:15px}
+#page-home .home-action b{font-size:15px}#page-home .home-action small{font-size:11px}
+#page-home .sectionhead{margin-top:22px}#page-home .home-v2{margin-bottom:12px}#page-home .home-progress-actions{margin-top:12px}
+#page-home .home-action-peach{background:linear-gradient(145deg,#fff0df,#fff)!important}
+#page-belajar #lessonList{position:relative;display:flex;flex-direction:column;gap:14px;padding:8px 2px 22px}
+#page-belajar #lessonList:before{content:"";position:absolute;top:20px;bottom:25px;left:50%;width:3px;border-radius:99px;background:repeating-linear-gradient(to bottom,#d8cba8 0 8px,transparent 8px 15px);transform:translateX(-50%);opacity:.75}
+#page-belajar #lessonList .lesson-path-card{position:relative;z-index:1;width:min(88%,450px);min-height:86px;border:1px solid #e7dfcf;border-radius:21px;background:linear-gradient(145deg,#fffefa,#f8f4eb);box-shadow:0 5px 0 #e9e2d5;padding:12px}
+#page-belajar #lessonList .lesson-path-card:nth-child(even){align-self:flex-end}#page-belajar #lessonList .lesson-path-card:nth-child(odd){align-self:flex-start}
+#page-belajar #lessonList .lesson-path-card .lesson-icon{width:48px;height:48px;flex:0 0 48px;border-radius:16px;background:linear-gradient(145deg,#f4e8ca,#e9e1f6)!important;font-size:25px}
+#page-belajar #lessonList .lesson-path-card .lesson-text b{font-size:13px}
+#page-belajar #lessonList .lesson-path-number{position:absolute;top:-8px;left:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#2b2340;color:#f6d99b;border:2px solid #fff;font-size:9px;font-weight:950}
+#page-belajar #lessonList .lesson-path-card.is-complete .lesson-path-number{background:#23856e;color:#fff}
+#page-belajar #lessonList .lesson-path-card.is-next{border:2px solid #c4a665;box-shadow:0 5px 0 #e8d7af}
+#page-belajar #lessonList .lesson-path-card.is-locked{opacity:.68;filter:saturate(.7)}
+#page-belajar .academy-banner{background:linear-gradient(125deg,#211a3c,#4e3b85 55%,#157e7e);border:1px solid #a8925a}
+#page-belajar .academy-banner h2{font-family:Georgia,serif}
+#page-studio .comic-library-tools{display:grid;gap:8px;margin:13px 0}#page-studio .comic-library-tools .pillrow{margin:0}
+#page-studio #comicSearch{border-radius:15px;background:#fffaf1;border-color:#e6dcc8}
+#page-studio .comic-spotlight{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:11px 0 15px;padding:15px;border-radius:21px;background:linear-gradient(120deg,#211a3c,#52417e 60%,#8c6d45);color:#fff;box-shadow:0 5px 0 #e4dccb}
+#page-studio .comic-spotlight>div{min-width:0}#page-studio .comic-spotlight span{display:block;font-size:8px;font-weight:950;letter-spacing:.15em;color:#e6ce93}
+#page-studio .comic-spotlight b{display:block;font:700 17px Georgia,serif;margin:5px 0}#page-studio .comic-spotlight small{display:block;color:#eee4d2;font-size:10px;line-height:1.45}
+#page-studio .comic-spotlight .btn{white-space:nowrap;background:#f0d89b;color:#342541}
+#page-studio .comic-genre-tag{display:inline-flex!important;width:max-content;border-radius:99px;padding:4px 7px;background:#f1e8d4;color:#806236;font-size:8px!important;font-weight:950;letter-spacing:.08em}
+#page-studio .comic-vertical-panels{display:grid;gap:18px;margin:12px 0 17px}
+#page-studio .comic-reader-progress{position:sticky;top:75px;z-index:5;display:flex;justify-content:space-between;gap:10px;margin:10px 0;padding:9px 12px;border-radius:99px;background:#27203deF;color:#f4dfac;font-size:9px;font-weight:950;letter-spacing:.08em}
+#page-studio .comic-vertical-panel{overflow:hidden;border:1px solid #e5dccb;border-radius:21px;background:#fffdf8;box-shadow:0 7px 22px #211a3d12}
+#page-studio .comic-art-scene{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#e8d5ab 0 16%,transparent 17%),linear-gradient(155deg,#34284a,#75634f 58%,#b8a47e)}
+#page-studio .comic-art-scene:before,#page-studio .comic-art-scene:after{content:"";position:absolute;border-radius:50%;border:1px solid #fff5;width:190px;height:190px}#page-studio .comic-art-scene:after{width:260px;height:260px}
+#page-studio .comic-art-scene span{position:relative;z-index:1;font-size:64px;filter:drop-shadow(0 8px 8px #0004)}
+#page-studio .comic-art-scene small{position:relative;z-index:1;color:#fff8e9;background:#1b172a88;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.12em}
+#page-studio .panel-2 .comic-art-scene{background:radial-gradient(circle at 50% 40%,#d7e8cf 0 18%,transparent 19%),linear-gradient(155deg,#243a3c,#53756a 60%,#b49a70)}
+#page-studio .panel-3 .comic-art-scene{background:radial-gradient(circle at 50% 40%,#e7c8a7 0 17%,transparent 18%),linear-gradient(155deg,#2b294b,#6b628c 60%,#b9a277)}
+#page-studio .panel-4 .comic-art-scene{background:radial-gradient(circle at 50% 40%,#e8dda9 0 17%,transparent 18%),linear-gradient(155deg,#1c3444,#456f75 60%,#bba176)}
+#page-studio .comic-dialogue{padding:14px 16px 17px}#page-studio .comic-dialogue small{display:block;color:#927441;font-size:8px;font-weight:950;letter-spacing:.13em}
+#page-studio .comic-dialogue b{display:block;margin:8px 0 6px;color:#2f263d;font:700 16px/1.5 Georgia,serif}#page-studio .comic-dialogue p{margin:0;color:#72697a;font-size:12px;line-height:1.6}
+#page-studio .comic-episode-navigation{justify-content:space-between}#page-studio .comic-episode-navigation button{flex:1}
+#page-game .wordquest-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px;border-radius:25px;background:linear-gradient(125deg,#211a3c,#52427d 57%,#177c78);color:#fff;box-shadow:0 7px 0 #e2d9c8;margin:14px 0}
+#page-game .wordquest-hero-copy{min-width:0}#page-game .wordquest-hero-copy>span{font-size:8px;font-weight:950;letter-spacing:.14em;color:#eed69c}
+#page-game .wordquest-hero h2{font:700 22px/1.2 Georgia,serif;margin:9px 0}#page-game .wordquest-hero p{font-size:11px;line-height:1.6;color:#e6dff1;margin:0}
+#page-game .wordquest-trophy{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;background:#f0d89b;color:#3a2a48;font-size:27px}
+#page-game .wordquest-toolbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:15px 0}#page-game .wordquest-toolbar label{font-size:9px;font-weight:950;letter-spacing:.12em;color:#8d7549}
+#page-game .wordquest-toolbar select{max-width:250px}
+#page-game .wordquest-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#page-game .wordquest-stats>div{padding:11px 8px;text-align:center;border:1px solid #e7dfcf;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f5f0e5)}
+#page-game .wordquest-stats b{display:block;font-size:14px;color:#403149}#page-game .wordquest-stats small{display:block;margin-top:4px;color:#8b7a62;font-size:7px;font-weight:950;letter-spacing:.08em}
+#page-game .wordquest-board-card,#page-game .wordquest-play-card{padding:16px;border:1px solid #e5ddce;border-radius:23px;background:linear-gradient(145deg,#fffefa,#f8f4eb);box-shadow:0 5px 0 #ece5d8;margin:13px 0}
+#page-game .wordquest-board-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}#page-game .wordquest-board-heading h3{font:700 19px Georgia,serif;margin:7px 0}
+#page-game .wordquest-board-heading>span{max-width:140px;text-align:right;color:#8a7d6e;font-size:9px}
+#page-game .wordquest-grid-wrap{overflow:auto;padding:10px 2px;margin:9px 0 17px}
+#page-game .wordquest-grid{display:grid;gap:4px;width:min(100%,430px);margin:auto;grid-auto-rows:clamp(31px,8vw,42px)}
+#page-game .wordquest-cell{min-width:0;border-radius:7px}
+#page-game .wordquest-cell.filled{background:#ded2b8;border:1px solid #c7b58f;box-shadow:inset 0 1px #fff9}
+#page-game .wordquest-cell.revealed{display:grid;place-items:center;background:linear-gradient(145deg,#f5e3b9,#e5c983);color:#3b2b45;font-size:16px;font-weight:950;border-color:#b99a5a}
+#page-game .wordquest-cell.active-cell{outline:2px solid #8c73c7;outline-offset:1px}
+#page-game .wordquest-clues-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}#page-game .wordquest-clues-heading b{font:700 16px Georgia,serif}#page-game .wordquest-clues-heading small{font-size:9px;color:#897c6a}
+#page-game .wordquest-clues{display:grid;gap:7px}
+#page-game .wordquest-clue{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:1px solid #e9e0d1;border-radius:14px;background:#fff;color:#382f41}
+#page-game .wordquest-clue.active{border-color:#ad9256;background:#fff9e9}#page-game .wordquest-clue.solved{background:#e9f7ef;border-color:#a8d8be;color:#25694d}
+#page-game .wordquest-clue:disabled{opacity:1}#page-game .wordquest-clue-number{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:9px;background:#f0e8d8;color:#82663a;font-size:9px;font-weight:950}
+#page-game .wordquest-clue span:nth-child(2){flex:1;min-width:0}#page-game .wordquest-clue b{display:block;font-size:10px}#page-game .wordquest-clue small{display:block;margin-top:4px;color:#7e7481;font-size:10px;line-height:1.45}#page-game .wordquest-clue strong{font-size:17px}
+#page-game .wordquest-answer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}#page-game .wordquest-answer-head span{color:#917849;font-size:8px;font-weight:950;letter-spacing:.13em}#page-game .wordquest-answer-head b{font-size:22px;letter-spacing:.15em;color:#332842}
+#page-game .wordquest-letter-wheel{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:16px 0}
+#page-game .wordquest-letter{width:43px;height:43px;border:1px solid #d6c49b;border-radius:50%;background:linear-gradient(145deg,#fffdf5,#ebd9ad);color:#3d3047;font-size:16px;font-weight:950;box-shadow:0 4px 0 #cdbc96}
+#page-game .wordquest-letter:disabled{opacity:.35;box-shadow:none}
+#page-game .wordquest-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#page-game .wordquest-feedback{min-height:30px;margin:12px 0 0;text-align:center;color:#766b5c;font-size:11px;line-height:1.5}
+#page-game .wordquest-footer-note{margin:13px 3px;color:#8a8175;font-size:10px;line-height:1.5}
+.darkmode #page-belajar #lessonList .lesson-path-card,.darkmode #page-studio .comic-dialogue,.darkmode #page-game .wordquest-board-card,.darkmode #page-game .wordquest-play-card{background:#29253c;border-color:#4a425f}
+.darkmode #page-belajar #lessonList .lesson-path-card .lesson-text b,.darkmode #page-studio .comic-dialogue b,.darkmode #page-game .wordquest-clue,.darkmode #page-game .wordquest-answer-head b{color:#f3ecff}
+.darkmode #page-game .wordquest-clue{background:#302b45;border-color:#4a425f}.darkmode #page-game .wordquest-clue.active{background:#3d3551;border-color:#d0b36d}.darkmode #page-game .wordquest-clue.solved{background:#1d3b35;border-color:#3f806a}
+.darkmode #page-game .wordquest-grid{color:#392c43}.darkmode #page-game .wordquest-stats>div{background:#29253c;border-color:#4a425f}.darkmode #page-game .wordquest-stats b{color:#f2e9d3}.darkmode #page-game .wordquest-toolbar label{color:#dfc68d}
+@media(max-width:430px){#page-home .home-action{min-height:116px;padding:12px}#page-home .home-action>span{font-size:25px}#page-game .wordquest-board-card,#page-game .wordquest-play-card{padding:12px}#page-game .wordquest-letter{width:39px;height:39px}#page-studio .comic-spotlight{align-items:flex-start;flex-direction:column}#page-studio .comic-spotlight .btn{width:100%}#page-studio .comic-art-scene{min-height:155px}}
 </style>
 </head>
 <body>
@@ -656,7 +733,8 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <button class="drawer-link" type="button" data-page="profil"><span class="drawer-icon">◉</span><span><b>Profil</b><small>Akun dan progres pribadi</small></span><i>›</i></button>
   <div class="drawer-section-label">RUANG PENGEMBANGAN</div>
   <button class="drawer-link" type="button" data-page="jelajah"><span class="drawer-icon">⌖</span><span><b>Jelajah</b><small>Wilayah dan misi eksplorasi</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="studio"><span class="drawer-icon">▷</span><span><b>Studio</b><small>Cerita, komik, dan latihan suara</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="studio"><span class="drawer-icon">▷</span><span><b>Studio</b><small>Komik vertikal, cerita, dan speaking</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="game"><span class="drawer-icon">🧩</span><span><b>Game Kata</b><small>Teka silang kosakata offline</small></span><i>›</i></button>
   <button class="drawer-link" type="button" data-page="fitur"><span class="drawer-icon">✦</span><span><b>Fitur Terbaru</b><small>Pembaruan dan ide rekomendasi</small></span><i>›</i></button>
   <div class="drawer-note"><b>ARDYIL OFFLINE EDITION</b><span>Materi inti tersedia langsung di perangkat.</span></div>
  </aside>
@@ -674,7 +752,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <div class="home-progress-card">
    <div class="home-progress-left"><span class="home-progress-icon">🧭</span><div><small>LEARNING JOURNEY</small><b id="homeProgressMeta">0 / 50 pelajaran</b></div></div>
    <div class="progress"><i id="homeProgress" style="width:0"></i></div>
-   <div class="home-progress-actions"><button class="btn white" data-go="belajar">Lanjutkan belajar <span>→</span></button><button class="btn glass" data-go="map">Peta perjalanan</button><button class="btn glass" data-go="dashboard">Dashboard</button><button class="btn glass" data-go="fitur">Fitur terbaru</button></div>
+   <div class="home-progress-actions"><button class="btn white" data-go="belajar">Lanjutkan belajar <span>→</span></button></div>
   </div>
   <div class="home-orb orb-one"></div><div class="home-orb orb-two"></div>
  </div>
@@ -701,13 +779,12 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <p id="homeLearningPathDetail">Tes penempatan 12 soal akan membantu ARDYIL memilih materi awal yang sesuai. Hasil tersimpan pada akun siswa ini.</p>
   <div class="learning-path-actions"><button class="btn primary" id="homeStartPlacement" type="button">Mulai tes penempatan · 12 soal</button><button class="btn soft" id="homeOpenRecommendation" type="button" hidden>Buka materi rekomendasi →</button></div>
  </div>
- <div class="sectionhead"><h2>Ruang belajar</h2><span>PILIH AKTIVITAS</span></div>
+ <div class="sectionhead"><h2>Akses utama</h2><span>4 PILIHAN</span></div>
  <div class="home-action-grid">
-  <button class="home-action home-action-purple" data-go="kamus"><span>🔤</span><b>Word Explorer</b><small>Kamus lokal lengkap</small><i>BUKA KAMUS →</i></button>
-  <button class="home-action home-action-mint" data-go="belajar"><span>🎓</span><b>Learning Academy</b><small>50 materi bertahap</small><i>MULAI BELAJAR →</i></button>
-  <button class="home-action home-action-gold" data-go="map"><span>🗺️</span><b>Learning Journey Map</b><small>5 dunia · 50 langkah progres</small><i>LANJUTKAN PETA →</i></button>
-  <button class="home-action home-action-peach" data-go="belajar" data-mode="quiz"><span>⚡</span><b>Brain Challenge</b><small>10–50 soal · bank 2.500 soal</small><i>UJI KEMAMPUAN →</i></button>
-  <button class="home-action home-action-blue" data-go="studio"><span>📖</span><b>Story & Speaking Lab</b><small>Cerita, komik, dan pelafalan</small><i>JELAJAH STUDIO →</i></button>
+  <button class="home-action home-action-mint" data-go="belajar"><span>🎓</span><b>Belajar</b><small>Jalur materi bertahap</small><i>LANJUTKAN →</i></button>
+  <button class="home-action home-action-purple" data-go="kamus"><span>🔤</span><b>Kamus</b><small>Kata, frasa, dan terjemahan</small><i>CARI KATA →</i></button>
+  <button class="home-action home-action-gold" data-go="map"><span>🗺️</span><b>Peta Perjalanan</b><small>50 langkah belajar</small><i>LIHAT PETA →</i></button>
+  <button class="home-action home-action-peach" data-go="game"><span>🧩</span><b>Game Kata</b><small>Teka silang kosakata offline</small><i>MAIN SEKARANG →</i></button>
  </div>
  <div class="sectionhead"><h2>Fokus hari ini</h2><span>CHECKLIST</span></div>
  <div class="surface home-checklist">
@@ -737,10 +814,12 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 </section>
 <section class="page" id="page-fitur">
  <div class="page-heading"><span class="eyebrow">ARDYIL RELEASE NOTES & IDE LAB</span><h1 class="page-title">Fitur Terbaru</h1><p class="page-intro">Lihat apa yang sudah tersedia dan ide pengembangan berikutnya. Status setiap fitur ditampilkan dengan jelas.</p></div>
- <div class="surface release-intro"><span class="tag">ARDYIL 50.4 · OFFLINE FIRST</span><h3>Belajar harus terasa hidup, terarah, dan terus berkembang.</h3><p class="muted">Halaman ini menjadi pusat catatan pembaruan dan rekomendasi. Ide yang belum diterapkan tidak ditampilkan seolah-olah sudah aktif.</p></div>
+ <div class="surface release-intro"><span class="tag">ARDYIL OFFLINE EDITION · FEATURE UPDATE</span><h3>Belajar harus terasa hidup, terarah, dan terus berkembang.</h3><p class="muted">Halaman ini menjadi pusat catatan pembaruan dan rekomendasi. Ide yang belum diterapkan tidak ditampilkan seolah-olah sudah aktif.</p></div>
  <h2 class="release-section-title">Sudah tersedia</h2><div class="release-grid">
   <article class="release-card"><span class="release-icon">🧭</span><div><b>Peta perjalanan 50 langkah</b><p>Lima dunia belajar dengan urutan node dan progres akun.</p><span class="tag">AKTIF</span></div></article>
-  <article class="release-card"><span class="release-icon">🎓</span><div><b>Akademi 50 materi</b><p>Materi bilingual, contoh, checkpoint, dan latihan bertahap.</p><span class="tag">AKTIF</span></div></article>
+  <article class="release-card"><span class="release-icon">🎓</span><div><b>Akademi jalur bertahap</b><p>Jalur belajar visual dengan materi bilingual, contoh, checkpoint, XP, dan progres akun.</p><span class="tag">AKTIF</span></div></article>
+  <article class="release-card"><span class="release-icon">🧩</span><div><b>Word Quest Crossword</b><p>Game susun huruf dan teka silang kosakata dengan lima dunia offline.</p><span class="tag">AKTIF</span></div></article>
+  <article class="release-card"><span class="release-icon">📚</span><div><b>Comic Universe · Vertical Reader</b><p>Pustaka komik bilingual dengan genre, pencarian, rekomendasi, dan pembaca panel vertikal.</p><span class="tag">AKTIF · ILUSTRASI VISUAL RINGAN</span></div></article>
   <article class="release-card"><span class="release-icon">🗣️</span><div><b>Pronunciation & Shadowing Lab</b><p>Latihan dengar, ulang, rekam, dan evaluasi mandiri dengan dukungan Android.</p><span class="tag">AKTIF · PERANGKAT DIPERLUKAN</span></div></article>
   <article class="release-card"><span class="release-icon">🧠</span><div><b>Tutor Offline Plus</b><p>Pencarian penjelasan dari materi lokal, contoh, terjemahan kata umum, dan pemeriksaan pola tertentu.</p><span class="tag">AKTIF · BASIS LOKAL</span></div></article>
   <article class="release-card"><span class="release-icon">📚</span><div><b>Learning Campus & Comic Universe</b><p>Jalur belajar, unit bilingual, seri cerita, dan progres per akun.</p><span class="tag">AKTIF</span></div></article>
@@ -772,6 +851,18 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
  </div>
  <div id="journeyWorlds" class="journey-worlds"></div>
  <div class="journey-footer-note">Progres peta, XP, dan hasil latihan tersimpan terpisah pada akun siswa yang sedang aktif.</div>
+</section>
+
+
+<section class="page" id="page-game">
+ <div class="eyebrow">ARDYIL WORD QUEST · OFFLINE GAME</div><h1 class="page-title">Game Kata</h1>
+ <p class="page-intro">Susun huruf menjadi kata bahasa Inggris, isi kotak teka silang, dan pelajari arti setiap jawaban.</p>
+ <div class="wordquest-hero"><div class="wordquest-hero-copy"><span>WORD QUEST · VOCABULARY CROSSWORD</span><h2>Temukan kata. Buka kotak. Kumpulkan XP.</h2><p>Permainan kosakata bergaya teka silang, dibuat khusus untuk ARDYIL dan dapat dimainkan tanpa internet.</p></div><div class="wordquest-trophy">✦</div></div>
+ <div class="wordquest-toolbar"><label for="wordQuestLevelSelect">PILIH DUNIA</label><select class="field" id="wordQuestLevelSelect"><option value="wq-01">01 · Everyday Words</option><option value="wq-02">02 · Food & Nature</option><option value="wq-03">03 · School & Learning</option><option value="wq-04">04 · People & Actions</option><option value="wq-05">05 · Adventure & Journey</option></select></div>
+ <div class="wordquest-stats"><div><b id="wordQuestSolvedCount">0 / 5</b><small>KATA DITEMUKAN</small></div><div><b id="wordQuestLevelStatus">BELUM SELESAI</b><small>STATUS DUNIA</small></div><div><b id="wordQuestBest">0</b><small>REKOR KATA</small></div></div>
+ <div class="wordquest-board-card"><div class="wordquest-board-heading"><div><span class="tag">CROSSWORD BOARD</span><h3 id="wordQuestBoardTitle">Everyday Words</h3></div><span id="wordQuestBoardHint">Isi semua kata yang saling bersilangan.</span></div><div class="wordquest-grid-wrap"><div id="wordQuestGrid" class="wordquest-grid" aria-label="Papan teka silang kosakata"></div></div><div class="wordquest-clues-heading"><b>Petunjuk kata</b><small>Pilih petunjuk, lalu susun hurufnya.</small></div><div id="wordQuestClues" class="wordquest-clues"></div></div>
+ <div class="wordquest-play-card"><div class="wordquest-answer-head"><span>HURUF PILIHANMU</span><b id="wordQuestCurrent">—</b></div><div id="wordQuestLetters" class="wordquest-letter-wheel" aria-label="Huruf untuk disusun"></div><div class="wordquest-actions"><button class="btn ghost" id="wordQuestClear" type="button">Hapus</button><button class="btn soft" id="wordQuestHint" type="button">Petunjuk huruf</button><button class="btn primary" id="wordQuestCheck" type="button">Periksa kata</button></div><p id="wordQuestFeedback" class="wordquest-feedback" aria-live="polite">Pilih satu petunjuk dan susun huruf yang tersedia.</p></div>
+ <div class="wordquest-footer-note">Setiap kata yang benar memberi XP. Setelah seluruh kotak terisi, dunia berikutnya dapat dibuka.</div>
 </section>
 
 <section class="page" id="page-kamus">
@@ -908,7 +999,10 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
  </div>
 
  <div class="surface"><h3>📖 Lima Cerita Interaktif</h3><p class="muted" style="font-size:12px">Pilih cerita tiga adegan. Baca dialog English–Indonesia, jawab checkpoint, dan kumpulkan XP.</p><div class="two-grid" id="offlineStoryGrid"><button class="feature story-card" data-story-open="bridge"><span class="big">🌉</span><b>The Paper Bridge</b><p>Kerja sama · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="music"><span class="big">🎵</span><b>Little Music Makers</b><p>Musik & persahabatan · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="library"><span class="big">☁️</span><b>The Cloud Library</b><p>Membaca & imajinasi · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="kindness"><span class="big">💛</span><b>A Map of Kindness</b><p>Kebaikan · 3 adegan</p><small class="tag">BUKA CERITA →</small></button><button class="feature story-card" data-story-open="clock"><span class="big">🗝️</span><b>The Clocktower Mystery</b><p>Misteri & petunjuk · 3 adegan</p><small class="tag">BUKA CERITA →</small></button></div>
-  <div class="surface comic-universe"><div class="sectionhead"><h3>🗯️ ARDYIL Comic Universe</h3><span>64 EPISODE</span></div><p class="muted" style="font-size:11px">Delapan seri bertema sekolah, persahabatan, misteri, sains, dan kehidupan sehari-hari. Setiap episode berisi empat panel dialog bilingual berbasis template untuk latihan kosakata.</p><div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">BILINGUAL COMIC · PANEL 1–4</div><h4 id="comicEpisodeTitle"></h4><div id="comicPanelList"></div><p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Catatan: dialog saat ini merupakan prototipe teks berbasis template; ilustrasi komik penuh belum tersedia.</p></div></div>
+  <div class="surface comic-universe"><div class="sectionhead"><h3>🗯️ ARDYIL Comic Universe</h3><span>64 EPISODE</span></div><p class="muted" style="font-size:11px">Delapan seri bertema sekolah, persahabatan, misteri, sains, dan kehidupan sehari-hari. Setiap episode berisi empat panel dialog bilingual berbasis template untuk latihan kosakata.</p><div class="comic-library-tools"><div class="pillrow" id="comicGenreFilters" aria-label="Filter genre komik">
+<button class="pill active" type="button" data-comic-genre="Semua">Semua genre</button><button class="pill" type="button" data-comic-genre="Sekolah">Sekolah</button><button class="pill" type="button" data-comic-genre="Misteri">Misteri</button><button class="pill" type="button" data-comic-genre="Persahabatan">Persahabatan</button><button class="pill" type="button" data-comic-genre="Sains">Sains</button><button class="pill" type="button" data-comic-genre="Kehidupan">Kehidupan</button></div><input class="field" id="comicSearch" type="search" placeholder="Cari judul komik atau genre..." autocomplete="off"></div>
+<div class="comic-spotlight" id="comicSpotlight"><div><span>REKOMENDASI ARDYIL</span><b id="comicSpotlightTitle">The Missing Notebook</b><small id="comicSpotlightDescription">Misteri ringan dengan petunjuk dan teka-teki.</small></div><button class="btn white" id="comicSpotlightOpen" type="button">Baca episode →</button></div>
+<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">ARDYIL VERTICAL COMIC · BACA DENGAN SCROLL</div><h4 id="comicEpisodeTitle"></h4><div class="comic-reader-progress"><span id="comicReadProgress">4 PANEL · BILINGUAL</span><span>SCROLL TO READ ↓</span></div><div id="comicPanelList" class="comic-vertical-panels"></div><p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions comic-episode-navigation"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></div><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Catatan: dialog saat ini merupakan prototipe teks berbasis template; ilustrasi komik penuh belum tersedia.</p></div></div>
 </section>
 
 <section class="page" id="page-profil">
@@ -949,7 +1043,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
 function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
@@ -989,7 +1083,7 @@ $('menuToggle').addEventListener('click',()=>{$('navDrawerBackdrop').hidden?open
 $('closeNavDrawer').addEventListener('click',closeNavDrawer);
 $('navDrawerBackdrop').addEventListener('click',e=>{if(e.target===$('navDrawerBackdrop'))closeNavDrawer();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('navDrawerBackdrop').hidden){closeNavDrawer();$('menuToggle').focus();}});
-function go(page,mode){closeNavDrawer();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.drawer-link').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='studio'){renderComicSeries();renderPronunciationLab();}if(page==='map')renderJourneyMap();if(page==='dashboard')renderDashboardAnalytics();if(page==='profil')renderProfile();if(page==='home')renderStats();}
+function go(page,mode){closeNavDrawer();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.drawer-link').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});if(page==='belajar'&&mode)setStudyMode(mode);if(page==='jelajah')renderRegions();if(page==='studio'){renderComicSeries();renderPronunciationLab();}if(page==='game')renderWordQuest();if(page==='map')renderJourneyMap();if(page==='dashboard')renderDashboardAnalytics();if(page==='profil')renderProfile();if(page==='home')renderStats();}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
 $('quickSettings').addEventListener('click',()=>go('profil'));
@@ -1894,16 +1988,127 @@ $('campusShareUnit').addEventListener('click',()=>{
  const track=campusTracks.find(item=>item.id===active.trackId),unit=track&&track.units.find(item=>item.id===active.unitId);
  if(unit)shareArdyilText('ARDYIL Learning Campus · '+unit.title,unit.phrase+' — '+unit.meaning+'\n'+unit.example+' — '+unit.exampleId);
 });
+
+let comicGenreFilter='Semua',comicSearchQuery='';
+function comicGenre(series){
+ if(['sd','smp','sma'].includes(series.id))return 'Sekolah';
+ if(series.id==='mystery')return 'Misteri';
+ if(series.id==='friendship')return 'Persahabatan';
+ if(series.id==='science')return 'Sains';
+ return 'Kehidupan';
+}
+function renderComicSpotlight(series){
+ const picked=series||comicSeries.find(item=>item.id==='mystery')||comicSeries[0];if(!picked)return;
+ $('comicSpotlightTitle').textContent=picked.title;
+ $('comicSpotlightDescription').textContent=comicGenre(picked)+' · '+picked.description;
+ $('comicSpotlightOpen').onclick=()=>openComicEpisode(picked.id,0);
+}
+document.querySelectorAll('[data-comic-genre]').forEach(button=>button.addEventListener('click',()=>{
+ comicGenreFilter=button.dataset.comicGenre||'Semua';
+ document.querySelectorAll('[data-comic-genre]').forEach(item=>item.classList.toggle('active',item===button));
+ renderComicSeries();
+}));
+$('comicSearch').addEventListener('input',event=>{comicSearchQuery=String(event.target.value||'').trim().toLowerCase();renderComicSeries();});
+
+const wordQuestLevels=[
+{id:'wq-01',title:'Everyday Words',theme:'Kata sehari-hari',words:[
+ {word:'APPLE',meaning:'Apel',clue:'Buah yang dapat berwarna merah atau hijau.',dir:'across',row:3,col:1},
+ {word:'PEACH',meaning:'Persik',clue:'Buah berbiji keras dengan daging lembut.',dir:'down',row:1,col:1},
+ {word:'HAPPY',meaning:'Bahagia',clue:'Perasaan senang dan gembira.',dir:'down',row:1,col:2},
+ {word:'PLANE',meaning:'Pesawat',clue:'Kendaraan yang terbang di udara.',dir:'down',row:2,col:4},
+ {word:'GREEN',meaning:'Hijau',clue:'Warna daun dan rumput yang segar.',dir:'down',row:1,col:5}
+]},
+{id:'wq-02',title:'Food & Nature',theme:'Makanan dan alam',words:[
+ {word:'TRAIN',meaning:'Kereta',clue:'Kendaraan panjang yang berjalan di rel.',dir:'across',row:3,col:1},
+ {word:'WATER',meaning:'Air',clue:'Cairan yang kita minum setiap hari.',dir:'down',row:1,col:1},
+ {word:'BREAD',meaning:'Roti',clue:'Makanan yang sering dibuat dari tepung.',dir:'down',row:2,col:2},
+ {word:'SHARK',meaning:'Hiu',clue:'Ikan laut besar dengan banyak gigi.',dir:'down',row:1,col:3},
+ {word:'BRICK',meaning:'Batu bata',clue:'Bahan bangunan berbentuk balok.',dir:'down',row:1,col:4},
+ {word:'PLANT',meaning:'Tanaman',clue:'Makhluk hidup yang tumbuh dari tanah.',dir:'down',row:0,col:5}
+]},
+{id:'wq-03',title:'School & Learning',theme:'Sekolah dan belajar',words:[
+ {word:'SCHOOL',meaning:'Sekolah',clue:'Tempat siswa belajar bersama guru.',dir:'across',row:3,col:1},
+ {word:'MUSIC',meaning:'Musik',clue:'Susunan bunyi dan irama.',dir:'down',row:1,col:1},
+ {word:'SCOUT',meaning:'Pramuka',clue:'Kegiatan kepanduan untuk belajar mandiri dan bekerja sama.',dir:'down',row:2,col:2},
+ {word:'WHALE',meaning:'Paus',clue:'Mamalia besar yang hidup di laut.',dir:'down',row:2,col:3},
+ {word:'PHONE',meaning:'Telepon',clue:'Alat untuk berkomunikasi dari jarak jauh.',dir:'down',row:1,col:4},
+ {word:'BROOM',meaning:'Sapu',clue:'Alat untuk membersihkan lantai.',dir:'down',row:1,col:5},
+ {word:'BLEND',meaning:'Mencampur',clue:'Menggabungkan dua bahan atau lebih.',dir:'down',row:2,col:6}
+]},
+{id:'wq-04',title:'People & Actions',theme:'Orang dan tindakan',words:[
+ {word:'FRIEND',meaning:'Teman',clue:'Orang yang kita kenal dan saling mendukung.',dir:'across',row:3,col:1},
+ {word:'OFFER',meaning:'Menawarkan',clue:'Menyampaikan sesuatu yang dapat diterima orang lain.',dir:'down',row:2,col:1},
+ {word:'BREAD',meaning:'Roti',clue:'Makanan yang sering dibuat dari tepung.',dir:'down',row:2,col:2},
+ {word:'BRICK',meaning:'Batu bata',clue:'Bahan bangunan berbentuk balok.',dir:'down',row:1,col:3},
+ {word:'CHEST',meaning:'Dada',clue:'Bagian depan tubuh di antara leher dan perut.',dir:'down',row:1,col:4},
+ {word:'BRAND',meaning:'Merek',clue:'Nama atau identitas suatu produk.',dir:'down',row:0,col:5},
+ {word:'STUDY',meaning:'Belajar',clue:'Membaca, memahami, dan berlatih untuk memperoleh pengetahuan.',dir:'down',row:0,col:6}
+]},
+{id:'wq-05',title:'Adventure & Journey',theme:'Petualangan dan perjalanan',words:[
+ {word:'JOURNEY',meaning:'Perjalanan',clue:'Pergi dari satu tempat menuju tempat lain.',dir:'across',row:4,col:1},
+ {word:'ENJOY',meaning:'Menikmati',clue:'Merasakan kesenangan dari suatu kegiatan.',dir:'down',row:2,col:1},
+ {word:'SHOUT',meaning:'Berteriak',clue:'Berbicara dengan suara sangat keras.',dir:'down',row:2,col:2},
+ {word:'GUARD',meaning:'Penjaga',clue:'Orang yang bertugas melindungi tempat atau orang.',dir:'down',row:3,col:3},
+ {word:'BERRY',meaning:'Buah beri',clue:'Buah kecil seperti stroberi atau blueberry.',dir:'down',row:2,col:4},
+ {word:'BRAND',meaning:'Merek',clue:'Nama atau identitas suatu produk.',dir:'down',row:1,col:5},
+ {word:'FLEET',meaning:'Armada',clue:'Sekumpulan kendaraan atau kapal.',dir:'down',row:2,col:6},
+ {word:'MYTHS',meaning:'Mitos',clue:'Cerita tradisional yang diwariskan dari generasi ke generasi.',dir:'down',row:3,col:7}
+]}
+];
+let wordQuestActiveLevel='wq-01',wordQuestSelectedTiles=[],wordQuestActiveClue=0;
+function wordQuestSolved(levelId){return (Array.isArray(state.wordQuestFound)?state.wordQuestFound:[]).filter(key=>key.startsWith(levelId+':')).map(key=>key.split(':')[1]);}
+function wordQuestMaxLetterCounts(level){
+ const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
+}
+function wordQuestCurrentLevel(){return wordQuestLevels.find(item=>item.id===wordQuestActiveLevel)||wordQuestLevels[0];}
+function renderWordQuest(){
+ const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);
+ $('wordQuestBoardTitle').textContent=level.title;$('wordQuestBoardHint').textContent=level.theme+' · susun huruf untuk mengisi kotak.';$('wordQuestLevelSelect').value=level.id;
+ $('wordQuestSolvedCount').textContent=solved.length+' / '+level.words.length;$('wordQuestLevelStatus').textContent=solved.length===level.words.length?'SELESAI':(solved.length?'BERJALAN':'BELUM SELESAI');$('wordQuestBest').textContent=String(state.wordQuestBest||0);
+ const cells=new Map();let maxRow=0,maxCol=0,minRow=Infinity,minCol=Infinity;
+ level.words.forEach((item,index)=>{const dr=item.dir==='down'?1:0,dc=item.dir==='across'?1:0;for(let k=0;k<item.word.length;k++){const row=item.row+dr*k,col=item.col+dc*k,key=row+':'+col;minRow=Math.min(minRow,row);minCol=Math.min(minCol,col);maxRow=Math.max(maxRow,row);maxCol=Math.max(maxCol,col);const cell=cells.get(key)||{row,col,letters:[],wordIndices:[]};cell.letters.push(item.word[k]);cell.wordIndices.push(index);cells.set(key,cell);}});
+ const colCount=maxCol-minCol+1,grid=$('wordQuestGrid');grid.style.gridTemplateColumns='repeat('+colCount+',minmax(0,1fr))';grid.innerHTML='';
+ for(let row=minRow;row<=maxRow;row++){for(let col=minCol;col<=maxCol;col++){const cell=cells.get(row+':'+col),node=document.createElement('div');node.className='wordquest-cell'+(cell?' filled':'');if(cell){const visible=cell.wordIndices.some(wordIndex=>solved.includes(level.words[wordIndex].word));node.textContent=visible?[...new Set(cell.letters)][0]:'';if(cell.wordIndices.includes(wordQuestActiveClue))node.classList.add('active-cell');if(visible)node.classList.add('revealed');}grid.append(node);}}
+ const clues=$('wordQuestClues');clues.innerHTML='';
+ level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';});clues.append(button);});
+ const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),wheel=$('wordQuestLetters');wheel.innerHTML='';
+ letters.forEach((letter,index)=>{const button=document.createElement('button');button.type='button';button.className='wordquest-letter';button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=wordQuestSelectedTiles.includes(index);button.addEventListener('click',()=>{if(wordQuestSelectedTiles.length<12&&!wordQuestSelectedTiles.includes(index)){wordQuestSelectedTiles.push(index);renderWordQuest();}});wheel.append(button);});
+ $('wordQuestCurrent').textContent=wordQuestSelectedTiles.map(index=>letters[index]||'').join('')||'—';
+ if(solved.length===level.words.length){const nextIndex=wordQuestLevels.findIndex(item=>item.id===level.id)+1;$('wordQuestFeedback').textContent=nextIndex<wordQuestLevels.length?'Dunia selesai. Pilih dunia berikutnya untuk melanjutkan.':'Semua dunia Word Quest telah diselesaikan.';}
+}
+function checkWordQuestAnswer(){
+ const level=wordQuestCurrentLevel(),solved=wordQuestSolved(level.id),counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),answer=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
+ if(!answer){$('wordQuestFeedback').textContent='Pilih huruf terlebih dahulu.';return;}
+ const match=level.words.find(item=>item.word===answer&&!solved.includes(item.word));
+ if(!match){$('wordQuestFeedback').textContent='Belum cocok. Coba susun kembali huruf dan periksa petunjuknya.';return;}
+ state.wordQuestFound=[...(state.wordQuestFound||[]),level.id+':'+match.word];state.wordQuestBest=Math.max(Number(state.wordQuestBest)||0,wordQuestLevels.reduce((total,item)=>total+wordQuestSolved(item.id).length,0));save();award(8,1);
+ wordQuestSelectedTiles=[];wordQuestActiveClue=level.words.indexOf(match);const nextSolved=wordQuestSolved(level.id);
+ if(nextSolved.length===level.words.length&&!(state.wordQuestCompleted||[]).includes(level.id)){state.wordQuestCompleted=[...(state.wordQuestCompleted||[]),level.id];save();award(20,5);$('wordQuestFeedback').textContent='Hebat. Semua kata di '+level.title+' berhasil dibuka!';}
+ else $('wordQuestFeedback').textContent=match.word+' = '+match.meaning+'. Jawaban benar, lanjutkan ke kata berikutnya.';
+ renderWordQuest();
+}
+function clearWordQuestAnswer(){wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Susun ulang hurufmu.';}
+function hintWordQuest(){const level=wordQuestCurrentLevel(),solved=wordQuestSolved(level.id),item=level.words.find((word,index)=>!solved.includes(word.word)&&index===wordQuestActiveClue)||level.words.find(word=>!solved.includes(word.word));if(!item){$('wordQuestFeedback').textContent='Semua kata sudah ditemukan.';return;}wordQuestActiveClue=level.words.indexOf(item);$('wordQuestFeedback').textContent='Petunjuk tambahan: kata ini dimulai dengan huruf '+item.word[0]+'. Jumlah huruf: '+item.word.length+'.';renderWordQuest();}
+$('wordQuestLevelSelect').addEventListener('change',event=>{wordQuestActiveLevel=event.target.value;wordQuestSelectedTiles=[];wordQuestActiveClue=0;renderWordQuest();});
+$('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestClear').addEventListener('click',clearWordQuestAnswer);$('wordQuestHint').addEventListener('click',hintWordQuest);
 function renderComicSeries(){
  const root=$('comicSeriesGrid');if(!root)return;root.innerHTML='';
- comicSeries.forEach(series=>{
+ const visible=comicSeries.filter(series=>{
+  const matchesGenre=comicGenreFilter==='Semua'||comicGenre(series)===comicGenreFilter;
+  const haystack=(series.title+' '+series.audience+' '+series.description+' '+comicGenre(series)).toLowerCase();
+  return matchesGenre&&(!comicSearchQuery||haystack.includes(comicSearchQuery));
+ });
+ renderComicSpotlight(visible[0]);
+ if(!visible.length){root.innerHTML='<div class="empty">Belum ada komik yang cocok. Coba genre atau kata kunci lain.</div>';return;}
+ visible.forEach(series=>{
   const done=(state.comicCompleted||[]).filter(key=>key.startsWith(series.id+'-ep')).length;
   const button=document.createElement('button');button.type='button';button.className='comic-card';button.dataset.comicSeries=series.id;
   const icon=document.createElement('span');icon.textContent=series.icon;icon.style.fontSize='27px';
+  const genre=document.createElement('small');genre.className='comic-genre-tag';genre.textContent=comicGenre(series);
   const title=document.createElement('b');title.textContent=series.title;
-  const desc=document.createElement('small');desc.textContent=series.audience+' · '+series.description;
+  const desc=document.createElement('small');desc.textContent=series.description;
   const count=document.createElement('small');count.textContent=done+' / 8 episode selesai';
-  button.append(icon,title,desc,count);button.addEventListener('click',()=>renderComicEpisodes(series.id));root.append(button);
+  button.append(icon,genre,title,desc,count);button.addEventListener('click',()=>renderComicEpisodes(series.id));root.append(button);
  });
 }
 let comicActiveSeriesId='',comicActiveEpisodeIndex=0;
@@ -1936,13 +2141,18 @@ function openComicEpisode(seriesId,index){
   {speaker:b,en:'I understand. I can use "'+vocab[0]+'" in a new sentence.',id:'Aku paham. Aku bisa memakai "'+vocab[0]+'" dalam kalimat baru.'}
  ];
  $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
- $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></article>').join('');
+ $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene"><span>'+escapeComicText(series.icon)+'</span><small>'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
+ $('comicReadProgress').textContent='4 PANEL · '+comicGenre(series).toUpperCase();
+ $('comicPrevEpisode').disabled=index===0;
+ $('comicNextEpisode').disabled=index===series.episodes.length-1;
  const key=series.id+'-ep'+(index+1),done=(state.comicCompleted||[]).includes(key);
  $('comicEpisodeStatus').textContent=done?'Episode ini sudah ditandai selesai.':'Baca empat panel, lalu tandai episode selesai untuk menyimpan progres.';
  $('comicMarkRead').textContent=done?'Episode sudah selesai':'Tandai episode selesai';$('comicMarkRead').disabled=done;
 }
 $('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;renderComicSeries();});
 $('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
+$('comicPrevEpisode').addEventListener('click',()=>{if(comicActiveEpisodeIndex>0)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex-1);});
+$('comicNextEpisode').addEventListener('click',()=>{const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(series&&comicActiveEpisodeIndex<series.episodes.length-1)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex+1);});
 $('comicMarkRead').addEventListener('click',()=>{
  const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
  const key=series.id+'-ep'+(comicActiveEpisodeIndex+1),done=Array.isArray(state.comicCompleted)?state.comicCompleted:[];
@@ -2317,6 +2527,8 @@ $('importProgress').addEventListener('change',async e=>{
   const validRegionIds=new Set(regions.map(item=>item.id));
   const validComicIds=new Set(comicSeries.flatMap(series=>series.episodes.map((_,index)=>series.id+'-ep'+(index+1))));
   const validCampusIds=new Set(campusTracks.flatMap(track=>track.units.map(unit=>unit.id)));
+  const validWordQuestIds=new Set(wordQuestLevels.map(level=>level.id));
+  const validWordQuestWords=new Set(wordQuestLevels.flatMap(level=>level.words.map(item=>level.id+':'+item.word)));
   const allowedTracks=new Set(campusTracks.map(track=>track.id));
   const allowedFontScales=new Set(['small','normal','large','xlarge']);
   const restored={...initial,...d.state};
@@ -2346,6 +2558,11 @@ $('importProgress').addEventListener('change',async e=>{
   }else{restored.dailyQuest={...initial.dailyQuest};}
   restored.comicCompleted=[...new Set((d.state.comicCompleted||[]).filter(id=>validComicIds.has(id)))].slice(0,64);
   restored.campusCompleted=[...new Set((d.state.campusCompleted||[]).filter(id=>validCampusIds.has(id)))].slice(0,40);
+  if(d.state.wordQuestFound!==undefined&&!Array.isArray(d.state.wordQuestFound))throw new Error('Riwayat Word Quest pada cadangan tidak valid.');
+  if(d.state.wordQuestCompleted!==undefined&&!Array.isArray(d.state.wordQuestCompleted))throw new Error('Progres dunia Word Quest pada cadangan tidak valid.');
+  restored.wordQuestFound=[...new Set((d.state.wordQuestFound||[]).filter(id=>validWordQuestWords.has(id)))].slice(0,100);
+  restored.wordQuestCompleted=[...new Set((d.state.wordQuestCompleted||[]).filter(id=>validWordQuestIds.has(id)))].slice(0,5);
+  restored.wordQuestBest=Math.max(0,Math.min(100,Number(d.state.wordQuestBest)||0));
   if(typeof d.state.learnerTrack==='string'&&!allowedTracks.has(d.state.learnerTrack))throw new Error('Jalur belajar pada cadangan tidak valid.');
   if(typeof d.state.fontScale==='string'&&!allowedFontScales.has(d.state.fontScale))throw new Error('Ukuran teks pada cadangan tidak valid.');
   restored.learnerTrack=allowedTracks.has(d.state.learnerTrack)?d.state.learnerTrack:'sd';
