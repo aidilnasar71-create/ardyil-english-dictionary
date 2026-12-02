@@ -5628,5 +5628,75 @@ document.body.classList.toggle('ardyil-focus-mode',!!state.focusMode);
  maybeRestoreLastPage();
 })();
 </script>
+
+<style id="ardyil-56-1-premium-polish">
+/* Localized premium palette: other academy screens retain their existing theme tokens. */
+#page-game{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+#page-studio{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+#page-game .wordquest-hero{background:linear-gradient(122deg,#292538 0%,#484052 66%,#466b68 100%);box-shadow:0 4px 0 #e4ddd0;border:1px solid #ffffff22}
+#page-game .wordquest-daily{background:#fffdf8;border-color:#e5ddcf;box-shadow:0 3px 0 #eee8dd}
+#page-game .wordquest-daily b{color:#342e3d}
+#page-game .wordquest-board-card,#page-game .wordquest-play-card{background:#fffefa;border-color:#e7e0d5;box-shadow:0 3px 0 #eee8dd}
+#page-game .wordquest-clue{background:#fffefa;border-color:#e9e3d9;color:#352f40}
+#page-game .wordquest-clue.active{background:#f3f0f8;border-color:#a795bd;box-shadow:inset 0 0 0 1px #d8cde6}
+#page-game .wordquest-clue.solved{background:#edf4ef;border-color:#bfd4c4;color:#355947}
+#page-game .wordquest-cell.filled{background:#e9e4d9;border-color:#d8d0c2;box-shadow:none}
+#page-game .wordquest-cell.revealed{background:#e7dcc1;color:#342e3d;border-color:#c9b991}
+#page-game .wordquest-letter{background:linear-gradient(145deg,#fffdf8,#e9e2d4);border-color:#d5cbb9;color:#342e3d;box-shadow:0 3px 0 #d7cebf}
+#page-game .wordquest-letter.selected{background:#e9e2ef;border-color:#9a86ae;color:#342e3d;box-shadow:inset 0 1px 4px #44345618}
+#page-game .wordquest-selected-chip{background:#eee7f2;border-color:#b4a3c2;color:#352d41;box-shadow:0 2px 0 #d6cddd}
+#page-game .wordquest-active-clue{background:#faf8f3;border-color:#e4ded2;color:#57505b}
+#page-game .wordquest-guess-progress{background:#f7f4ec;border-color:#e2dacb;color:#716346}
+#page-game .wordquest-worlds{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 13px;margin:3px 0 5px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin}
+#page-game .wordquest-world-card{display:flex;flex:0 0 min(72%,230px);flex-direction:column;min-width:0;padding:0;overflow:hidden;text-align:left;border:1px solid #e3ddd2;border-radius:17px;background:#fffefa;color:#342e3d;scroll-snap-align:start;box-shadow:0 2px 0 #eee9df;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+#page-game .wordquest-world-card.active{border-color:#a38d62;box-shadow:inset 0 0 0 2px #e9dfc8,0 3px 0 #e8e0d3}
+#page-game .wordquest-world-card.complete .wordquest-world-copy i{color:#496e59}
+#page-game .wordquest-world-card:disabled{opacity:.58;filter:saturate(.62)}
+#page-game .wordquest-world-card:focus-visible{outline:2px solid #8e7aa4;outline-offset:3px}
+#page-game .wordquest-world-art{display:block;width:100%;height:93px;overflow:hidden;background:#e9e4d8}
+#page-game .wordquest-world-art svg{display:block;width:100%;height:100%;object-fit:cover}
+#page-game .wordquest-world-copy{display:grid;gap:4px;padding:10px 12px 12px}
+#page-game .wordquest-world-copy small{color:#8b7756;font-size:8px;font-weight:900;letter-spacing:.1em}
+#page-game .wordquest-world-copy b{color:#342e3d;font:700 14px/1.25 Georgia,serif}
+#page-game .wordquest-world-copy i{color:#817a70;font-size:10px;font-style:normal}
+#page-game .wordquest-shortcuts{display:flex;gap:7px;overflow-x:auto;padding:4px 1px 9px;margin:0 0 10px;scrollbar-width:none}
+#page-game .wordquest-shortcuts::-webkit-scrollbar{display:none}
+#page-game .wordquest-shortcuts button{flex:0 0 auto;border:1px solid #e4ddd2;border-radius:99px;padding:8px 11px;background:#faf8f3;color:#625b69;font-size:10px;font-weight:800}
+#page-game .wordquest-shortcuts button:active{background:#eee8f2;border-color:#c4b5cf}
+#page-game #wordQuestGridWrap,#page-game #wordQuestClues,#page-game #wordQuestPlayCard{scroll-margin-top:96px}
+#page-game .wordquest-board-heading h3{color:#342e3d}
+#page-game .wordquest-actions button{min-height:42px}
+#page-studio .comic-vertical-panel{border-color:#e3ddd2;border-radius:17px;background:#fffefa;box-shadow:0 4px 16px #29243810;overflow:hidden}
+#page-studio .comic-webtoon-art{aspect-ratio:720/420;min-height:0;background:#eee8dc}
+#page-studio .comic-webtoon-art .comic-scene-illustration{display:block;width:100%;height:auto;aspect-ratio:720/420}
+#page-studio .comic-webtoon-bubble{border-color:#e3ddd2;background:#fffefa;color:#342e3d}
+#page-studio .comic-webtoon-translation{background:#f7f4ed;color:#5f5863;border-color:#e9e3d8}
+#page-studio .comic-webtoon-word{background:#eee8dc;color:#685a43}
+#page-studio .comic-vertical-panel:nth-child(3n+2){transform:translateX(2px)}
+#page-studio .comic-vertical-panel:nth-child(3n){transform:translateX(-2px)}
+#page-studio .comic-vertical-panel{animation:ardyilComicReveal .28s ease-out both}
+#page-studio .comic-vertical-panel:nth-child(3n+2){animation-delay:35ms}
+#page-studio .comic-vertical-panel:nth-child(3n){animation-delay:65ms}
+@keyframes ardyilComicReveal{from{opacity:.78;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.darkmode #page-game .wordquest-world-card,.darkmode #page-game .wordquest-daily,.darkmode #page-game .wordquest-board-card,.darkmode #page-game .wordquest-play-card{background:#292638;border-color:#484253;color:#f2edf7}
+.darkmode #page-game .wordquest-world-copy b,.darkmode #page-game .wordquest-board-heading h3,.darkmode #page-game .wordquest-daily b{color:#f1ecf5}
+.darkmode #page-game .wordquest-world-copy small,.darkmode #page-game .wordquest-world-copy i,.darkmode #page-game .wordquest-daily p{color:#c0b8c9}
+.darkmode #page-game .wordquest-shortcuts button{background:#302b3e;border-color:#4d465a;color:#e5deeb}
+.darkmode #page-game .wordquest-letter{background:linear-gradient(145deg,#51495e,#393346);border-color:#776a88;color:#fff}
+.darkmode #page-game .wordquest-selected-chip{background:#51465f;border-color:#8a789b;color:#fff}
+.darkmode #page-studio .comic-vertical-panel{background:#282535;border-color:#494353}
+.darkmode #page-studio .comic-webtoon-bubble{background:#312d3d;border-color:#51495f;color:#f2edf7}
+.darkmode #page-studio .comic-webtoon-translation{background:#262332;color:#d5ccde;border-color:#464052}
+@media(max-width:390px){
+ #page-game .wordquest-world-card{flex-basis:72%}
+ #page-game .wordquest-world-art{height:82px}
+ #page-game .wordquest-shortcuts button{font-size:9px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+ #page-studio .comic-vertical-panel{animation:none!important;transform:none!important}
+}
+body.reduce-motion #page-studio .comic-vertical-panel{animation:none!important;transform:none!important}
+</style>
+
 </body>
 </html>
