@@ -63,6 +63,9 @@ require_text "$HTML" 'body[data-ardyil-theme] #page-game .wordquest-feedback{fon
 require_text "$HTML" 'body[data-ardyil-theme] #page-game .wordquest-actions button{font-size:13px;line-height:1.35;min-height:48px}'
 
 require_text "$HTML" 'id="wordQuestLevelSelect"'
+require_text "$HTML" 'body[data-ardyil-theme] .ardyil-book-modal .abook-page>p{color:var(--muted)!important;font-size:15px!important;line-height:1.82!important;font-weight:600}'
+require_text "$HTML" 'body[data-ardyil-theme] .ardyil-book-modal .abook-callout *{color:var(--ink)!important}'
+
 require_text "$HTML" 'id="comicGenreFilters"'
 require_text "$HTML" 'id="comicEpisodeReader"'
 require_text "$HTML" 'id="ardyilQuickAccess"'
