@@ -938,6 +938,12 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
  <div class="splash-glow splash-glow-one"></div><div class="splash-glow splash-glow-two"></div>
  <div class="splash-shell">
   <div class="splash-brand"><div class="splash-logo"><img src="ardyil-logo.svg" alt="Logo ARDYIL"></div><div><div class="splash-wordmark">ARDYIL</div><div class="splash-subtitle">ULTIMATE ENGLISH ACADEMY</div></div></div>
+  <div class="splash-returning" id="splashReturning" aria-live="polite" hidden>
+   <div class="splash-returning-mark" aria-hidden="true">A</div>
+   <b>Selamat datang kembali.</b>
+   <span>Menyiapkan perjalanan belajarmu...</span>
+   <div class="splash-returning-progress" aria-hidden="true"><i></i></div>
+  </div>
   <div class="splash-slides" id="splashSlides">
    <section class="splash-slide active" data-intro-slide="0"><span class="splash-step">01 · YOUR NEW START</span><h1>Belajar English dengan arah yang jelas.</h1><p>ARDYIL membangun perjalanan belajar personal dari kemampuan awal, kebiasaan, sampai komunikasi yang lebih percaya diri.</p><div class="splash-art splash-art-welcome"><div class="splash-art-orbit"></div><b>A</b><span>LEARN</span><i>GROW</i><em>CONNECT</em></div></section>
    <section class="splash-slide" data-intro-slide="1"><span class="splash-step">02 · LEARNING ADVENTURE</span><h1>Satu peta. Lima dunia. Lima puluh langkah.</h1><p>Selesaikan satu pelajaran untuk membuka langkah berikutnya. Lihat posisimu dan lanjutkan dari titik terakhir.</p><div class="splash-art splash-art-map"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M28 120 C70 120 62 28 120 38 S168 128 204 104 S238 24 274 28" fill="none" stroke="#d7bd88" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 9"/><circle cx="28" cy="120" r="13" fill="#f8eacb"/><circle cx="120" cy="38" r="13" fill="#d5bb82"/><circle cx="204" cy="104" r="13" fill="#d5bb82"/><circle cx="274" cy="28" r="15" fill="#f8eacb"/></svg><span>START</span><b>LEVEL UP</b><em>YOUR NEXT STEP</em></div></section>
@@ -946,7 +952,9 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
    <section class="splash-slide" data-intro-slide="4"><span class="splash-step">05 · MEET YOUR TUTOR</span><h1>Guru pribadimu membimbing setiap langkah.</h1><p>ARDYIL menjelaskan, memberi contoh, membacakan arahan, dan membantu mengulang bagian yang belum kamu kuasai.</p><div class="splash-art splash-art-tutor"><div class="tutor-orbit">✦</div><div class="tutor-avatar">A</div><b>YOUR LEARNING GUIDE</b><small>LISTEN · UNDERSTAND · PRACTICE</small></div></section>
    <section class="splash-slide" data-intro-slide="5"><span class="splash-step">06 · EVERY STEP COUNTS</span><h1>Belajar tanpa terburu-buru. Bertumbuh dengan percaya diri.</h1><p>Setiap kemajuan dibangun dari pemahaman. Jika belum menguasai materi, ARDYIL akan membantu mengulang dengan pendekatan berbeda.</p><div class="splash-art splash-art-mastery"><div class="mastery-ring"><b>80%</b><small>MASTERY GOAL</small></div><span>UNDERSTAND</span><i>PRACTICE</i><em>GROW</em></div></section>
   </div>
-  <div class="splash-footer"><div class="splash-dots" id="splashDots"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div><div class="splash-actions"><button type="button" id="splashSkip" class="splash-skip">Lewati</button><button type="button" id="splashPrev" class="splash-prev" disabled>Kembali</button><button type="button" id="splashNext" class="splash-next">Lanjutkan →</button></div></div>
+  <div class="splash-footer">
+   <div class="splash-progress" id="splashProgress" role="progressbar" aria-label="Progres pengenalan ARDYIL" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i id="splashProgressBar"></i></div>
+   <div class="splash-dots" id="splashDots"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div><div class="splash-actions"><button type="button" id="splashSkip" class="splash-skip">Lewati</button><button type="button" id="splashPrev" class="splash-prev" disabled>Kembali</button><button type="button" id="splashNext" class="splash-next">Lanjutkan →</button></div></div>
  </div>
 </div>
 <template id="learningPlanEditorFieldIds"><form><select id="planEnglishLevel"></select><select id="planFocusSkill"></select><select id="planLearningStyle"></select><select id="planDailyTime"></select><select id="planConfidence"></select></form></template>
@@ -3352,20 +3360,84 @@ $('resetProgress').addEventListener('click',()=>{if(confirm('Reset progres untuk
 
 function initSplashCarousel(){
  const splash=$('appSplash');if(!splash)return;
- const host=$('splashSlides'),allSlides=Array.from(host.querySelectorAll('[data-intro-slide]'));
- const dotsHost=$('splashDots');let current=0,closed=false,start=0;
- try{start=Math.max(0,Number(localStorage.getItem('ardyil_intro_rotation_v1')||0))%allSlides.length;}catch(e){}
+ const host=$('splashSlides'),dotsHost=$('splashDots'),skipButton=$('splashSkip');
+ if(!host||!dotsHost||!skipButton)return;
+ const allSlides=Array.from(host.querySelectorAll('[data-intro-slide]'));
+ if(!allSlides.length)return;
+ const introSeenKey='ardyil_cinematic_intro_seen_v1';
+ let current=0,closed=false,start=0,autoTimer=null,hasSeen=false;
+ try{
+  hasSeen=localStorage.getItem(introSeenKey)==='1';
+  start=Math.max(0,Number(localStorage.getItem('ardyil_intro_rotation_v1')||0))%allSlides.length;
+ }catch(e){}
  const slides=[...allSlides.slice(start),...allSlides.slice(0,start)];
  slides.forEach(slide=>host.appendChild(slide));
- dotsHost.innerHTML=slides.map((_,i)=>'<span class="'+(i===0?'active':'')+'" aria-label="Intro '+(i+1)+'"></span>').join('');
+ dotsHost.innerHTML=slides.map((_,i)=>'<span class="'+(i===0?'active':'')+'" aria-label="Adegan '+(i+1)+'"></span>').join('');
  const dots=Array.from(dotsHost.children);
- const render=()=>{slides.forEach((slide,i)=>slide.classList.toggle('active',i===current));dots.forEach((dot,i)=>dot.classList.toggle('active',i===current));$('splashPrev').disabled=current===0;$('splashNext').textContent=current===slides.length-1?'Mulai perjalanan →':'Lanjutkan →';};
- const dismiss=()=>{if(closed)return;closed=true;try{localStorage.setItem('ardyil_intro_rotation_v1',String((start+1)%slides.length));}catch(e){}playUiSound('intro');splash.classList.add('is-leaving');window.setTimeout(()=>splash.remove(),550);};
- $('splashPrev').addEventListener('click',()=>{current=Math.max(0,current-1);render();});
- $('splashNext').addEventListener('click',()=>{if(current===slides.length-1)dismiss();else{current++;render();}});
- $('splashSkip').addEventListener('click',dismiss);
- if(state.autoVoice!==false)speakTutorNarration('Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.','id-ID');
+ const progress=$('splashProgress'),progressBar=$('splashProgressBar');
+ const prefersReduced=()=>Boolean(
+  state.reducedMotion===true||
+  document.body.classList.contains('reduce-motion')||
+  document.body.classList.contains('reduced-motion')||
+  (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ );
+ const autoDisabled=()=>prefersReduced()||window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__===true;
+ const clearAuto=()=>{if(autoTimer!==null){window.clearTimeout(autoTimer);autoTimer=null;}};
+ const render=()=>{
+  slides.forEach((slide,i)=>slide.classList.toggle('active',i===current));
+  dots.forEach((dot,i)=>dot.classList.toggle('active',i===current));
+  $('splashPrev').disabled=current===0;
+  $('splashNext').textContent=current===slides.length-1?'Mulai perjalanan →':'Lanjutkan →';
+  if(progress)progress.setAttribute('aria-valuenow',String(current+1));
+  if(progressBar)progressBar.style.width=((current+1)/slides.length*100)+'%';
+ };
+ const onKeyDown=(event)=>{
+  if(closed)return;
+  if(event.key==='Escape'){event.preventDefault();dismiss();}
+  else if(!splash.classList.contains('is-returning')&&event.key==='ArrowRight'){event.preventDefault();goNext();}
+  else if(!splash.classList.contains('is-returning')&&event.key==='ArrowLeft'){event.preventDefault();goPrevious();}
+ };
+ const dismiss=()=>{
+  if(closed)return;
+  closed=true;clearAuto();
+  document.removeEventListener('keydown',onKeyDown);
+  try{
+   localStorage.setItem(introSeenKey,'1');
+   localStorage.setItem('ardyil_intro_rotation_v1',String((start+1)%slides.length));
+  }catch(e){}
+  playUiSound('intro');
+  splash.classList.add('is-leaving');
+  window.setTimeout(()=>splash.remove(),550);
+ };
+ const scheduleNext=()=>{
+  clearAuto();
+  if(autoDisabled()||closed||splash.classList.contains('is-returning'))return;
+  autoTimer=window.setTimeout(()=>{
+   if(current<slides.length-1){current++;render();scheduleNext();}
+   else dismiss();
+  },2100);
+ };
+ const goNext=()=>{
+  if(current>=slides.length-1){dismiss();return;}
+  current++;render();scheduleNext();
+ };
+ const goPrevious=()=>{
+  current=Math.max(0,current-1);render();scheduleNext();
+ };
+ $('splashPrev').addEventListener('click',goPrevious);
+ $('splashNext').addEventListener('click',goNext);
+ skipButton.addEventListener('click',dismiss);
+ document.addEventListener('keydown',onKeyDown);
+ if(hasSeen){
+  splash.classList.add('is-returning');
+  const returning=$('splashReturning');if(returning)returning.hidden=false;
+  skipButton.textContent='Masuk sekarang';
+  autoTimer=window.setTimeout(dismiss,3200);
+  return;
+ }
  render();
+ if(state.autoVoice!==false)speakTutorNarration('Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.','id-ID');
+ scheduleNext();
 }
 
 initSplashCarousel();
@@ -4079,6 +4151,86 @@ document.head.insertAdjacentHTML('beforeend','<style id="ardyilCurriculumStyles"
 .darkmode .abook-page p,.darkmode .abook-term span,.darkmode .abook-rule span,.darkmode .abook-example small,.darkmode .abook-task p{color:#c3bdd4}\
 .darkmode .abook-callout{background:#322c50;color:#e0d9ff}.darkmode .abook-count{background:#37314f;color:#e0d9ff}\
 @media(max-width:430px){.modal.ardyil-book-modal{padding:13px 11px 15px;max-height:95dvh}.abook-page{padding:15px 12px;min-height:310px}.abook-page h3{font-size:19px}.abook-grid{grid-template-columns:1fr 1fr}.abook-nav .btn{min-width:88px;padding:10px 9px}.abook-nav small{font-size:8px}}\
+
+/* ARDYIL Premium Cinematic Experience 2.0 — lightweight, offline-first intro */
+.app-splash{
+ isolation:isolate;
+ background:radial-gradient(ellipse at 50% 9%,#624c6b 0%,#30243e 46%,#151321 100%);
+}
+.app-splash::before{
+ content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;opacity:.62;
+ background:
+  radial-gradient(ellipse at 22% 27%,#e2c58924 0,transparent 34%),
+  radial-gradient(ellipse at 83% 73%,#9a7dbb25 0,transparent 38%),
+  radial-gradient(circle at 50% 50%,transparent 43%,#0b09151f 100%);
+ animation:ardyilCinematicAtmosphere 15s ease-in-out infinite;
+}
+.splash-shell{
+ overflow:hidden;isolation:isolate;
+ border-color:#e6d2a15c;
+ background:linear-gradient(145deg,#ffffff12,#ffffff05);
+ box-shadow:0 28px 80px #07061099,0 0 0 1px #e7cc8a16;
+}
+.splash-shell::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(118deg,#e9d2a40c 0%,transparent 36%,#bba0d30b 72%,transparent 100%);
+}
+.splash-brand{position:relative}
+.splash-logo{border:1px solid #fff0c3;box-shadow:0 10px 28px #08071166,0 0 24px #e4c88724}
+.splash-wordmark{text-shadow:0 2px 18px #dfc18a48}
+.splash-slide.active h1{animation:introSlideIn .42s cubic-bezier(.2,.7,.25,1) both}
+.splash-art{
+ border-color:#e8d09a4a;
+ background:linear-gradient(145deg,#ffffff12,#ffffff04);
+ box-shadow:inset 0 1px 0 #ffffff0b,0 12px 28px #05040a24;
+}
+.splash-art::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 0%,#e4c88a16,transparent 65%);
+}
+.splash-progress{height:3px;width:100%;overflow:hidden;border-radius:99px;margin:0 0 14px;background:#ffffff23}
+.splash-progress i{display:block;width:16.6667%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ac8a55,#f4e4bc,#d5b574);box-shadow:0 0 13px #e6ce9870;transition:width .38s ease}
+.splash-returning[hidden]{display:none!important}
+.splash-returning{
+ min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:10px;text-align:center;padding:25px 6px 18px;color:#f9eed8;
+}
+.splash-returning-mark{
+ width:76px;height:76px;display:grid;place-items:center;border-radius:25px;
+ border:1px solid #f5e6bd;background:linear-gradient(145deg,#f6e6c3,#ac8c57);
+ color:#30233d;font:900 43px Georgia,serif;
+ box-shadow:0 0 0 9px #e6cc9714,0 14px 36px #07061166;
+}
+.splash-returning>b{font:700 clamp(22px,5vw,27px)/1.2 Georgia,serif;color:#fff5e3}
+.splash-returning>span{font-size:11px;line-height:1.6;color:#d2c5d5}
+.splash-returning-progress{width:min(210px,75%);height:3px;border-radius:99px;background:#ffffff24;overflow:hidden;margin-top:7px}
+.splash-returning-progress i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#b4935b,#f5e5bd);animation:ardyilReturningLoad 3.2s linear forwards}
+.app-splash.is-returning .splash-brand{justify-content:center;border:0;padding:0}
+.app-splash.is-returning .splash-logo{width:47px;height:47px;flex-basis:47px}
+.app-splash.is-returning .splash-wordmark{font-size:20px}
+.app-splash.is-returning .splash-subtitle{font-size:7px}
+.app-splash.is-returning .splash-slides,.app-splash.is-returning .splash-footer{display:none!important}
+.app-splash.is-returning .splash-shell{width:min(100%,390px);padding:clamp(20px,6vw,30px)}
+.app-splash.is-returning .splash-returning{display:flex}
+@keyframes ardyilCinematicAtmosphere{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(1.2%,-1%,0) scale(1.025)}}
+@keyframes ardyilReturningLoad{to{transform:scaleX(1)}}
+@media(max-width:430px){
+ .splash-slides{min-height:335px}
+ .splash-shell{backdrop-filter:none}
+ .splash-art{margin-top:15px}
+ .splash-returning{min-height:210px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-splash::before,.splash-returning-progress i{animation:none!important}
+ .splash-progress i{transition:none!important}
+ .splash-returning-progress i{transform:scaleX(1)}
+}
+body.reduce-motion .app-splash::before,body.reduced-motion .app-splash::before,body.effects-off .app-splash::before{animation:none!important;opacity:.22}
+body.reduce-motion .splash-returning-progress i,body.reduce-motion .splash-slide.active h1,body.reduce-motion .splash-art-tutor .tutor-orbit,body.reduce-motion .splash-art-mastery .mastery-ring,
+body.reduce-motion .splash-art,body.reduce-motion .splash-logo,body.reduce-motion .splash-content,
+body.reduce-motion .splash-returning-mark,body.reduce-motion .splash-returning>span,
+body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.active h1{animation:none!important}
+
 </style>');
 
 const ARDYIL_LESSON_DEEP = {
