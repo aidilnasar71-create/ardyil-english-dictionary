@@ -1325,6 +1325,42 @@ body[data-ardyil-theme] #page-game .wordquest-grid{grid-auto-rows:clamp(34px,8.8
  body[data-ardyil-theme] #page-game .wordquest-world-card-copy b{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){body[data-ardyil-theme] #page-game .wordquest-letter{transition:none!important}}
+
+/* ARDYIL Word Quest readability: keep every instruction legible across all three premium themes. */
+body[data-ardyil-theme] #page-game .wordquest-hero-copy>span{font-size:10px;line-height:1.4}
+body[data-ardyil-theme] #page-game .wordquest-hero p{font-size:13px;line-height:1.65}
+body[data-ardyil-theme] #page-game .wordquest-daily span{font-size:10px;line-height:1.4;color:#705126}
+body[data-ardyil-theme] #page-game .wordquest-daily b{font-size:16px;line-height:1.35}
+body[data-ardyil-theme] #page-game .wordquest-daily p{font-size:12px;line-height:1.6;color:#625669}
+body[data-ardyil-theme] #page-game .wordquest-toolbar label{font-size:11px;line-height:1.45;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-world-map-heading span{font-size:10.5px;line-height:1.4;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-world-map-heading small{font-size:12px;line-height:1.6;color:var(--muted)}
+body[data-ardyil-theme] #page-game .wordquest-world-map-heading>strong{font-size:10.5px;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-stats b{font-size:19px;line-height:1.25}
+body[data-ardyil-theme] #page-game .wordquest-stats small{font-size:10.5px;line-height:1.5;color:var(--muted)}
+body[data-ardyil-theme] #page-game .wordquest-world-state{font-size:10px;line-height:1.35;color:var(--ink);background:var(--accent-soft)}
+body[data-ardyil-theme] #page-game .wordquest-world-access summary,
+body[data-ardyil-theme] #page-game .wordquest-world-access label{font-size:11.5px;line-height:1.5;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-board-heading h3{font-size:22px;line-height:1.3}
+body[data-ardyil-theme] #page-game .wordquest-clues-heading b{font-size:17px;line-height:1.35;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-clues-heading small{font-size:11.5px;line-height:1.5;color:var(--muted)}
+body[data-ardyil-theme] #page-game .wordquest-clue-number{font-size:10.5px;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-clue b{font-size:13.5px;line-height:1.4}
+body[data-ardyil-theme] #page-game .wordquest-clue small{font-size:12.5px;line-height:1.6;color:var(--muted)}
+body[data-ardyil-theme] #page-game .wordquest-active-clue{font-size:13.5px;line-height:1.7}
+body[data-ardyil-theme] #page-game .wordquest-active-clue b{font-size:10.5px;line-height:1.45;color:var(--ink)!important}
+body[data-ardyil-theme] #page-game .wordquest-answer-head span{font-size:10.5px;line-height:1.4;color:var(--ink)}
+body[data-ardyil-theme] #page-game .wordquest-guess-progress{font-size:12px}
+body[data-ardyil-theme] #page-game .wordquest-wheel-instruction{font-size:11.5px;line-height:1.65;color:var(--muted)}
+body[data-ardyil-theme] #page-game .wordquest-actions button{font-size:13px;line-height:1.35;min-height:48px}
+body[data-ardyil-theme] #page-game .wordquest-feedback{font-size:13px;line-height:1.7;color:var(--ink)!important}
+body[data-ardyil-theme] #page-game .wordquest-footer-note{font-size:12px;line-height:1.7;color:var(--muted)}
+body[data-ardyil-theme] #page-game button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px}
+@media(max-width:430px){
+ body[data-ardyil-theme] #page-game .wordquest-world-map-heading small{font-size:11.5px}
+ body[data-ardyil-theme] #page-game .wordquest-clue small{font-size:12px}
+ body[data-ardyil-theme] #page-game .wordquest-actions button{flex:1 1 auto}
+}
 /* Interactive textbook: preserve clear text hierarchy on dark and light themes. */
 body[data-ardyil-theme] .ardyil-book-modal .abook-page>p{color:var(--muted)!important;font-size:15px!important;line-height:1.82!important;font-weight:600}
 body[data-ardyil-theme] .ardyil-book-modal .abook-page li{color:var(--ink)!important;font-size:14px!important;line-height:1.8!important}
