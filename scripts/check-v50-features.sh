@@ -45,11 +45,27 @@ require_text "$NATIVE" 'voice.getQuality()'
 require_text "$NATIVE" 'textToSpeech.playSilentUtterance('
 require_text "$NATIVE" 'textToSpeech.setPitch(1.0f);'
 require_text "$HTML" 'id="appSplash"'
+require_text "$HTML" 'id="notificationBell"'
+require_text "$HTML" 'id="notificationPanel"'
+require_text "$HTML" 'id="notificationList"'
+require_text "$HTML" 'id="ardyilReminderSettings"'
+require_text "$HTML" 'id="ardyilDailyReminderToggle"'
+require_text "$HTML" 'function ardyilNotificationItems()'
+require_text "$HTML" 'function initArdyilNotificationSystem()'
+require_text "$HTML" 'window.ardyilReminderPermissionResult=function(result)'
+require_text "$NATIVE" 'setDailyReminder(boolean enabled, int hour, int minute)'
+require_text "$NATIVE" 'setInexactRepeating('
+require_text "$NATIVE" 'new NotificationChannel('
+require_text "$NATIVE" 'Manifest.permission.POST_NOTIFICATIONS'
+require_text "$NATIVE" 'ArdyilReminderReceiver'
+require_text "$MANIFEST" 'android.permission.POST_NOTIFICATIONS'
+require_text "$MANIFEST" '.MainActivity$ArdyilReminderReceiver'
+require_text "$MANIFEST" '.MainActivity$ArdyilReminderBootReceiver'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5603'
-require_text "$VERSION_PREPARER" 'versionName -> 56.2'
-require_text "$VERSION_PREPARER" 'versionCode 5603, versionName 56.2.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5604'
+require_text "$VERSION_PREPARER" 'versionName -> 56.3'
+require_text "$VERSION_PREPARER" 'versionCode 5604, versionName 56.3.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -639,6 +655,7 @@ node --check "$TEMP_JS"
 
 # Compile Python utilities without building the Android app.
 python3 -m py_compile "$PATCHER"
+python3 -m py_compile scripts/patch-reminder-manifest.py
 python3 -m py_compile scripts/check-dictionary-10k.py
 bash -n "$AUDIO_CHECK"
 
