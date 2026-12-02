@@ -5373,7 +5373,7 @@ function ardyilOpenBookReader(title,pages,onDone,onPage){
   const page=pages[index];
   const pageHtml=String(page.html||'');
   const hasTutorCta=pageHtml.includes('id="ardyilStartTutorFromBook"');
-  const visiblePageHtml=hasTutorCta?pageHtml.replace(/<button\\b[^>]*id="ardyilStartTutorFromBook"[^>]*>[\\s\\S]*?<\\/button>/i,''):pageHtml;
+  const visiblePageHtml=hasTutorCta?pageHtml.replace(/<button\b[^>]*id="ardyilStartTutorFromBook"[^>]*>[\s\S]*?<\/button>/i,''):pageHtml;
   const tutorCta=hasTutorCta?'<div class="abook-final-action" style="display:flex;margin:0 0 12px"><button class="btn primary" id="ardyilStartTutorFromBook" type="button" style="width:100%">Mulai tutor & checkpoint 80% →</button></div>':'';
   $('modalTitle').textContent=title;
   const ctx=window.ardyilTutorContext||{};window.ardyilTutorContext={...ctx,currentPageTitle:page.title,currentPageText:ardyilTutorPlainText(pageHtml)};
