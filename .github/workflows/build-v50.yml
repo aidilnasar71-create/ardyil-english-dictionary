@@ -87,6 +87,8 @@ jobs:
           grep -Fq 'MainActivity$ArdyilNotificationReceiver' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'ArdyilBootReceiver' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'scheduleDailyNotification' "$ACTIVITY_DIR/MainActivity.java"
+          grep -q 'android.permission.CAMERA' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          grep -q 'android.permission.ACCESS_COARSE_LOCATION' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           bash scripts/check-audio-core.sh "$ASSET_DIR" "$ACTIVITY_DIR/MainActivity.java" "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           echo "Verified private ARDYIL release source, Android audio bridge, and local notification scheduling."
