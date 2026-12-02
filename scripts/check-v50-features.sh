@@ -82,6 +82,11 @@ require_text "$HTML" 'ULTIMATE ENGLISH ACADEMY'
 require_text "$HTML" '.drawer-search:focus-within'
 require_text "$HTML" 'outline:none!important'
 require_text "$HTML" 'id="wordQuestActiveClue"'
+require_text "$HTML" 'id="wordQuestWorldMap"'
+require_text "$HTML" 'function renderWordQuestWorldMap()'
+require_text "$HTML" 'wordQuestScrollTo('
+require_text "$HTML" 'const comicSupportingCastBySeries={'
+require_text "$HTML" 'const comicStoryProfiles={'
 require_text "$HTML" 'id="wordQuestSelection"'
 require_text "$HTML" 'id="wordQuestGuessProgress"'
 require_text "$HTML" 'chip.dataset.removePosition=String(position)'
@@ -578,6 +583,36 @@ for specialty in ["business", "toefl", "ielts", "toeic"]:
     if specialty_data.count('id:"' + specialty + '"') != 1:
         raise SystemExit("::error::Program spesialis belum lengkap: " + specialty)
 print("CEFR curriculum OK: 34/34 deep topics, 4 skill paths x 6 levels, and 4 specialist programs.")
+PY
+
+# Stage 56.1: ensure every comic universe has its own bilingual story and supporting cast.
+python3 - "$HTML" <<'PY'
+import re
+import sys
+
+source = open(sys.argv[1], encoding="utf-8").read()
+
+def object_block(name, next_marker):
+    start = source.find(name)
+    end = source.find(next_marker, start)
+    if start < 0 or end < 0:
+        raise SystemExit("::error::Data cerita/karakter komik tidak ditemukan: " + name)
+    return source[start:end]
+
+story = object_block("const comicStoryProfiles={", "\n};\nfunction comicBuildEpisodePanels")
+cast = object_block("const comicSupportingCastBySeries={", "\n};\nfunction makeComicStoryProfile")
+story_ids = re.findall(r"^\\s*([a-z][a-z0-9_-]*):makeComicStoryProfile\\(", story, re.M)
+cast_ids = re.findall(r"^\\s*([a-z][a-z0-9_-]*):\\[", cast, re.M)
+if len(story_ids) != 20 or len(set(story_ids)) != 20:
+    raise SystemExit(f"::error::Comic Universe harus punya 20 alur cerita terpisah; ditemukan {len(story_ids)}.")
+if len(cast_ids) != 20 or len(set(cast_ids)) != 20:
+    raise SystemExit(f"::error::Comic Universe harus punya 20 daftar karakter pendukung; ditemukan {len(cast_ids)}.")
+if set(story_ids) != set(cast_ids):
+    raise SystemExit("::error::ID alur cerita dan karakter pendukung tidak cocok.")
+for token in ["characters:sceneCast('NARRATOR')", "characters:sceneCast(talk[0])", "characters:sceneCast(talk[3])", "Array.isArray(panel.characters)", "data-comic-character="]:
+    if token not in source:
+        raise SystemExit("::error::Pemetaan pembicara ke ilustrasi komik tidak lengkap: " + token)
+print("Comic Universe 56.1 OK: 20 alur unik, 20 roster pendukung, and character-to-dialogue mapping.")
 PY
 
 # Parse, but do not execute, the app's inline JavaScript.
