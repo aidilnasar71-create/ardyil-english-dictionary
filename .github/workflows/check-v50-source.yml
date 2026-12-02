@@ -1,9 +1,19 @@
-name: Validate ARDYIL v50 Source (No APK)
+name: Validate ARDYIL v50 Source and Storage Integrity (No APK)
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ardyil50-offline.html'
+      - 'native-android/**'
+      - 'scripts/check-v50-features.sh'
+      - 'scripts/test-storage-foundation.js'
+      - '.github/workflows/check-v50-source.yml'
   push:
     branches:
+      - feature/ardyil-next-foundation
       - update/ardyil-student-recovery-and-learning-50
       - update/ardyil-50-4-guided-dashboard
       - update/ardyil-50-6-three-dot-student-tools
@@ -14,6 +24,7 @@ on:
       - 'native-android/**'
       - 'AndroidManifest.xml'
       - 'scripts/check-v50-features.sh'
+      - 'scripts/test-storage-foundation.js'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
       - 'scripts/test-ardyil-ui.py'
