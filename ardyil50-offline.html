@@ -446,9 +446,11 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .drawer-brand b{display:block;font-size:16px;letter-spacing:.1em}
 .drawer-brand small{display:block;color:#c7bfe7;font-size:8px;font-weight:900;letter-spacing:.14em;margin-top:3px}
 .drawer-close{background:#ffffff16;color:#fff;border-color:#ffffff25;font-size:23px}
-.drawer-search{display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:0 11px;border:1px solid #ffffff2c;border-radius:14px;background:#ffffff12;color:#eed69c}
-.drawer-search>span{font-size:20px;line-height:1}
-.drawer-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#fff;padding:12px 0;font-size:11px}
+.drawer-search{display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:0 11px;border:1px solid #ffffff2c;border-radius:14px;background:#ffffff12;color:#eed69c;transition:border-color .16s ease,box-shadow .16s ease}
+.drawer-search:focus-within{border-color:#d8b76b;box-shadow:0 0 0 1px #d8b76b55,inset 0 0 0 1px #ffffff0b}
+.drawer-search>span{font-size:20px;line-height:1;flex:0 0 auto}
+.drawer-search input{min-width:0;flex:1;border:0!important;outline:none!important;box-shadow:none!important;background:transparent;color:#fff;padding:12px 0;font-size:16px;line-height:1.35;caret-color:#f1d796;-webkit-appearance:none;appearance:none}
+.drawer-search input:focus,.drawer-search input:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
 .drawer-search input::placeholder{color:#c8bfdc}
 .drawer-search button{border:0;background:transparent;color:#e8dcf6;font-size:21px;padding:3px 2px}
 .drawer-search-empty{padding:9px 10px;margin:4px 0;color:#f0dcae;font-size:10px;line-height:1.5;border:1px dashed #ffffff35;border-radius:12px}
@@ -675,8 +677,17 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-game .wordquest-clue span:nth-child(2){flex:1;min-width:0}#page-game .wordquest-clue b{display:block;font-size:10px}#page-game .wordquest-clue small{display:block;margin-top:4px;color:#7e7481;font-size:10px;line-height:1.45}#page-game .wordquest-clue strong{font-size:17px}
 #page-game .wordquest-answer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}#page-game .wordquest-answer-head span{color:#917849;font-size:8px;font-weight:950;letter-spacing:.13em}#page-game .wordquest-answer-head b{font-size:22px;letter-spacing:.15em;color:#332842}
 #page-game .wordquest-letter-wheel{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:16px 0}
-#page-game .wordquest-letter{width:43px;height:43px;border:1px solid #d6c49b;border-radius:50%;background:linear-gradient(145deg,#fffdf5,#ebd9ad);color:#3d3047;font-size:16px;font-weight:950;box-shadow:0 4px 0 #cdbc96}
-#page-game .wordquest-letter:disabled{opacity:.35;box-shadow:none}
+#page-game .wordquest-letter{width:43px;height:43px;border:1px solid #d6c49b;border-radius:50%;background:linear-gradient(145deg,#fffdf5,#ebd9ad);color:#3d3047;font-size:16px;font-weight:950;box-shadow:0 4px 0 #cdbc96;transition:transform .14s ease,background .14s ease,border-color .14s ease}
+#page-game .wordquest-letter:active{transform:translateY(2px);box-shadow:0 2px 0 #cdbc96}
+#page-game .wordquest-letter:disabled{opacity:1;box-shadow:none}
+#page-game .wordquest-letter.selected{background:linear-gradient(145deg,#e8d49a,#c6a45b);border-color:#9b793c;color:#342944;opacity:.78;box-shadow:inset 0 2px 5px #765b2a33}
+#page-game .wordquest-guess-progress{flex:0 0 auto;min-width:45px;text-align:center;padding:5px 8px;border:1px solid #e4d5b6;border-radius:99px;background:#fff8e8;color:#82663b;font-size:10px;letter-spacing:0}
+#page-game .wordquest-active-clue{margin:12px 0 9px;padding:10px 12px;border:1px solid #e5d7b9;border-radius:14px;background:#fffaf0;color:#68563a;font-size:11px;line-height:1.5}
+#page-game .wordquest-active-clue b{display:block;margin-bottom:3px;color:#90713a;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+#page-game .wordquest-selection{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;min-height:37px;margin:8px 0 12px}
+#page-game .wordquest-selected-chip{width:31px;height:34px;border:1px solid #c9ad70;border-radius:9px;background:linear-gradient(145deg,#fff8e6,#e9d49d);color:#382c43;font-size:15px;font-weight:950;box-shadow:0 3px 0 #d2bf91}
+#page-game .wordquest-empty-slot{width:31px;height:34px;border:1px dashed #cfc3aa;border-radius:9px;background:#fffdf8;color:#b5a88e;display:grid;place-items:center;font-size:13px}
+#page-game .wordquest-selected-chip:focus-visible{outline:2px solid #b48b3d;outline-offset:2px}
 #page-game .wordquest-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#page-game .wordquest-feedback{min-height:30px;margin:12px 0 0;text-align:center;color:#766b5c;font-size:11px;line-height:1.5}
 #page-game .wordquest-footer-note{margin:13px 3px;color:#8a8175;font-size:10px;line-height:1.5}
 .darkmode #page-belajar #lessonList .lesson-path-card,.darkmode #page-studio .comic-dialogue,.darkmode #page-game .wordquest-board-card,.darkmode #page-game .wordquest-play-card{background:#29253c;border-color:#4a425f}
@@ -691,6 +702,9 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-studio .comic-avatar b{width:70px;height:70px;display:grid;place-items:center;border:3px solid #f4e5c6;border-radius:50%;background:linear-gradient(145deg,#f4dba8,#c79e75);color:#3b2b45;font:800 32px Georgia,serif;box-shadow:0 8px 18px #0004}
 #page-studio .comic-avatar small{color:#fff;background:#21182cbd;border-radius:99px;padding:4px 8px;font-size:8px;font-weight:900}
 #page-studio .comic-scene-mark{position:absolute;right:13px;top:13px;z-index:1;font-size:28px}
+#page-studio .comic-art-scene{display:block;min-height:0;padding:0;background:#d7d8df}
+#page-studio .comic-art-scene:before,#page-studio .comic-art-scene:after{display:none}
+#page-studio .comic-scene-illustration{display:block;width:100%;height:auto;min-height:205px;max-height:280px;object-fit:cover}
 #page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:3;color:#fff8e9;background:#1b172acc;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.08em}
 #page-studio .comic-art-scene:before{width:210px;height:210px;border:1px solid #fff8;box-shadow:0 0 0 22px #ffffff0b,0 0 0 44px #ffffff08}
 #page-studio .comic-art-scene:after{width:280px;height:280px;border-color:#fff3}
@@ -934,7 +948,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
  <div class="wordquest-toolbar"><label for="wordQuestLevelSelect">PILIH DUNIA</label><select class="field" id="wordQuestLevelSelect"><option value="wq-01">01 · Everyday Words</option><option value="wq-02">02 · Food & Nature</option><option value="wq-03">03 · School & Learning</option><option value="wq-04">04 · People & Actions</option><option value="wq-05">05 · Adventure & Journey</option></select></div>
  <div class="wordquest-stats"><div><b id="wordQuestSolvedCount">0 / 5</b><small>KATA DITEMUKAN</small></div><div><b id="wordQuestLevelStatus">BELUM SELESAI</b><small>STATUS DUNIA</small></div><div><b id="wordQuestBest">0</b><small>REKOR KATA</small></div></div>
  <div class="wordquest-board-card"><div class="wordquest-board-heading"><div><span class="tag">CROSSWORD BOARD</span><h3 id="wordQuestBoardTitle">Everyday Words</h3></div><span id="wordQuestBoardHint">Isi semua kata yang saling bersilangan.</span></div><div class="wordquest-grid-wrap"><div id="wordQuestGrid" class="wordquest-grid" aria-label="Papan teka silang kosakata"></div></div><div class="wordquest-clues-heading"><b>Petunjuk kata</b><small>Pilih petunjuk, lalu susun hurufnya.</small></div><div id="wordQuestClues" class="wordquest-clues"></div></div>
- <div class="wordquest-play-card"><div class="wordquest-answer-head"><span>HURUF PILIHANMU</span><b id="wordQuestCurrent">—</b></div><div id="wordQuestLetters" class="wordquest-letter-wheel" aria-label="Huruf untuk disusun"></div><div class="wordquest-actions"><button class="btn ghost" id="wordQuestClear" type="button">Hapus</button><button class="btn soft" id="wordQuestHint" type="button">Petunjuk huruf</button><button class="btn primary" id="wordQuestCheck" type="button">Periksa kata</button></div><p id="wordQuestFeedback" class="wordquest-feedback" aria-live="polite">Pilih satu petunjuk dan susun huruf yang tersedia.</p></div>
+ <div class="wordquest-play-card"><div class="wordquest-answer-head"><span>HURUF PILIHANMU</span><b id="wordQuestCurrent">—</b><span id="wordQuestGuessProgress" class="wordquest-guess-progress">0/5</span></div><div id="wordQuestActiveClue" class="wordquest-active-clue" aria-live="polite">Pilih petunjuk untuk melihat arahan kata.</div><div id="wordQuestSelection" class="wordquest-selection" aria-label="Huruf yang sudah dipilih"></div><div id="wordQuestLetters" class="wordquest-letter-wheel" aria-label="Huruf untuk disusun"></div><div class="wordquest-actions"><button class="btn ghost" id="wordQuestClear" type="button">Hapus</button><button class="btn soft" id="wordQuestHint" type="button">Petunjuk huruf</button><button class="btn primary" id="wordQuestCheck" type="button">Periksa kata</button></div><p id="wordQuestFeedback" class="wordquest-feedback" aria-live="polite">Pilih satu petunjuk dan susun huruf yang tersedia.</p></div>
  <div class="wordquest-footer-note">Setiap kata yang benar memberi XP. Setelah seluruh kotak terisi, dunia berikutnya dapat dibuka.</div>
 </section>
 
@@ -1164,6 +1178,8 @@ function filterDrawerItems(){
  const note=document.querySelector('#navDrawer .drawer-note');if(note)note.hidden=!!query;
 }
 $('drawerSearchInput').addEventListener('input',filterDrawerItems);
+$('drawerSearchInput').addEventListener('compositionend',filterDrawerItems);
+$('drawerSearchInput').addEventListener('focus',()=>{const field=$('drawerSearchInput');requestAnimationFrame(()=>field.scrollIntoView({block:'nearest',behavior:'smooth'}));});
 $('drawerSearchInput').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();$('drawerSearchInput').value='';filterDrawerItems();}});
 $('drawerSearchClear').addEventListener('click',()=>{$('drawerSearchInput').value='';filterDrawerItems();$('drawerSearchInput').focus();});
 function openNavDrawer(){const backdrop=$('navDrawerBackdrop');$('drawerSearchInput').value='';filterDrawerItems();backdrop.hidden=false;requestAnimationFrame(()=>backdrop.classList.add('open'));$('menuToggle').setAttribute('aria-expanded','true');$('closeNavDrawer').focus();}
@@ -2328,9 +2344,19 @@ function renderWordQuest(){
  for(let row=minRow;row<=maxRow;row++){for(let col=minCol;col<=maxCol;col++){const cell=cells.get(row+':'+col),node=document.createElement('div');node.className='wordquest-cell'+(cell?' filled':'');if(cell){const visible=cell.wordIndices.some(wordIndex=>solved.includes(level.words[wordIndex].word));node.textContent=visible?[...new Set(cell.letters)][0]:'';if(cell.wordIndices.includes(wordQuestActiveClue))node.classList.add('active-cell');if(visible)node.classList.add('revealed');}grid.append(node);}}
  const clues=$('wordQuestClues');clues.innerHTML='';
  level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';});clues.append(button);});
- const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),wheel=$('wordQuestLetters');wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,300px)';wheel.style.height='210px';
- letters.forEach((letter,index)=>{const button=document.createElement('button');button.type='button';button.className='wordquest-letter';button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=wordQuestSelectedTiles.includes(index);const angle=(Math.PI*2*index/letters.length)-Math.PI/2;button.style.position='absolute';button.style.left=(50+36*Math.cos(angle))+'%';button.style.top=(50+35*Math.sin(angle))+'%';button.style.transform='translate(-50%,-50%)';button.addEventListener('click',()=>{if(wordQuestSelectedTiles.length<12&&!wordQuestSelectedTiles.includes(index)){wordQuestSelectedTiles.push(index);renderWordQuest();}});wheel.append(button);});
- $('wordQuestCurrent').textContent=wordQuestSelectedTiles.map(index=>letters[index]||'').join('')||'—';
+ const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),wheel=$('wordQuestLetters'),activeClue=level.words[wordQuestActiveClue]||level.words.find((item)=>!solved.includes(item.word));
+ wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,300px)';wheel.style.height='210px';
+ const guess=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
+ $('wordQuestCurrent').textContent=guess||'—';
+ $('wordQuestGuessProgress').textContent=wordQuestSelectedTiles.length+'/'+(activeClue?activeClue.word.length:0);
+ $('wordQuestActiveClue').innerHTML=activeClue?'<b>Petunjuk aktif · '+(activeClue.dir==='across'?'Mendatar':'Menurun')+' · '+activeClue.word.length+' huruf</b>'+escapeComicText(activeClue.clue):'<b>Petunjuk aktif</b>Semua kata pada dunia ini sudah ditemukan.';
+ const selection=$('wordQuestSelection');selection.innerHTML='';
+ wordQuestSelectedTiles.forEach((letterIndex,position)=>{
+  const chip=document.createElement('button');chip.type='button';chip.className='wordquest-selected-chip';chip.textContent=letters[letterIndex]||'';chip.dataset.removePosition=String(position);chip.setAttribute('aria-label','Hapus huruf '+(letters[letterIndex]||'')+' dari susunan');chip.addEventListener('click',()=>{wordQuestSelectedTiles.splice(position,1);renderWordQuest();});selection.append(chip);
+ });
+ const slots=Math.max(0,Math.min(12,(activeClue?activeClue.word.length:5)-wordQuestSelectedTiles.length));
+ for(let index=0;index<slots;index++){const slot=document.createElement('span');slot.className='wordquest-empty-slot';slot.setAttribute('aria-hidden','true');slot.textContent='·';selection.append(slot);}
+ letters.forEach((letter,index)=>{const selected=wordQuestSelectedTiles.includes(index),button=document.createElement('button');button.type='button';button.className='wordquest-letter'+(selected?' selected':'');button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=selected;button.setAttribute('aria-pressed',selected?'true':'false');button.setAttribute('aria-label','Huruf '+letter+(selected?' sudah dipilih':' pilih huruf'));const angle=(Math.PI*2*index/letters.length)-Math.PI/2;button.style.position='absolute';button.style.left=(50+36*Math.cos(angle))+'%';button.style.top=(50+35*Math.sin(angle))+'%';button.style.transform='translate(-50%,-50%)';button.addEventListener('click',()=>{if(wordQuestSelectedTiles.length<12&&!wordQuestSelectedTiles.includes(index)){wordQuestSelectedTiles.push(index);renderWordQuest();}});wheel.append(button);});
  if(solved.length===level.words.length){const nextIndex=wordQuestLevels.findIndex(item=>item.id===level.id)+1;$('wordQuestFeedback').textContent=nextIndex<wordQuestLevels.length?'Dunia selesai. Pilih dunia berikutnya untuk melanjutkan.':'Semua dunia Word Quest telah diselesaikan.';}
 }
 function checkWordQuestAnswer(){
@@ -2341,7 +2367,7 @@ function checkWordQuestAnswer(){
  const dailyChallenge=wordQuestDailyChallenge(),isDailyTarget=!!(dailyChallenge.entry&&dailyChallenge.entry.level.id===level.id&&dailyChallenge.entry.word.word===match.word&&state.wordQuestDailyClaimedDate!==dailyChallenge.day);
  state.wordQuestFound=[...(state.wordQuestFound||[]),level.id+':'+match.word];state.wordQuestBest=Math.max(Number(state.wordQuestBest)||0,wordQuestLevels.reduce((total,item)=>total+wordQuestSolved(item.id).length,0));save();award(8,1);
  if(isDailyTarget){state.wordQuestDailyClaimedDate=dailyChallenge.day;save();award(12,2);}
- wordQuestSelectedTiles=[];wordQuestActiveClue=level.words.indexOf(match);const nextSolved=wordQuestSolved(level.id);
+ wordQuestSelectedTiles=[];const nextSolved=wordQuestSolved(level.id);const nextClue=level.words.findIndex(item=>!nextSolved.includes(item.word));wordQuestActiveClue=nextClue>=0?nextClue:level.words.indexOf(match);
  if(nextSolved.length===level.words.length&&!(state.wordQuestCompleted||[]).includes(level.id)){state.wordQuestCompleted=[...(state.wordQuestCompleted||[]),level.id];save();award(20,5);$('wordQuestFeedback').textContent='Hebat. Semua kata di '+level.title+' berhasil dibuka!';}
  else $('wordQuestFeedback').textContent=match.word+' = '+match.meaning+'. Jawaban benar, lanjutkan ke kata berikutnya.';
  renderWordQuest();
@@ -2390,6 +2416,37 @@ function renderComicEpisodes(seriesId){
 function escapeComicText(value){
  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
+function comicSceneSvg(series,panel,panelIndex,episodeIndex){
+ const palettes={
+  sd:{sky:'#c8dce5',light:'#fff0c9',dark:'#38465d',accent:'#d28d52',second:'#6a9b91',skin:'#f2c6a2',hair:'#433049'},
+  smp:{sky:'#c8e2d7',light:'#f2edc9',dark:'#2d4a4d',accent:'#d99d58',second:'#7199ab',skin:'#dba983',hair:'#342b40'},
+  sma:{sky:'#d7d9ed',light:'#f6e5bd',dark:'#34405c',accent:'#d18a70',second:'#6998a1',skin:'#c98d70',hair:'#29283e'},
+  university:{sky:'#c9d8e9',light:'#f3e2c4',dark:'#333b5b',accent:'#c18a61',second:'#7891b1',skin:'#e8bd9b',hair:'#46334a'},
+  professional:{sky:'#cbd8dc',light:'#eee2c7',dark:'#303d4b',accent:'#b98550',second:'#71968d',skin:'#b98265',hair:'#2a2934'},
+  mystery:{sky:'#d0c9df',light:'#f2dfb7',dark:'#35324f',accent:'#c79a61',second:'#8291b2',skin:'#e6b998',hair:'#33273e'},
+  friendship:{sky:'#d1e5d3',light:'#f8e9c6',dark:'#38544d',accent:'#d98e9d',second:'#7aa78a',skin:'#e7bd98',hair:'#473143'},
+  science:{sky:'#c6dce2',light:'#e9ebcf',dark:'#2e4c5c',accent:'#d2a65f',second:'#78a6b5',skin:'#dba987',hair:'#303040'}
+ };
+ const theme=palettes[series.id]||palettes.sd,scene=(panelIndex+episodeIndex)%4,uid=('ardyil-comic-'+series.id+'-'+episodeIndex+'-'+panelIndex).replace(/[^a-z0-9-]/gi,'');
+ const title=escapeComicText(series.title+' · '+series.episodes[episodeIndex]+' · '+panel.speaker);
+ const names=[escapeComicText(series.characters[0]),escapeComicText(series.characters[1])];
+ const activeIndex=panel.speaker===series.characters[0]?0:1;
+ const prop=[
+  '<g transform="translate(144 82)"><rect x="-30" y="-23" width="60" height="48" rx="7" fill="'+theme.dark+'" stroke="'+theme.light+'" stroke-width="4"/><path d="M-18 -8h36M-18 1h25M-18 10h30" stroke="'+theme.light+'" stroke-width="3" stroke-linecap="round"/><path d="M-18 34h36" stroke="'+theme.accent+'" stroke-width="4" stroke-linecap="round"/></g>',
+  '<g transform="translate(180 116)"><path d="M-38 21Q-40-15 0-18Q40-15 38 21Z" fill="'+theme.light+'" stroke="'+theme.accent+'" stroke-width="3"/><path d="M0-15L0 19M-30-8L0 18L30-8" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><circle cx="0" cy="-2" r="5" fill="'+theme.accent+'"/></g>',
+  '<g transform="translate(180 105)"><rect x="-29" y="-31" width="58" height="66" rx="9" fill="'+theme.light+'" stroke="'+theme.accent+'" stroke-width="4"/><path d="M-15-10h30M-15 1h25M-15 12h30" stroke="'+theme.dark+'" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="-20" r="8" fill="'+theme.second+'" stroke="'+theme.light+'" stroke-width="3"/></g>',
+  '<g transform="translate(180 108)"><path d="M0-36L9-12L35-10L16 7L22 33L0 20L-22 33L-16 7L-35-10L-9-12Z" fill="'+theme.accent+'" stroke="'+theme.light+'" stroke-width="4"/><circle cx="0" cy="-3" r="8" fill="'+theme.light+'"/></g>'
+ ][scene];
+ function character(x,name,person,active){
+  const shirt=person===0?theme.accent:theme.second,skin=theme.skin,hair=person===0?theme.hair:theme.dark,scale=active?'1':'0.91',head=person===0?
+   '<path d="M-23-7Q-23-37 2-33Q24-30 24-5L16-13Q3-20-13-12L-20 0Z" fill="'+hair+'"/>':
+   '<path d="M-24-4Q-18-36 10-30Q29-25 22 1L15-8Q1-18-16-8L-19 8Z" fill="'+hair+'"/><path d="M-23 1Q-34 13-25 28" fill="none" stroke="'+hair+'" stroke-width="7" stroke-linecap="round"/>';
+  const glasses=person===1?'<rect x="-16" y="-7" width="13" height="10" rx="4" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><rect x="4" y="-7" width="13" height="10" rx="4" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><path d="M-3-2H4" stroke="'+theme.dark+'" stroke-width="2"/>':'';
+  return '<g transform="translate('+x+' 160) scale('+scale+')"><ellipse cx="0" cy="53" rx="39" ry="8" fill="#20203425"/><path d="M-37 52Q-35 8-18-2H18Q35 8 37 52Z" fill="'+shirt+'" stroke="'+theme.light+'" stroke-width="3"/><path d="M-24 13L-43 39M24 13L43 39" stroke="'+skin+'" stroke-width="9" stroke-linecap="round"/><rect x="-8" y="-9" width="16" height="21" rx="7" fill="'+skin+'"/><ellipse cx="0" cy="-27" rx="25" ry="30" fill="'+skin+'" stroke="#704f50" stroke-opacity=".22" stroke-width="2"/>'+head+'<circle cx="-9" cy="-5" r="2.4" fill="#30263c"/><circle cx="9" cy="-5" r="2.4" fill="#30263c"/>'+glasses+'<path d="M-7 8Q0 15 8 8" fill="none" stroke="#9d5f58" stroke-width="2.5" stroke-linecap="round"/><path d="M-15-16Q0-24 15-16" fill="none" stroke="'+hair+'" stroke-width="3" stroke-linecap="round"/><path d="M-10 49L-10 60M10 49L10 60" stroke="'+theme.dark+'" stroke-width="7" stroke-linecap="round"/><rect x="-22" y="57" width="18" height="7" rx="3" fill="'+theme.dark+'"/><rect x="4" y="57" width="18" height="7" rx="3" fill="'+theme.dark+'"/><path d="M-29 17Q-22 26-15 30M29 17Q22 26 15 30" fill="none" stroke="#fff8e9" stroke-width="3" opacity=".8"/></g>';
+ }
+ const action=['LET’S GO!','LOOK HERE!','FOUND IT!','WELL DONE!'][panelIndex];
+ return '<svg class="comic-scene-illustration" viewBox="0 0 360 230" role="img" aria-label="'+title+'" data-scene="'+(panelIndex+1)+'" data-series="'+escapeComicText(series.id)+'"><defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.sky+'"/><stop offset="1" stop-color="'+theme.light+'"/></linearGradient></defs><rect width="360" height="230" rx="0" fill="url(#'+uid+'-bg)"/><circle cx="310" cy="36" r="22" fill="'+theme.light+'" opacity=".9"/><path d="M0 168Q58 143 120 165T240 161T360 154V230H0Z" fill="'+theme.second+'" opacity=".35"/><path d="M0 195Q80 181 157 197T360 188V230H0Z" fill="'+theme.dark+'" opacity=".17"/><rect x="18" y="30" width="84" height="57" rx="8" fill="#fff9" stroke="'+theme.light+'" stroke-width="4"/><path d="M60 31V87M19 59H101" stroke="'+theme.accent+'" stroke-width="3"/>'+prop+'<path d="M25 133Q36 113 48 133M310 132Q322 105 336 132" fill="none" stroke="'+theme.dark+'" stroke-width="4" stroke-linecap="round" opacity=".35"/>'+character(104,names[0],0,activeIndex===0)+character(255,names[1],1,activeIndex===1)+'<rect x="116" y="10" width="128" height="25" rx="12" fill="'+theme.dark+'" opacity=".9"/><text x="180" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing="1.4" fill="'+theme.light+'">'+action+'</text><text x="338" y="215" text-anchor="end" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="'+theme.dark+'" opacity=".65">ARDYIL COMIC</text></svg>';
+}
 function openComicEpisode(seriesId,index){
  const series=comicSeries.find(item=>item.id===seriesId);if(!series||!series.episodes[index])return;
  comicActiveSeriesId=seriesId;comicActiveEpisodeIndex=index;
@@ -2401,7 +2458,7 @@ function openComicEpisode(seriesId,index){
   {speaker:b,en:'I got it! "'+vocab[2]+'" — now I can use this word!',id:'Aku paham! "'+vocab[3]+'" — sekarang aku bisa memakai kata ini!'}
  ];
  $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
- $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene"><div class="comic-avatar"><b>'+escapeComicText(panel.speaker.charAt(0))+'</b><small>'+escapeComicText(panel.speaker)+'</small></div><span class="comic-scene-mark">'+escapeComicText(series.icon)+'</span><small class="comic-scene-caption">'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
+ $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
  $('comicReadProgress').textContent='4 PANEL · '+comicGenre(series).toUpperCase();
  $('comicPrevEpisode').disabled=index===0;
  $('comicNextEpisode').disabled=index===series.episodes.length-1;
