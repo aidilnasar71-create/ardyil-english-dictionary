@@ -481,8 +481,8 @@ def main() -> int:
                 raise AssertionError("Start/Learn and Dashboard/Profile groups should be open by default.")
             if any(drawer_groups.nth(index).evaluate("(group) => group.open") for index in (2, 3, 4, 5)):
                 raise AssertionError("Exploration and Personal Tools groups should start collapsed.")
-            if page.locator('#navDrawer [data-drawer-action]').count() != 6:
-                raise AssertionError("The drawer must expose six additional working shortcuts.")
+            if page.locator('#navDrawer [data-drawer-action]').count() != 10:
+                raise AssertionError("The drawer must expose all ten additional working shortcuts.")
             journey_card = page.locator("#drawerJourneyCard")
             if not journey_card.is_visible() or not page.locator("#drawerJourneyTitle").inner_text().strip():
                 raise AssertionError("The drawer must show a personalised next-step learning card.")
