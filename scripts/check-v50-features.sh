@@ -37,9 +37,9 @@ require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5101'
-require_text "$VERSION_PREPARER" 'versionName -> 51.1'
-require_text "$VERSION_PREPARER" 'versionCode 5101, versionName 51.1.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5102'
+require_text "$VERSION_PREPARER" 'versionName -> 51.2'
+require_text "$VERSION_PREPARER" 'versionCode 5102, versionName 51.2.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -106,7 +106,7 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 51.1 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 51.2 · ADAPTIVE LEARNING INTELLIGENCE'
 
 
 
@@ -190,15 +190,15 @@ for feature in ['id="comicGenreFilters"', 'id="comicSearch"', 'id="comicSpotligh
     if feature not in source:
         fail(f"Fitur Comic Universe tidak ditemukan: {feature}")
 
-# All ten pages and five learning tools are reachable through the four-group three-dot drawer.
+# All ten pages and five learning tools are reachable through the six-group three-dot drawer.
 groups = re.findall(r'<details class="drawer-group"(?: open)? data-default-open="(?:true|false)">', source)
-if len(groups) != 4 or source.count('class="drawer-chevron"') != 4:
-    fail(f"Drawer harus memiliki empat grup accordion yang lengkap; ditemukan {len(groups)} grup.")
+if len(groups) != 6 or source.count('class="drawer-chevron"') != 6:
+    fail(f"Drawer harus memiliki enam grup accordion yang lengkap; ditemukan {len(groups)} grup.")
 if source.count('<details class="drawer-group" open data-default-open="true">') != 2:
     fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
-for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=2"]:
+for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=3", 'id="effectsVolumeSetting"', 'id="effectsVolumeValue"', 'id="soundTestButton"', 'function runDrawerAction(action)', 'function openLearningHistorySummary()']:
     if token not in source:
-        fail(f"Alur menu dan panduan 51.1 tidak ditemukan: {token}")
+        fail(f"Alur menu dan panduan 51.2 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
@@ -207,6 +207,12 @@ drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', 
 expected_drawer = {"home", "dashboard", "map", "belajar", "kamus", "profil", "jelajah", "studio", "game", "fitur"}
 if set(drawer_ids) != expected_drawer or len(drawer_ids) != 10:
     fail(f"Drawer harus memiliki sepuluh halaman unik: {drawer_ids}")
+drawer_actions = re.findall(r'<button class="drawer-link"[^>]*data-drawer-action="([^"]+)"', source)
+expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound", "accessibility"}
+if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 6:
+    fail(f"Drawer harus memiliki enam akses cepat personal: {drawer_actions}")
+if "effectsVolume:80" not in source or "guidedTourVersion=3" not in source:
+    fail("Preferensi volume atau panduan navigasi versi 51.2 tidak ditemukan.")
 tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
 expected_tools = {"review", "dialog", "listening", "writing", "skill"}
 if set(tool_ids) != expected_tools or len(tool_ids) != 5:
