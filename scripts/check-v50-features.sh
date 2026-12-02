@@ -47,9 +47,9 @@ require_text "$NATIVE" 'textToSpeech.setPitch(1.0f);'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5501'
-require_text "$VERSION_PREPARER" 'versionName -> 55.0'
-require_text "$VERSION_PREPARER" 'versionCode 5501, versionName 55.0.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5601'
+require_text "$VERSION_PREPARER" 'versionName -> 56.0'
+require_text "$VERSION_PREPARER" 'versionCode 5601, versionName 56.0.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -135,8 +135,8 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 55.0 · ADAPTIVE LEARNING INTELLIGENCE'
-require_text "$HTML" 'ARDYIL 55.0 — COMPLETE MULTI-PAGE CURRICULUM'
+require_text "$HTML" 'ARDYIL 56.0 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 56.0 — COMPLETE MULTI-PAGE CURRICULUM'
 require_text "$HTML" 'const ARDYIL_LESSON_DEEP = {'
 require_text "$HTML" 'function ardyilCoreBookPages(lesson,guide)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
@@ -154,7 +154,7 @@ require_text "$HTML" 'function openArdyilSpecialty(id)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
 require_text "$HTML" "window.ARDYIL_CURRICULUM_STATS={" 
 require_text "$HTML" "cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP)"
-require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='55.0'"
+require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='56.0'"
 require_text "$HTML" 'id="splashWelcomeLine"'
 require_text "$HTML" 'id="ardyilBackAction"'
 require_text "$HTML" 'id="ardyilHomeAction"'
@@ -258,7 +258,7 @@ if source.count('<details class="drawer-group" open data-default-open="true">') 
     fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
 for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=3", 'id="effectsVolumeSetting"', 'id="effectsVolumeValue"', 'id="soundTestButton"', 'function runDrawerAction(action)', 'function openLearningHistorySummary()']:
     if token not in source:
-        fail(f"Alur menu dan panduan 55.0 tidak ditemukan: {token}")
+        fail(f"Alur menu dan panduan 56.0 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
@@ -268,11 +268,11 @@ expected_drawer = {"home", "dashboard", "map", "belajar", "kamus", "profil", "je
 if set(drawer_ids) != expected_drawer or len(drawer_ids) != 10:
     fail(f"Drawer harus memiliki sepuluh halaman unik: {drawer_ids}")
 drawer_actions = re.findall(r'<button class="drawer-link"[^>]*data-drawer-action="([^"]+)"', source)
-expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound", "accessibility"}
-if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 6:
-    fail(f"Drawer harus memiliki enam akses cepat personal: {drawer_actions}")
+expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound", "accessibility", "curriculum", "comic", "analytics-export", "focus"}
+if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 10:
+    fail(f"Drawer harus memiliki sepuluh akses cepat personal: {drawer_actions}")
 if "effectsVolume:80" not in source or "guidedTourVersion=3" not in source:
-    fail("Preferensi volume atau panduan navigasi versi 55.0 tidak ditemukan.")
+    fail("Preferensi volume atau panduan navigasi versi 56.0 tidak ditemukan.")
 tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
 expected_tools = {"review", "dialog", "listening", "writing", "skill"}
 if set(tool_ids) != expected_tools or len(tool_ids) != 5:
@@ -458,6 +458,15 @@ require_text "$PATCHER" 'ARDYIL WORD STUDIO — MATCHING GLOBAL DESIGN SYSTEM'
 require_text "$PATCHER" '.tabs{gap:7px;'
 require_text "$PATCHER" '.tab.active{background:linear-gradient'
 
+require_text "$HTML" 'id="dashProfessionalAnalytics"'
+require_text "$HTML" 'id="home-quick-launch"'
+require_text "$HTML" 'class="comic-webtoon-bubble"'
+require_text "$HTML" 'class="comic-webtoon-translation"'
+require_text "$HTML" 'const ARDYIL_PATTERN_LIBRARY_LIMIT=10000'
+require_text "$HTML" 'function tutorExtendedLocalAnswer(query,tokens)'
+require_text "$HTML" 'data-drawer-action="analytics-export"'
+require_text "$PATCHER" 'dictionary_target = int(os.environ.get("ARDYIL_DICTIONARY_TARGET", "10000"))'
+
 # Student account, password recovery, and backup ownership checks.
 require_text "$HTML" 'id="forgotPasswordForm"'
 require_text "$HTML" 'function makeRecoveryCode()'
@@ -506,7 +515,7 @@ require_text "$HTML" 'body[data-ardyil-theme] #menuToggle{width:44px;min-width:4
 require_text "$HTML" 'data-ardyil-theme="ivory"'
 require_text "$HTML" "designTheme:'ivory'"
 require_text "$HTML" 'ardyil52-signature-styles'
-require_text "$HTML" 'ARDYIL SIGNATURE DESIGN SYSTEM 55.0'
+require_text "$HTML" 'ARDYIL SIGNATURE DESIGN SYSTEM 56.0'
 require_text "$HTML" 'font-family:var(--ardyil-display)'
 require_text "$HTML" 'id="learnerTrackPref"'
 require_text "$PATCHER" "window.ArdyilNative.speak"
@@ -621,13 +630,22 @@ function pickRandom(arr){return arr[0];}
 count.textContent='4.000 entri tersimpan';
 </script></body></html>
 HTML
-python3 "$PATCHER" "$PATCH_FIXTURE"
+ARDYIL_DICTIONARY_TARGET=50 python3 "$PATCHER" "$PATCH_FIXTURE"
 grep -Fq "window.ArdyilNative.speak" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang Text-to-Speech native."
 grep -Fq "window.ArdyilNative.startRecording" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang perekam native."
 grep -Fq "premium-brandmark" "$PATCH_FIXTURE" || fail "Patcher kamus tidak memasang logo premium."
 grep -Fq "miss someone" "$PATCH_FIXTURE" || fail "Patcher kamus tidak menambahkan frasa kangen/rindu."
 grep -Fq "it seems" "$PATCH_FIXTURE" || fail "Patcher kamus tidak menambahkan padanan sepertinya."
 grep -Fq "DICTIONARY.length.toLocaleString('id-ID')" "$PATCH_FIXTURE" || fail "Penghitung kamus masih statis."
+python3 - "$PATCH_FIXTURE" <<'PY'
+import json, re, sys
+html=open(sys.argv[1],encoding="utf-8").read()
+match=re.search(r'<script\\b[^>]*\\bid=["\\']dictionaryData["\\'][^>]*>([\\s\\S]*?)</script\\s*>',html,re.I)
+if not match: raise SystemExit("Dictionary fixture JSON missing.")
+entries=json.loads(match.group(1))
+keys=[re.sub(r"[^a-z0-9]+"," ",str(x.get("en","")).casefold()).strip() for x in entries]
+if len(entries)!=50 or len(set(keys))!=50: raise SystemExit(f"Dictionary patch fixture expected 50 unique entries; found {len(entries)}.")
+PY
 
 # Re-run the protected audio checks against the standalone offline app shell.
 mkdir -p "$TEMP_DIR/audio"
