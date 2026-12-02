@@ -383,3 +383,14 @@
 ### Batas verifikasi
 - Build Android dan tes browser harus berhasil sebelum artefak 50.10 dinyatakan siap.
 - Tes otomatis tidak membuktikan izin mikrofon, mesin Text-to-Speech, pemilih file, performa, kecocokan tanda tangan update, atau perilaku fitur pada Infinix Smart 8 fisik. Pengujian langsung tetap diperlukan sebelum menyatakan siap Play Store.
+
+## Tahap 7 — ARDYIL Intelligent Personal Teaching System 51.3 (2 Desember 2026)
+
+- Pendaftaran siswa kini menanyakan pengalaman belajar bahasa Inggris sebelumnya secara terpisah dari kemampuan saat ini, lalu meminta target tingkat Pre-A1 sampai C2 atau bantuan penentuan level. Nilai pilihan disimpan di profil siswa.
+- Intro diperluas menjadi enam adegan, termasuk tutor pribadi dan pembelajaran berbasis penguasaan. Urutan adegan berputar pada setiap pembukaan agar pengenalan tidak selalu dimulai dari layar yang sama.
+- Dialog pelajaran dibuat lebih lapang: lebar hingga 1040 px pada layar besar dan layar penuh pada ponsel, dengan area aman, header yang tetap terlihat, serta kartu praktik yang lebih lega.
+- Suara pengajar otomatis aktif secara default untuk sapaan, penjelasan konsep, contoh, praktik terbimbing, checkpoint, dan umpan balik hasil. Pengguna tetap dapat mematikannya di Preferensi.
+- Android Text-to-Speech memprioritaskan suara lokal yang dikenali sebagai perempuan berdasarkan nama/fitur suara yang disediakan engine. Jika engine tidak menyediakan metadata suara perempuan, aplikasi memakai suara sistem sebagai fallback; karakter dan ketersediaan suara tetap bergantung pada paket TTS perangkat.
+- Logika Mastery Gate dipertahankan: siswa harus memperoleh minimal 80% pada checkpoint mandiri sebelum materi berikutnya terbuka. Nilai di bawah ambang mengarahkan siswa ke pengulangan dengan bimbingan.
+- Version name 51.3 dan version code 5103. Identitas aplikasi, akun lokal, penyimpanan progres, serta jembatan mikrofon/TTS dipertahankan.
+- Verifikasi otomatis mencakup pemeriksaan sumber, pengujian interaksi browser enam intro, onboarding, tes penempatan, pembelajaran terpandu, penyimpanan sesi, dan layout lintas ukuran layar. Uji suara/izin/mikrofon tetap memerlukan perangkat Android fisik.

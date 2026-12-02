@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -37,6 +38,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.json.JSONObject;
 
@@ -402,6 +404,42 @@ public class MainActivity extends Activity {
         });
     }
 
+    private Voice findPreferredFemaleVoice(Locale targetLocale) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP
+                || textToSpeech == null) return null;
+        try {
+            Set<Voice> voices = textToSpeech.getVoices();
+            if (voices == null) return null;
+            Voice bestLocal = null;
+            Voice bestAny = null;
+            for (Voice voice : voices) {
+                if (voice == null || voice.getLocale() == null
+                        || !targetLocale.getLanguage().equals(voice.getLocale().getLanguage())) {
+                    continue;
+                }
+                String identity = String.valueOf(voice.getName()).toLowerCase(Locale.ROOT);
+                Set<String> features = voice.getFeatures();
+                if (features != null) {
+                    for (String feature : features) {
+                        identity += " " + String.valueOf(feature).toLowerCase(Locale.ROOT);
+                    }
+                }
+                boolean female = identity.contains("female")
+                        || identity.contains("woman")
+                        || identity.contains("feminine");
+                if (!female) continue;
+                if (!voice.isNetworkConnectionRequired()) {
+                    bestLocal = voice;
+                    break;
+                }
+                if (bestAny == null) bestAny = voice;
+            }
+            return bestLocal != null ? bestLocal : bestAny;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private void speakPendingText() {
         if (!ttsReady || textToSpeech == null) return;
         Locale locale = Locale.forLanguageTag(pendingSpeechLocale);
@@ -415,6 +453,14 @@ public class MainActivity extends Activity {
                     "Paket suara English belum tersedia. Pasang suara English di pengaturan Text-to-Speech Android.");
             return;
         }
+        // Prefer a locally installed female voice when the Android TTS engine
+        // exposes voice gender in its name or feature list. Gender metadata is
+        // not standardized across engines, so retain a safe system fallback.
+        Voice preferredFemale = findPreferredFemaleVoice(locale);
+        if (preferredFemale != null) {
+            textToSpeech.setVoice(preferredFemale);
+        }
+        textToSpeech.setPitch(1.05f);
         textToSpeech.setSpeechRate(pendingSpeechRate);
         for (int i = 0; i < pendingSpeechRepeats; i++) {
             textToSpeech.speak(pendingSpeechText,

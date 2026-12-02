@@ -107,8 +107,8 @@ def main() -> int:
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
 
-            # Walk through the four introduction scenes before creating the QA account.
-            for _ in range(3):
+            # Walk through the six rotating introduction scenes before creating the QA account.
+            for _ in range(5):
                 page.locator("#splashNext").click()
             page.locator("#splashNext").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
@@ -125,6 +125,8 @@ def main() -> int:
             page.locator("#registerEducation").select_option(label="SMA")
             page.locator(".reg-wizard-step[data-reg-step='1'] .account-primary").click()
             page.locator("#registerGoal").select_option(label="Belajar bahasa Inggris dari nol")
+            page.locator("#registerExperience").select_option("never")
+            page.locator("#registerTargetLevel").select_option("Pre-A1")
             page.locator("#registerEnglishLevel").select_option(label="Baru mulai dari nol")
             page.locator("#registerFocusSkill").select_option(label="Speaking · berbicara")
             page.locator("#registerLearningStyle").select_option(label="Latihan interaktif dan kuis")

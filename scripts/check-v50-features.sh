@@ -34,12 +34,19 @@ require_text "$HTML" "schemaVersion:1"
 require_text "$NATIVE" 'settings.setAllowUniversalAccessFromFileURLs(false);'
 require_text "$NATIVE" 'protected void onPause()'
 require_text "$NATIVE" 'protected void onResume()'
+require_text "$HTML" 'id="registerExperience"'
+require_text "$HTML" 'id="registerTargetLevel"'
+require_text "$HTML" 'function speakTutorNarration(text,locale='
+require_text "$HTML" 'data-intro-slide="5"'
+require_text "$HTML" 'narrateTutorStage();'
+require_text "$NATIVE" 'findPreferredFemaleVoice'
+require_text "$NATIVE" 'textToSpeech.setPitch(1.05f);'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5102'
-require_text "$VERSION_PREPARER" 'versionName -> 51.2'
-require_text "$VERSION_PREPARER" 'versionCode 5102, versionName 51.2.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5103'
+require_text "$VERSION_PREPARER" 'versionName -> 51.3'
+require_text "$VERSION_PREPARER" 'versionCode 5103, versionName 51.3.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -106,7 +113,7 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 51.2 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 51.3 · ADAPTIVE LEARNING INTELLIGENCE'
 
 
 
@@ -198,7 +205,7 @@ if source.count('<details class="drawer-group" open data-default-open="true">') 
     fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
 for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=3", 'id="effectsVolumeSetting"', 'id="effectsVolumeValue"', 'id="soundTestButton"', 'function runDrawerAction(action)', 'function openLearningHistorySummary()']:
     if token not in source:
-        fail(f"Alur menu dan panduan 51.2 tidak ditemukan: {token}")
+        fail(f"Alur menu dan panduan 51.3 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
@@ -212,7 +219,7 @@ expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound",
 if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 6:
     fail(f"Drawer harus memiliki enam akses cepat personal: {drawer_actions}")
 if "effectsVolume:80" not in source or "guidedTourVersion=3" not in source:
-    fail("Preferensi volume atau panduan navigasi versi 51.2 tidak ditemukan.")
+    fail("Preferensi volume atau panduan navigasi versi 51.3 tidak ditemukan.")
 tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
 expected_tools = {"review", "dialog", "listening", "writing", "skill"}
 if set(tool_ids) != expected_tools or len(tool_ids) != 5:
