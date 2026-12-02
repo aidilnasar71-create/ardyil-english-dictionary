@@ -324,18 +324,28 @@ if dictionary_stage2_marker not in s:
 
     def regular_verb_forms(word):
         if word in irregular_verbs:
-            return irregular_verbs[word]
+            third, past, participle = irregular_verbs[word]
+            if word == "be":
+                ing = "being"
+            elif word in {"see", "flee", "agree"}:
+                ing = word + "ing"
+            elif word.endswith("e"):
+                ing = word[:-1] + "ing"
+            else:
+                ing = word + "ing"
+            return third, past, participle, ing
         third = word + "es" if re.search(r"(s|x|z|ch|sh|o)$", word) else word[:-1] + "ies" if re.search(r"[^aeiou]y$", word) else word + "s"
         if word.endswith("e"):
             past = word + "d"
             ing = word[:-1] + "ing"
         elif re.search(r"[^aeiou]y$", word):
-            past = word + "ied"
+            past = word[:-1] + "ied"
             ing = word + "ing"
         else:
             past = word + "ed"
             ing = word + "ing"
-            if len(word) <= 5 and re.search(r"[^aeiou][aeiou][^aeiouwxy]$", word):
+            double_final = {"plan", "stop", "drop", "shop", "chat", "rob", "clap", "hug", "nod", "beg", "tap", "trim", "spin", "slip", "jog", "rub", "wrap", "admit", "occur", "permit", "prefer"}
+            if word in double_final:
                 past = word + word[-1] + "ed"
                 ing = word + word[-1] + "ing"
         return third, past, past, ing
@@ -343,13 +353,15 @@ if dictionary_stage2_marker not in s:
     def adjective_forms(word):
         if word in irregular_adjectives:
             return irregular_adjectives[word]
-        if word.endswith("e"):
+        if word.endswith("e") and len(word) <= 5:
             return word + "r", word + "st"
         if re.search(r"[^aeiou]y$", word):
             return word[:-1] + "ier", word[:-1] + "iest"
-        if len(word) <= 6 and re.search(r"[^aeiou][aeiou][^aeiouwxy]$", word):
+        if word in {"big", "hot", "thin", "sad", "wet", "red", "fit", "fat"}:
             return word + word[-1] + "er", word + word[-1] + "est"
-        return word + "er", word + "est"
+        if len(word) <= 5:
+            return word + "er", word + "est"
+        return "more " + word, "most " + word
 
     # First pass: produce regular, common irregular, and grammatical forms
     # only where the source category makes the transformation meaningful.
@@ -379,12 +391,16 @@ if dictionary_stage2_marker not in s:
             add_dictionary_entry(pluralize(english), f"bentuk jamak dari {english} ({indonesian})", "Noun Forms", "offline-inflection")
         elif kind == "adjective":
             comparative, superlative = adjective_forms(english)
-            add_dictionary_entry(comparative, f"bentuk perbandingan dari {english} ({indonesian})", "Adjective Forms", "offline-inflection")
-            add_dictionary_entry(superlative, f"bentuk superlatif dari {english} ({indonesian})", "Adjective Forms", "offline-inflection")
+            comparative_id = f"lebih {indonesian}" if comparative.startswith("more ") else f"bentuk perbandingan dari {english} ({indonesian})"
+            superlative_id = f"paling {indonesian}" if superlative.startswith("most ") else f"bentuk superlatif dari {english} ({indonesian})"
+            add_dictionary_entry(comparative, comparative_id, "Adjective Forms", "offline-inflection")
+            add_dictionary_entry(superlative, superlative_id, "Adjective Forms", "offline-inflection")
             if english.endswith("y"):
                 adverb = english[:-1] + "ily"
             elif english.endswith("le"):
                 adverb = english[:-1] + "y"
+            elif english == "public":
+                adverb = "publicly"
             elif english.endswith("ic"):
                 adverb = english + "ally"
             else:
