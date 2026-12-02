@@ -122,7 +122,7 @@ require_text "$HTML" 'function ardyilOpenBookReader(title,pages,onDone,onPage)'
 require_text "$HTML" 'a1-vowels-consonants'
 require_text "$HTML" 'a1-sentence-foundation'
 require_text "$HTML" 'function ardyilCefrQuizQuestions(band,topic,deep)'
-require_text "$HTML" 'window.ARDYIL_CURRICULUM_VERSION=\'51.4\''
+require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='51.4'"
 
 
 
