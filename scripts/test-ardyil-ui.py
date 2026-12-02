@@ -860,8 +860,15 @@ def main() -> int:
             if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 10:
                 raise AssertionError("Each comic series must contain ten episodes.")
             page.locator('[data-comic-episode="0"]').click()
-            if page.locator("#comicPanelList .comic-panel").count() != 30:
-                raise AssertionError("Each comic episode must render thirty vertical pages.")
+            comic_panel_count = page.locator("#comicPanelList .comic-panel").count()
+            if comic_panel_count != 30:
+                reader_text = page.locator("#comicEpisodeReader").inner_text()
+                reader_html = page.locator("#comicPanelList").inner_html()[:1200]
+                raise AssertionError(
+                    f"Expected 30 comic panels, found {comic_panel_count}. "
+                    f"Page errors: {page_errors}. Reader text: {reader_text!r}. "
+                    f"Panel HTML: {reader_html!r}"
+                )
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             if illustrations.count() != 30:
                 raise AssertionError("The vertical reader must render thirty illustrated scenes.")
