@@ -4078,7 +4078,7 @@ function ardyilCoreBookPages(lesson,guide){
   {label:"08 · RINGKASAN & TUTOR",title:"Siapkan diri untuk checkpoint",html:'<span class="abook-tag">RINGKASAN BAB</span><p class="abook-lead">'+ardyilCurriculumEsc(guide.goal)+'</p><div class="abook-formula">'+ardyilCurriculumEsc(guide.pattern)+'</div><div class="abook-rule"><b>Ingat kesalahan utama</b><span>'+ardyilCurriculumEsc(guide.reason)+'</span></div><h4>Berikutnya: praktik bersama tutor</h4><p>ARDYIL akan memberi penjelasan bertahap, contoh bilingual, pertanyaan pemahaman, dan checkpoint. Target kelulusan tetap minimal 80%.</p><div class="abook-callout">Jangan terburu-buru. Kembali ke halaman sebelumnya bila istilah, rumus, atau contoh masih belum jelas.</div><button class="btn primary" id="ardyilStartTutorFromBook" type="button">Mulai tutor & checkpoint 80% →</button>'}
  ];
 }
-function ardyilOpenBookReader(title,pages,onDone){
+function ardyilOpenBookReader(title,pages,onDone,onPage){
  const modal=$('modalWrap').querySelector('.modal');if(modal)modal.classList.add('ardyil-book-modal');
  let index=0;
  function draw(){
@@ -4089,6 +4089,7 @@ function ardyilOpenBookReader(title,pages,onDone){
   $('ardyilBookNext').addEventListener('click',()=>{if(index<pages.length-1){index++;draw();}else if(onDone)onDone();});
   const speakButtons=$('modalBody').querySelectorAll('[data-ardyil-speak]');
   speakButtons.forEach(b=>b.addEventListener('click',()=>{if(typeof speakTutorNarration==='function')speakTutorNarration(b.dataset.ardyilSpeak,'en-US');else if(typeof speak==='function')speak(b.dataset.ardyilSpeak,.9,1);}));
+  if(typeof onPage==='function')onPage(index);
  }
  draw();
 }
@@ -4098,9 +4099,9 @@ openLesson = function(id){
  const guide=ARDYIL_LESSON_DEEP[id];
  if(!lesson||!guide){ardyilOpenLessonBeforeCurriculum(id);return;}
  const pages=ardyilCoreBookPages(lesson,guide);
- ardyilOpenBookReader('Buku materi · '+lesson.title,pages,()=>{
-   closeModal();
-   ardyilOpenLessonBeforeCurriculum(id);
+ const launchTutor=()=>{closeModal();ardyilOpenLessonBeforeCurriculum(id);};
+ ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor,function(pageIndex){
+  if(pageIndex===7){const button=$('ardyilStartTutorFromBook');if(button)button.addEventListener('click',launchTutor,{once:true});}
  });
 };
 
@@ -4163,37 +4164,46 @@ function openArdyilCefrTopic(id){
  const topic=band&&band.groups.flatMap(group=>group.topics).find(item=>item.id===id);
  if(!topic)return;
  const deep=ARDYIL_CEFR_DEEP[id]||{goal:topic.summary,logic:"Pelajari setiap poin dengan urutan definisi → fungsi → pola → contoh → penerapan. Periksa apakah kamu dapat menjelaskan konsep tanpa melihat catatan.",pattern:topic.points.join("  •  "),terms:topic.points.map((p,i)=>["Komponen "+(i+1),p]),examples:(topic.examples||[]).map(e=>[e.en,e.id,"Contoh silabus; identifikasi fungsi dan konteks."]),wrong:"Membaca daftar topik tanpa membedakan definisi, fungsi, dan pemakaian.",right:"Uraikan setiap komponen, analisis contoh, lalu buat contoh baru.",reason:"Penguasaan bahasa memerlukan pemahaman struktur dan penggunaan.",tasks:["Jelaskan setiap poin utama menggunakan contoh sendiri.","Tuliskan satu kesalahan yang mungkin terjadi dan perbaikannya."]};
- const pages=ardyilCefrPages(band,topic,deep);
- const questions=ardyilCefrQuizQuestions(band,topic,deep);
- let qIndex=0,score=0,answered=false,passed=ardyilCefrCompletedSet().has(id);
- function draw(){
-  const pageIndex=6;
-  pages[pageIndex].html='<p class="abook-lead">Jawab lima pertanyaan. Kamu perlu memperoleh minimal 4 jawaban benar untuk menandai topik ini dikuasai.</p><div id="ardyilCefrWorkbookQuiz"></div><div id="ardyilCefrWorkbookResult" class="abook-feedback"></div><button id="ardyilCefrWorkbookNext" class="btn primary" type="button">Mulai checkpoint →</button>';
-  ardyilOpenBookReader('CEFR '+band.label+' · '+topic.title,pages,()=>{renderArdyilCefr();});
-  const body=$('modalBody');
-  if(!body.dataset.cefrHook){body.dataset.cefrHook='yes';}
-  const drawQuestion=()=>{
-   const host=$('ardyilCefrWorkbookQuiz'),result=$('ardyilCefrWorkbookResult'),next=$('ardyilCefrWorkbookNext');
-   if(qIndex>=questions.length){const pct=Math.round(score/questions.length*100);result.textContent='Hasil: '+score+'/'+questions.length+' benar ('+pct+'%). '+(pct>=80?'Target tercapai. Tekan tombol untuk menyimpan penguasaan topik.':'Target belum tercapai. Ulangi materi pada halaman sebelumnya lalu coba checkpoint lagi.');next.textContent=pct>=80?'Simpan penguasaan topik ✓':'Ulangi checkpoint';next.disabled=false;next.onclick=()=>{if(pct>=80){if(!state.cefrCompleted.includes(id)){state.cefrCompleted.push(id);award(5,1);playUiSound('complete');}save();closeModal();renderArdyilCefr();}else{qIndex=0;score=0;drawQuestion();}};return;}
-   const q=questions[qIndex];answered=false;
-   host.innerHTML='<div class="abook-quiz-meta"><span>SOAL '+(qIndex+1)+' / '+questions.length+'</span><span>'+score+' BENAR</span></div><div class="abook-question">'+ardyilCurriculumEsc(q.q)+'</div>'+q.options.map((o,i)=>'<button type="button" class="abook-choice" data-cefr-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+ardyilCurriculumEsc(o)+'</button>').join('');
-   result.textContent='Pilih satu jawaban. Pembahasan muncul setelah memilih.';
-   next.textContent='Berikutnya →';next.disabled=true;next.onclick=()=>{qIndex++;drawQuestion();};
-   host.querySelectorAll('[data-cefr-choice]').forEach(btn=>btn.addEventListener('click',()=>{
-    if(answered)return;answered=true;const selected=Number(btn.dataset.cefrChoice),correct=selected===q.answer;if(correct)score++;
-    host.querySelectorAll('.abook-choice').forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
-    result.textContent=(correct?'Benar. ':'Belum tepat. ')+q.why;
-    next.disabled=false;
-   }));
-  };
-  // The page renderer has already painted page 7; wire the checkpoint button when it is reached.
-  const originalNext=$('ardyilBookNext');
-  if(originalNext){
-   originalNext.addEventListener('click',()=>{if(pages[6]&&qIndex===0)drawQuestion();},{once:true});
+ const pages=ardyilCefrPages(band,topic,deep),questions=ardyilCefrQuizQuestions(band,topic,deep);
+ let qIndex=0,score=0,answered=false,started=false;
+ function drawQuestion(){
+  const host=$('ardyilCefrWorkbookQuiz'),result=$('ardyilCefrWorkbookResult'),next=$('ardyilCefrWorkbookNext');
+  if(!host||!result||!next)return;
+  if(qIndex>=questions.length){
+   const pct=Math.round(score/questions.length*100);
+   result.textContent='Hasil: '+score+'/'+questions.length+' benar ('+pct+'%). '+(pct>=80?'Target tercapai. Kamu dapat menyimpan penguasaan topik.':'Target belum tercapai. Ulangi materi dan coba checkpoint lagi.');
+   next.textContent=pct>=80?'Simpan penguasaan topik ✓':'Ulangi checkpoint';
+   next.disabled=false;
+   next.onclick=()=>{
+    if(pct>=80){
+     if(!Array.isArray(state.cefrCompleted))state.cefrCompleted=[];
+     if(!state.cefrCompleted.includes(id)){state.cefrCompleted.push(id);award(5,1);playUiSound('complete');}
+     save();closeModal();renderArdyilCefr();
+    }else{qIndex=0;score=0;drawQuestion();}
+   };
+   return;
   }
+  const q=questions[qIndex];answered=false;
+  host.innerHTML='<div class="abook-quiz-meta"><span>SOAL '+(qIndex+1)+' / '+questions.length+'</span><span>'+score+' BENAR</span></div><div class="abook-question">'+ardyilCurriculumEsc(q.q)+'</div>'+q.options.map((o,i)=>'<button type="button" class="abook-choice" data-cefr-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+ardyilCurriculumEsc(o)+'</button>').join('');
+  result.textContent='Pilih satu jawaban. Pembahasan muncul setelah memilih.';
+  next.textContent=qIndex===questions.length-1?'Lihat hasil →':'Soal berikutnya →';next.disabled=true;
+  next.onclick=()=>{qIndex++;drawQuestion();};
+  host.querySelectorAll('[data-cefr-choice]').forEach(btn=>btn.addEventListener('click',()=>{
+   if(answered)return;answered=true;const selected=Number(btn.dataset.cefrChoice),correct=selected===q.answer;if(correct)score++;
+   host.querySelectorAll('.abook-choice').forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
+   result.textContent=(correct?'Benar. ':'Belum tepat. ')+q.why;
+   next.disabled=false;
+  }));
  }
- draw();
+ pages[6].html='<p class="abook-lead">Jawab lima pertanyaan pilihan ganda. Minimal 80% diperlukan agar topik ditandai dikuasai pada profil siswa.</p><div id="ardyilCefrWorkbookQuiz"></div><div id="ardyilCefrWorkbookResult" class="abook-feedback"></div><button id="ardyilCefrWorkbookNext" class="btn primary" type="button">Mulai checkpoint →</button>';
+ ardyilOpenBookReader('CEFR '+band.label+' · '+topic.title,pages,()=>{closeModal();renderArdyilCefr();},function(pageIndex){
+  if(pageIndex===6&&!started){
+   const button=$('ardyilCefrWorkbookNext');
+   if(button){button.onclick=()=>{if(!started){started=true;drawQuestion();}};}
+  }
+ });
 }
+
 window.ARDYIL_CURRICULUM_VERSION='51.4';
 window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length};
 })();
