@@ -784,11 +784,12 @@ def main() -> int:
             if sorted(wheel_before) != sorted(wheel_after):
                 raise AssertionError("Word Quest shuffle must preserve the same set of available letters.")
             enabled_letters = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])")
+            opposite_index = max(1, enabled_letters.count() // 2)
             first_box = enabled_letters.nth(0).bounding_box()
-            second_box = enabled_letters.nth(enabled_letters.count() - 1).bounding_box()
+            second_box = enabled_letters.nth(opposite_index).bounding_box()
             page.mouse.move(first_box["x"] + first_box["width"] / 2, first_box["y"] + first_box["height"] / 2)
             page.mouse.down()
-            page.mouse.move(second_box["x"] + second_box["width"] / 2, second_box["y"] + second_box["height"] / 2, steps=12)
+            page.mouse.move(second_box["x"] + second_box["width"] / 2, second_box["y"] + second_box["height"] / 2, steps=24)
             page.mouse.up()
             connected_letters = page.locator("#wordQuestSelection [data-remove-position]").count()
             if connected_letters < 2:
