@@ -332,6 +332,11 @@ def main() -> int:
             activate_destination(page, "dashboard")
             if page.locator("#page-dashboard #dashboardAnalytics").count() != 1:
                 raise AssertionError("The standalone dashboard analytics page is missing.")
+            if page.locator("#dashProfessionalAnalytics").count() != 1:
+                raise AssertionError("The professional offline analytics panel is missing.")
+            for selector in ("#dashScoreTrend", "#dashCategoryBars", "#dashRecentActivity", "#dashExportAnalytics", "#dashReviewWeakest"):
+                if page.locator(selector).count() != 1:
+                    raise AssertionError(f"Professional analytics component is missing: {selector}")
             if page.locator("#learningIntelligencePanel").count() != 1:
                 raise AssertionError("The ARDYIL 51.0 adaptive learning intelligence panel is missing.")
             sample_intelligence = page.evaluate("""() => window.ardyilLearningIntelligenceSnapshot([
@@ -368,6 +373,8 @@ def main() -> int:
             if page.locator("#page-home .home-action-grid .home-action").count() != 0:
                 raise AssertionError("Beranda must not display static category navigation cards.")
             activate_destination(page, "home")
+            if page.locator("#home-quick-launch button[data-ardyil-launch]").count() != 5:
+                raise AssertionError("Beranda must expose five direct interactive quick-launch actions.")
             if page.locator("#homePersonalFeed").count() != 1:
                 raise AssertionError("The personalised learning feed is missing.")
             passed.append("dashboard mandiri, pusat alat belajar, dan beranda personal tanpa tombol kategori")
@@ -700,6 +707,18 @@ def main() -> int:
                 raise AssertionError("Flashcard meaning did not appear after flipping.")
             page.locator("#nextFlash").click()
             page.locator('#studyTabs [data-mode="patterns"]').click()
+            page.wait_for_function("() => window.ARDYIL_PATTERN_LIBRARY_STATS?.count === 10000")
+            if page.locator("#patternLibraryResults .pattern-library-item").count() != 25:
+                raise AssertionError("Sentence pattern library must show a paginated first page of 25 examples.")
+            pattern_stats = page.evaluate("() => window.ARDYIL_PATTERN_LIBRARY_STATS")
+            if pattern_stats.get("unique") != 10000:
+                raise AssertionError(f"Sentence pattern bank must contain 10,000 unique examples: {pattern_stats}")
+            if not page.locator("#patternLibraryCount").inner_text().startswith("10.000"):
+                raise AssertionError("The 10,000-example pattern library count is not displayed.")
+            page.locator("#patternLibrarySearch").fill("should learn")
+            if page.locator("#patternLibraryResults .pattern-library-item").count() == 0:
+                raise AssertionError("Sentence pattern search did not find a matching modal example.")
+            page.locator("#patternLibrarySearch").fill("")
             page.locator("#patternEnding").fill("learn English")
             if page.locator("#patternResult").inner_text() != "I want to learn English.":
                 raise AssertionError("Sentence pattern English output did not update.")
@@ -882,6 +901,14 @@ def main() -> int:
                     f"Page errors: {page_errors}. Reader text: {reader_text!r}. "
                     f"Panel HTML: {reader_html!r}"
                 )
+            if page.locator("#comicPanelList").get_attribute("class").find("comic-webtoon-story") < 0:
+                raise AssertionError("Comic reader did not enter the vertical Webtoon layout.")
+            if page.locator("#comicPanelList .comic-webtoon-panel").count() != 30:
+                raise AssertionError("Webtoon reader must render thirty full-width sequential panels.")
+            if page.locator("#comicPanelList .comic-webtoon-bubble").count() != 30:
+                raise AssertionError("Each Webtoon panel must overlay the English dialogue in a speech bubble.")
+            if page.locator("#comicPanelList .comic-webtoon-translation").count() != 30:
+                raise AssertionError("Each Webtoon panel must include its Indonesian translation strip.")
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             if illustrations.count() != 30:
                 raise AssertionError("The vertical reader must render thirty illustrated scenes.")
