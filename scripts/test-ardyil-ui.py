@@ -311,16 +311,17 @@ def main() -> int:
             if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
                 raise AssertionError("The learning map must contain exactly 50 lesson nodes.")
             page.locator('[data-journey-lesson="l43"]').click()
-            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "0":
-                raise AssertionError("Lesson detail must open at the guided lesson orientation.")
-            page.locator("#aiglsStartLesson").click()
-            page.locator("#aiglsNextStep").click()
-            page.locator("#aiglsStartGuidedPractice").click()
-            for _ in range(3):
-                page.locator("[data-aigls-answer]").first.click()
-                page.locator("#aiglsQuestionNext").click()
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
-                raise AssertionError("The lesson path must lead from guided practice into the independent checkpoint.")
+                raise AssertionError("The map must resume the saved independent checkpoint instead of resetting the active lesson.")
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-question") != "1":
+                raise AssertionError("The resumed lesson must retain the saved checkpoint question position.")
+            page.locator("[data-aigls-answer]").first.click()
+            page.locator("#aiglsQuestionNext").click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
+                raise AssertionError("The resumed checkpoint must stay in its independent practice stage.")
+            resumed_position = page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-question")
+            if resumed_position != "2":
+                raise AssertionError("Advancing the resumed checkpoint must save the next question position.")
             page.locator("#modalClose").click()
             if "locked" not in (page.locator('[data-journey-lesson="l44"]').get_attribute("class") or ""):
                 raise AssertionError("A following lesson must remain locked until the mastery checkpoint is passed.")
