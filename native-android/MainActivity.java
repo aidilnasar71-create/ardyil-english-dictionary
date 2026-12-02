@@ -304,7 +304,7 @@ public class MainActivity extends Activity {
                 builder.setPriority(Notification.PRIORITY_DEFAULT);
             }
             int icon = context.getApplicationInfo().icon;
-            builder.setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_dialog_info)
+            builder.setSmallIcon(com.ardyil.ultimate.R.drawable.ardyil_notification)
                     .setContentTitle("ARDYIL · Waktunya belajar")
                     .setContentText("Sesi singkat hari ini menunggumu. Lanjutkan satu langkah kecil.")
                     .setCategory(Notification.CATEGORY_REMINDER)
