@@ -9,15 +9,23 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.media.AudioAttributes;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.view.View;
@@ -26,6 +34,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -33,6 +42,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.util.Base64;
 import android.widget.FrameLayout;
+import android.provider.MediaStore;
 
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
@@ -41,11 +51,13 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -60,6 +72,10 @@ public class MainActivity extends Activity {
     private static final int REQUEST_NATIVE_AUDIO = 7315;
     private static final int REQUEST_SAVE_FILE = 7316;
     private static final int REQUEST_NOTIFICATIONS = 7317;
+    private static final int REQUEST_PROFILE_CAMERA = 7318;
+    private static final int REQUEST_PROFILE_IMAGE = 7319;
+    private static final int REQUEST_PROFILE_IMAGE_CAMERA = 7320;
+    private static final int REQUEST_PROFILE_LOCATION = 7321;
     private static final int DAILY_NOTIFICATION_REQUEST = 56320;
     private static final int DAILY_NOTIFICATION_ID = 56321;
     private static final String NOTIFICATION_CHANNEL_ID = "ardyil_daily_learning";
@@ -72,6 +88,12 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private PermissionRequest pendingAudioRequest;
+    private ValueCallback<Uri[]> pendingFileChooser;
+    private Uri pendingCameraUri;
+    private boolean pendingCameraLaunch = false;
+    private LocationListener pendingProfileLocationListener;
+    private final Handler locationHandler = new Handler(Looper.getMainLooper());
+    private Runnable locationTimeout;
     private byte[] pendingExportBytes;
     private String pendingExportName = "ardyil-export.bin";
     private WebViewAssetLoader assetLoader;
@@ -159,8 +181,28 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPermissionRequestCanceled(PermissionRequest request) {
-                if (pendingAudioRequest == request) {
-                    pendingAudioRequest = null;
+                if (pendingAudioRequest == request) pendingAudioRequest = null;
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
+                if (pendingFileChooser != null) pendingFileChooser.onReceiveValue(null);
+                pendingFileChooser = callback;
+                if (params != null && params.isCaptureEnabled()) {
+                    runOnUiThread(MainActivity.this::launchProfileCamera);
+                    return true;
+                }
+                try {
+                    Intent pick = params == null ? new Intent(Intent.ACTION_GET_CONTENT)
+                            : params.createIntent();
+                    if (pick.getType() == null) pick.setType("*/*");
+                    startActivityForResult(pick, REQUEST_PROFILE_IMAGE);
+                    return true;
+                } catch (Exception e) {
+                    if (pendingFileChooser != null) pendingFileChooser.onReceiveValue(null);
+                    pendingFileChooser = null;
+                    return false;
                 }
             }
         });
@@ -221,6 +263,166 @@ public class MainActivity extends Activity {
         if (pendingAudioRequest != null) pendingAudioRequest.deny();
         pendingAudioRequest = request;
         requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_WEB_AUDIO);
+    }
+
+    private void launchProfileCamera() {
+        if (pendingFileChooser == null) return;
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            pendingCameraLaunch = true;
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQUEST_PROFILE_CAMERA);
+            return;
+        }
+        launchProfileCameraIntent();
+    }
+
+    private void launchProfileCameraIntent() {
+        pendingCameraLaunch = false;
+        try {
+            Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            if (camera.resolveActivity(getPackageManager()) == null) {
+                throw new IllegalStateException("Aplikasi kamera tidak ditemukan.");
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, "ARDYIL_Profile_" + System.currentTimeMillis() + ".jpg");
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ARDYIL");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                pendingCameraUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (pendingCameraUri == null) throw new IllegalStateException("Lokasi foto tidak dapat disiapkan.");
+                camera.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+                camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            }
+            startActivityForResult(camera, REQUEST_PROFILE_IMAGE_CAMERA);
+        } catch (Exception e) {
+            if (pendingCameraUri != null) {
+                try { getContentResolver().delete(pendingCameraUri, null, null); } catch (Exception ignored) {}
+                pendingCameraUri = null;
+            }
+            if (pendingFileChooser != null) pendingFileChooser.onReceiveValue(null);
+            pendingFileChooser = null;
+            dispatchJs("ardyilNativeProfileCameraError", safeMessage(e));
+        }
+    }
+
+    private void finishProfileImage(Uri[] result) {
+        ValueCallback<Uri[]> callback = pendingFileChooser;
+        pendingFileChooser = null;
+        if (callback != null) callback.onReceiveValue(result);
+    }
+
+    private void requestProfileLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            startProfileLocationLookup();
+            return;
+        }
+        requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_PROFILE_LOCATION);
+    }
+
+    private void startProfileLocationLookup() {
+        try {
+            LocationManager manager = (LocationManager) getSystemService(LOCATION_SERVICE);
+            if (manager == null) throw new IllegalStateException("Layanan lokasi Android tidak tersedia.");
+            Location last = null;
+            for (String provider : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
+                try {
+                    if (manager.isProviderEnabled(provider)) {
+                        Location candidate = manager.getLastKnownLocation(provider);
+                        if (candidate != null && (last == null || candidate.getTime() > last.getTime())) last = candidate;
+                    }
+                } catch (SecurityException ignored) {}
+            }
+            if (last != null && System.currentTimeMillis() - last.getTime() < 5 * 60 * 1000L) {
+                reverseGeocodeProfileLocation(last);
+                return;
+            }
+            if (pendingProfileLocationListener != null) manager.removeUpdates(pendingProfileLocationListener);
+            pendingProfileLocationListener = new LocationListener() {
+                @Override public void onLocationChanged(Location location) {
+                    LocationListener listener = pendingProfileLocationListener;
+                    pendingProfileLocationListener = null;
+                    if (listener != null) {
+                        try { manager.removeUpdates(listener); } catch (SecurityException ignored) {}
+                    }
+                    if (locationTimeout != null) locationHandler.removeCallbacks(locationTimeout);
+                    reverseGeocodeProfileLocation(location);
+                }
+            };
+            boolean requested = false;
+            for (String provider : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
+                try {
+                    if (manager.isProviderEnabled(provider)) {
+                        manager.requestLocationUpdates(provider, 1000L, 0f,
+                                pendingProfileLocationListener, Looper.getMainLooper());
+                        requested = true;
+                    }
+                } catch (SecurityException ignored) {}
+            }
+            if (!requested) throw new IllegalStateException("Aktifkan layanan Lokasi pada Setelan Android, lalu coba kembali.");
+            locationTimeout = () -> {
+                LocationListener listener = pendingProfileLocationListener;
+                pendingProfileLocationListener = null;
+                if (listener != null) {
+                    try { manager.removeUpdates(listener); } catch (SecurityException ignored) {}
+                }
+                dispatchJs("ardyilNativeProfileLocationResult",
+                        "{\"error\":\"Lokasi belum ditemukan. Periksa GPS atau jaringan, lalu coba lagi.\"}");
+            };
+            locationHandler.postDelayed(locationTimeout, 15000L);
+        } catch (SecurityException e) {
+            dispatchJs("ardyilNativeProfileLocationResult",
+                    "{\"error\":\"Izin lokasi belum diberikan. Aktifkan izin lokasi untuk ARDYIL.\"}");
+        } catch (Exception e) {
+            dispatchJs("ardyilNativeProfileLocationResult",
+                    "{\"error\":" + JSONObject.quote(safeMessage(e)) + "}");
+        }
+    }
+
+    private void reverseGeocodeProfileLocation(Location location) {
+        new Thread(() -> {
+            String region = "";
+            String country = "";
+            try {
+                if (Geocoder.isPresent()) {
+                    Geocoder geocoder = new Geocoder(MainActivity.this, Locale.getDefault());
+                    List<Address> addresses = geocoder.getFromLocation(location.getLatitude(),
+                            location.getLongitude(), 1);
+                    if (addresses != null && !addresses.isEmpty()) {
+                        Address address = addresses.get(0);
+                        region = firstNonBlank(address.getLocality(), address.getSubLocality(),
+                                address.getSubAdminArea(), address.getAdminArea());
+                        country = address.getCountryName() == null ? "" : address.getCountryName();
+                    }
+                }
+            } catch (IOException | IllegalArgumentException ignored) {}
+            JSONObject payload = new JSONObject();
+            try {
+                if (region.isEmpty() && country.isEmpty()) {
+                    payload.put("error", "Koordinat ditemukan, tetapi nama wilayah tidak tersedia. Isi daerah asal secara manual.");
+                } else {
+                    payload.put("region", region);
+                    payload.put("country", country);
+                }
+            } catch (Exception ignored) {}
+            dispatchJs("ardyilNativeProfileLocationResult", payload.toString());
+        }).start();
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String value : values) if (value != null && !value.trim().isEmpty()) return value.trim();
+        return "";
+    }
+
+    private void openAppSettings() {
+        try {
+            Intent settings = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null));
+            startActivity(settings);
+        } catch (Exception e) {
+            dispatchJs("ardyilNativeProfileCameraError", "Setelan aplikasi tidak dapat dibuka.");
+        }
     }
 
     private void requestNativeMic(boolean shouldStart) {
@@ -742,6 +944,16 @@ public class MainActivity extends Activity {
 
     public final class ArdyilNativeBridge {
         @JavascriptInterface
+        public void openAppSettings() {
+            runOnUiThread(MainActivity.this::openAppSettings);
+        }
+
+        @JavascriptInterface
+        public void requestProfileLocation() {
+            runOnUiThread(MainActivity.this::requestProfileLocation);
+        }
+
+        @JavascriptInterface
         public void requestNotifications() {
             runOnUiThread(MainActivity.this::requestNotificationPermission);
         }
@@ -817,6 +1029,19 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PROFILE_CAMERA) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && pendingCameraLaunch) launchProfileCameraIntent();
+            else { pendingCameraLaunch = false; finishProfileImage(null); }
+            return;
+        }
+        if (requestCode == REQUEST_PROFILE_LOCATION) {
+            boolean granted = false;
+            for (int result : grantResults) if (result == PackageManager.PERMISSION_GRANTED) granted = true;
+            if (granted) startProfileLocationLookup();
+            else dispatchJs("ardyilNativeProfileLocationResult", "{\"error\":\"Izin lokasi tidak diberikan.\"}");
+            return;
+        }
         if (requestCode == REQUEST_NATIVE_AUDIO) {
             boolean granted = grantResults.length > 0
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
@@ -857,6 +1082,41 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PROFILE_IMAGE) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            finishProfileImage(results);
+            return;
+        }
+        if (requestCode == REQUEST_PROFILE_IMAGE_CAMERA) {
+            Uri photo = pendingCameraUri;
+            pendingCameraUri = null;
+            if (resultCode == RESULT_OK && photo != null) {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                        getContentResolver().update(photo, values, null, null);
+                    }
+                    finishProfileImage(new Uri[]{photo});
+                } catch (Exception e) {
+                    finishProfileImage(null);
+                    dispatchJs("ardyilNativeProfileCameraError", safeMessage(e));
+                }
+            } else {
+                if (photo != null) try { getContentResolver().delete(photo, null, null); } catch (Exception ignored) {}
+                finishProfileImage(null);
+            }
+            return;
+        }
         if (requestCode != REQUEST_SAVE_FILE) return;
         byte[] bytes = pendingExportBytes;
         String name = pendingExportName;
@@ -878,6 +1138,17 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             dispatchJs("ardyilNativeFileError", "Gagal menyimpan file: " + safeMessage(e));
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pendingFileChooser != null) { pendingFileChooser.onReceiveValue(null); pendingFileChooser = null; }
+        if (pendingProfileLocationListener != null) {
+            try { ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(pendingProfileLocationListener); } catch (Exception ignored) {}
+            pendingProfileLocationListener = null;
+        }
+        if (locationTimeout != null) locationHandler.removeCallbacks(locationTimeout);
+        super.onDestroy();
     }
 
     @Override
