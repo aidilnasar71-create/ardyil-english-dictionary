@@ -404,37 +404,63 @@ public class MainActivity extends Activity {
         });
     }
 
-    private Voice findPreferredFemaleVoice(Locale targetLocale) {
+    /**
+     * Pick the best installed voice for this language. Keep synthesis local so
+     * the offline academy never silently depends on a network-only voice.
+     * Female metadata is preferred when the engine exposes it, but is not
+     * required because Android voice-gender metadata is not standardized.
+     */
+    private Voice findPreferredLocalVoice(Locale targetLocale) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP
                 || textToSpeech == null) return null;
         try {
             Set<Voice> voices = textToSpeech.getVoices();
             if (voices == null) return null;
+
+            Voice bestFemaleLocal = null;
             Voice bestLocal = null;
-            Voice bestAny = null;
+            int bestFemaleScore = Integer.MIN_VALUE;
+            int bestLocalScore = Integer.MIN_VALUE;
+
             for (Voice voice : voices) {
                 if (voice == null || voice.getLocale() == null
-                        || !targetLocale.getLanguage().equals(voice.getLocale().getLanguage())) {
+                        || !targetLocale.getLanguage().equals(voice.getLocale().getLanguage())
+                        || voice.isNetworkConnectionRequired()) {
                     continue;
                 }
-                String identity = String.valueOf(voice.getName()).toLowerCase(Locale.ROOT);
+
                 Set<String> features = voice.getFeatures();
+                if (features != null
+                        && features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) {
+                    continue;
+                }
+
+                String identity = String.valueOf(voice.getName()).toLowerCase(Locale.ROOT);
                 if (features != null) {
                     for (String feature : features) {
                         identity += " " + String.valueOf(feature).toLowerCase(Locale.ROOT);
                     }
                 }
+
                 boolean female = identity.contains("female")
                         || identity.contains("woman")
                         || identity.contains("feminine");
-                if (!female) continue;
-                if (!voice.isNetworkConnectionRequired()) {
+
+                // Android documents higher quality values as better and lower
+                // latency values as faster. Prefer the requested regional locale.
+                int score = voice.getQuality() * 1000
+                        + (targetLocale.equals(voice.getLocale()) ? 250 : 0)
+                        - Math.min(voice.getLatency(), 500);
+                if (score > bestLocalScore) {
+                    bestLocalScore = score;
                     bestLocal = voice;
-                    break;
                 }
-                if (bestAny == null) bestAny = voice;
+                if (female && score > bestFemaleScore) {
+                    bestFemaleScore = score;
+                    bestFemaleLocal = voice;
+                }
             }
-            return bestLocal != null ? bestLocal : bestAny;
+            return bestFemaleLocal != null ? bestFemaleLocal : bestLocal;
         } catch (Exception ignored) {
             return null;
         }
@@ -450,22 +476,45 @@ public class MainActivity extends Activity {
         if (languageResult == TextToSpeech.LANG_MISSING_DATA
                 || languageResult == TextToSpeech.LANG_NOT_SUPPORTED) {
             dispatchJs("ardyilNativeSpeechError",
-                    "Paket suara English belum tersedia. Pasang suara English di pengaturan Text-to-Speech Android.");
+                    "Paket suara bahasa ini belum tersedia. Pasang suara bahasa yang sesuai di pengaturan Text-to-Speech Android.");
             return;
         }
-        // Prefer a locally installed female voice when the Android TTS engine
-        // exposes voice gender in its name or feature list. Gender metadata is
-        // not standardized across engines, so retain a safe system fallback.
-        Voice preferredFemale = findPreferredFemaleVoice(locale);
-        if (preferredFemale != null) {
-            textToSpeech.setVoice(preferredFemale);
+
+        Voice preferredLocal = findPreferredLocalVoice(locale);
+        if (preferredLocal != null) {
+            textToSpeech.setVoice(preferredLocal);
         }
-        textToSpeech.setPitch(1.05f);
-        textToSpeech.setSpeechRate(pendingSpeechRate);
-        for (int i = 0; i < pendingSpeechRepeats; i++) {
-            textToSpeech.speak(pendingSpeechText,
-                    i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
-                    null, "ARDYIL_SPEECH_" + System.currentTimeMillis() + "_" + i);
+
+        // Keep pitch close to the engine's natural register. Naturalness comes
+        // primarily from the installed voice model, not from artificially
+        // raising pitch.
+        textToSpeech.setPitch(1.0f);
+
+        String normalized = pendingSpeechText.replaceAll("\\s+", " ").trim();
+        String[] sentences = normalized.split("(?<=[.!?])\\s+");
+        if (sentences.length == 0) sentences = new String[]{normalized};
+
+        for (int repeat = 0; repeat < pendingSpeechRepeats; repeat++) {
+            for (int index = 0; index < sentences.length; index++) {
+                String sentence = sentences[index].trim();
+                if (sentence.isEmpty()) continue;
+
+                textToSpeech.setSpeechRate(pendingSpeechRate);
+                String utteranceId = "ARDYIL_SPEECH_" + System.currentTimeMillis()
+                        + "_" + repeat + "_" + index;
+                textToSpeech.speak(sentence,
+                        repeat == 0 && index == 0
+                                ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                        null, utteranceId);
+
+                // A short local silence between sentences gives the listener
+                // time to process each thought and makes long explanations less rushed.
+                if (index < sentences.length - 1
+                        && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    textToSpeech.playSilentUtterance(
+                            150L, TextToSpeech.QUEUE_ADD, utteranceId + "_pause");
+                }
+            }
         }
     }
 
