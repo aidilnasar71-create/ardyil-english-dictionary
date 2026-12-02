@@ -231,6 +231,21 @@ def main() -> int:
             activate_destination(page, "dashboard")
             if page.locator("#page-dashboard #dashboardAnalytics").count() != 1:
                 raise AssertionError("The standalone dashboard analytics page is missing.")
+            if page.locator("#learningIntelligencePanel").count() != 1:
+                raise AssertionError("The ARDYIL 51.0 adaptive learning intelligence panel is missing.")
+            sample_intelligence = page.evaluate("""() => window.ardyilLearningIntelligenceSnapshot([
+                {lessonId: "l1", percent: 45, date: "2026-12-01T08:00:00Z"},
+                {lessonId: "l2", percent: 85, date: "2026-12-01T08:05:00Z"},
+                {lessonId: "l3", percent: 70, date: "2026-12-01T08:10:00Z"}
+            ])""")
+            if sample_intelligence.get("testedLessonCount") != 3:
+                raise AssertionError("Learning intelligence did not count the latest result per lesson.")
+            if not sample_intelligence.get("weakestLesson") or sample_intelligence["weakestLesson"].get("id") != "l1":
+                raise AssertionError("Learning intelligence did not identify the lowest-scoring lesson.")
+            if not sample_intelligence.get("weakestCategory") or sample_intelligence["weakestCategory"].get("category") != "Dasar":
+                raise AssertionError("Learning intelligence did not identify the weakest category.")
+            if page.locator("#learningIntelligenceAction").count() != 1:
+                raise AssertionError("Learning intelligence recommendation action is unavailable.")
             activate_destination(page, "fitur")
             if page.locator("#page-fitur [data-tool-card]").count() != 5:
                 raise AssertionError("Five personalised learning tools must be available.")

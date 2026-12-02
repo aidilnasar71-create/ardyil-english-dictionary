@@ -37,9 +37,9 @@ require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5013'
-require_text "$VERSION_PREPARER" 'versionName -> 50.12'
-require_text "$VERSION_PREPARER" 'versionCode 5013, versionName 50.12.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5100'
+require_text "$VERSION_PREPARER" 'versionName -> 51.0'
+require_text "$VERSION_PREPARER" 'versionCode 5100, versionName 51.0.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -103,6 +103,10 @@ require_text "$HTML" "answered:run.answered,selectedAnswer:run.selectedAnswer"
 require_text "$HTML" "gl.currentRun=null"
 require_text "$HTML" "data-aigls-question"
 require_text "$HTML" "function persistStage()"
+require_text "$HTML" 'id="learningIntelligencePanel"'
+require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
+require_text "$HTML" 'function renderLearningIntelligence()'
+require_text "$HTML" 'ARDYIL 51.0 · ADAPTIVE LEARNING INTELLIGENCE'
 
 
 
