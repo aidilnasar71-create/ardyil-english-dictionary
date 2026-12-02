@@ -10,6 +10,7 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.ContentValues;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -291,6 +292,7 @@ public class MainActivity extends Activity {
                 pendingCameraUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
                 if (pendingCameraUri == null) throw new IllegalStateException("Lokasi foto tidak dapat disiapkan.");
                 camera.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+                camera.setClipData(ClipData.newUri(getContentResolver(), "ARDYIL profile photo", pendingCameraUri));
                 camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             }
             startActivityForResult(camera, REQUEST_PROFILE_IMAGE_CAMERA);
