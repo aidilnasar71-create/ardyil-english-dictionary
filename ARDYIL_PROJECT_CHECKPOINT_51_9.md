@@ -26,6 +26,12 @@ Akun siswa lokal dan isolasi progres per akun, kamus offline, WebView offline, n
 - Uji seluruh alur audio, navigasi sistem, akun, backup/restore, dan mode offline.
 
 
+## Status pelaporan rilis
+- PR #10 (Release Build Reporting) berhasil digabung ke `main` pada commit `bc84cd3d4c53f61b22ee14bd2a4a50f9584eee1c`.
+- Workflow `.github/workflows/build-v50.yml` kini memiliki izin komentar PR yang diperlukan dan tiga laporan: build gagal, signing gagal, atau artefak APK signed berhasil diunggah.
+- Target laporan adalah PR #10. Laporan sukses menyebut artefak `ARDYIL-51.9-Private-APK` dan tautan run Actions; laporan gagal menyebut langkah yang perlu diperiksa.
+- Pemeriksaan terakhir belum menemukan komentar hasil build pada PR #10. Oleh karena itu status APK 51.9 tetap belum terverifikasi.
+
 ## Status aktual setelah merge
 - PR #9 berhasil digabung ke `main` pada commit `1dd24bf1e0762d0daf144ba788f6e9ac15fc572f`.
 - Source validation dan browser interaction tests lulus pada GitHub Actions run `46870126513` (job selesai dengan status `success`).
