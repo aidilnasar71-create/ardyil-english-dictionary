@@ -699,6 +699,8 @@ require_text "$HTML" 'function openMistakeReview()'
 require_text "$HTML" 'id="mistakeReviewDashboardCard"'
 require_text "$HTML" 'data-mistake-choice='
 require_text "$HTML" 'window.ardyilMistakeReviewSnapshot=mistakeReviewSnapshot'
+require_text "$HTML" 'window.renderArdyilMistakeReviewDashboard=renderMistakeReviewDashboard'
+require_text "$HTML" "if(typeof window.renderArdyilMistakeReviewDashboard==='function')window.renderArdyilMistakeReviewDashboard();"
 # Placement results are recalculated from the saved answer IDs before display or restore.
 # Account-scoped placement assessment and adaptive learning recommendations.
 require_text "$HTML" 'id="homeLearningPathCard"'
