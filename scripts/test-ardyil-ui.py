@@ -276,9 +276,8 @@ def main() -> int:
             if page.locator("#ardyilTutorMessages .ardyil-tutor-message.tutor").count() < 1:
                 raise AssertionError("Contextual tutor did not provide a sentence breakdown.")
             passed.append("context-aware offline tutor: simpler explanation, follow-up chat, examples, and sentence breakdown inside the textbook")
-            # The test is already on textbook page 2; six next taps reach page 8 without
-            # pressing the final "Selesai" action, which would launch the tutor automatically.
-            for _ in range(6):
+            # Return to page 1 above; seven next taps reach page 8 and expose the tutor CTA.
+            for _ in range(7):
                 page.locator("#ardyilBookNext").click()
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
             page.locator("#ardyilStartTutorFromBook").click()
