@@ -432,7 +432,7 @@ def main() -> int:
             # Smart Mistake Review: wrong answers are account-scoped and due-date scheduled.
             activate_destination(page, "fitur")
             mistake_baseline = page.evaluate("() => window.ardyilMistakeReviewSnapshot()")
-            expected_due = int(mistake_baseline.get("dueCount", 0)) + 1
+            baseline_wrong_answers = int(mistake_baseline.get("wrongAnswerCount", 0))
             mistake_result = page.evaluate("""() => {
                 const id = window.recordArdyilMistake(
                     "l1",
@@ -449,11 +449,23 @@ def main() -> int:
                 };
             }""")
             mistake_snapshot = mistake_result.get("snapshot") or {}
-            if not mistake_result.get("id") or mistake_snapshot.get("dueCount") != expected_due:
+            captured_review_state = ((mistake_result.get("activeState") or {}).get("mistakeReview") or {})
+            captured_items = captured_review_state.get("items", [])
+            captured_item = next((item for item in captured_items if item.get("id") == mistake_result.get("id")), None)
+            if (
+                not mistake_result.get("id")
+                or mistake_result.get("activeAccount") != "qa_student"
+                or not captured_item
+                or captured_item.get("status") != "due"
+                or int(captured_review_state.get("wrongAnswerCount", 0)) != baseline_wrong_answers + 1
+            ):
                 raise AssertionError("Smart Mistake Review capture failed: " + json.dumps(mistake_result, ensure_ascii=False, default=str))
+            review_session_size = int(mistake_snapshot.get("dueCount", 0))
+            if review_session_size < 1:
+                raise AssertionError("Smart Mistake Review did not expose any due item after capture.")
             page.locator("#openMistakeReviewFeature").click()
             page.locator("#modalWrap.open").wait_for()
-            for _ in range(expected_due):
+            for _ in range(review_session_size):
                 current_due = page.evaluate("""() => {
                     const store = JSON.parse(localStorage.getItem("ardyil_student_accounts_v1") || "{}");
                     const student = store.qa_student && store.qa_student.state;
@@ -475,7 +487,7 @@ def main() -> int:
             target_item = next((item for item in review_items if item.get("id") == mistake_result["id"]), None)
             if not target_item or target_item.get("status") != "scheduled" or target_item.get("intervalDays") != 3:
                 raise AssertionError("Smart Mistake Review did not save the student's 3-day review schedule.")
-            if int(mistake_state.get("mistakeReview", {}).get("reviewCount", 0)) < expected_due:
+            if int(mistake_state.get("mistakeReview", {}).get("reviewCount", 0)) < review_session_size:
                 raise AssertionError("Smart Mistake Review did not save every completed review.")
             if page.evaluate("() => window.ardyilMistakeReviewSnapshot().dueCount") != 0:
                 raise AssertionError("Reviewed items should no longer be due immediately after the selected 3-day interval.")
