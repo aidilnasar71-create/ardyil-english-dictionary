@@ -596,6 +596,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void closeApp() {
+            runOnUiThread(() -> {
+                if (!isFinishing()) finish();
+            });
+        }
+
+        @JavascriptInterface
         public void shareText(String title, String text) {
             runOnUiThread(() -> {
                 try {
@@ -696,11 +703,21 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null || isFinishing()) {
             super.onBackPressed();
+            return;
         }
+        // Let ARDYIL close the current overlay or return through its page stack
+        // before the native Activity is allowed to finish.
+        webView.evaluateJavascript(
+                "(function(){if(typeof window.ardyilHandleSystemBack==='function'){"
+                        + "window.ardyilHandleSystemBack();return 'handled';}"
+                        + "return 'unhandled';})()",
+                value -> {
+                    if ("\"unhandled\"".equals(value) && !isFinishing()) {
+                        MainActivity.super.onBackPressed();
+                    }
+                });
     }
 
     @Override
