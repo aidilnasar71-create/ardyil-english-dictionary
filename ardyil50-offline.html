@@ -1164,6 +1164,30 @@ body[data-ardyil-theme] #page-studio .story-quest-panel p{font-size:13px;line-he
 
 </style>
 </head>
+<style>
+
+body[data-ardyil-theme] #page-studio .comic-card{overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;min-height:0;padding:10px}
+body[data-ardyil-theme] #page-studio .comic-card-art{margin:-10px -10px 2px;overflow:hidden;aspect-ratio:16/10;background:var(--accent-soft)}
+body[data-ardyil-theme] #page-studio .comic-card-art svg{display:block;width:100%;height:100%;object-fit:cover}
+body[data-ardyil-theme] #page-studio .comic-card-icon{align-self:flex-start;margin-top:-21px;z-index:1;padding:6px 8px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:20px}
+body[data-ardyil-theme] #page-studio .comic-card .comic-genre-tag{background:var(--accent-soft);color:var(--accent)}
+body[data-ardyil-theme] #page-studio .comic-card b{font-size:14px;line-height:1.35;margin:0;color:var(--ink)}
+body[data-ardyil-theme] #page-studio .comic-card small:not(.comic-genre-tag){font-size:10px;line-height:1.5;color:var(--muted)}
+body[data-ardyil-theme] #page-studio .comic-vertical-panels{display:grid;gap:24px;padding:8px 0 22px}
+body[data-ardyil-theme] #page-studio .comic-vertical-panel{border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(20,16,31,.10);border:1px solid var(--line);margin:0!important}
+body[data-ardyil-theme] #page-studio .comic-art-scene{min-height:0;display:block;position:relative;background:var(--accent-soft);overflow:hidden}
+body[data-ardyil-theme] #page-studio .comic-art-scene:before,body[data-ardyil-theme] #page-studio .comic-art-scene:after{display:none}
+body[data-ardyil-theme] #page-studio .comic-art-scene svg{display:block;width:100%;height:auto;aspect-ratio:360/230}
+body[data-ardyil-theme] #page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:2;font-size:8px;background:rgba(22,18,35,.78);color:#fff1d5}
+body[data-ardyil-theme] #page-studio .comic-dialogue{padding:14px 16px 17px;border:0;background:var(--paper)}
+body[data-ardyil-theme] #page-studio .comic-dialogue b{font-size:16px;line-height:1.55}
+body[data-ardyil-theme] #page-studio .comic-word-chip{display:inline-flex;margin:5px 0 2px;padding:6px 10px;border-radius:99px;background:var(--accent-soft);color:var(--ink);font-size:11px;font-weight:900}
+body[data-ardyil-theme] #page-studio .comic-read-progress-track{height:6px;border-radius:99px;background:var(--accent-soft);overflow:hidden;margin:-3px 2px 14px}
+body[data-ardyil-theme] #page-studio .comic-read-progress-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
+body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
+@media(max-width:430px){body[data-ardyil-theme] #page-studio .comic-vertical-panels{gap:20px}body[data-ardyil-theme] #page-studio .comic-dialogue{padding:12px 13px 15px}}
+
+</style>
 <body data-ardyil-theme="ivory">
 <div class="app-splash" id="appSplash" role="dialog" aria-label="Pengenalan ARDYIL">
  <div class="splash-glow splash-glow-one"></div><div class="splash-glow splash-glow-two"></div>
@@ -2968,10 +2992,16 @@ $('campusShareUnit').addEventListener('click',()=>{
 
 let comicGenreFilter='Semua',comicSearchQuery='';
 function comicGenre(series){
- if(['sd','smp','sma'].includes(series.id))return 'Sekolah';
+ if(['sd','smp','sma','university'].includes(series.id))return 'Sekolah';
  if(series.id==='mystery')return 'Misteri';
  if(series.id==='friendship')return 'Persahabatan';
- if(series.id==='science')return 'Sains';
+ if(['science','inventors'].includes(series.id))return 'Sains';
+ if(['green','animal','ocean'].includes(series.id))return 'Lingkungan';
+ if(series.id==='digital')return 'Digital';
+ if(['indonesia','history','kitchen'].includes(series.id))return 'Budaya';
+ if(series.id==='healthy')return 'Kesehatan';
+ if(series.id==='money')return 'Keuangan';
+ if(series.id==='community')return 'Komunitas';
  return 'Kehidupan';
 }
 function renderComicSpotlight(series){
@@ -3110,15 +3140,16 @@ function renderComicSeries(){
  });
  renderComicSpotlight(visible[0]);
  if(!visible.length){root.innerHTML='<div class="empty">Belum ada komik yang cocok. Coba genre atau kata kunci lain.</div>';return;}
- visible.forEach(series=>{
+ visible.forEach((series,seriesIndex)=>{
   const done=(state.comicCompleted||[]).filter(key=>key.startsWith(series.id+'-ep')).length;
   const button=document.createElement('button');button.type='button';button.className='comic-card';button.dataset.comicSeries=series.id;
-  const icon=document.createElement('span');icon.textContent=series.icon;icon.style.fontSize='27px';
+  const art=document.createElement('div');art.className='comic-card-art';art.innerHTML=comicSceneSvg(series,{speaker:series.characters[0]},seriesIndex%10,0);
+  const icon=document.createElement('span');icon.className='comic-card-icon';icon.textContent=series.icon;
   const genre=document.createElement('small');genre.className='comic-genre-tag';genre.textContent=comicGenre(series);
   const title=document.createElement('b');title.textContent=series.title;
   const desc=document.createElement('small');desc.textContent=series.description;
-  const count=document.createElement('small');count.textContent=done+' / 8 episode selesai';
-  button.append(icon,genre,title,desc,count);button.addEventListener('click',()=>renderComicEpisodes(series.id));root.append(button);
+  const count=document.createElement('small');count.textContent=done+' / 10 episode selesai';
+  button.append(art,icon,genre,title,desc,count);button.addEventListener('click',()=>renderComicEpisodes(series.id));root.append(button);
  });
 }
 let comicActiveSeriesId='',comicActiveEpisodeIndex=0;
@@ -3129,16 +3160,31 @@ function renderComicEpisodes(seriesId){
  const root=$('comicEpisodeGrid');root.innerHTML='';
  series.episodes.forEach((title,index)=>{
   const key=series.id+'-ep'+(index+1),done=(state.comicCompleted||[]).includes(key);
+  const progress=Math.max(0,Math.min(30,Number((state.comicReadingProgress||{})[key])||0));
   const button=document.createElement('button');button.type='button';button.className='lesson-card';button.dataset.comicEpisode=String(index);
   const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=done?'✓':String(index+1).padStart(2,'0');
   const body=document.createElement('span');body.className='lesson-text';
   const name=document.createElement('b');name.textContent=title;
-  const desc=document.createElement('small');desc.textContent=done?'4 panel bilingual · selesai':'4 panel dialog bilingual · buka episode';
+  const desc=document.createElement('small');desc.textContent=done?'30 halaman · selesai':progress?'Lanjutkan dari halaman '+progress+' / 30':'30 halaman ilustrasi · baca dari awal';
   body.append(name,desc);button.append(icon,body);button.addEventListener('click',()=>openComicEpisode(series.id,index));root.append(button);
  });
 }
 function escapeComicText(value){
  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function comicPaletteForSeries(seriesId){
+ const pool=[
+ {sky:'#c8dce5',light:'#fff0c9',dark:'#38465d',accent:'#d28d52',second:'#6a9b91',skin:'#f2c6a2',hair:'#433049'},
+ {sky:'#c8e2d7',light:'#f2edc9',dark:'#2d4a4d',accent:'#d99d58',second:'#7199ab',skin:'#dba983',hair:'#342b40'},
+ {sky:'#d7d9ed',light:'#f6e5bd',dark:'#34405c',accent:'#d18a70',second:'#6998a1',skin:'#c98d70',hair:'#29283e'},
+ {sky:'#c9d8e9',light:'#f3e2c4',dark:'#333b5b',accent:'#c18a61',second:'#7891b1',skin:'#e8bd9b',hair:'#46334a'},
+ {sky:'#cbd8dc',light:'#eee2c7',dark:'#303d4b',accent:'#b98550',second:'#71968d',skin:'#b98265',hair:'#2a2934'},
+ {sky:'#d0c9df',light:'#f2dfb7',dark:'#35324f',accent:'#c79a61',second:'#8291b2',skin:'#e6b998',hair:'#33273e'},
+ {sky:'#d1e5d3',light:'#f8e9c6',dark:'#38544d',accent:'#d98e9d',second:'#7aa78a',skin:'#e7bd98',hair:'#473143'},
+ {sky:'#c6dce2',light:'#e9ebcf',dark:'#2e4c5c',accent:'#d2a65f',second:'#78a6b5',skin:'#dba987',hair:'#303040'}
+ ];
+ const hash=String(seriesId||'ardyil').split('').reduce((sum,char)=>sum+char.charCodeAt(0),0);
+ return pool[hash%pool.length];
 }
 function comicSceneSvg(series,panel,panelIndex,episodeIndex){
  const palettes={
@@ -3151,7 +3197,7 @@ function comicSceneSvg(series,panel,panelIndex,episodeIndex){
   friendship:{sky:'#d1e5d3',light:'#f8e9c6',dark:'#38544d',accent:'#d98e9d',second:'#7aa78a',skin:'#e7bd98',hair:'#473143'},
   science:{sky:'#c6dce2',light:'#e9ebcf',dark:'#2e4c5c',accent:'#d2a65f',second:'#78a6b5',skin:'#dba987',hair:'#303040'}
  };
- const theme=palettes[series.id]||palettes.sd,scene=(panelIndex+episodeIndex)%4,uid=('ardyil-comic-'+series.id+'-'+episodeIndex+'-'+panelIndex).replace(/[^a-z0-9-]/gi,'');
+ const theme=palettes[series.id]||comicPaletteForSeries(series.id),scene=(Math.floor(panelIndex/3)+episodeIndex)%4,uid=('ardyil-comic-'+series.id+'-'+episodeIndex+'-'+panelIndex).replace(/[^a-z0-9-]/gi,'');
  const title=escapeComicText(series.title+' · '+series.episodes[episodeIndex]+' · '+panel.speaker);
  const names=[escapeComicText(series.characters[0]),escapeComicText(series.characters[1])];
  const activeIndex=panel.speaker===series.characters[0]?0:1;
@@ -3168,37 +3214,81 @@ function comicSceneSvg(series,panel,panelIndex,episodeIndex){
   const glasses=person===1?'<rect x="-16" y="-7" width="13" height="10" rx="4" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><rect x="4" y="-7" width="13" height="10" rx="4" fill="none" stroke="'+theme.dark+'" stroke-width="2"/><path d="M-3-2H4" stroke="'+theme.dark+'" stroke-width="2"/>':'';
   return '<g transform="translate('+x+' 160) scale('+scale+')"><ellipse cx="0" cy="53" rx="39" ry="8" fill="#20203425"/><path d="M-37 52Q-35 8-18-2H18Q35 8 37 52Z" fill="'+shirt+'" stroke="'+theme.light+'" stroke-width="3"/><path d="M-24 13L-43 39M24 13L43 39" stroke="'+skin+'" stroke-width="9" stroke-linecap="round"/><rect x="-8" y="-9" width="16" height="21" rx="7" fill="'+skin+'"/><ellipse cx="0" cy="-27" rx="25" ry="30" fill="'+skin+'" stroke="#704f50" stroke-opacity=".22" stroke-width="2"/>'+head+'<circle cx="-9" cy="-5" r="2.4" fill="#30263c"/><circle cx="9" cy="-5" r="2.4" fill="#30263c"/>'+glasses+'<path d="M-7 8Q0 15 8 8" fill="none" stroke="#9d5f58" stroke-width="2.5" stroke-linecap="round"/><path d="M-15-16Q0-24 15-16" fill="none" stroke="'+hair+'" stroke-width="3" stroke-linecap="round"/><path d="M-10 49L-10 60M10 49L10 60" stroke="'+theme.dark+'" stroke-width="7" stroke-linecap="round"/><rect x="-22" y="57" width="18" height="7" rx="3" fill="'+theme.dark+'"/><rect x="4" y="57" width="18" height="7" rx="3" fill="'+theme.dark+'"/><path d="M-29 17Q-22 26-15 30M29 17Q22 26 15 30" fill="none" stroke="#fff8e9" stroke-width="3" opacity=".8"/></g>';
  }
- const action=['LET’S GO!','LOOK HERE!','FOUND IT!','WELL DONE!'][panelIndex];
+ const action=['LET’S GO!','LOOK HERE!','FOUND IT!','THINK AGAIN!','TRY IT!','STAY CALM!','CHECK THE FACTS!','TEAM UP!','WE DID IT!','KEEP GROWING!'][Math.floor(panelIndex/3)%10];
  return '<svg class="comic-scene-illustration" viewBox="0 0 360 230" role="img" aria-label="'+title+'" data-scene="'+(panelIndex+1)+'" data-series="'+escapeComicText(series.id)+'"><defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.sky+'"/><stop offset="1" stop-color="'+theme.light+'"/></linearGradient></defs><rect width="360" height="230" rx="0" fill="url(#'+uid+'-bg)"/><circle cx="310" cy="36" r="22" fill="'+theme.light+'" opacity=".9"/><path d="M0 168Q58 143 120 165T240 161T360 154V230H0Z" fill="'+theme.second+'" opacity=".35"/><path d="M0 195Q80 181 157 197T360 188V230H0Z" fill="'+theme.dark+'" opacity=".17"/><rect x="18" y="30" width="84" height="57" rx="8" fill="#fff9" stroke="'+theme.light+'" stroke-width="4"/><path d="M60 31V87M19 59H101" stroke="'+theme.accent+'" stroke-width="3"/>'+prop+'<path d="M25 133Q36 113 48 133M310 132Q322 105 336 132" fill="none" stroke="'+theme.dark+'" stroke-width="4" stroke-linecap="round" opacity=".35"/>'+character(104,names[0],0,activeIndex===0)+character(255,names[1],1,activeIndex===1)+'<rect x="116" y="10" width="128" height="25" rx="12" fill="'+theme.dark+'" opacity=".9"/><text x="180" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing="1.4" fill="'+theme.light+'">'+action+'</text><text x="338" y="215" text-anchor="end" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="'+theme.dark+'" opacity=".65">ARDYIL COMIC</text></svg>';
+}
+function normalizeComicReadingProgress(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return {};
+ const safe={};
+ Object.entries(value).slice(0,200).forEach(([key,page])=>{
+  if(!/^[a-z0-9-]+-ep(?:[1-9]|10)$/.test(key))return;
+  const count=Math.max(0,Math.min(30,Math.floor(Number(page)||0)));
+  if(count>0)safe[key]=count;
+ });
+ return safe;
+}
+function comicBuildEpisodePanels(series,episodeIndex){
+ const episode=series.episodes[episodeIndex],a=series.characters[0],b=series.characters[1],panels=[];
+ comicNarrativeBeats.forEach((beat,beatIndex)=>{
+  const word=series.words[(beatIndex+episodeIndex)%series.words.length];
+  const fill=value=>String(value).replace(/\{a\}/g,a).replace(/\{b\}/g,b).replace(/\{episode\}/g,episode);
+  panels.push({kind:'narration',act:beat.title,speaker:'NARRATOR',en:fill(beat.openEn),id:fill(beat.openId)});
+  panels.push({kind:'dialogue',act:beat.title,speaker:beatIndex%2===0?a:b,en:fill(beat.questionEn),id:fill(beat.questionId)});
+  panels.push({kind:'vocabulary',act:beat.title,speaker:beatIndex%2===0?b:a,word:word[0],meaning:word[1],example:word[2],en:fill(beat.answerEn)+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:fill(beat.answerId)+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3]});
+ });
+ return panels;
+}
+let comicCurrentProgressKey='';
+function comicUpdateReadingProgress(){
+ const reader=$('comicEpisodeReader');if(!reader||reader.hidden||!comicCurrentProgressKey)return;
+ const panels=Array.from($('comicPanelList').querySelectorAll('[data-comic-page]'));if(!panels.length)return;
+ let reached=0;
+ panels.forEach((panel,index)=>{if(panel.getBoundingClientRect().top<window.innerHeight*.82)reached=index+1;});
+ const store=normalizeComicReadingProgress(state.comicReadingProgress),previous=store[comicCurrentProgressKey]||0;
+ if(reached>previous){store[comicCurrentProgressKey]=Math.min(30,reached);state.comicReadingProgress=store;save();}
+ const current=Math.max(reached,store[comicCurrentProgressKey]||0),series=comicSeries.find(item=>item.id===comicActiveSeriesId);
+ $('comicReadProgress').textContent=current+' / 30 HALAMAN · '+(series?comicGenre(series).toUpperCase():'COMIC');
+ $('comicReadProgressFill').style.width=(current/30*100)+'%';
+ const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
+ $('comicMarkRead').disabled=done||current<30;
+ $('comicMarkRead').textContent=done?'Episode sudah selesai':current>=30?'Tandai episode selesai':'Baca sampai halaman 30 ('+current+'/30)';
+ if(!done)$('comicEpisodeStatus').textContent=current>=30?'Kamu telah mencapai halaman terakhir. Tandai episode selesai untuk menyimpan pencapaian.':'Progres tersimpan per akun · halaman '+current+' dari 30.';
 }
 function openComicEpisode(seriesId,index){
  const series=comicSeries.find(item=>item.id===seriesId);if(!series||!series.episodes[index])return;
  comicActiveSeriesId=seriesId;comicActiveEpisodeIndex=index;
- const vocab=series.words[index],episode=series.episodes[index],a=series.characters[0],b=series.characters[1];
- const panels=[
-  {speaker:a,en:'Welcome to "'+episode+'". We have a new challenge today!',id:'Selamat datang di "'+episode+'". Hari ini ada tantangan baru!'},
-  {speaker:b,en:'I am ready. What should we look for first?',id:'Aku siap. Apa yang harus kita cari terlebih dahulu?'},
-  {speaker:a,en:'Remember the word "'+vocab[0]+'". It means "'+vocab[1]+'".',id:'Ingat kata "'+vocab[0]+'". Artinya "'+vocab[1]+'".'},
-  {speaker:b,en:'I got it! "'+vocab[2]+'" — now I can use this word!',id:'Aku paham! "'+vocab[3]+'" — sekarang aku bisa memakai kata ini!'}
- ];
+ const episode=series.episodes[index],panels=comicBuildEpisodePanels(series,index);
+ comicCurrentProgressKey=series.id+'-ep'+(index+1);
+ const saved=Math.max(0,Math.min(30,Number((state.comicReadingProgress||{})[comicCurrentProgressKey])||0));
  $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
- $('comicPanelList').innerHTML=panels.map((panel,i)=>'<article class="comic-panel comic-vertical-panel panel-'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(comicGenre(series))+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>PANEL '+(i+1)+' · '+escapeComicText(panel.speaker)+'</small><b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>').join('');
- $('comicReadProgress').textContent='4 PANEL · '+comicGenre(series).toUpperCase();
- $('comicPrevEpisode').disabled=index===0;
- $('comicNextEpisode').disabled=index===series.episodes.length-1;
- const key=series.id+'-ep'+(index+1),done=(state.comicCompleted||[]).includes(key);
- $('comicEpisodeStatus').textContent=done?'Episode ini sudah ditandai selesai.':'Baca empat panel, lalu tandai episode selesai untuk menyimpan progres.';
- $('comicMarkRead').textContent=done?'Episode sudah selesai':'Tandai episode selesai';$('comicMarkRead').disabled=done;
+ $('comicPanelList').innerHTML=panels.map((panel,i)=>{
+  const chip=panel.word?'<span class="comic-word-chip">'+escapeComicText(panel.word)+' · '+escapeComicText(panel.meaning)+'</span>':'';
+  return '<article class="comic-panel comic-vertical-panel panel-'+((i%4)+1)+'" data-comic-page="'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(panel.act)+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>HALAMAN '+(i+1)+' / 30 · '+escapeComicText(panel.speaker)+'</small>'+chip+'<b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>';
+ }).join('');
+ $('comicPrevEpisode').disabled=index===0;$('comicNextEpisode').disabled=index===series.episodes.length-1;
+ const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
+ $('comicEpisodeStatus').textContent=done?'Episode ini sudah selesai. Seluruh 30 halaman tetap dapat dibaca ulang.':saved?'Terakhir dibaca sampai halaman '+saved+' dari 30. Lanjutkan dari posisi terakhir.':'Mulai membaca dari halaman pertama. Progres disimpan pada akun ini.';
+ $('comicMarkRead').textContent=done?'Episode sudah selesai':'Baca sampai halaman 30 ('+saved+'/30)';
+ $('comicMarkRead').disabled=done||saved<30;
+ $('comicReadProgress').textContent=saved+' / 30 HALAMAN · '+comicGenre(series).toUpperCase();$('comicReadProgressFill').style.width=(saved/30*100)+'%';
+ const resumeIndex=saved>0?Math.min(29,saved-1):0;
+ window.requestAnimationFrame(()=>{
+  const target=$('comicPanelList').querySelector('[data-comic-page="'+(resumeIndex+1)+'"]');
+  if(target)target.scrollIntoView({block:'start',behavior:state.reducedMotion?'auto':'smooth'});
+  comicUpdateReadingProgress();
+ });
 }
-$('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;renderComicSeries();});
+$('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;comicCurrentProgressKey='';renderComicSeries();});
+window.addEventListener('scroll',comicUpdateReadingProgress,{passive:true});
 $('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
 $('comicPrevEpisode').addEventListener('click',()=>{if(comicActiveEpisodeIndex>0)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex-1);});
 $('comicNextEpisode').addEventListener('click',()=>{const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(series&&comicActiveEpisodeIndex<series.episodes.length-1)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex+1);});
 $('comicMarkRead').addEventListener('click',()=>{
- const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
- const key=series.id+'-ep'+(comicActiveEpisodeIndex+1),done=Array.isArray(state.comicCompleted)?state.comicCompleted:[];
- if(!done.includes(key)){state.comicCompleted=[...done,key];save();award(5,1);}
- $('comicEpisodeStatus').textContent='Episode selesai. Progres tersimpan di akun ini.';$('comicMarkRead').textContent='Episode sudah selesai';$('comicMarkRead').disabled=true;
+ const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series||!comicCurrentProgressKey)return;
+ const done=Array.isArray(state.comicCompleted)?state.comicCompleted:[],progress=Number((state.comicReadingProgress||{})[comicCurrentProgressKey])||0;
+ if(progress<30){toast('Baca sampai halaman 30 terlebih dahulu.');return;}
+ if(!done.includes(comicCurrentProgressKey)){state.comicCompleted=[...done,comicCurrentProgressKey];save();award(10,3);}
+ $('comicEpisodeStatus').textContent='Episode selesai. Seluruh 30 halaman telah dibaca dan progres tersimpan di akun ini.';$('comicMarkRead').textContent='Episode sudah selesai';$('comicMarkRead').disabled=true;
 });
 $('comicShareEpisode').addEventListener('click',()=>{
  const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
