@@ -277,6 +277,8 @@ def main() -> int:
                 raise AssertionError("Mark-all-read must clear the notification badge.")
             page.locator("#notificationClose").click()
             activate_destination(page, "profil")
+            if page.locator("#ardyilDailyReminderToggle").is_checked():
+                raise AssertionError("Daily reminder must be disabled by default.")
             page.locator("#ardyilDailyReminderToggle").check()
             page.locator("#ardyilReminderTime").fill("19:30")
             page.locator("#ardyilReminderSave").click()
