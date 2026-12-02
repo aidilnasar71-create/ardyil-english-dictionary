@@ -4493,7 +4493,7 @@ function initArdyilNotificationSystem(){
   else if(result==='denied'){if(toggle)toggle.checked=false;state.notificationPreferences.dailyEnabled=false;save();if(status)status.textContent='Izin notifikasi ditolak. Aktifkan izin ARDYIL melalui Setelan Android untuk memakai pengingat.';}
   else if(result==='disabled'){if(status)status.textContent='Pengingat harian dimatikan.';}
  };
- if(state.notificationPreferences.dailyEnabled&&window.ArdyilNative&&typeof window.ArdyilNative.setDailyReminder==='function')window.ArdyilNative.setDailyReminder(true,Number(state.notificationPreferences.hour??19),Number(state.notificationPreferences.minute??0));
+ // Native MainActivity restores previously enabled reminders without prompting on app launch.
  renderArdyilNotifications();
 }
 initArdyilNotificationSystem();
