@@ -199,32 +199,16 @@ def main() -> int:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
             page.locator("#savePlacementResult").click()
-            try:
-                page.locator("#modalWrap.open").wait_for(timeout=15000)
-            except Exception:
-                diagnostic = page.evaluate("""() => {
-                    let assessment = null, lesson = null, poolLength = null, error = null;
-                    try {
-                        assessment = typeof getSavedPlacementAssessment === 'function' ? getSavedPlacementAssessment() : 'function-unavailable';
-                        lesson = assessment && typeof getPlacementLesson === 'function' ? getPlacementLesson(assessment) : null;
-                        poolLength = lesson && typeof buildLessonQuestionPool === 'function' ? buildLessonQuestionPool(lesson.id).length : null;
-                    } catch (caught) { error = String(caught); }
-                    return {
-                        modalClass: document.getElementById('modalWrap')?.className,
-                        modalTitle: document.getElementById('modalTitle')?.innerText,
-                        assessment,
-                        recommendedLesson: lesson ? { id: lesson.id, title: lesson.title } : null,
-                        poolLength,
-                        error,
-                        openLessonSource: typeof openLesson === 'function' ? String(openLesson).slice(0, 1800) : 'function-unavailable',
-                        stateAssessment: window.state?.placementAssessment || null
-                    };
-                }""")
-                print("[ARDYIL_PLACEMENT_SAVE_DIAGNOSTIC] " + json.dumps(diagnostic, ensure_ascii=False))
-                print("[ARDYIL_PAGE_ERRORS] " + json.dumps(page_errors, ensure_ascii=False))
-                raise
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
+                raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
+            for _ in range(7):
+                page.locator("#ardyilBookNext").click()
+            page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
+            page.locator("#ardyilStartTutorFromBook").click()
+            page.locator("[data-aigls-guided-lesson]").wait_for(timeout=15000)
             if page.locator("[data-aigls-guided-lesson]").count() != 1:
-                raise AssertionError("Saving placement results must open the recommended guided lesson automatically.")
+                raise AssertionError("The textbook must launch exactly one guided lesson for the recommended topic.")
             page.locator("#aiglsStartLesson").click()
             page.locator("#aiglsNextStep").click()
             page.locator("#aiglsStartGuidedPractice").click()
