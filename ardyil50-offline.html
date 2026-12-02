@@ -3703,52 +3703,78 @@ function hintWordQuest(){const level=wordQuestCurrentLevel(),solved=wordQuestSol
 $('wordQuestLevelSelect').addEventListener('change',event=>{wordQuestActiveLevel=event.target.value;wordQuestSelectedTiles=[];wordQuestWheelOrder=[];wordQuestActiveClue=0;renderWordQuest();wordQuestScrollTo('wordQuestBoardCard');});
 $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestClear').addEventListener('click',clearWordQuestAnswer);$('wordQuestHint').addEventListener('click',hintWordQuest);$('wordQuestShuffle').addEventListener('click',shuffleWordQuestLetters);
 (function bindWordQuestSwipe(){
- const wheel=$('wordQuestLetters');if(!wheel||wheel.dataset.swipeBound==='true')return;wheel.dataset.swipeBound='true';
- wheel.addEventListener('click',event=>{const button=event.target.closest('.wordquest-letter');if(button&&!button.disabled)wordQuestSelectLetter(Number(button.dataset.letterIndex));});
+ const wheel=$('wordQuestLetters');
+ if(!wheel||wheel.dataset.swipeBound==='true')return;
+ wheel.dataset.swipeBound='true';
+ wheel.addEventListener('click',event=>{
+  const button=event.target.closest('.wordquest-letter');
+  if(button&&!button.disabled)wordQuestSelectLetter(Number(button.dataset.letterIndex));
+ });
  let active=false,startIndex=-1,hasMoved=false,pointerId=null;
+ function hitLetter(event){
+  let node=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
+  if(!node&&typeof document.elementFromPoint==='function'){
+   const under=document.elementFromPoint(event.clientX,event.clientY);
+   node=under&&under.closest?under.closest('.wordquest-letter'):null;
+  }
+  if(node&&wheel.contains(node))return Number(node.dataset.letterIndex);
+  for(const button of wheel.querySelectorAll('.wordquest-letter')){
+   const rect=button.getBoundingClientRect();
+   if(event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom)
+    return Number(button.dataset.letterIndex);
+  }
+  return -1;
+ }
  function begin(event){
-  const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
-  if(!button||!wheel.contains(button)||button.disabled||active)return;
-  active=true;startIndex=Number(button.dataset.letterIndex);hasMoved=false;
+  if(event.isPrimary===false||active)return;
+  const index=hitLetter(event);
+  if(index<0||wordQuestSelectedTiles.includes(index))return;
+  const button=wheel.querySelector('.wordquest-letter[data-letter-index="'+index+'"]');
+  if(!button||button.disabled)return;
+  active=true;startIndex=index;hasMoved=false;
   pointerId=typeof event.pointerId==='number'?event.pointerId:null;
   wheel.dataset.swipeStarts=String((Number(wheel.dataset.swipeStarts)||0)+1);
  }
- function letterAt(x,y){
-  for(const button of wheel.querySelectorAll('.wordquest-letter:not([disabled])')){
-   const rect=button.getBoundingClientRect();
-   if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom)return Number(button.dataset.letterIndex);
+ function connect(index,event){
+  if(!active||index<0||index===startIndex||wordQuestSelectedTiles.includes(index))return;
+  wheel.dataset.swipeMoves=String((Number(wheel.dataset.swipeMoves)||0)+1);
+  if(!hasMoved){
+   if(!wordQuestAppendLetter(startIndex))return;
+   hasMoved=true;
   }
-  return -1;
+  if(wordQuestAppendLetter(index)){
+   wheel.dataset.swipeConnections=String((Number(wheel.dataset.swipeConnections)||0)+1);
+   if(event&&event.cancelable)event.preventDefault();
+   renderWordQuest();
+  }
  }
  function move(event){
   if(!active)return;
   if(pointerId!==null&&typeof event.pointerId==='number'&&event.pointerId!==pointerId)return;
-  const index=letterAt(event.clientX,event.clientY);
-  if(index<0||wordQuestSelectedTiles.includes(index))return;
-  wheel.dataset.swipeMoves=String((Number(wheel.dataset.swipeMoves)||0)+1);
-  if(!hasMoved){
-   if(index===startIndex)return;
-   if(!wordQuestAppendLetter(startIndex))return;
-   hasMoved=true;
-  }
-  if(wordQuestAppendLetter(index)){wheel.dataset.swipeConnections=String((Number(wheel.dataset.swipeConnections)||0)+1);renderWordQuest();}
+  connect(hitLetter(event),event);
  }
  function finish(event){
   if(!active)return;
-  if(pointerId!==null&&typeof event.pointerId==='number'&&event.pointerId!==pointerId)return;
-  const index=letterAt(event.clientX,event.clientY);
+  const index=hitLetter(event);
   if(!hasMoved&&index>=0&&index!==startIndex&&!wordQuestSelectedTiles.includes(index)){
    if(wordQuestAppendLetter(startIndex)&&wordQuestAppendLetter(index)){hasMoved=true;renderWordQuest();}
   }
-  const completedGesture=hasMoved;active=false;startIndex=-1;hasMoved=false;pointerId=null;
+  const completedGesture=hasMoved;
+  active=false;startIndex=-1;hasMoved=false;pointerId=null;
   if(completedGesture){
-   const level=wordQuestCurrentLevel(),clue=level.words[wordQuestActiveClue]||level.words.find(item=>!wordQuestSolved(level.id).includes(item.word));
+   const level=wordQuestCurrentLevel();
+   const clue=level.words[wordQuestActiveClue]||level.words.find(item=>!wordQuestSolved(level.id).includes(item.word));
    if(clue&&wordQuestSelectedTiles.length===clue.word.length)checkWordQuestAnswer();
   }
  }
- document.addEventListener('pointerdown',begin,true);document.addEventListener('mousedown',begin,true);
- document.addEventListener('pointermove',move,true);document.addEventListener('mousemove',move,true);
- document.addEventListener('pointerup',finish,true);document.addEventListener('mouseup',finish,true);
+ document.addEventListener('pointerdown',begin,true);
+ document.addEventListener('mousedown',begin,true);
+ document.addEventListener('pointerover',move,true);
+ document.addEventListener('mouseover',move,true);
+ document.addEventListener('pointermove',move,true);
+ document.addEventListener('mousemove',move,true);
+ document.addEventListener('pointerup',finish,true);
+ document.addEventListener('mouseup',finish,true);
  document.addEventListener('pointercancel',finish,true);
 })();
 $('wordQuestDailyStart').addEventListener('click',()=>{const challenge=wordQuestDailyChallenge();if(!challenge.entry){toast('Semua kata yang terbuka telah selesai.');return;}wordQuestActiveLevel=challenge.entry.level.id;wordQuestActiveClue=challenge.entry.index;wordQuestSelectedTiles=[];wordQuestWheelOrder=[];renderWordQuest();$('wordQuestFeedback').textContent='Tantangan harian: susun '+challenge.entry.word.word.length+' huruf untuk menemukan kata ini.';wordQuestScrollTo('wordQuestPlayCard');});
