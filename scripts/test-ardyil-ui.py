@@ -533,14 +533,12 @@ def main() -> int:
             if not page.locator("#wordQuestWorldMap [data-world='wq-02']").is_disabled():
                 raise AssertionError("A later Word Quest world must stay locked until the previous world is complete.")
             page.wait_for_function("(before) => window.scrollY > before + 100", arg=world_scroll_before, timeout=5000)
-            board_rect = page.locator(".wordquest-board-card").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
+            board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest world did not navigate directly to its crossword board.")
-            page.locator("#wordQuestClues .wordquest-clue:not([disabled])").first.click()
-            page.wait_for_function(
-                "() => { const node = document.getElementById('wordQuestPlayCard'); if (!node) return false; const r = node.getBoundingClientRect(); return r.top < window.innerHeight - 48 && r.bottom > 48; }",
-                timeout=8000,
-            )
+            clue_scroll_before = page.evaluate("window.scrollY")
+            page.locator("#wordQuestClues .wordquest-clue").first.click()
+            page.wait_for_function("(before) => window.scrollY > before + 100", arg=clue_scroll_before, timeout=5000)
             answer_rect = page.locator("#wordQuestPlayCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if answer_rect["top"] >= page.evaluate("window.innerHeight") or answer_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest clue did not navigate directly to the answer wheel.")
