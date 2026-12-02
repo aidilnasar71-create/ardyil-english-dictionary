@@ -37,7 +37,7 @@ Akun siswa lokal dan isolasi progres per akun, kamus offline, WebView offline, n
 - Source validation dan browser interaction tests lulus pada GitHub Actions run `46870126513` (job selesai dengan status `success`).
 - Browser test melaporkan tidak ada JavaScript exception pada skenario yang diuji; pengujian native Android dan perangkat fisik tidak termasuk di dalamnya.
 - Workflow release kini dikonfigurasi sebagai `Build and sign ARDYIL 51.9 Private APK` dan menargetkan artefak `ARDYIL-51.9-Private.apk`.
-- Status artefak APK release 51.9 belum terverifikasi dari sesi ini. Jangan menandainya siap unduh sebelum artefak bertanda tangan ditemukan, diunduh, dan diperiksa.
+- Pada saat checkpoint awal dicatat, artefak release belum diverifikasi. Status mutakhir dan pemeriksaan artefak tercantum pada bagian hasil build di bawah.
 
 APK hanya boleh disebut siap instalasi setelah pengujian perangkat fisik dan kecocokan sertifikat update juga dikonfirmasi.
 
