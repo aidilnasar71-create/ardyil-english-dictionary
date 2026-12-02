@@ -745,14 +745,17 @@ def main() -> int:
             wheel_after = page.locator("#wordQuestLetters .wordquest-letter").all_text_contents()
             if sorted(wheel_before) != sorted(wheel_after):
                 raise AssertionError("Word Quest shuffle must preserve the same set of available letters.")
-            first_box = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])").nth(0).bounding_box()
-            second_box = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])").nth(1).bounding_box()
+            enabled_letters = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])")
+            first_box = enabled_letters.nth(0).bounding_box()
+            second_box = enabled_letters.nth(enabled_letters.count() - 1).bounding_box()
             page.mouse.move(first_box["x"] + first_box["width"] / 2, first_box["y"] + first_box["height"] / 2)
             page.mouse.down()
-            page.mouse.move(second_box["x"] + second_box["width"] / 2, second_box["y"] + second_box["height"] / 2, steps=5)
+            page.mouse.move(second_box["x"] + second_box["width"] / 2, second_box["y"] + second_box["height"] / 2, steps=12)
             page.mouse.up()
-            if page.locator("#wordQuestSelection [data-remove-position]").count() < 2:
-                raise AssertionError("Dragging across the letter wheel did not connect the selected letters.")
+            connected_letters = page.locator("#wordQuestSelection [data-remove-position]").count()
+            if connected_letters < 2:
+                swipe_debug = page.locator("#wordQuestLetters").evaluate("(node) => ({starts:node.dataset.swipeStarts || '0', moves:node.dataset.swipeMoves || '0', connections:node.dataset.swipeConnections || '0'})")
+                raise AssertionError(f"Dragging across the letter wheel did not connect the selected letters: {swipe_debug}")
             page.locator("#wordQuestClear").click()
             for letter in "APPLE":
                 page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
