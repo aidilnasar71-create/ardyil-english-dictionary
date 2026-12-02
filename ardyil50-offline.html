@@ -4980,9 +4980,9 @@ function openLesson(id){
     const activeQuestion=run.stage===3?run.questions[run.guidedIndex]:run.stage===4?run.questions[3+run.checkpointIndex]:null;
     const tutorGuide=(window.ardyilTutorLessonGuides&&window.ardyilTutorLessonGuides[id])||{};
     window.ardyilTutorContext={title:lesson.title,lesson:lesson,guide:tutorGuide,summary:lesson.body,currentQuestion:activeQuestion};
-    body+=ardyilTutorPanelMarkup();
+    if(typeof window.ardyilTutorPanelMarkup==='function')body+=window.ardyilTutorPanelMarkup();
     openModal(lesson.title,'<div class="aigls-shell">'+shellTop+body+'</div>');
-    ardyilBindTutorPanel(window.ardyilTutorContext);
+    if(typeof window.ardyilTutorBindPanel==='function')window.ardyilTutorBindPanel(window.ardyilTutorContext);
     narrateTutorStage();
     if(run.stage===0)$('aiglsStartLesson').addEventListener('click',()=>{run.stage=1;run.answered=false;run.selectedAnswer=null;persistStage();render();});
     if(run.stage===1||run.stage===2){
@@ -5518,6 +5518,9 @@ window.ARDYIL_CORE_BOOK_PAGES=ardyilCoreBookPages;
 window.ARDYIL_CURRICULUM_ESC=ardyilCurriculumEsc;
 window.ARDYIL_CURRICULUM_STEPS=ardyilCurriculumSteps;
 window.ARDYIL_OPEN_CEFR_WORKBOOK=openArdyilCefrTopic;
+window.ardyilTutorPanelMarkup=ardyilTutorPanelMarkup;
+window.ardyilTutorBindPanel=ardyilBindTutorPanel;
+window.ardyilTutorBuildReply=ardyilTutorBuildReply;
 window.ARDYIL_CURRICULUM_VERSION='56.6';
 window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrTopicIds:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).map(t=>t.id),cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP),skillPaths:ardyilCefrSkillPaths.length,skillPathLevels:ardyilCefrSkillPaths.map(p=>({id:p.id,levels:p.levels.map(l=>l.level)})),specialtyPrograms:ardyilCefrSpecialties.length,specialtyIds:ardyilCefrSpecialties.map(p=>p.id)};
 })();
