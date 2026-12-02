@@ -122,6 +122,15 @@ require_text "$HTML" 'function ardyilOpenBookReader(title,pages,onDone,onPage)'
 require_text "$HTML" 'a1-vowels-consonants'
 require_text "$HTML" 'a1-sentence-foundation'
 require_text "$HTML" 'function ardyilCefrQuizQuestions(band,topic,deep)'
+require_text "$HTML" 'a1-everyday-vocabulary'
+require_text "$HTML" 'a1-basic-expressions'
+require_text "$HTML" 'a1-articles-determiners'
+require_text "$HTML" 'a1-wh-questions'
+require_text "$HTML" 'const ardyilCefrSkillPaths = ['
+require_text "$HTML" 'function openArdyilSkillPath(id)'
+require_text "$HTML" 'function openArdyilSpecialty(id)'
+require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
+require_text "$HTML" 'window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,skillPaths:ardyilCefrSkillPaths.length,specialtyPrograms:ardyilCefrSpecialties.length};'
 require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='51.5'"
 
 
@@ -454,6 +463,48 @@ require_text "$NATIVE" 'MediaRecorder.AudioSource.MIC'
 require_text "$NATIVE" 'TextToSpeech.QUEUE_FLUSH'
 require_text "$NATIVE" 'Intent.ACTION_CREATE_DOCUMENT'
 require_text "$MANIFEST" 'android.permission.RECORD_AUDIO'
+
+# Every CEFR syllabus topic must have a topic-specific deep guide.
+python3 - "$HTML" <<'PY'
+import re
+import sys
+
+source = open(sys.argv[1], encoding="utf-8").read()
+band_start = source.find("const ardyilCefrBands =")
+band_end = source.find("const ardyilCefrSkills", band_start)
+deep_start = source.find("const ARDYIL_CEFR_DEEP = {")
+deep_end = source.find("\\n};\\n\\nfunction ardyilCurriculumEsc", deep_start)
+if min(band_start, band_end, deep_start, deep_end) < 0:
+    raise SystemExit("::error::Data CEFR atau peta panduan mendalam tidak ditemukan.")
+band_source = source[band_start:band_end]
+deep_source = source[deep_start:deep_end]
+topic_ids = set(re.findall(r"""["']id["']\\s*:\\s*["']((?:a1|b1|c1)-[^"']+)["']""", band_source))
+deep_ids = set(re.findall(r"""^\\s*["']((?:a1|b1|c1)-[^"']+)["']\\s*:""", deep_source, re.M))
+if len(topic_ids) != 34:
+    raise SystemExit(f"::error::Peta CEFR harus memiliki 34 topik unik A1-C2; ditemukan {len(topic_ids)}.")
+missing = sorted(topic_ids - deep_ids)
+if missing:
+    raise SystemExit("::error::Panduan CEFR khusus belum tersedia: " + ", ".join(missing))
+if len(deep_ids) != 34:
+    raise SystemExit(f"::error::Panduan mendalam CEFR harus tepat 34 topik; ditemukan {len(deep_ids)}.")
+for token in ["const ardyilCefrSkillPaths = [", "function openArdyilSkillPath(id)", "function openArdyilSpecialty(id)"]:
+    if token not in source:
+        raise SystemExit("::error::Jalur keterampilan atau spesialis belum lengkap: " + token)
+skill_data = source[source.find("const ardyilCefrSkillPaths = "):source.find("const ardyilCefrSpecialties = ")]
+for skill in ["listening", "speaking", "reading", "writing"]:
+    if skill_data.count('id:"' + skill + '"') != 1:
+        raise SystemExit("::error::Jalur CEFR keterampilan tidak lengkap: " + skill)
+for level in ["A1", "A2", "B1", "B2", "C1", "C2"]:
+    if skill_data.count('level:"' + level + '"') != 4:
+        raise SystemExit("::error::Setiap keterampilan harus memiliki enam level CEFR: " + level)
+specialties_start = source.find("const ardyilCefrSpecialties = ")
+specialties_end = source.find("const ardyilCefrStrategies", specialties_start)
+specialty_data = source[specialties_start:specialties_end]
+for specialty in ["business", "toefl", "ielts", "toeic"]:
+    if specialty_data.count('id:"' + specialty + '"') != 1:
+        raise SystemExit("::error::Program spesialis belum lengkap: " + specialty)
+print("CEFR curriculum OK: 34/34 deep topics, 4 skill paths x 6 levels, and 4 specialist programs.")
+PY
 
 # Parse, but do not execute, the app's inline JavaScript.
 TEMP_DIR="$(mktemp -d)"
