@@ -889,9 +889,14 @@ def main() -> int:
             # Secondary destinations must remain reachable from the drawer.
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
+            page_links = page.locator('.nav-drawer .drawer-link[data-page]')
+            tool_links = page.locator('.nav-drawer .drawer-link[data-tool]')
+            quick_links = page.locator('.nav-drawer .drawer-link[data-drawer-action]')
+            if page_links.count() != 10 or tool_links.count() != 5 or quick_links.count() != 6:
+                raise AssertionError("Side drawer must expose ten pages, five learning tools, and six quick actions.")
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 15:
-                raise AssertionError("Side drawer must expose ten pages and five learning tools.")
+            if drawer_links.count() != 21:
+                raise AssertionError("Side drawer must expose 21 actionable links in total.")
             if page.locator("#drawerJourneyCard").count() != 1 or page.locator("#drawerContinueLearning").count() != 1:
                 raise AssertionError("Side drawer is missing the personalized next-step action.")
             # Expand each accordion group before measuring its hidden destination tap targets.
@@ -906,7 +911,7 @@ def main() -> int:
 
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "menu tiga titik dan lima belas tautan drawer memiliki area sentuh memadai"
+                "menu enam kelompok dan 21 tautan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
