@@ -4079,7 +4079,8 @@ function ardyilCoreBookPages(lesson,guide){
  ];
 }
 function ardyilOpenBookReader(title,pages,onDone,onPage){
- const modal=$('modalWrap').querySelector('.modal');if(modal)modal.classList.add('ardyil-book-modal');
+ const wrapper=$('modalWrap');if(wrapper)wrapper.classList.add('open');
+ const modal=wrapper?wrapper.querySelector('.modal'):null;if(modal)modal.classList.add('ardyil-book-modal');
  let index=0;
  function draw(){
   const page=pages[index];
