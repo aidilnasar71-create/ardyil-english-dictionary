@@ -573,7 +573,18 @@ def main() -> int:
                     raise AssertionError(f"CEFR band {band_id} did not render any topics.")
                 for topic_id in topic_ids:
                     page.locator(f'#ardyilCefrTopicGroups [data-cefr-topic="{topic_id}"]').click()
-                    page.locator("#ardyilBookNext").wait_for()
+                    try:
+                        page.locator("#ardyilBookNext").wait_for(timeout=8000)
+                    except Exception:
+                        diagnostic = page.evaluate("""() => ({
+                            modalClass: document.getElementById('modalWrap')?.className,
+                            modalTitle: document.getElementById('modalTitle')?.innerText,
+                            modalBody: document.getElementById('modalBody')?.innerText?.slice(0,1200),
+                            cefrMode: document.querySelector('#studyTabs [data-mode="cefr"]')?.className,
+                            topicButtonCount: document.querySelectorAll('#ardyilCefrTopicGroups [data-cefr-topic]').length
+                        })""")
+                        print("[CEFR_WORKBOOK_DIAGNOSTIC] " + json.dumps({"topic_id": topic_id, "diagnostic": diagnostic, "page_errors": page_errors}, ensure_ascii=False))
+                        raise
                     if page.locator(".abook-count").inner_text() != "Halaman 1 / 7":
                         raise AssertionError(f"CEFR topic {topic_id} must open its seven-page workbook.")
                     page.locator("#ardyilBookNext").click()
