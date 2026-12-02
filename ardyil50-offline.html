@@ -5377,6 +5377,11 @@ function ardyilOpenBookReader(title,pages,onDone,onPage){
   $('ardyilBookNext').addEventListener('click',()=>{if(index<pages.length-1){index++;draw();}else if(onDone)onDone();});
   const speakButtons=$('modalBody').querySelectorAll('[data-ardyil-speak]');
   speakButtons.forEach(b=>b.addEventListener('click',()=>{if(typeof speakTutorNarration==='function')speakTutorNarration(b.dataset.ardyilSpeak,'en-US');else if(typeof speak==='function')speak(b.dataset.ardyilSpeak,.9,1);}));
+  const tutorStart=$('ardyilStartTutorFromBook');
+  if(tutorStart&&typeof onDone==='function'&&!tutorStart.dataset.ardyilTutorStartBound){
+   tutorStart.dataset.ardyilTutorStartBound='yes';
+   tutorStart.addEventListener('click',onDone,{once:true});
+  }
   if(typeof onPage==='function')onPage(index);
   ardyilBindTutorPanel(window.ardyilTutorContext);
  }
@@ -5398,13 +5403,7 @@ openLesson = function(id){
  window.ardyilTutorContext={title:lesson.title,lesson:lesson,guide:guide,summary:lesson.body};window.ardyilTutorSession=[];
  const pages=ardyilCoreBookPages(lesson,guide);
  const launchTutor=()=>{closeModal();ardyilOpenLessonBeforeCurriculum(id);};
- ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor,function(){
-  const button=$('ardyilStartTutorFromBook');
-  if(button&&!button.dataset.ardyilTutorStartBound){
-   button.dataset.ardyilTutorStartBound='yes';
-   button.addEventListener('click',launchTutor,{once:true});
-  }
- });
+ ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor);
 };
 
 const ardyilA1Group = ardyilCefrBands[0].groups;
