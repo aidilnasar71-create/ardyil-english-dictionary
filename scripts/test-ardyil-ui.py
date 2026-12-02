@@ -299,7 +299,8 @@ def main() -> int:
                     let background = "rgb(255, 255, 255)";
                     for (let current = node; current; current = current.parentElement) {
                         const candidate = getComputedStyle(current).backgroundColor;
-                        if (!candidate.includes("rgba(0, 0, 0, 0)")) {
+                        const values = candidate.match(/[\d.]+/g);
+                        if (values && (values.length < 4 || Number(values[3]) > 0)) {
                             background = candidate;
                             break;
                         }
