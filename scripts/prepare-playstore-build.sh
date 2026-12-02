@@ -32,18 +32,57 @@ for path in gradle_files:
     text, n = re.subn(r"(?m)(\btargetSdk(?:Version)?\s*(?:=\s*)?)35\b", r"\g<1>36", text)
     target_changed = target_changed or n > 0
     text, n = re.subn(r"(?m)(\bbuildToolsVersion\s*(?:=\s*)?['\"])35\.0\.0(['\"])", r"\g<1>36.0.0\2", text)
-    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5603", text)
+    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5604", text)
     version_code_changed = version_code_changed or n > 0
-    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>56.2\2", text)
+    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>56.3\2", text)
     version_name_changed = version_name_changed or n > 0
     if text != original:
         path.write_text(text, encoding="utf-8")
 
+manifest_files = [p for p in root.rglob("AndroidManifest.xml") if "src/main" in str(p).replace("\\", "/")]
+if not manifest_files:
+    raise SystemExit("Main AndroidManifest.xml was not found for notification setup.")
+for manifest_path in manifest_files:
+    manifest_text = manifest_path.read_text(encoding="utf-8")
+    original_manifest = manifest_text
+    if "android.permission.POST_NOTIFICATIONS" not in manifest_text:
+        close = manifest_text.find(">", manifest_text.find("<manifest"))
+        if close < 0:
+            raise SystemExit("Could not safely add Android notification permission.")
+        manifest_text = (manifest_text[:close + 1]
+            + '\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+            + '\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />'
+            + manifest_text[close + 1:])
+    receiver_block = '''
+        <receiver
+            android:name=".MainActivity$ArdyilNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
+            android:name=".MainActivity$ArdyilBootReceiver"
+            android:enabled="true"
+            android:exported="true"
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+'''
+    if "ArdyilNotificationReceiver" not in manifest_text:
+        position = manifest_text.rfind("</application>")
+        if position < 0:
+            raise SystemExit("Could not safely register ARDYIL notification receivers.")
+        manifest_text = manifest_text[:position] + receiver_block + manifest_text[position:]
+    if manifest_text != original_manifest:
+        manifest_path.write_text(manifest_text, encoding="utf-8")
+    if "android.permission.POST_NOTIFICATIONS" not in manifest_text or "ArdyilBootReceiver" not in manifest_text:
+        raise SystemExit("Android notification permission or reboot receiver was not registered.")
+notification_manifest_ready = True
+
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
 if not target_changed: missing.append("targetSdk 35 -> 36")
-if not version_code_changed: missing.append("versionCode -> 5603")
-if not version_name_changed: missing.append("versionName -> 56.2")
+if not version_code_changed: missing.append("versionCode -> 5604")
+if not version_name_changed: missing.append("versionName -> 56.3")
 if not agp_changed:
     # Some project templates may already be using a newer AGP. Verify rather than silently downgrading.
     combined = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
@@ -51,5 +90,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 56.2 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5603, versionName 56.2.")
+print("ARDYIL 56.3 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5604, versionName 56.3; notification permission and reboot receiver registered.")
 PY
