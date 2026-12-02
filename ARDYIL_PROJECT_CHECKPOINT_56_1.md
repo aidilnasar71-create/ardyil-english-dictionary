@@ -26,10 +26,18 @@ Version code: 5602
 - ARDYIL_56_1_RELEASE_NOTES.md
 - ARDYIL_PROJECT_CHECKPOINT_56_1.md
 
-## Verification required
-- Run the repository's source-integrity and Playwright browser checks.
-- Merge the reviewed PR to main before the main-branch private APK workflow can create ARDYIL 56.1.
-- Verify APK installation/update signing and device behavior on the Infinix Smart 8 or target Android hardware.
-- Re-check the actual UI in light and dark themes, especially text contrast and sticky navigation overlap.
+## Verification completed
+- Source-integrity validation passed: run 46927978549.
+- Playwright browser interaction suite passed on commit 8a336ceae0f21e54a6ef741041a589c21463e703; includes direct Word Quest world-to-board and clue-to-answer navigation.
+- Android release APK built and signed successfully: run 46927978569.
+- Signed artifact: `ARDYIL-56.1-Private-APK`, artifact ID 15631778168.
+- APK size: 2,225,487 bytes.
+- APK SHA-256: `6a560450d133bbd1536f5425a75c0d46dc4fab682c16a8817ace4557df2d76ac`.
+- Signing certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`.
 
-This checkpoint is a source-code update, not confirmation of a completed signed APK or physical-device test.
+## Remaining device checks
+- Install ARDYIL 56.1 on the target Android phone and test update compatibility with the previously installed signed release.
+- Verify native Text-to-Speech, microphone recording permissions, touch response, scrolling, and performance on-device.
+- Review actual light/dark theme contrast and sticky navigation overlap on the target handset.
+
+The release APK is built, signed, and browser-validated; physical-device verification remains outstanding.
