@@ -446,6 +446,13 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .drawer-brand b{display:block;font-size:16px;letter-spacing:.1em}
 .drawer-brand small{display:block;color:#c7bfe7;font-size:8px;font-weight:900;letter-spacing:.14em;margin-top:3px}
 .drawer-close{background:#ffffff16;color:#fff;border-color:#ffffff25;font-size:23px}
+.drawer-search{display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:0 11px;border:1px solid #ffffff2c;border-radius:14px;background:#ffffff12;color:#eed69c}
+.drawer-search>span{font-size:20px;line-height:1}
+.drawer-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#fff;padding:12px 0;font-size:11px}
+.drawer-search input::placeholder{color:#c8bfdc}
+.drawer-search button{border:0;background:transparent;color:#e8dcf6;font-size:21px;padding:3px 2px}
+.drawer-search-empty{padding:9px 10px;margin:4px 0;color:#f0dcae;font-size:10px;line-height:1.5;border:1px dashed #ffffff35;border-radius:12px}
+.drawer-section-label[hidden],.drawer-link[hidden],.drawer-note[hidden]{display:none!important}
 .drawer-section-label{padding:20px 8px 8px;color:#bdb3e2;font-size:9px;font-weight:950;letter-spacing:.16em}
 .drawer-link{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;margin:3px 0;border:1px solid transparent;border-radius:15px;background:transparent;color:#f6f2ff;text-align:left}
 .drawer-link:active,.drawer-link:focus-visible,.drawer-link.active{background:#ffffff16;border-color:#ffffff28}
@@ -625,7 +632,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-studio .comic-vertical-panels{display:grid;gap:18px;margin:12px 0 17px}
 #page-studio .comic-reader-progress{position:sticky;top:75px;z-index:5;display:flex;justify-content:space-between;gap:10px;margin:10px 0;padding:9px 12px;border-radius:99px;background:#27203deF;color:#f4dfac;font-size:9px;font-weight:950;letter-spacing:.08em}
 #page-studio .comic-vertical-panel{overflow:hidden;border:1px solid #e5dccb;border-radius:21px;background:#fffdf8;box-shadow:0 7px 22px #211a3d12}
-#page-studio .comic-art-scene{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#e8d5ab 0 16%,transparent 17%),linear-gradient(155deg,#34284a,#75634f 58%,#b8a47e)}
+#page-studio .comic-art-scene{min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#e8d5ab 0 16%,transparent 17%),linear-gradient(155deg,#34284a,#75634f 58%,#b8a47e);isolation:isolate}
 #page-studio .comic-art-scene:before,#page-studio .comic-art-scene:after{content:"";position:absolute;border-radius:50%;border:1px solid #fff5;width:190px;height:190px}#page-studio .comic-art-scene:after{width:260px;height:260px}
 #page-studio .comic-art-scene span{position:relative;z-index:1;font-size:64px;filter:drop-shadow(0 8px 8px #0004)}
 #page-studio .comic-art-scene small{position:relative;z-index:1;color:#fff8e9;background:#1b172a88;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.12em}
@@ -639,6 +646,13 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-game .wordquest-hero-copy{min-width:0}#page-game .wordquest-hero-copy>span{font-size:8px;font-weight:950;letter-spacing:.14em;color:#eed69c}
 #page-game .wordquest-hero h2{font:700 22px/1.2 Georgia,serif;margin:9px 0}#page-game .wordquest-hero p{font-size:11px;line-height:1.6;color:#e6dff1;margin:0}
 #page-game .wordquest-trophy{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;background:#f0d89b;color:#3a2a48;font-size:27px}
+#page-game .wordquest-daily{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px 15px;border:1px solid #e2d2aa;border-radius:19px;background:linear-gradient(120deg,#fff8e8,#f4edff);box-shadow:0 5px 0 #ebe2d2}
+#page-game .wordquest-daily>div{min-width:0}
+#page-game .wordquest-daily span{display:block;color:#97743b;font-size:8px;font-weight:950;letter-spacing:.13em}
+#page-game .wordquest-daily b{display:block;margin:5px 0;color:#342944;font:700 15px/1.25 Georgia,serif}
+#page-game .wordquest-daily p{margin:0;color:#756c7e;font-size:10px;line-height:1.45}
+#page-game .wordquest-daily button{flex:0 0 auto;max-width:126px;white-space:normal}
+@media(max-width:390px){#page-game .wordquest-daily{align-items:flex-start;flex-direction:column}#page-game .wordquest-daily button{max-width:none;width:100%}}
 #page-game .wordquest-toolbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:15px 0}#page-game .wordquest-toolbar label{font-size:9px;font-weight:950;letter-spacing:.12em;color:#8d7549}
 #page-game .wordquest-toolbar select{max-width:250px}
 #page-game .wordquest-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
@@ -677,7 +691,15 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-studio .comic-avatar b{width:70px;height:70px;display:grid;place-items:center;border:3px solid #f4e5c6;border-radius:50%;background:linear-gradient(145deg,#f4dba8,#c79e75);color:#3b2b45;font:800 32px Georgia,serif;box-shadow:0 8px 18px #0004}
 #page-studio .comic-avatar small{color:#fff;background:#21182cbd;border-radius:99px;padding:4px 8px;font-size:8px;font-weight:900}
 #page-studio .comic-scene-mark{position:absolute;right:13px;top:13px;z-index:1;font-size:28px}
-#page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:1;color:#fff8e9;background:#1b172a88;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.08em}
+#page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:3;color:#fff8e9;background:#1b172acc;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.08em}
+#page-studio .comic-art-scene:before{width:210px;height:210px;border:1px solid #fff8;box-shadow:0 0 0 22px #ffffff0b,0 0 0 44px #ffffff08}
+#page-studio .comic-art-scene:after{width:280px;height:280px;border-color:#fff3}
+#page-studio .comic-avatar{transform:translateY(-4px);filter:drop-shadow(0 10px 11px #120d1b55)}
+#page-studio .comic-avatar b{width:82px;height:82px;border-width:4px;background:linear-gradient(145deg,#fff0c7,#d5a36f);box-shadow:0 9px 20px #17102055,inset 0 -7px 0 #9c704b22}
+#page-studio .panel-2 .comic-avatar b{background:linear-gradient(145deg,#e6f5d8,#83bca0);color:#23463b}
+#page-studio .panel-3 .comic-avatar b{background:linear-gradient(145deg,#f4d8c6,#b783a7);color:#4a2941}
+#page-studio .panel-4 .comic-avatar b{background:linear-gradient(145deg,#e1e8ff,#91a7d8);color:#26345e}
+#page-studio .comic-scene-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid #fff7;border-radius:15px;background:#20182e8f;box-shadow:0 6px 15px #120d1b44}
 #page-game .wordquest-letter-wheel{display:block;position:relative;width:min(100%,300px);height:210px;margin:16px auto}
 #page-game .wordquest-letter{position:absolute}
 /* ARDYIL 50.6: drawer-first navigation and personalised home */
@@ -772,24 +794,25 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 <div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden>
  <aside class="nav-drawer" id="navDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
   <div class="drawer-head"><div class="drawer-brand"><span class="drawer-monogram">A</span><div><b id="drawerTitle">ARDYIL</b><small>LEARNING NAVIGATION</small></div></div><button class="iconbtn drawer-close" id="closeNavDrawer" type="button" aria-label="Tutup menu">×</button></div>
+  <div class="drawer-search"><span aria-hidden="true">⌕</span><input id="drawerSearchInput" type="search" placeholder="Cari fitur: komik, speaking, grammar..." autocomplete="off" aria-label="Cari menu dan fitur"/><button id="drawerSearchClear" type="button" aria-label="Hapus pencarian">×</button></div><p class="drawer-search-empty" id="drawerSearchEmpty" hidden>Tidak ada fitur yang cocok. Coba kata kunci lain.</p>
   <div class="drawer-section-label">MENU UTAMA</div>
-  <button class="drawer-link" type="button" data-page="home"><span class="drawer-icon">⌂</span><span><b>Beranda</b><small>Ringkasan dan target belajar</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="dashboard"><span class="drawer-icon">▥</span><span><b>Dashboard</b><small>Analitik dan target pribadi</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="map"><span class="drawer-icon">⌖</span><span><b>Peta Perjalanan</b><small>50 langkah belajar bertahap</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="belajar"><span class="drawer-icon">✧</span><span><b>Belajar</b><small>Materi, latihan, dan kuis</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="kamus"><span class="drawer-icon">Aa</span><span><b>Kamus Offline</b><small>Kata, frasa, dan terjemahan</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="profil"><span class="drawer-icon">◉</span><span><b>Profil</b><small>Akun dan progres pribadi</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="home" data-keywords="beranda home rekomendasi target harian belajar"><span class="drawer-icon">⌂</span><span><b>Beranda</b><small>Ringkasan dan target belajar</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="dashboard" data-keywords="statistik analytics xp progres nilai laporan"><span class="drawer-icon">▥</span><span><b>Dashboard</b><small>Analitik dan target pribadi</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="map" data-keywords="peta perjalanan map level jalur materi skill"><span class="drawer-icon">⌖</span><span><b>Peta Perjalanan</b><small>50 langkah belajar bertahap</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="belajar" data-keywords="akademi materi grammar vocabulary kosakata latihan quiz kuis"><span class="drawer-icon">✧</span><span><b>Belajar</b><small>Materi, latihan, dan kuis</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="kamus" data-keywords="dictionary terjemahan arti kata frasa vocabulary"><span class="drawer-icon">Aa</span><span><b>Kamus Offline</b><small>Kata, frasa, dan terjemahan</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="profil" data-keywords="akun pengaturan identitas sertifikat prestasi backup"><span class="drawer-icon">◉</span><span><b>Profil</b><small>Akun dan progres pribadi</small></span><i>›</i></button>
   <div class="drawer-section-label">RUANG PENGEMBANGAN</div>
-  <button class="drawer-link" type="button" data-page="jelajah"><span class="drawer-icon">⌖</span><span><b>Jelajah</b><small>Wilayah dan misi eksplorasi</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="studio"><span class="drawer-icon">▷</span><span><b>Studio</b><small>Komik vertikal, cerita, dan speaking</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="game"><span class="drawer-icon">🧩</span><span><b>Game W.O.W</b><small>Word Quest dan tantangan kosakata</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="fitur"><span class="drawer-icon">✦</span><span><b>Fitur Terbaru</b><small>Semua alat belajar yang tersedia</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="jelajah" data-keywords="eksplorasi misi petualangan wilayah"><span class="drawer-icon">⌖</span><span><b>Jelajah</b><small>Wilayah dan misi eksplorasi</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="studio" data-keywords="komik comic webtoon cerita story speaking pronunciation pelafalan audio"><span class="drawer-icon">▷</span><span><b>Studio</b><small>Komik vertikal, cerita, dan speaking</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="game" data-keywords="game wow word quest teka silang puzzle permainan kosakata"><span class="drawer-icon">🧩</span><span><b>Game W.O.W</b><small>Word Quest dan tantangan kosakata</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="fitur" data-keywords="fitur terbaru alat belajar personal smart review listening writing dialog"><span class="drawer-icon">✦</span><span><b>Fitur Terbaru</b><small>Semua alat belajar yang tersedia</small></span><i>›</i></button>
   <div class="drawer-section-label">ALAT BELAJAR PERSONAL</div>
-  <button class="drawer-link" type="button" data-tool="review"><span class="drawer-icon">🧠</span><span><b>Review Adaptif</b><small>Ulang kosakata sesuai jadwal</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-tool="dialog"><span class="drawer-icon">🎭</span><span><b>Dialog Bercabang</b><small>Latihan memilih respons percakapan</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-tool="listening"><span class="drawer-icon">🎧</span><span><b>Listening Lab</b><small>Dengar dan tulis dengan suara perangkat</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-tool="writing"><span class="drawer-icon">📝</span><span><b>Writing Coach</b><small>Periksa struktur tulisan dasar</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-tool="skill"><span class="drawer-icon">🧩</span><span><b>Skill Map Adaptif</b><small>Peta progres materi per kategori</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="review" data-keywords="review adaptif spaced repetition ulang kosakata ingatan"><span class="drawer-icon">🧠</span><span><b>Review Adaptif</b><small>Ulang kosakata sesuai jadwal</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="dialog" data-keywords="dialog percakapan speaking conversation skenario"><span class="drawer-icon">🎭</span><span><b>Dialog Bercabang</b><small>Latihan memilih respons percakapan</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="listening" data-keywords="mendengarkan audio listening transkrip"><span class="drawer-icon">🎧</span><span><b>Listening Lab</b><small>Dengar dan tulis dengan suara perangkat</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="writing" data-keywords="menulis essay grammar tulisan writing"><span class="drawer-icon">📝</span><span><b>Writing Coach</b><small>Periksa struktur tulisan dasar</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="skill" data-keywords="skill map kemampuan kategori kompetensi"><span class="drawer-icon">🧩</span><span><b>Skill Map Adaptif</b><small>Peta progres materi per kategori</small></span><i>›</i></button>
   <div class="drawer-note"><b>ARDYIL OFFLINE EDITION</b><span>Materi inti tersedia langsung di perangkat.</span></div>
  </aside>
 </div>
@@ -907,6 +930,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
  <div class="eyebrow">ARDYIL WORD QUEST · OFFLINE GAME</div><h1 class="page-title">Game Kata</h1>
  <p class="page-intro">Susun huruf menjadi kata bahasa Inggris, isi kotak teka silang, dan pelajari arti setiap jawaban.</p>
  <div class="wordquest-hero"><div class="wordquest-hero-copy"><span>WORD QUEST · VOCABULARY CROSSWORD</span><h2>Temukan kata. Buka kotak. Kumpulkan XP.</h2><p>Permainan kosakata bergaya teka silang, dibuat khusus untuk ARDYIL dan dapat dimainkan tanpa internet.</p></div><div class="wordquest-trophy">✦</div></div>
+ <div class="wordquest-daily" id="wordQuestDaily"><div><span>✦ TANTANGAN HARIAN</span><b id="wordQuestDailyTitle">Menyiapkan tantangan...</b><p id="wordQuestDailyText">Selesaikan satu kata untuk bonus XP dan koin.</p></div><button class="btn soft" id="wordQuestDailyStart" type="button">Mulai tantangan →</button></div>
  <div class="wordquest-toolbar"><label for="wordQuestLevelSelect">PILIH DUNIA</label><select class="field" id="wordQuestLevelSelect"><option value="wq-01">01 · Everyday Words</option><option value="wq-02">02 · Food & Nature</option><option value="wq-03">03 · School & Learning</option><option value="wq-04">04 · People & Actions</option><option value="wq-05">05 · Adventure & Journey</option></select></div>
  <div class="wordquest-stats"><div><b id="wordQuestSolvedCount">0 / 5</b><small>KATA DITEMUKAN</small></div><div><b id="wordQuestLevelStatus">BELUM SELESAI</b><small>STATUS DUNIA</small></div><div><b id="wordQuestBest">0</b><small>REKOR KATA</small></div></div>
  <div class="wordquest-board-card"><div class="wordquest-board-heading"><div><span class="tag">CROSSWORD BOARD</span><h3 id="wordQuestBoardTitle">Everyday Words</h3></div><span id="wordQuestBoardHint">Isi semua kata yang saling bersilangan.</span></div><div class="wordquest-grid-wrap"><div id="wordQuestGrid" class="wordquest-grid" aria-label="Papan teka silang kosakata"></div></div><div class="wordquest-clues-heading"><b>Petunjuk kata</b><small>Pilih petunjuk, lalu susun hurufnya.</small></div><div id="wordQuestClues" class="wordquest-clues"></div></div>
@@ -1119,7 +1143,30 @@ function visitDay(){const now=todayKey();if(state.lastDay!==now){if(state.lastDa
 function level(){return Math.floor(state.xp/100)+1}
 function award(xp,coins=0){state.xp+=xp;state.coins+=coins;save();playUiSound('success');toast('+'+xp+' XP'+(coins?' · +'+coins+' koin':''))}
 function closeNavDrawer(){const backdrop=$('navDrawerBackdrop');if(!backdrop)return;backdrop.classList.remove('open');backdrop.hidden=true;$('menuToggle').setAttribute('aria-expanded','false');}
-function openNavDrawer(){const backdrop=$('navDrawerBackdrop');backdrop.hidden=false;requestAnimationFrame(()=>backdrop.classList.add('open'));$('menuToggle').setAttribute('aria-expanded','true');$('closeNavDrawer').focus();}
+function filterDrawerItems(){
+ const query=String($('drawerSearchInput').value||'').trim().toLowerCase();
+ const links=[...document.querySelectorAll('#navDrawer .drawer-link')];
+ links.forEach(button=>{
+  const content=(button.textContent+' '+(button.dataset.keywords||'')).toLowerCase();
+  button.hidden=!!query&&!content.includes(query);
+ });
+ const labels=[...document.querySelectorAll('#navDrawer .drawer-section-label')];
+ labels.forEach(label=>{
+  let node=label.nextElementSibling,visible=false;
+  while(node&&!node.classList.contains('drawer-section-label')&&!node.classList.contains('drawer-note')){
+   if(node.classList.contains('drawer-link')&&!node.hidden)visible=true;
+   node=node.nextElementSibling;
+  }
+  label.hidden=!!query&&!visible;
+ });
+ const any=links.some(button=>!button.hidden);
+ $('drawerSearchEmpty').hidden=!query||any;
+ const note=document.querySelector('#navDrawer .drawer-note');if(note)note.hidden=!!query;
+}
+$('drawerSearchInput').addEventListener('input',filterDrawerItems);
+$('drawerSearchInput').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();$('drawerSearchInput').value='';filterDrawerItems();}});
+$('drawerSearchClear').addEventListener('click',()=>{$('drawerSearchInput').value='';filterDrawerItems();$('drawerSearchInput').focus();});
+function openNavDrawer(){const backdrop=$('navDrawerBackdrop');$('drawerSearchInput').value='';filterDrawerItems();backdrop.hidden=false;requestAnimationFrame(()=>backdrop.classList.add('open'));$('menuToggle').setAttribute('aria-expanded','true');$('closeNavDrawer').focus();}
 $('menuToggle').addEventListener('click',()=>{$('navDrawerBackdrop').hidden?openNavDrawer():closeNavDrawer();});
 $('closeNavDrawer').addEventListener('click',closeNavDrawer);
 $('navDrawerBackdrop').addEventListener('click',e=>{if(e.target===$('navDrawerBackdrop'))closeNavDrawer();});
@@ -1676,15 +1723,38 @@ function openAdaptiveSkillMap(){
  $('skillOpenMap').addEventListener('click',()=>{closeModal();go('map');});
 }
 function openStudentTool(id){closeNavDrawer();if(id==='review')openAdaptiveReview();else if(id==='dialog')openBranchDialog();else if(id==='listening')openListeningLab();else if(id==='writing')openWritingCoach();else if(id==='skill')openAdaptiveSkillMap();else toast('Alat belajar tidak ditemukan.');}
+function getHomeRecommendedLesson(){
+ const completed=new Set(Array.isArray(state.completed)?state.completed:[]);
+ const unlocked=lessons.filter((item,index)=>index===0||completed.has(lessons[index-1].id));
+ const history=Array.isArray(state.lessonQuizHistory)?state.lessonQuizHistory:[];
+ const latest=new Map();
+ history.forEach(item=>{
+  const lesson=lessons.find(entry=>entry.id===item.lessonId),percent=Number(item.percent),time=Date.parse(item.date||'');
+  if(!lesson||!Number.isFinite(percent)||percent<0||percent>100||!Number.isFinite(time))return;
+  const previous=latest.get(item.lessonId);
+  if(!previous||time>previous.time)latest.set(item.lessonId,{percent:percent,time:time});
+ });
+ const profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{};
+ const focus=String(profile.focusSkill||'').toLowerCase();
+ const weak=unlocked.map(lesson=>({lesson,result:latest.get(lesson.id)}))
+  .filter(item=>item.result&&item.result.percent<80)
+  .sort((a,b)=>{
+   const af=focus&&(a.lesson.cat||'').toLowerCase().includes(focus.split(' · ')[0]),bf=focus&&(b.lesson.cat||'').toLowerCase().includes(focus.split(' · ')[0]);
+   return Number(bf)-Number(af)||a.result.percent-b.result.percent||b.result.time-a.result.time;
+  })[0];
+ if(weak)return {lesson:weak.lesson,review:true,percent:weak.result.percent};
+ const next=lessons.find((item,index)=>!completed.has(item.id)&&(index===0||completed.has(lessons[index-1].id)));
+ return {lesson:next,review:false,percent:null};
+}
 function renderHomeFeed(){
  const el=$('homeFocusTitle');if(!el)return;ensureStudentToolState();
- const completed=new Set(state.completed||[]),next=lessons.find((x,i)=>!completed.has(x.id)&&(i===0||completed.has(lessons[i-1].id))),due=getDueAdaptiveWords().length,profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{};
- el.textContent=next?'Lanjutkan: '+next.title:'Semua 50 materi inti selesai';
- $('homeFocusDetail').textContent=next?'Materi berikutnya berada di kategori '+next.cat+'. Selesaikan satu langkah untuk membuka materi setelahnya.':'Perjalanan inti selesai. Gunakan review kosakata dan skill map untuk mempertahankan progres.';
- $('homeFocusTag').textContent=next?'LANGKAH '+(lessons.indexOf(next)+1)+' DARI 50':'ACADEMY COMPLETED';
- $('homeFocusCategory').textContent=profile.focusSkill||(next?next.cat:'Review & pengayaan');
+ const completed=new Set(state.completed||[]),recommendation=getHomeRecommendedLesson(),next=recommendation.lesson,due=getDueAdaptiveWords().length,profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{};
+ el.textContent=next?(recommendation.review?'Perkuat: ':'Lanjutkan: ')+next.title:'Semua 50 materi inti selesai';
+ $('homeFocusDetail').textContent=next?(recommendation.review?'Hasil latihan terakhir untuk materi ini '+recommendation.percent+'%. Ulangi konsep dan contoh, lalu coba checkpoint lagi.':'Materi berikutnya berada di kategori '+next.cat+'. Selesaikan satu langkah untuk membuka materi setelahnya.'):'Perjalanan inti selesai. Gunakan review kosakata dan skill map untuk mempertahankan progres.';
+ $('homeFocusTag').textContent=next?(recommendation.review?'PERLU DIPERKUAT':'LANGKAH '+(lessons.indexOf(next)+1)+' DARI 50'):'ACADEMY COMPLETED';
+ $('homeFocusCategory').textContent=profile.focusSkill|| (next?next.cat:'Review & pengayaan');
  $('homeReviewDue').textContent=due+' kata';$('homeLearningProgress').textContent=completed.size+' / 50';
- $('homeContinueLearning').textContent=next?'Buka materi berikutnya →':'Lihat dashboard →';
+ $('homeContinueLearning').textContent=next?(recommendation.review?'Ulangi materi ini →':'Buka materi berikutnya →'):'Lihat dashboard →';
 }
 
 function accountMessage(message){const el=$('accountMessage');if(el)el.textContent=message||'';}
@@ -2228,8 +2298,27 @@ function wordQuestMaxLetterCounts(level){
  const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
 }
 function wordQuestCurrentLevel(){return wordQuestLevels.find(item=>item.id===wordQuestActiveLevel)||wordQuestLevels[0];}
+function wordQuestDailyChallenge(){
+ const day=typeof todayKey==='function'?todayKey():new Date().toISOString().slice(0,10);
+ const completed=new Set(Array.isArray(state.wordQuestCompleted)?state.wordQuestCompleted:[]);
+ const unlocked=wordQuestLevels.filter((level,index)=>index===0||completed.has(wordQuestLevels[index-1].id));
+ const pending=[];
+ unlocked.forEach(level=>level.words.forEach((word,index)=>{if(!wordQuestSolved(level.id).includes(word.word))pending.push({level,word,index});}));
+ if(!pending.length)return {day,entry:null};
+ const seed=Array.from(String(day)).reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
+ return {day,entry:pending[seed%pending.length]};
+}
+function renderWordQuestDaily(){
+ const box=$('wordQuestDaily');if(!box)return;
+ const challenge=wordQuestDailyChallenge(),claimed=state.wordQuestDailyClaimedDate===challenge.day;
+ if(!challenge.entry){$('wordQuestDailyTitle').textContent='Semua kata terbuka';$('wordQuestDailyText').textContent='Selesaikan dunia baru saat tersedia untuk membuka latihan tambahan.';$('wordQuestDailyStart').disabled=true;$('wordQuestDailyStart').textContent='Selesai';return;}
+ $('wordQuestDailyTitle').textContent=challenge.entry.level.title+' · '+challenge.entry.word.word.length+' huruf';
+ $('wordQuestDailyText').textContent=claimed?'Hadiah tantangan hari ini sudah diklaim. Kembali lagi besok.':'Temukan satu kata hari ini untuk bonus +12 XP dan +2 koin.';
+ $('wordQuestDailyStart').disabled=claimed;
+ $('wordQuestDailyStart').textContent=claimed?'Hadiah diklaim':'Mulai tantangan →';
+}
 function renderWordQuest(){
- const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);
+ const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);renderWordQuestDaily();
  $('wordQuestBoardTitle').textContent=level.title;$('wordQuestBoardHint').textContent=level.theme+' · susun huruf untuk mengisi kotak.';$('wordQuestLevelSelect').value=level.id;
  $('wordQuestSolvedCount').textContent=solved.length+' / '+level.words.length;$('wordQuestLevelStatus').textContent=solved.length===level.words.length?'SELESAI':(solved.length?'BERJALAN':'BELUM SELESAI');$('wordQuestBest').textContent=String(state.wordQuestBest||0);
  [...$('wordQuestLevelSelect').options].forEach((option,index)=>{option.disabled=index>0&&!(state.wordQuestCompleted||[]).includes(wordQuestLevels[index-1].id);});
@@ -2249,7 +2338,9 @@ function checkWordQuestAnswer(){
  if(!answer){$('wordQuestFeedback').textContent='Pilih huruf terlebih dahulu.';return;}
  const match=level.words.find(item=>item.word===answer&&!solved.includes(item.word));
  if(!match){$('wordQuestFeedback').textContent='Belum cocok. Coba susun kembali huruf dan periksa petunjuknya.';return;}
+ const dailyChallenge=wordQuestDailyChallenge(),isDailyTarget=!!(dailyChallenge.entry&&dailyChallenge.entry.level.id===level.id&&dailyChallenge.entry.word.word===match.word&&state.wordQuestDailyClaimedDate!==dailyChallenge.day);
  state.wordQuestFound=[...(state.wordQuestFound||[]),level.id+':'+match.word];state.wordQuestBest=Math.max(Number(state.wordQuestBest)||0,wordQuestLevels.reduce((total,item)=>total+wordQuestSolved(item.id).length,0));save();award(8,1);
+ if(isDailyTarget){state.wordQuestDailyClaimedDate=dailyChallenge.day;save();award(12,2);}
  wordQuestSelectedTiles=[];wordQuestActiveClue=level.words.indexOf(match);const nextSolved=wordQuestSolved(level.id);
  if(nextSolved.length===level.words.length&&!(state.wordQuestCompleted||[]).includes(level.id)){state.wordQuestCompleted=[...(state.wordQuestCompleted||[]),level.id];save();award(20,5);$('wordQuestFeedback').textContent='Hebat. Semua kata di '+level.title+' berhasil dibuka!';}
  else $('wordQuestFeedback').textContent=match.word+' = '+match.meaning+'. Jawaban benar, lanjutkan ke kata berikutnya.';
@@ -2259,6 +2350,7 @@ function clearWordQuestAnswer(){wordQuestSelectedTiles=[];renderWordQuest();$('w
 function hintWordQuest(){const level=wordQuestCurrentLevel(),solved=wordQuestSolved(level.id),item=level.words.find((word,index)=>!solved.includes(word.word)&&index===wordQuestActiveClue)||level.words.find(word=>!solved.includes(word.word));if(!item){$('wordQuestFeedback').textContent='Semua kata sudah ditemukan.';return;}wordQuestActiveClue=level.words.indexOf(item);$('wordQuestFeedback').textContent='Petunjuk tambahan: kata ini dimulai dengan huruf '+item.word[0]+'. Jumlah huruf: '+item.word.length+'.';renderWordQuest();}
 $('wordQuestLevelSelect').addEventListener('change',event=>{wordQuestActiveLevel=event.target.value;wordQuestSelectedTiles=[];wordQuestActiveClue=0;renderWordQuest();});
 $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestClear').addEventListener('click',clearWordQuestAnswer);$('wordQuestHint').addEventListener('click',hintWordQuest);
+$('wordQuestDailyStart').addEventListener('click',()=>{const challenge=wordQuestDailyChallenge();if(!challenge.entry){toast('Semua kata yang terbuka telah selesai.');return;}wordQuestActiveLevel=challenge.entry.level.id;wordQuestActiveClue=challenge.entry.index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Tantangan harian: susun '+challenge.entry.word.word.length+' huruf untuk menemukan kata ini.';});
 function renderComicSeries(){
  const root=$('comicSeriesGrid');if(!root)return;root.innerHTML='';
  const visible=comicSeries.filter(series=>{
@@ -2771,10 +2863,11 @@ function initSplashCarousel(){
 }
 
 initSplashCarousel();
-$('homeContinueLearning').addEventListener('click',()=>{const next=lessons.find((x,i)=>!state.completed.includes(x.id)&&(i===0||state.completed.includes(lessons[i-1].id)));if(next){go('belajar');openLesson(next.id);}else go('dashboard');});
+$('homeContinueLearning').addEventListener('click',()=>{const recommendation=getHomeRecommendedLesson(),lesson=recommendation.lesson;if(lesson){go('belajar');openLesson(lesson.id);}else go('dashboard');});
 $('homeReviewNow').addEventListener('click',openAdaptiveReview);
 $('homeOpenSkillMap').addEventListener('click',openAdaptiveSkillMap);
 document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>openStudentTool(button.dataset.tool)));
+document.querySelectorAll('#navDrawer [data-tool]').forEach(button=>button.addEventListener('click',closeNavDrawer));
 
 $('dashEditPlan').addEventListener('click',()=>{const p=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{};const options=(id,label,values,current)=>'<label class="account-label" for="'+id+'">'+label+'</label><select class="account-input" id="'+id+'">'+values.map(v=>'<option value="'+escapeAccountText(v)+'" '+(v===current?'selected':'')+'>'+escapeAccountText(v||'Pilih (opsional)')+'</option>').join('')+'</select>';openModal('Rencana Belajar Pribadi','<form id="learningPlanForm">'+options('planEnglishLevel','Kemampuan English',['','Baru mulai dari nol','Mengetahui kosakata dasar','Bisa membuat kalimat sederhana','Bisa percakapan sehari-hari','Cukup lancar dan ingin berkembang','Belum yakin, ingin tes penempatan'],p.englishLevel)+options('planFocusSkill','Fokus utama',['','Speaking · berbicara','Listening · memahami percakapan','Vocabulary · kosakata','Grammar · tata bahasa','Pronunciation · pelafalan','Reading · membaca','Writing · menulis','Semua kemampuan secara seimbang'],p.focusSkill)+options('planLearningStyle','Gaya belajar',['','Latihan interaktif dan kuis','Contoh kalimat dan penjelasan singkat','Audio, pengulangan, dan speaking','Cerita, komik, dan skenario','Flashcard dan hafalan kosakata','Campuran semua metode'],p.learningStyle)+options('planDailyTime','Target waktu harian',['','5 menit','10 menit','15 menit','20 menit','30 menit','45 menit atau lebih'],p.dailyTime)+options('planConfidence','Keyakinan speaking',['','Belum berani mencoba','Masih sering ragu','Berani dengan kalimat sederhana','Cukup percaya diri','Nyaman berbicara dan ingin lebih lancar'],p.speakingConfidence)+'<button class="btn primary" type="submit">Simpan rencana belajar</button></form>');$('learningPlanForm').addEventListener('submit',e=>{e.preventDefault();accountDb[activeAccountId].profile={...p,englishLevel:$('planEnglishLevel').value,focusSkill:$('planFocusSkill').value,learningStyle:$('planLearningStyle').value,dailyTime:$('planDailyTime').value,speakingConfidence:$('planConfidence').value};persistAccounts();closeModal();renderStats();toast('Rencana belajar diperbarui.');});});
 if(activeAccountId){visitDay();ensureDailyQuest();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();}else{showAccountGate('landing');}
