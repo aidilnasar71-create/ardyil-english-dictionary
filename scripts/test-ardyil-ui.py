@@ -192,35 +192,6 @@ def main() -> int:
             if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
                 raise AssertionError("Placement result was not stored in the active account state.")
             passed.append("tes penempatan 12 soal, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
-                "document.getElementById('accountGate').hidden === true",
-                timeout=15000,
-            )
-            stored = page.evaluate(
-                "() => localStorage.getItem('ardyil_student_accounts_v1') || ''"
-            )
-            if "TestOnly!2026" in stored:
-                raise AssertionError("The test password must not be stored as plaintext.")
-            passed.append("registrasi akun uji, kode pemulihan ditampilkan, dan aplikasi terbuka")
-
-            # Complete the account-scoped 12-question placement assessment.
-            page.locator("#journeyPlacement").click()
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
-            for answer_index in placement_answers:
-                page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
-                page.locator("#placementNext").click()
-            if page.locator("#placementResultLevel").inner_text() != "B1":
-                raise AssertionError("A fully correct placement assessment should estimate the B1 starting band.")
-            if page.locator("#placementResultScore").inner_text() != "12 / 12":
-                raise AssertionError("Placement assessment score did not reflect all 12 correct answers.")
-            page.locator("#savePlacementResult").click()
-            activate_destination(page, "profil")
-            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
-                raise AssertionError("Placement result was not saved to the student profile.")
-            account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
-            assessment = account_store.get("qa_student", {}).get("state", {}).get("placementAssessment")
-            if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
-                raise AssertionError("Placement result was not stored in the active account state.")
-            passed.append("tes penempatan 12 soal, perkiraan level, rekomendasi materi, dan penyimpanan akun")
             if page.locator("#page-home #dashboardAnalytics").count() != 0:
                 raise AssertionError("Dashboard analytics must not remain embedded in Beranda.")
             activate_destination(page, "dashboard")
