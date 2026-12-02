@@ -81,6 +81,7 @@ def main() -> int:
                 window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
                 localStorage.setItem("ardyil_cinematic_intro_seen_v1", "1");
                 localStorage.setItem("ardyil_cinematic_intro_seen_v2", "1");
+                localStorage.setItem("ardyil_intro_rotation_v1", "4");
                 window.__ardyilNativeCalls = [];
                 window.ArdyilNative = {
                   speak: (...args) => window.__ardyilNativeCalls.push(["speak", ...args]),
