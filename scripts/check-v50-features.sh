@@ -471,6 +471,7 @@ require_text "$HTML" 'id="reducedMotionToggle"'
 require_text "$HTML" 'id="effectsToggle"'
 require_text "$HTML" 'id="fontScaleSetting"'
 require_text "$HTML" 'id="ardyilThemeSetting"'
+require_text "$HTML" 'body[data-ardyil-theme] #menuToggle{width:44px;min-width:44px;height:44px;min-height:44px;flex:0 0 44px;display:grid;place-items:center;padding:0}'
 require_text "$HTML" 'data-ardyil-theme="ivory"'
 require_text "$HTML" "designTheme:'ivory'"
 require_text "$HTML" 'ardyil52-signature-styles'

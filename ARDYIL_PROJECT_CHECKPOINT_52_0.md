@@ -21,6 +21,7 @@ Status saat checkpoint awal: source changes committed; build, signing, and devic
 - Artifact target: ARDYIL-52.0-Private-APK
 
 ## Uji yang harus dilaporkan
+- First browser QA exposed the menu trigger shrinking to 38 px on narrow screens; CSS was corrected to guarantee a 44 × 44 px tap target before final rebuild.
 - Source validation: pending.
 - Browser interaction tests: pending.
 - Android release build: pending.
