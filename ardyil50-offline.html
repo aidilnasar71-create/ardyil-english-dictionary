@@ -5371,9 +5371,13 @@ function ardyilOpenBookReader(title,pages,onDone,onPage){
  let index=0;
  function draw(){
   const page=pages[index];
+  const pageHtml=String(page.html||'');
+  const hasTutorCta=pageHtml.includes('id="ardyilStartTutorFromBook"');
+  const visiblePageHtml=hasTutorCta?pageHtml.replace(/<button\\b[^>]*id="ardyilStartTutorFromBook"[^>]*>[\\s\\S]*?<\\/button>/i,''):pageHtml;
+  const tutorCta=hasTutorCta?'<div class="abook-final-action" style="display:flex;margin:0 0 12px"><button class="btn primary" id="ardyilStartTutorFromBook" type="button" style="width:100%">Mulai tutor & checkpoint 80% →</button></div>':'';
   $('modalTitle').textContent=title;
-  const ctx=window.ardyilTutorContext||{};window.ardyilTutorContext={...ctx,currentPageTitle:page.title,currentPageText:ardyilTutorPlainText(page.html)};
-  $('modalBody').innerHTML='<div class="abook-wrap"><div class="abook-top"><span class="abook-kicker">ARDYIL INTERACTIVE TEXTBOOK</span><span class="abook-count">Halaman '+(index+1)+' / '+pages.length+'</span></div><div class="abook-track"><i style="width:'+((index+1)/pages.length*100)+'%"></i></div><article class="abook-page"><span class="abook-tag">'+page.label+'</span><h3>'+page.title+'</h3>'+page.html+'</article>'+ardyilTutorPanelMarkup()+'<div class="abook-nav"><button class="btn ghost" id="ardyilBookPrev" type="button" '+(index===0?'disabled':'')+'>← Kembali</button><small>Halaman '+(index+1)+' dari '+pages.length+'</small><button class="btn primary" id="ardyilBookNext" type="button">'+(index===pages.length-1?'Selesai':'Berikutnya →')+'</button></div></div>';
+  const ctx=window.ardyilTutorContext||{};window.ardyilTutorContext={...ctx,currentPageTitle:page.title,currentPageText:ardyilTutorPlainText(pageHtml)};
+  $('modalBody').innerHTML='<div class="abook-wrap"><div class="abook-top"><span class="abook-kicker">ARDYIL INTERACTIVE TEXTBOOK</span><span class="abook-count">Halaman '+(index+1)+' / '+pages.length+'</span></div><div class="abook-track"><i style="width:'+((index+1)/pages.length*100)+'%"></i></div><article class="abook-page"><span class="abook-tag">'+page.label+'</span><h3>'+page.title+'</h3>'+visiblePageHtml+'</article>'+tutorCta+ardyilTutorPanelMarkup()+'<div class="abook-nav"><button class="btn ghost" id="ardyilBookPrev" type="button" '+(index===0?'disabled':'')+'>← Kembali</button><small>Halaman '+(index+1)+' dari '+pages.length+'</small><button class="btn primary" id="ardyilBookNext" type="button">'+(index===pages.length-1?'Selesai':'Berikutnya →')+'</button></div></div>';
   $('ardyilBookPrev').addEventListener('click',()=>{index=Math.max(0,index-1);draw();});
   $('ardyilBookNext').addEventListener('click',()=>{if(index<pages.length-1){index++;draw();}else if(onDone)onDone();});
   const speakButtons=$('modalBody').querySelectorAll('[data-ardyil-speak]');
