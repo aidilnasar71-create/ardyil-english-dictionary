@@ -83,6 +83,7 @@ jobs:
           cp android-app-icon/mipmap-anydpi/ic_launcher.xml "$RES_DIR/mipmap-anydpi/ic_launcher.xml"
           cp android-app-icon/mipmap-anydpi-v26/ic_launcher.xml "$RES_DIR/mipmap-anydpi-v26/ic_launcher.xml"
           cp android-app-icon/drawable/ardyil_launcher_foreground.xml "$RES_DIR/drawable/ardyil_launcher_foreground.xml"
+          cp android-app-icon/drawable/ardyil_notification.xml "$RES_DIR/drawable/ardyil_notification.xml"
           cp android-app-icon/values/ardyil_launcher_colors.xml "$RES_DIR/values/ardyil_launcher_colors.xml"
           bash scripts/prepare-playstore-build.sh "$PROJECT_DIR"
           python3 scripts/prepare-android-icon.py "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
