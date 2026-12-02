@@ -5398,8 +5398,12 @@ openLesson = function(id){
  window.ardyilTutorContext={title:lesson.title,lesson:lesson,guide:guide,summary:lesson.body};window.ardyilTutorSession=[];
  const pages=ardyilCoreBookPages(lesson,guide);
  const launchTutor=()=>{closeModal();ardyilOpenLessonBeforeCurriculum(id);};
- ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor,function(pageIndex){
-  if(pageIndex===7){const button=$('ardyilStartTutorFromBook');if(button)button.addEventListener('click',launchTutor,{once:true});}
+ ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor,function(){
+  const button=$('ardyilStartTutorFromBook');
+  if(button&&!button.dataset.ardyilTutorStartBound){
+   button.dataset.ardyilTutorStartBound='yes';
+   button.addEventListener('click',launchTutor,{once:true});
+  }
  });
 };
 
