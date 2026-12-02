@@ -2,7 +2,15 @@ package com.ardyil.dictionary;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -34,6 +42,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
@@ -50,6 +59,11 @@ public class MainActivity extends Activity {
     private static final int REQUEST_WEB_AUDIO = 7314;
     private static final int REQUEST_NATIVE_AUDIO = 7315;
     private static final int REQUEST_SAVE_FILE = 7316;
+    private static final int REQUEST_NOTIFICATIONS = 7317;
+    private static final int DAILY_NOTIFICATION_REQUEST = 56320;
+    private static final int DAILY_NOTIFICATION_ID = 56321;
+    private static final String NOTIFICATION_CHANNEL_ID = "ardyil_daily_learning";
+    private static final String NOTIFICATION_PREFS = "ardyil_local_notification_prefs";
     private static final int MAX_EXPORT_BYTES = 8 * 1024 * 1024;
     private static final String APP_ASSET_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_ASSET_HOST + "/assets/index.html";
@@ -80,6 +94,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configureSystemBars();
+        createNotificationChannel(this);
 
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -556,6 +571,169 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private static boolean notificationsAllowed(Context context) {
+        if (Build.VERSION.SDK_INT >= 33
+                && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            return false;
+        }
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        return manager != null && (Build.VERSION.SDK_INT < 24 || manager.areNotificationsEnabled());
+    }
+
+    private static void createNotificationChannel(Context context) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        NotificationChannel channel = new NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "Pengingat belajar ARDYIL",
+                NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("Pengingat harian untuk melanjutkan belajar bahasa Inggris.");
+        manager.createNotificationChannel(channel);
+    }
+
+    private static PendingIntent dailyReminderPendingIntent(Context context,
+                                                             String title,
+                                                             String body) {
+        Intent intent = new Intent(context, MainActivity.ArdyilNotificationReceiver.class);
+        intent.putExtra("title", title);
+        intent.putExtra("body", body);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(context, DAILY_NOTIFICATION_REQUEST, intent, flags);
+    }
+
+    private static void scheduleDailyReminder(Context context, int hour, int minute,
+                                               String title, String body) {
+        AlarmManager alarm = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarm == null) throw new IllegalStateException("Layanan pengingat Android tidak tersedia.");
+        Calendar next = Calendar.getInstance();
+        next.set(Calendar.HOUR_OF_DAY, Math.max(0, Math.min(23, hour)));
+        next.set(Calendar.MINUTE, Math.max(0, Math.min(59, minute)));
+        next.set(Calendar.SECOND, 0);
+        next.set(Calendar.MILLISECOND, 0);
+        if (next.getTimeInMillis() <= System.currentTimeMillis()) {
+            next.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        PendingIntent pending = dailyReminderPendingIntent(context, title, body);
+        alarm.setInexactRepeating(
+                AlarmManager.RTC_WAKEUP,
+                next.getTimeInMillis(),
+                AlarmManager.INTERVAL_DAY,
+                pending);
+    }
+
+    private void requestNotificationPermission() {
+        createNotificationChannel(this);
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATIONS);
+        } else {
+            dispatchJs("ardyilNotificationPermissionResult",
+                    notificationsAllowed(this) ? "granted" : "denied");
+        }
+    }
+
+    private void scheduleDailyNotification(int hour, int minute, String title, String body) {
+        if (!notificationsAllowed(this)) {
+            dispatchJs("ardyilNotificationScheduleResult", "denied");
+            return;
+        }
+        String safeTitle = title == null || title.trim().isEmpty()
+                ? "Waktunya belajar bahasa Inggris" : title.trim();
+        String safeBody = body == null || body.trim().isEmpty()
+                ? "Lanjutkan perjalanan belajarmu di ARDYIL." : body.trim();
+        try {
+            scheduleDailyReminder(this, hour, minute, safeTitle, safeBody);
+            getSharedPreferences(NOTIFICATION_PREFS, MODE_PRIVATE).edit()
+                    .putBoolean("enabled", true)
+                    .putInt("hour", Math.max(0, Math.min(23, hour)))
+                    .putInt("minute", Math.max(0, Math.min(59, minute)))
+                    .putString("title", safeTitle)
+                    .putString("body", safeBody)
+                    .apply();
+            dispatchJs("ardyilNotificationScheduleResult", "scheduled");
+        } catch (Exception e) {
+            dispatchJs("ardyilNotificationScheduleResult", "failed");
+        }
+    }
+
+    private void cancelDailyNotification() {
+        AlarmManager alarm = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        PendingIntent pending = dailyReminderPendingIntent(
+                this, "Waktunya belajar bahasa Inggris",
+                "Lanjutkan perjalanan belajarmu di ARDYIL.");
+        if (alarm != null) alarm.cancel(pending);
+        pending.cancel();
+        getSharedPreferences(NOTIFICATION_PREFS, MODE_PRIVATE).edit()
+                .putBoolean("enabled", false)
+                .apply();
+        NotificationManager manager =
+                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.cancel(DAILY_NOTIFICATION_ID);
+    }
+
+    private static void postReminderNotification(Context context, String title, String body) {
+        if (!notificationsAllowed(context)) return;
+        createNotificationChannel(context);
+        Intent launch = new Intent(context, MainActivity.class);
+        launch.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent contentIntent = PendingIntent.getActivity(
+                context, DAILY_NOTIFICATION_ID, launch, flags);
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(context, NOTIFICATION_CHANNEL_ID)
+                : new Notification.Builder(context);
+        String safeTitle = title == null ? "ARDYIL" : title;
+        String safeBody = body == null ? "Waktunya melanjutkan belajar." : body;
+        Notification notification = builder
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(safeTitle)
+                .setContentText(safeBody)
+                .setStyle(new Notification.BigTextStyle().bigText(safeBody))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(contentIntent)
+                .setPriority(Notification.PRIORITY_DEFAULT)
+                .build();
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.notify(DAILY_NOTIFICATION_ID, notification);
+    }
+
+    public static class ArdyilNotificationReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String title = intent == null ? null : intent.getStringExtra("title");
+            String body = intent == null ? null : intent.getStringExtra("body");
+            postReminderNotification(context, title, body);
+        }
+    }
+
+    public static class ArdyilBootReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) return;
+            SharedPreferences prefs =
+                    context.getSharedPreferences(NOTIFICATION_PREFS, Context.MODE_PRIVATE);
+            if (!prefs.getBoolean("enabled", false) || !notificationsAllowed(context)) return;
+            scheduleDailyReminder(
+                    context,
+                    prefs.getInt("hour", 19),
+                    prefs.getInt("minute", 0),
+                    prefs.getString("title", "Waktunya belajar bahasa Inggris"),
+                    prefs.getString("body", "Lanjutkan perjalanan belajarmu di ARDYIL."));
+        }
+    }
+
     private static String safeMessage(Exception e) {
         String message = e.getMessage();
         return message == null || message.trim().isEmpty()
@@ -563,6 +741,21 @@ public class MainActivity extends Activity {
     }
 
     public final class ArdyilNativeBridge {
+        @JavascriptInterface
+        public void requestNotifications() {
+            runOnUiThread(MainActivity.this::requestNotificationPermission);
+        }
+
+        @JavascriptInterface
+        public void scheduleDailyNotification(int hour, int minute, String title, String body) {
+            runOnUiThread(() -> MainActivity.this.scheduleDailyNotification(hour, minute, title, body));
+        }
+
+        @JavascriptInterface
+        public void cancelDailyNotification() {
+            runOnUiThread(MainActivity.this::cancelDailyNotification);
+        }
+
         @JavascriptInterface
         public void testMic() {
             runOnUiThread(() -> requestNativeMic(false));
@@ -638,6 +831,13 @@ public class MainActivity extends Activity {
                 dispatchJs("ardyilNativeRecordError",
                         "Izin mikrofon belum diberikan. Buka Setelan Android → Aplikasi → ARDYIL → Izin → Mikrofon, lalu pilih Izinkan.");
             }
+            return;
+        }
+
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            dispatchJs("ardyilNotificationPermissionResult", granted ? "granted" : "denied");
             return;
         }
 
