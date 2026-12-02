@@ -110,7 +110,12 @@ def main() -> int:
                     window.__ardyilNativeCalls.push(["scheduleDailyNotification", ...args]);
                     window.ardyilNotificationScheduleResult("scheduled");
                   },
-                  cancelDailyNotification: () => window.__ardyilNativeCalls.push(["cancelDailyNotification"])
+                  cancelDailyNotification: () => window.__ardyilNativeCalls.push(["cancelDailyNotification"]),
+                   openProfileGallery: () => window.__ardyilNativeCalls.push(["openProfileGallery"]),
+                   takeProfilePhoto: () => window.__ardyilNativeCalls.push(["takeProfilePhoto"]),
+                   getProfileLocation: () => window.__ardyilNativeCalls.push(["getProfileLocation"]),
+                   getDevicePermissionStatus: () => window.ardyilDevicePermissionStatusResult(JSON.stringify({microphone:true,camera:true,notifications:true,location:false})),
+                   openAppPermissionSettings: () => window.__ardyilNativeCalls.push(["openAppPermissionSettings"])
                 };
                 HTMLMediaElement.prototype.play = function () {
                   return Promise.resolve();
@@ -248,6 +253,21 @@ def main() -> int:
                 raise
             if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
                 raise AssertionError("The first-time student guide must automatically start the placement assessment.")
+            page.locator("#ardyilExplainToggle").click()
+            page.locator("#ardyilExplainPanel").wait_for(state="visible")
+            page.locator('[data-ardyil-tutor-prompt="simple"]').click()
+            if page.locator("#ardyilTutorMessages .ardyil-tutor-message.tutor").count() < 1:
+                raise AssertionError("Contextual ARDYIL tutor did not explain the active lesson.")
+            page.locator("#ardyilTutorInput").fill("Tolong beri contoh lain.")
+            page.locator("#ardyilTutorForm button[type='submit']").click()
+            if "contoh" not in page.locator("#ardyilTutorMessages").inner_text().lower():
+                raise AssertionError("Contextual tutor did not answer the student's follow-up question.")
+            page.locator("#ardyilBookNext").click()
+            page.locator("#ardyilExplainToggle").click()
+            page.locator('[data-ardyil-tutor-prompt="breakdown"]').click()
+            if page.locator("#ardyilTutorMessages .ardyil-tutor-message.tutor").count() < 1:
+                raise AssertionError("Contextual tutor did not provide a sentence breakdown.")
+            passed.append("context-aware offline tutor: simpler explanation, follow-up chat, examples, and sentence breakdown inside the textbook")
             placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
