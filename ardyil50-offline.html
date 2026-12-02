@@ -4482,7 +4482,7 @@ function initArdyilNotificationSystem(){
  if(bell)bell.addEventListener('click',()=>{renderArdyilNotifications();panel.hidden=!panel.hidden;bell.setAttribute('aria-expanded',String(!panel.hidden));});
  const closeButton=$('notificationClose');if(closeButton)closeButton.addEventListener('click',close);
  const markAll=$('notificationMarkAll');if(markAll)markAll.addEventListener('click',()=>{state.notificationReadIds=ardyilNotificationItems().map(item=>item.id);save();renderArdyilNotifications();});
- if(listen= $('notificationList'))listen.addEventListener('click',event=>{const button=event.target.closest('[data-notification-id]');if(!button)return;markArdyilNotificationRead(button.dataset.notificationId);close();if(button.dataset.notificationPage)go(button.dataset.notificationPage);});
+ const notificationListNode=$('notificationList');if(notificationListNode)notificationListNode.addEventListener('click',event=>{const button=event.target.closest('[data-notification-id]');if(!button)return;markArdyilNotificationRead(button.dataset.notificationId);close();if(button.dataset.notificationPage)go(button.dataset.notificationPage);});
  const shortcut=$('notificationSettingsShortcut');if(shortcut)shortcut.addEventListener('click',()=>{close();go('profil');$('ardyilReminderSettings')?.scrollIntoView({behavior:'smooth',block:'center'});});
  if(toggle)toggle.addEventListener('change',applyReminder);
  const saveButton=$('ardyilReminderSave');if(saveButton)saveButton.addEventListener('click',applyReminder);
