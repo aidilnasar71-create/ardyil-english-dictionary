@@ -4643,7 +4643,7 @@ window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.ke
  const validPage=name=>Boolean(name&&document.getElementById('page-'+name));
  const history=[];let last=activePage(),pendingTarget=null;
  const lastPageKey='ardyil_last_page_51_9';
- let lastPageRestoreAttempted=false;
+ let lastPageRestorePending=false;
  function persistLastPage(name){
   try{
    if(name==='home'){localStorage.removeItem(lastPageKey);return;}
@@ -4651,15 +4651,20 @@ window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.ke
   }catch(error){}
  }
  function maybeRestoreLastPage(){
-  if(lastPageRestoreAttempted||document.getElementById('appSplash')||activePage()!=='home')return false;
+  if(lastPageRestorePending||document.getElementById('appSplash')||activePage()!=='home')return false;
   const gate=document.getElementById('accountGate');
   const gateVisible=Boolean(gate&&gate.getBoundingClientRect().height>0&&getComputedStyle(gate).display!=='none');
   if(gateVisible)return false;
   let saved='';
   try{saved=localStorage.getItem(lastPageKey)||'';}catch(error){return false;}
   if(!validPage(saved)||saved==='home')return false;
-  lastPageRestoreAttempted=true;
-  window.setTimeout(()=>{if(activePage()==='home'&&validPage(saved))visit(saved);},120);
+  lastPageRestorePending=true;
+  window.setTimeout(()=>{
+   lastPageRestorePending=false;
+   let currentSaved='';
+   try{currentSaved=localStorage.getItem(lastPageKey)||'';}catch(error){}
+   if(activePage()==='home'&&currentSaved===saved&&validPage(saved))visit(saved);
+  },120);
   return true;
  }
  function syncDock(){
