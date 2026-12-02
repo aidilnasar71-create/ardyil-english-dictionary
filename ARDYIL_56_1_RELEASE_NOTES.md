@@ -36,10 +36,14 @@ Release type: incremental offline feature and navigation update
 - Offline WebView and native bridge contracts are unchanged.
 
 ## Validation status
-- Inline application JavaScript passed a parser/syntax check after the changes.
-- Browser interaction tests were updated to check the world map, locked progression, 30 sequential comic pages, three characters per illustration, and bilingual vocabulary examples.
-- GitHub Actions browser validation and signed APK build remain to be run after this pull request is reviewed and merged.
-- Physical installation, update-signature matching, audio behavior, and performance still require verification on the target Android phone.
+- Source-integrity validation: **passed** on GitHub Actions run 46927978549.
+- Browser interaction regression: **passed** on the same run, including the new direct-jump Word Quest destination checks, no JavaScript page errors, 20 comic series × 10 episodes × 30 bilingual illustrated pages, three characters per scene, and mobile/landscape layouts.
+- Android release build and APK signing: **passed** on GitHub Actions run 46927978569 (commit 8a336ceae0f21e54a6ef741041a589c21463e703).
+- Signed artifact: `ARDYIL-56.1-Private-APK`, artifact ID 15631778168.
+- APK size: 2,225,487 bytes (about 2.12 MiB).
+- APK SHA-256: `6a560450d133bbd1536f5425a75c0d46dc4fab682c16a8817ace4557df2d76ac`.
+- Signing certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`.
+- Physical installation/update on the target Android phone, native TTS/microphone behavior, and real-device performance remain to be verified.
 
 ## Scope note
-This update focuses on the issues visible in the supplied screenshots. It does not certify every previously requested ARDYIL feature as complete, and it does not claim that an APK has already been built or released.
+This build is compiled, signed, and browser-validated. It is not yet a claim that every previously requested ARDYIL feature is complete or that every hardware/device scenario has been tested.
