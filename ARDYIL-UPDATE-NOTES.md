@@ -360,3 +360,26 @@
 - Workflow validasi sumber diaktifkan untuk pull request ke main; workflow ini tidak membuat APK dan tidak menggunakan secret signing.
 - Target identitas build berikutnya: versionName 50.9 / versionCode 5010.
 - Belum ada klaim bahwa APK 50.9 sudah dibuat, ditandatangani, diuji di perangkat, atau siap rilis. Semua itu menunggu hasil CI setelah perubahan digabungkan serta pengujian fisik Infinix Smart 8.
+
+## Tahap 12 — ARDYIL 50.10: konsistensi visual, navigasi accordion, dan progres (2 Desember 2026)
+
+### Identitas dan navigasi
+- Logo yang sama digunakan pada header dan drawer; tagline diseragamkan menjadi **ULTIMATE ENGLISH ACADEMY** pada splash, header, dan menu.
+- Drawer tiga titik dibagi menjadi tiga grup accordion: Menu Utama, Ruang Pengembangan, dan Alat Belajar Personal. Grup utama terbuka saat drawer pertama kali dibuka; dua grup lain dapat dibuka sesuai kebutuhan.
+- Pencarian drawer otomatis membuka grup yang berisi hasil, menyembunyikan grup tanpa hasil, dan mengembalikan kondisi default setelah pencarian dibersihkan.
+- Ringkasan menu memakai elemen details/summary yang dapat dioperasikan dengan keyboard.
+
+### Beranda dan progres
+- Beranda membedakan **progres jalur belajar berurutan** dari **jumlah materi yang pernah selesai**.
+- Perhitungan progres memakai ID materi valid dan mengabaikan ID duplikat/tidak dikenal.
+- Ringkasan progres jalur diberi semantik aksesibilitas progressbar. Teks misi harian diseragamkan ke bahasa Indonesia.
+- Pemanggilan render peta yang terduplikasi dihapus.
+
+### Android release
+- VersionName dinaikkan menjadi **50.10** dan versionCode menjadi **5011**, sehingga merupakan pembaruan di atas 50.9 / 5010.
+- Nama workflow dan artefak build/signing diselaraskan dengan versi 50.10.
+- Sumber versi, validasi statis, dan browser regression suite diperbarui untuk menguji accordion drawer serta pembedaan progres.
+
+### Batas verifikasi
+- Build Android dan tes browser harus berhasil sebelum artefak 50.10 dinyatakan siap.
+- Tes otomatis tidak membuktikan izin mikrofon, mesin Text-to-Speech, pemilih file, performa, kecocokan tanda tangan update, atau perilaku fitur pada Infinix Smart 8 fisik. Pengujian langsung tetap diperlukan sebelum menyatakan siap Play Store.

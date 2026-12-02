@@ -11,6 +11,8 @@ on:
       - 'scripts/check-v50-features.sh'
       - 'scripts/test-storage-foundation.js'
       - 'scripts/test-ardyil-ui.py'
+      - 'scripts/prepare-playstore-build.sh'
+      - '.github/workflows/build-v50.yml'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
       - '.github/workflows/check-v50-source.yml'
@@ -31,6 +33,8 @@ on:
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
       - 'scripts/test-ardyil-ui.py'
+      - 'scripts/prepare-playstore-build.sh'
+      - '.github/workflows/build-v50.yml'
       - 'ardyil-logo.svg'
       - '.github/workflows/check-v50-source.yml'
 

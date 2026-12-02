@@ -37,9 +37,9 @@ require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5010'
-require_text "$VERSION_PREPARER" 'versionName -> 50.9'
-require_text "$VERSION_PREPARER" 'versionCode 5010, versionName 50.9.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5011'
+require_text "$VERSION_PREPARER" 'versionName -> 50.10'
+require_text "$VERSION_PREPARER" 'versionCode 5011, versionName 50.10.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -55,7 +55,11 @@ require_text "$HTML" 'function openBranchDialog()'
 require_text "$HTML" 'function openListeningLab()'
 require_text "$HTML" 'function openWritingCoach()'
 require_text "$HTML" 'function openAdaptiveSkillMap()'
+require_text "$HTML" '<details class="drawer-group" open data-default-open="true">'
 require_text "$HTML" 'id="drawerSearchInput"'
+require_text "$HTML" 'function getProgressSnapshot()'
+require_text "$HTML" 'id="homeCompletedMeta"'
+require_text "$HTML" 'ULTIMATE ENGLISH ACADEMY'
 require_text "$HTML" '.drawer-search:focus-within'
 require_text "$HTML" 'outline:none!important'
 require_text "$HTML" 'id="wordQuestActiveClue"'
@@ -168,6 +172,11 @@ for feature in ['id="comicGenreFilters"', 'id="comicSearch"', 'id="comicSpotligh
         fail(f"Fitur Comic Universe tidak ditemukan: {feature}")
 
 # All ten pages and five learning tools are reachable through the three-dot drawer.
+groups = re.findall(r'<details class="drawer-group"(?: open)? data-default-open="(?:true|false)">', source)
+if len(groups) != 3 or source.count('class="drawer-chevron"') != 3:
+    fail(f"Drawer harus memiliki tiga grup accordion yang lengkap; ditemukan {len(groups)} grup.")
+if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
+    fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
     fail("Bottom navigation must be removed; use the three-dot drawer.")
 drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)

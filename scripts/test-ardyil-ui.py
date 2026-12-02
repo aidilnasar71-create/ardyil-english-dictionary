@@ -25,7 +25,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def activate_destination(page, name: str) -> None:
     page.locator("#menuToggle").click()
     page.locator("#navDrawerBackdrop.open").wait_for()
-    page.locator(f'.drawer-link[data-page="{name}"]').click()
+    destination = page.locator(f'.drawer-link[data-page="{name}"]')
+    destination.locator("xpath=ancestor::details[contains(@class, 'drawer-group')]").evaluate("(group) => { group.open = true; }")
+    destination.click()
     active_selector = f'.drawer-link[data-page="{name}"]'
     page.wait_for_function(
         "(name) => document.getElementById('page-' + name).classList.contains('active')",
@@ -39,7 +41,9 @@ def activate_destination(page, name: str) -> None:
 def activate_tool(page, name: str) -> None:
     page.locator("#menuToggle").click()
     page.locator("#navDrawerBackdrop.open").wait_for()
-    page.locator(f'.drawer-link[data-tool="{name}"]').click()
+    destination = page.locator(f'.drawer-link[data-tool="{name}"]')
+    destination.locator("xpath=ancestor::details[contains(@class, 'drawer-group')]").evaluate("(group) => { group.open = true; }")
+    destination.click()
     page.locator("#modalWrap.open").wait_for()
 
 
@@ -269,6 +273,13 @@ def main() -> int:
             # Verify the drawer search alias, empty-result state, reset, and compact focus treatment.
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
+            drawer_groups = page.locator("#navDrawer .drawer-group")
+            if drawer_groups.count() != 3:
+                raise AssertionError("Drawer must contain three grouped accordion sections.")
+            if not drawer_groups.nth(0).evaluate("(group) => group.open"):
+                raise AssertionError("The main menu group should be open by default.")
+            if drawer_groups.nth(1).evaluate("(group) => group.open") or drawer_groups.nth(2).evaluate("(group) => group.open"):
+                raise AssertionError("Secondary drawer groups should start collapsed.")
             drawer_search = page.locator("#drawerSearchInput")
             drawer_search.focus()
             outline_style = page.evaluate("() => getComputedStyle(document.getElementById('drawerSearchInput')).outlineStyle")
@@ -284,12 +295,17 @@ def main() -> int:
             if page.locator("#drawerSearchEmpty").is_hidden():
                 raise AssertionError("Drawer search did not show the empty-result message.")
             page.locator("#drawerSearchClear").click()
-            if page.locator("#drawerSearchEmpty").is_visible() or not page.locator('.drawer-link[data-page="game"]').is_visible():
+            if page.locator("#drawerSearchEmpty").is_visible():
                 raise AssertionError("Clearing drawer search did not restore the menu.")
+            if drawer_groups.nth(1).evaluate("(group) => group.open"):
+                raise AssertionError("Clearing search should restore the default collapsed groups.")
+            drawer_groups.nth(1).locator("summary").click()
+            if not page.locator('.drawer-link[data-page="game"]').is_visible():
+                raise AssertionError("Expanding the development group did not reveal its destinations.")
             drawer_search.fill("komik")
             studio_link.click()
             page.wait_for_function("document.getElementById('page-studio').classList.contains('active')")
-            passed.append("drawer search: alias komik, empty state, reset, and compact focus")
+            passed.append("drawer accordion: three groups, expansion, search auto-expand, and compact focus")
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
