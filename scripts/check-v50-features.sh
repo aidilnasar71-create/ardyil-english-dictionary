@@ -37,9 +37,9 @@ require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5100'
-require_text "$VERSION_PREPARER" 'versionName -> 51.0'
-require_text "$VERSION_PREPARER" 'versionCode 5100, versionName 51.0.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5101'
+require_text "$VERSION_PREPARER" 'versionName -> 51.1'
+require_text "$VERSION_PREPARER" 'versionCode 5101, versionName 51.1.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -106,7 +106,7 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 51.0 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 51.1 · ADAPTIVE LEARNING INTELLIGENCE'
 
 
 
@@ -190,10 +190,15 @@ for feature in ['id="comicGenreFilters"', 'id="comicSearch"', 'id="comicSpotligh
     if feature not in source:
         fail(f"Fitur Comic Universe tidak ditemukan: {feature}")
 
-# All ten pages and five learning tools are reachable through the three-dot drawer.
+# All ten pages and five learning tools are reachable through the four-group three-dot drawer.
 groups = re.findall(r'<details class="drawer-group"(?: open)? data-default-open="(?:true|false)">', source)
-if len(groups) != 3 or source.count('class="drawer-chevron"') != 3:
-    fail(f"Drawer harus memiliki tiga grup accordion yang lengkap; ditemukan {len(groups)} grup.")
+if len(groups) != 4 or source.count('class="drawer-chevron"') != 4:
+    fail(f"Drawer harus memiliki empat grup accordion yang lengkap; ditemukan {len(groups)} grup.")
+if source.count('<details class="drawer-group" open data-default-open="true">') != 2:
+    fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
+for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=2"]:
+    if token not in source:
+        fail(f"Alur menu dan panduan 51.1 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
