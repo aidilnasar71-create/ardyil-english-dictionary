@@ -877,7 +877,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 @media(max-width:380px){.drawer-journey-top b{font-size:13px}.drawer-journey-card{padding:12px}.drawer-section-label{padding-top:13px}}
 </style>
 <style>
-/* ARDYIL 51.5 · accessible tactile navigation and adjustable interface audio */
+/* ARDYIL 51.6 · accessible tactile navigation and adjustable interface audio */
 .nav-drawer{width:min(91vw,400px);max-width:calc(100vw - 18px);overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#9b8ac4 #ffffff0d}
 .drawer-section-label{min-height:54px;padding:13px 10px 10px;font-size:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .drawer-group .drawer-link{min-height:60px;padding:10px 11px;margin:3px 0;gap:12px;border:1px solid #ffffff10;border-radius:16px;background:linear-gradient(105deg,#ffffff0a,#ffffff03);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s ease,border-color .12s ease,transform .12s ease,box-shadow .12s ease}
@@ -969,6 +969,27 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 }
 .splash-progress{height:3px;width:100%;overflow:hidden;border-radius:99px;margin:0 0 14px;background:#ffffff23}
 .splash-progress i{display:block;width:16.6667%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ac8a55,#f4e4bc,#d5b574);box-shadow:0 0 13px #e6ce9870;transition:width .38s ease}
+.splash-art-sentence{min-height:178px;padding:15px 13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.splash-sentence-kicker{font-size:8px;letter-spacing:.14em;color:#e9d7ac;text-align:center}
+.splash-sentence-words{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;flex-wrap:wrap}
+.intro-word{min-width:70px;min-height:52px;padding:8px 12px;border:1px solid #e8d09a70;border-radius:15px;background:linear-gradient(145deg,#ffffff1a,#ffffff08);color:#fff1d0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.intro-word b{font:700 17px Georgia,serif}
+.intro-word small{font:700 7px/1.2 Arial,sans-serif;letter-spacing:.13em;color:#d6c6ac}
+.intro-word[aria-pressed="true"]{transform:translateY(-3px);border-color:#f8e8bd;background:linear-gradient(145deg,#f3dfae,#b9975e);color:#2b2038;box-shadow:0 7px 20px #05040a44,0 0 0 3px #e9d19a22}
+.intro-word[aria-pressed="true"] small{color:#46354a}
+.intro-word:focus-visible{outline:2px solid #f8e8bd;outline-offset:3px}
+.splash-sentence-example{margin:0;color:#fff4da;font:700 15px Georgia,serif;letter-spacing:.02em}
+.splash-sentence-feedback{margin:0;min-height:27px;max-width:100%;font-size:10px;line-height:1.45;color:#f1dfb6;text-align:center}
+.splash-sentence-hint{margin:0;font-size:9px;line-height:1.4;color:#d1c3d8;text-align:center}
+.splash-art-levels{min-height:150px;padding:18px 12px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.splash-level-row{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.splash-level-row span{padding:7px 9px;border:1px solid #e5cd9270;border-radius:9px;background:#ffffff0d;color:#f2dfb6;font-size:9px;font-weight:800;letter-spacing:.08em}
+.splash-level-row i{font-size:10px;color:#e6ca8a;font-style:normal}
+.splash-art-levels>b{font-size:8px;letter-spacing:.16em;color:#d8c79f;text-align:center}
+@keyframes introWordReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.intro-word{animation:introWordReveal .35s ease both}
+.intro-word:nth-child(2){animation-delay:.08s}.intro-word:nth-child(3){animation-delay:.16s}
+
 .splash-returning[hidden]{display:none!important}
 .splash-returning{
  min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -1024,17 +1045,17 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
   <div class="splash-brand"><div class="splash-logo"><img src="ardyil-logo.svg" alt="Logo ARDYIL"></div><div><div class="splash-wordmark">ARDYIL</div><div class="splash-subtitle">ULTIMATE ENGLISH ACADEMY</div></div></div>
   <div class="splash-returning" id="splashReturning" aria-live="polite" hidden>
    <div class="splash-returning-mark" aria-hidden="true">A</div>
-   <b>Selamat datang kembali.</b>
-   <span>Menyiapkan perjalanan belajarmu...</span>
+   <b>Siap melangkah lebih jauh?</b>
+   <span>Materi dan progres terakhirmu sedang disiapkan...</span>
    <div class="splash-returning-progress" aria-hidden="true"><i></i></div>
   </div>
   <div class="splash-slides" id="splashSlides">
-   <section class="splash-slide active" data-intro-slide="0"><span class="splash-step">01 · YOUR NEW START</span><h1>Belajar English dengan arah yang jelas.</h1><p>ARDYIL membangun perjalanan belajar personal dari kemampuan awal, kebiasaan, sampai komunikasi yang lebih percaya diri.</p><div class="splash-art splash-art-welcome"><div class="splash-art-orbit"></div><b>A</b><span>LEARN</span><i>GROW</i><em>CONNECT</em></div></section>
-   <section class="splash-slide" data-intro-slide="1"><span class="splash-step">02 · LEARNING ADVENTURE</span><h1>Satu peta. Lima dunia. Lima puluh langkah.</h1><p>Selesaikan satu pelajaran untuk membuka langkah berikutnya. Lihat posisimu dan lanjutkan dari titik terakhir.</p><div class="splash-art splash-art-map"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M28 120 C70 120 62 28 120 38 S168 128 204 104 S238 24 274 28" fill="none" stroke="#d7bd88" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 9"/><circle cx="28" cy="120" r="13" fill="#f8eacb"/><circle cx="120" cy="38" r="13" fill="#d5bb82"/><circle cx="204" cy="104" r="13" fill="#d5bb82"/><circle cx="274" cy="28" r="15" fill="#f8eacb"/></svg><span>START</span><b>LEVEL UP</b><em>YOUR NEXT STEP</em></div></section>
-   <section class="splash-slide" data-intro-slide="2"><span class="splash-step">03 · LEARN BY DOING</span><h1>Pahami. Dengarkan. Praktikkan.</h1><p>Setiap topik menyatukan penjelasan singkat, contoh bilingual, latihan, checkpoint, dan suara antarmuka untuk membantu pengalaman belajar.</p><div class="splash-art splash-art-skills"><div><b>Aa</b><small>VOCAB</small></div><div><b>♫</b><small>LISTEN</small></div><div><b>◉</b><small>SPEAK</small></div><div><b>✓</b><small>PRACTICE</small></div></div></section>
-   <section class="splash-slide" data-intro-slide="3"><span class="splash-step">04 · YOUR PROGRESS</span><h1>Perkembanganmu terlihat setiap hari.</h1><p>Dashboard menampilkan progres, XP, streak, aktivitas mingguan, hasil kuis, serta target belajar pada akunmu sendiri.</p><div class="splash-art splash-art-dashboard"><div class="splash-mini-card"><small>LEARNING PROGRESS</small><b>72%</b><div><i></i></div><span>WEEKLY ACTIVITY</span><strong>▂ ▅ ▃ ▇ ▆ ▄ ▇</strong></div><div class="splash-mini-medal">✦</div></div></section>
-   <section class="splash-slide" data-intro-slide="4"><span class="splash-step">05 · MEET YOUR TUTOR</span><h1>Guru pribadimu membimbing setiap langkah.</h1><p>ARDYIL menjelaskan, memberi contoh, membacakan arahan, dan membantu mengulang bagian yang belum kamu kuasai.</p><div class="splash-art splash-art-tutor"><div class="tutor-orbit">✦</div><div class="tutor-avatar">A</div><b>YOUR LEARNING GUIDE</b><small>LISTEN · UNDERSTAND · PRACTICE</small></div></section>
-   <section class="splash-slide" data-intro-slide="5"><span class="splash-step">06 · EVERY STEP COUNTS</span><h1>Belajar tanpa terburu-buru. Bertumbuh dengan percaya diri.</h1><p>Setiap kemajuan dibangun dari pemahaman. Jika belum menguasai materi, ARDYIL akan membantu mengulang dengan pendekatan berbeda.</p><div class="splash-art splash-art-mastery"><div class="mastery-ring"><b>80%</b><small>MASTERY GOAL</small></div><span>UNDERSTAND</span><i>PRACTICE</i><em>GROW</em></div></section>
+   <section class="splash-slide active" data-intro-slide="0"><span class="splash-step">01 · THE FIRST BREAKTHROUGH</span><h1>Bukan sekadar menghafal. Pahami polanya.</h1><p>Bayangkan bisa menyusun kalimat baru karena kamu mengerti cara kerjanya. Mulai dari satu kata, lalu berkembang menjadi kalimat dan percakapan.</p><div class="splash-art splash-art-welcome"><div class="splash-art-orbit"></div><b>A</b><span>UNDERSTAND</span><i>PRACTICE</i><em>COMMUNICATE</em></div></section>
+   <section class="splash-slide" data-intro-slide="1" data-intro-interactive="true"><span class="splash-step">02 · TRY A MINI LESSON</span><h1>Satu pola sederhana. Banyak kemungkinan.</h1><p>Sentuh setiap kata untuk melihat fungsi Subject, Verb, dan Object. Rasakan bagaimana ARDYIL menjelaskan, bukan hanya memberi hafalan.</p><div class="splash-art splash-art-sentence" aria-label="Demo interaktif Subject Verb Object"><span class="splash-sentence-kicker">SENTUH KATA UNTUK MEMBONGKAR POLANYA</span><div class="splash-sentence-words"><button type="button" class="intro-word" data-intro-word="subject" aria-pressed="false"><b>I</b><small>KETUK</small></button><button type="button" class="intro-word" data-intro-word="verb" aria-pressed="false"><b>learn</b><small>KETUK</small></button><button type="button" class="intro-word" data-intro-word="object" aria-pressed="false"><b>English</b><small>KETUK</small></button></div><p class="splash-sentence-example">I learn English.</p><p id="splashSentenceFeedback" class="splash-sentence-feedback" role="status" aria-live="polite">Pilih satu kata untuk melihat tugasnya dalam kalimat.</p><p id="splashSentenceHint" class="splash-sentence-hint">Artinya: Saya belajar bahasa Inggris.</p></div></section>
+   <section class="splash-slide" data-intro-slide="2"><span class="splash-step">03 · YOUR LEVEL, YOUR PATH</span><h1>Mulai dari levelmu. Bukan dari tebakan.</h1><p>Pemula membangun fondasi dari awal. Yang sudah pernah belajar dapat mengikuti tes penempatan dan memilih target sampai tingkat mahir.</p><div class="splash-art splash-art-levels"><div class="splash-level-row"><span>PRE-A1</span><i>→</i><span>A1</span><i>→</i><span>A2</span></div><div class="splash-level-row"><span>B1</span><i>→</i><span>B2</span><i>→</i><span>C1</span><i>→</i><span>C2</span></div><b>YOUR PERSONAL LEARNING PATH</b></div></section>
+   <section class="splash-slide" data-intro-slide="3"><span class="splash-step">04 · FOUR SKILLS, ONE JOURNEY</span><h1>Pahami, dengarkan, ucapkan, lalu gunakan.</h1><p>Belajar kosakata dan grammar melalui penjelasan bilingual, contoh, listening, speaking, reading, writing, dan latihan yang saling terhubung.</p><div class="splash-art splash-art-skills"><div><b>Aa</b><small>VOCAB</small></div><div><b>♫</b><small>LISTEN</small></div><div><b>◉</b><small>SPEAK</small></div><div><b>✎</b><small>READ · WRITE</small></div></div></section>
+   <section class="splash-slide" data-intro-slide="4"><span class="splash-step">05 · GUIDED PRACTICE</span><h1>Saat keliru, kamu tahu harus belajar apa.</h1><p>Tutor terpandu memberi penjelasan, contoh, dan latihan ulang. Checkpoint membantu mengukur pemahaman sebelum membuka langkah berikutnya.</p><div class="splash-art splash-art-tutor"><div class="tutor-orbit">✦</div><div class="tutor-avatar">A</div><b>UNDERSTAND · PRACTICE · REVIEW</b><small>MASTERY CHECKPOINT · 80%</small></div></section>
+   <section class="splash-slide" data-intro-slide="5"><span class="splash-step">06 · YOUR NEXT CHAPTER</span><h1>Lebih terarah. Lebih percaya diri. Selangkah demi selangkah.</h1><p>ARDYIL membantu membangun penguasaan melalui materi bertahap dan praktik konsisten. Tidak ada hasil instan—kemajuan tumbuh dari latihanmu.</p><div class="splash-art splash-art-mastery"><div class="mastery-ring"><b>80%</b><small>CHECKPOINT GOAL</small></div><span>ONE STEP TODAY</span><i>STEADY PRACTICE</i><em>REAL PROGRESS</em></div></section>
   </div>
   <div class="splash-footer">
    <div class="splash-progress" id="splashProgress" role="progressbar" aria-label="Progres pengenalan ARDYIL" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i id="splashProgressBar"></i></div>
@@ -1075,7 +1096,7 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
 <div class="app">
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 51.5</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 51.6</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 <div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden>
@@ -1126,7 +1147,7 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
    <button class="drawer-link" type="button" data-drawer-action="sound" data-keywords="suara audio efek volume bunyi tombol sound"><span class="drawer-icon">🔊</span><span><b>Suara & Volume</b><small>Atur dan uji efek suara aplikasi</small></span><i>›</i></button>
    <button class="drawer-link" type="button" data-drawer-action="accessibility" data-keywords="aksesibilitas tampilan ukuran teks gerakan animasi"><span class="drawer-icon">⚙</span><span><b>Tampilan & Aksesibilitas</b><small>Ukuran teks dan kenyamanan tampilan</small></span><i>›</i></button>
   </details>
-  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 51.5</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
+  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 51.6</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
  </aside>
 </div>
 <main>
@@ -1213,7 +1234,7 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
 </section>
 <section class="page" id="page-fitur">
  <div class="page-heading"><span class="eyebrow">ARDYIL LEARNING TOOLS</span><h1 class="page-title">Fitur Belajar</h1><p class="page-intro">Pilih alat sesuai kebutuhan belajarmu. Setiap alat membuka ruang latihan tersendiri dan menyimpan hasil pada profil siswa di perangkat ini.</p></div>
- <div class="surface release-intro"><span class="tag">ARDYIL 51.5 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
+ <div class="surface release-intro"><span class="tag">ARDYIL 51.6 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
  <h2 class="release-section-title">Alat belajar personal</h2><div class="release-grid">
   <article class="release-card" data-tool-card="review"><span class="release-icon">🧠</span><div><b>Review adaptif terjadwal</b><p>Jadwal pengulangan berubah berdasarkan penilaian ingatanmu pada setiap kata.</p><span class="tag">AKTIF · JADWAL PER AKUN</span><button class="btn soft" type="button" data-tool="review">Buka review →</button></div></article>
   <article class="release-card" data-tool-card="dialog"><span class="release-icon">🎭</span><div><b>Dialog bercabang</b><p>Latihan percakapan sekolah, meminta arah, dan rapat kerja dengan pilihan respons serta umpan balik.</p><span class="tag">AKTIF · 3 SKENARIO OFFLINE</span><button class="btn soft" type="button" data-tool="dialog">Mulai dialog →</button></div></article>
@@ -1685,7 +1706,7 @@ function renderLearningIntelligence(){
  const weakestLabel=report.weakestCategory?report.weakestCategory.category+' · '+report.weakestCategory.average+'%':'Belum ada data';
  const strongestLabel=report.strongestCategory?report.strongestCategory.category+' · '+report.strongestCategory.average+'%':'Belum ada data';
  const advice=low?'Nilai terbaru terendah ada pada '+report.weakestLesson.title+' ('+report.weakestLesson.percent+'%). Ulangi konsep dan coba checkpoint kembali.':target?'Belum ada nilai di bawah ambang penguasaan pada riwayat materi. Lanjutkan langkah berikutnya yang terbuka.':'Gunakan peta belajar untuk mengulang atau memilih pengayaan setelah materi inti selesai.';
- root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 51.5 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
+ root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 51.6 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
  const action=$('learningIntelligenceAction');
  if(action)action.addEventListener('click',()=>{if(target){go('belajar');openLesson(target.id);}else go('map');});
 }
@@ -3459,6 +3480,22 @@ function initSplashCarousel(){
  dotsHost.innerHTML=slides.map((_,i)=>'<span class="'+(i===0?'active':'')+'" aria-label="Adegan '+(i+1)+'"></span>').join('');
  const dots=Array.from(dotsHost.children);
  const progress=$('splashProgress'),progressBar=$('splashProgressBar');
+ const introWordGuides={
+  subject:{role:'SUBJECT',word:'I',explanation:'Subjek adalah pelaku tindakan: saya.'},
+  verb:{role:'VERB',word:'learn',explanation:'Verb adalah tindakan yang dilakukan: belajar.'},
+  object:{role:'OBJECT',word:'English',explanation:'Objek adalah hal yang dipelajari: bahasa Inggris.'}
+ };
+ host.addEventListener('click',event=>{
+  const button=event.target instanceof Element?event.target.closest('[data-intro-word]'):null;
+  if(!button||!host.contains(button))return;
+  const guide=introWordGuides[button.dataset.introWord];if(!guide)return;
+  clearAuto();
+  host.querySelectorAll('[data-intro-word]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  const feedback=$('splashSentenceFeedback'),hint=$('splashSentenceHint');
+  if(feedback)feedback.textContent=guide.role+' · '+guide.word+': '+guide.explanation;
+  if(hint)hint.textContent='I learn English. = Saya belajar bahasa Inggris.';
+  playUiSound('tap');
+ });
  const prefersReduced=()=>Boolean(
   state.reducedMotion===true||
   document.body.classList.contains('reduce-motion')||
@@ -3496,10 +3533,11 @@ function initSplashCarousel(){
  const scheduleNext=()=>{
   clearAuto();
   if(autoDisabled()||closed||splash.classList.contains('is-returning'))return;
+  // Give learners time to read. Never auto-skip the hands-on demo or final call to action.
+  if(current>=slides.length-1||slides[current].dataset.introInteractive==='true')return;
   autoTimer=window.setTimeout(()=>{
    if(current<slides.length-1){current++;render();scheduleNext();}
-   else dismiss();
-  },2100);
+  },3600);
  };
  const goNext=()=>{
   if(current>=slides.length-1){dismiss();return;}
@@ -3515,7 +3553,7 @@ function initSplashCarousel(){
  if(hasSeen){
   splash.classList.add('is-returning');
   const returning=$('splashReturning');if(returning)returning.hidden=false;
-  skipButton.textContent='Masuk sekarang';
+  skipButton.textContent='Lanjutkan belajar';
   if(!autoDisabled())autoTimer=window.setTimeout(dismiss,3200);
   return;
  }
@@ -4178,7 +4216,7 @@ drawPlacementResult=function(){
 };
 
 
-/* ARDYIL 51.5 — COMPLETE MULTI-PAGE CURRICULUM */
+/* ARDYIL 51.6 — COMPLETE MULTI-PAGE CURRICULUM */
 (function(){
 'use strict';
 if(document.getElementById('ardyilCurriculumStyles'))return;
@@ -4485,7 +4523,7 @@ window.ARDYIL_OPEN_BOOK_READER=ardyilOpenBookReader;
 window.ARDYIL_CURRICULUM_ESC=ardyilCurriculumEsc;
 window.ARDYIL_CURRICULUM_STEPS=ardyilCurriculumSteps;
 window.ARDYIL_OPEN_CEFR_WORKBOOK=openArdyilCefrTopic;
-window.ARDYIL_CURRICULUM_VERSION='51.5';
+window.ARDYIL_CURRICULUM_VERSION='51.6';
 window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrTopicIds:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).map(t=>t.id),cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP),skillPaths:ardyilCefrSkillPaths.length,skillPathLevels:ardyilCefrSkillPaths.map(p=>({id:p.id,levels:p.levels.map(l=>l.level)})),specialtyPrograms:ardyilCefrSpecialties.length,specialtyIds:ardyilCefrSpecialties.map(p=>p.id)};
 })();
 
