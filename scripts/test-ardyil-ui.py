@@ -366,6 +366,29 @@ def main() -> int:
             if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
                 raise AssertionError("Placement result was not stored in the active account state.")
             passed.append("tes penempatan 12 soal, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
+            page.evaluate("() => window.ardyilProfilePhotoResult('data:image/jpeg;base64,AA==')")
+            saved_photo = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile.avatarData")
+            if not saved_photo or not saved_photo.startswith("data:image/jpeg;base64,"):
+                raise AssertionError("Profile photo was not stored on the active student profile.")
+            activate_destination(page, "profil")
+            if page.locator("#profileAvatarImage").get_attribute("src") != saved_photo:
+                raise AssertionError("The profile avatar did not load the saved student photo.")
+            page.locator("#profilePhotoRemove").click()
+            if page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile.avatarData") is not None:
+                raise AssertionError("Removing the profile photo did not clear the account avatar.")
+            page.locator("#refreshDevicePermissions").click()
+            if page.locator("#permissionCameraStatus").inner_text() != "Diizinkan":
+                raise AssertionError("Native permission status callback did not update the profile panel.")
+            page.locator("#openAndroidPermissionSettings").click()
+            if not any(call[0] == "openAppPermissionSettings" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Profile permission settings did not call the native Android settings bridge.")
+            page.locator("#profilePhotoChooseGallery").click()
+            if not any(call[0] == "openProfileGallery" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Profile gallery did not call the Android photo picker.")
+            page.locator("#profilePhotoTakeCamera").click()
+            if not any(call[0] == "takeProfilePhoto" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Profile camera action did not call the native camera bridge.")
+            passed.append("profile photo persistence, gallery/camera bridge, and on-demand Android permission centre")
             if page.locator("#page-home #dashboardAnalytics").count() != 0:
                 raise AssertionError("Dashboard analytics must not remain embedded in Beranda.")
             activate_destination(page, "dashboard")
