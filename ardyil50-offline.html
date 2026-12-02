@@ -3409,13 +3409,13 @@ function openLesson(id){
     if(run.stage===0){
       body='<div class="aigls-panel"><div class="eyebrow">TUJUAN SESI</div><h3>'+escapeAccountText(lesson.title)+'</h3><p>'+escapeAccountText(lesson.desc)+' · '+escapeAccountText(lesson.time)+'</p><div class="aigls-objective"><span>🎯</span><div><b>Target belajarmu</b><small>Memahami konsep, mengenali contoh, menyelesaikan latihan dengan arahan, lalu mencapai minimal 80% pada checkpoint mandiri.</small></div></div><div class="aigls-objective"><span>🧭</span><div><b>ARDYIL akan mengarahkan setiap langkah</b><small>Ikuti satu instruksi pada satu waktu. Tombol berikutnya muncul setelah aktivitas yang diperlukan selesai.</small></div></div></div><div class="aigls-footer"><small>Progres sesi tersimpan pada akun siswa.</small><button class="btn primary" id="aiglsStartLesson" type="button">Mulai pelajaran →</button></div>';
     }else if(run.stage===1){
-      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 1 · PAHAMI KONSEP</div><h3>Kenali inti materinya</h3><p>'+escapeAccountText(lesson.body)+'</p><div class="aigls-hint">Arahan ARDYIL: baca contoh di tahap berikutnya sambil mencari bagian kalimat yang sedang dibahas. Tidak perlu menghafal semuanya sekaligus.</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBack" type="button">← Kembali</button><button class="btn primary" id="aiglsNextStep" type="button">Saya siap melihat contoh →</button></div>';
+      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 1 · PAHAMI KONSEP</div><h3>Kenali inti materinya</h3><p>'+escapeAccountText(lesson.body)+'</p><div class="aigls-hint">Arahan ARDYIL: baca contoh di tahap berikutnya sambil mencari bagian kalimat yang sedang dibahas. Tidak perlu menghafal semuanya sekaligus.</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBackConcept" type="button">← Kembali</button><button class="btn primary" id="aiglsNextStep" type="button">Saya siap melihat contoh →</button></div>';
     }else if(run.stage===2){
       const examples=(lesson.examples||[]).map(example=>{
         const parts=String(example).split(' — '),en=parts[0]||example,idn=parts.slice(1).join(' — ');
         return '<article class="aigls-example"><div><b>'+escapeAccountText(en)+'</b><small>'+escapeAccountText(idn)+'</small></div><button class="btn soft" type="button" data-aigls-speak="'+escapeAccountText(en)+'">🔊 Dengarkan</button></article>';
       }).join('');
-      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 2 · LIHAT DAN DENGARKAN</div><h3>Amati contoh kalimat</h3><p>Dengarkan contoh bila suara English tersedia pada perangkat, lalu baca maknanya. Perhatikan bagaimana pola materi digunakan.</p><div class="aigls-examples">'+examples+'</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBack" type="button">← Kembali</button><button class="btn primary" id="aiglsStartGuidedPractice" type="button">Mulai praktik dengan arahan →</button></div>';
+      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 2 · LIHAT DAN DENGARKAN</div><h3>Amati contoh kalimat</h3><p>Dengarkan contoh bila suara English tersedia pada perangkat, lalu baca maknanya. Perhatikan bagaimana pola materi digunakan.</p><div class="aigls-examples">'+examples+'</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBackExamples" type="button">← Kembali</button><button class="btn primary" id="aiglsStartGuidedPractice" type="button">Mulai praktik dengan arahan →</button></div>';
     }else if(run.stage===3){
       body=renderAiglsQuestion(run.guidedSet[run.guidedIndex],run.guidedIndex,run.guidedSet.length,'guided');
     }else if(run.stage===4){
@@ -3428,7 +3428,7 @@ function openLesson(id){
     openModal(lesson.title,'<div class="aigls-shell" data-aigls-guided-lesson="'+id+'" data-aigls-stage="'+run.stage+'">'+shellTop+body+'</div>');
     if(run.stage===0)$('aiglsStartLesson').addEventListener('click',()=>{run.stage=1;persistStage();render();});
     if(run.stage===1||run.stage===2){
-      $('aiglsBack')?.addEventListener('click',()=>{run.stage=Math.max(0,run.stage-1);persistStage();render();});
+      $(run.stage===1?'aiglsBackConcept':'aiglsBackExamples')?.addEventListener('click',()=>{run.stage=Math.max(0,run.stage-1);persistStage();render();});
       $('aiglsNextStep')?.addEventListener('click',()=>{run.stage=2;persistStage();render();});
       $('aiglsStartGuidedPractice')?.addEventListener('click',()=>{run.stage=3;persistStage();render();});
       document.querySelectorAll('[data-aigls-speak]').forEach(button=>button.addEventListener('click',()=>speak(button.dataset.aiglsSpeak,.85,1)));
@@ -3500,14 +3500,6 @@ function openLesson(id){
   }
   render();
 }
-function startGuidedSession(){
-  const gl=ensureGuidedLearningState(),assessment=getSavedPlacementAssessment();
-  if(!assessment){openModal('Mulai perjalanan belajarmu','<div class="aigls-panel"><h3>Tentukan titik awal</h3><p>Ikuti tes penempatan 12 soal. Setelah hasil tersimpan, ARDYIL langsung membukakan materi yang direkomendasikan.</p><div class="aigls-footer"><button class="btn primary" id="aiglsStartPlacement" type="button">Mulai tes penempatan →</button></div></div>');$('aiglsStartPlacement').addEventListener('click',startPlacementTest);return;}
-  gl.lastSessionAt=new Date().toISOString();gl.totalSessions=(Number(gl.totalSessions)||0)+1;save();
-  const recommendation=getHomeRecommendedLesson();
-  if(recommendation.lesson){go('belajar');openLesson(recommendation.lesson.id);}
-  else{go('belajar','cefr');setStudyMode('cefr');}
-}
 function startGuidedSessionPrompt(){
   const assessment=getSavedPlacementAssessment(),recommendation=getHomeRecommendedLesson(),lesson=recommendation.lesson;
   if(!assessment){startGuidedSession();return;}
@@ -3539,11 +3531,11 @@ function startStudentGuide(index){
     {title:'Progres tersimpan dan langkah berikutnya terbuka',icon:'📈',body:'XP, materi selesai, percobaan, dan pengulangan tersimpan pada akun siswa. Saat kembali, ARDYIL langsung menawarkan sesi berikutnya.'}
   ];
   const i=Math.max(0,Math.min(steps.length-1,Number(index)||0)),item=steps[i];
-  const body='<div class="student-guide"><div class="student-guide-progress">'+steps.map((_,n)=>'<i class="'+(n<=i?'active':'')+'"></i>').join('')+'</div><div class="student-guide-icon">'+item.icon+'</div><span class="eyebrow">PANDUAN LANGKAH '+(i+1)+' / '+steps.length+'</span><h3>'+item.title+'</h3><p>'+item.body+'</p><div class="student-guide-actions">'+(i>0?'<button type="button" class="btn soft" id="guidePrevious">← Kembali</button>':'')+'<button type="button" class="btn ghost" id="guideSkip">Lewati pengenalan</button><button type="button" class="btn primary" id="guideNext">'+(i===steps.length-1?'Mulai tes kemampuan →':'Lanjutkan →')+'</button></div></div>';
+  const body='<div class="student-guide"><div class="student-guide-progress">'+steps.map((_,n)=>'<i class="'+(n<=i?'active':'')+'"></i>').join('')+'</div><div class="student-guide-icon">'+item.icon+'</div><span class="eyebrow">PANDUAN LANGKAH '+(i+1)+' / '+steps.length+'</span><h3>'+item.title+'</h3><p>'+item.body+'</p><div class="student-guide-actions">'+(i>0?'<button type="button" class="btn soft" id="aiglsGuidePrevious">← Kembali</button>':'')+'<button type="button" class="btn ghost" id="aiglsGuideSkip">Lewati pengenalan</button><button type="button" class="btn primary" id="aiglsGuideNext">'+(i===steps.length-1?'Mulai tes kemampuan →':'Lanjutkan →')+'</button></div></div>';
   openModal('Selamat datang di ARDYIL',body);
-  if(i>0)$('guidePrevious').addEventListener('click',()=>startStudentGuide(i-1));
-  $('guideSkip').addEventListener('click',finishStudentGuide);
-  $('guideNext').addEventListener('click',()=>{if(i===steps.length-1)finishStudentGuide();else startStudentGuide(i+1);});
+  if(i>0)$('aiglsGuidePrevious').addEventListener('click',()=>startStudentGuide(i-1));
+  $('aiglsGuideSkip').addEventListener('click',finishStudentGuide);
+  $('aiglsGuideNext').addEventListener('click',()=>{if(i===steps.length-1)finishStudentGuide();else startStudentGuide(i+1);});
 }
 finishAccountLogin=function(username,deferGuide=false){
   activeAccountId=username;lastAccountId=username;state={...initial,...(accountDb[username].state||{})};
