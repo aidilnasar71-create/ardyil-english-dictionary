@@ -1121,11 +1121,92 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
+const KEY='ardyil50_offline_state_v1';
+const ACCOUNTS_KEY='ardyil_student_accounts_v1';
+const ACCOUNTS_BACKUP_KEY='ardyil_student_accounts_backup_v1';
+const ACTIVE_KEY='ardyil_active_student_v1';
+const STORAGE_META_KEY='ardyil_storage_meta_v1';
 const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
-try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
-function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
-function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
+let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;
+function normalizeAccountStore(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return null;
+ for(const [username,account] of Object.entries(value)){
+  if(!/^[a-z0-9._-]{3,24}$/.test(username)||!account||typeof account!=='object'||Array.isArray(account))return null;
+  if(account.username&&String(account.username).toLowerCase()!==username)return null;
+  if(account.profile&&(typeof account.profile!=='object'||Array.isArray(account.profile)))return null;
+  if(account.state&&(typeof account.state!=='object'||Array.isArray(account.state)))return null;
+ }
+ return value;
+}
+function readStoredAccounts(key,isBackup){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(key)||'null');
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return null;
+  if(isBackup&&(parsed.schemaVersion!==1||!parsed.accounts))return null;
+  return normalizeAccountStore(isBackup?parsed.accounts:parsed);
+ }catch(e){return null;}
+}
+function loadAccountStore(){
+ const primary=readStoredAccounts(ACCOUNTS_KEY,false);
+ const backup=readStoredAccounts(ACCOUNTS_BACKUP_KEY,true);
+ if(primary&&Object.keys(primary).length)return primary;
+ if(backup&&Object.keys(backup).length){
+  storageRecoveryNotice='Data akun dipulihkan dari cadangan lokal terakhir.';
+  try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(backup));}catch(e){}
+  return backup;
+ }
+ return primary||{};
+}
+try{
+ accountDb=loadAccountStore();
+ lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';
+ activeAccountId='';
+ if(!Object.keys(accountDb).length){
+  const old=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(old&&typeof old==='object'&&!Array.isArray(old))legacyPending=old;
+ }
+}catch(e){
+ accountDb={};activeAccountId='';lastAccountId='';
+ storageRecoveryNotice='Penyimpanan akun tidak dapat dibaca. Gunakan file cadangan ARDYIL bila tersedia.';
+}
+function persistAccounts(){
+ const serialized=JSON.stringify(accountDb);
+ localStorage.setItem(ACCOUNTS_KEY,serialized);
+ storageBackupAvailable=true;
+ try{
+  localStorage.setItem(ACCOUNTS_BACKUP_KEY,JSON.stringify({
+   schemaVersion:1,
+   savedAt:new Date().toISOString(),
+   accounts:accountDb
+  }));
+ }catch(e){storageBackupAvailable=false;}
+ try{
+  localStorage.setItem(STORAGE_META_KEY,JSON.stringify({
+   schemaVersion:1,
+   savedAt:new Date().toISOString(),
+   accountCount:Object.keys(accountDb).length,
+   backupAvailable:storageBackupAvailable
+  }));
+ }catch(e){}
+ try{
+  if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);
+  else localStorage.removeItem(ACTIVE_KEY);
+ }catch(e){}
+}
+function save(){
+ try{
+  if(activeAccountId&&accountDb[activeAccountId]){
+   accountDb[activeAccountId].state=state;
+   accountDb[activeAccountId].updatedAt=new Date().toISOString();
+   persistAccounts();
+   if(!storageBackupAvailable&&!storageBackupWarned){
+    storageBackupWarned=true;
+    toast('Progres utama tersimpan, tetapi cadangan lokal tidak dapat diperbarui. Ekspor cadangan secara berkala.');
+   }
+  }else{localStorage.setItem(KEY,JSON.stringify(state));}
+ }catch(e){toast('Penyimpanan gagal. Ekspor cadangan ARDYIL dan periksa ruang penyimpanan.');}
+ renderStats();
+}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 
 let ardyilAudioContext=null;
@@ -1807,7 +1888,7 @@ function startStudentGuide(index){
  $('guideNext').addEventListener('click',()=>{if(i===steps.length-1)finishStudentGuide();else startStudentGuide(i+1);});
 }
 
-function finishAccountLogin(username,deferGuide=false){activeAccountId=username;lastAccountId=username;state={...initial,...(accountDb[username].state||{})};state.placementAssessment=normalizePlacementAssessment(state.placementAssessment);persistAccounts();localStorage.removeItem(KEY);document.body.classList.add('app-unlocked');$('accountGate').hidden=true;visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();go('home');if(!deferGuide&&accountDb[username]&&accountDb[username].profile&&!accountDb[username].profile.guidedTourSeen)window.setTimeout(()=>startStudentGuide(0),550);}
+function finishAccountLogin(username,deferGuide=false){activeAccountId=username;lastAccountId=username;state={...initial,...(accountDb[username].state||{})};state.placementAssessment=normalizePlacementAssessment(state.placementAssessment);persistAccounts();localStorage.removeItem(KEY);document.body.classList.add('app-unlocked');$('accountGate').hidden=true;visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();go('home');if(storageRecoveryNotice){const recoveredNotice=storageRecoveryNotice;storageRecoveryNotice='';window.setTimeout(()=>toast(recoveredNotice),700);}if(!deferGuide&&accountDb[username]&&accountDb[username].profile&&!accountDb[username].profile.guidedTourSeen)window.setTimeout(()=>startStudentGuide(0),550);}
 function ageGroupLabel(v){return ({'13-17':'13–17 tahun','18-24':'18–24 tahun','25-34':'25–34 tahun','35-44':'35–44 tahun','45+':'45 tahun ke atas'})[v]||'Belum diisi';}
 function escapeAccountText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
