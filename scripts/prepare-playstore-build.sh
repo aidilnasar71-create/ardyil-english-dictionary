@@ -32,9 +32,9 @@ for path in gradle_files:
     text, n = re.subn(r"(?m)(\btargetSdk(?:Version)?\s*(?:=\s*)?)35\b", r"\g<1>36", text)
     target_changed = target_changed or n > 0
     text, n = re.subn(r"(?m)(\bbuildToolsVersion\s*(?:=\s*)?['\"])35\.0\.0(['\"])", r"\g<1>36.0.0\2", text)
-    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5606", text)
+    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5607", text)
     version_code_changed = version_code_changed or n > 0
-    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>56.5\2", text)
+    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>56.6\2", text)
     version_name_changed = version_name_changed or n > 0
     if text != original:
         path.write_text(text, encoding="utf-8")
@@ -45,6 +45,22 @@ if not manifest_files:
 for manifest_path in manifest_files:
     manifest_text = manifest_path.read_text(encoding="utf-8")
     original_manifest = manifest_text
+    optional_permissions = [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+    ]
+    for permission in optional_permissions:
+        if permission not in manifest_text:
+            close = manifest_text.find(">", manifest_text.find("<manifest"))
+            if close < 0:
+                raise SystemExit("Could not safely add optional camera/location permission.")
+            manifest_text = manifest_text[:close + 1] + f'\\n    <uses-permission android:name="{permission}" />' + manifest_text[close + 1:]
+    for feature in ["android.hardware.camera", "android.hardware.location"]:
+        if feature not in manifest_text:
+            close = manifest_text.find(">", manifest_text.find("<manifest"))
+            if close < 0:
+                raise SystemExit("Could not safely add optional device feature.")
+            manifest_text = manifest_text[:close + 1] + f'\\n    <uses-feature android:name="{feature}" android:required="false" />' + manifest_text[close + 1:]
     if "android.permission.POST_NOTIFICATIONS" not in manifest_text:
         close = manifest_text.find(">", manifest_text.find("<manifest"))
         if close < 0:
@@ -81,8 +97,8 @@ notification_manifest_ready = True
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
 if not target_changed: missing.append("targetSdk 35 -> 36")
-if not version_code_changed: missing.append("versionCode -> 5606")
-if not version_name_changed: missing.append("versionName -> 56.5")
+if not version_code_changed: missing.append("versionCode -> 5607")
+if not version_name_changed: missing.append("versionName -> 56.6")
 if not agp_changed:
     # Some project templates may already be using a newer AGP. Verify rather than silently downgrading.
     combined = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
@@ -90,5 +106,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 56.5 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5606, versionName 56.5. Android notification permission and reboot receiver registered.")
+print("ARDYIL 56.6 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5607, versionName 56.6. Android notification permission and reboot receiver registered.")
 PY
