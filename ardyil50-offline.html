@@ -1265,6 +1265,13 @@ body{background:radial-gradient(ellipse at 0 0,#fffaf0 0,transparent 34%),radial
 .darkmode .dash-pro-chart,.darkmode .dash-pro-category,.darkmode .dash-pro-activity{background:#302b45;border-color:#4c455e}.darkmode .dash-category-track{background:#484157}
 @media(max-width:560px){.home-quick-launch{grid-template-columns:repeat(3,minmax(0,1fr))}.home-quick-launch button{min-height:84px}.dash-pro-grid{grid-template-columns:1fr}.dash-pro-category{grid-row:auto}.pattern-library-controls{grid-template-columns:1fr}}
 </style>
+<style id="ardyil-campus-step-learning">
+#campusLessonSteps{display:grid;gap:8px;margin:13px 0}
+.campus-step{display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px;border:1px solid #e7ddca;border-radius:14px;background:linear-gradient(140deg,#fffdf8,#f3ecdf)}
+.campus-step-no{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#30243e;color:#f3dfb3;font-size:11px;font-weight:950}
+.campus-step b{display:block;font-size:11px;color:#3a2d45}.campus-step p{margin:3px 0 0;color:#7e7381;font-size:10px;line-height:1.55}
+.darkmode .campus-step{background:#302b45;border-color:#4c455e}.darkmode .campus-step b{color:#f5edf7}.darkmode .campus-step p{color:#c6bbd1}
+</style>
 </head>
 <style>
 
@@ -1605,7 +1612,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
  <div id="study-campus" class="study-mode" hidden>
   <div class="surface campus-banner"><div class="eyebrow">PERSONAL LEARNING CAMPUS</div><h3>Choose your learning path</h3><p class="muted" style="font-size:12px">Lima tahap belajar: SD, SMP, SMA, kuliah, serta lanjutan/profesional. Pilih unit, pelajari konsep dan contoh bilingual, kerjakan latihan, lalu evaluasi penguasaan.</p><div class="academy-points"><span>5 jenjang</span><span>40 unit fondasi</span><span>CEFR A1–C2</span><span>Offline</span></div></div>
   <div class="surface"><label class="account-label" for="campusTrackSelect">Jalur belajar</label><select class="field" id="campusTrackSelect"><option value="sd">SD · Dasar</option><option value="smp">SMP · Menengah awal</option><option value="sma">SMA · Menengah lanjut</option><option value="university">Universitas</option><option value="professional">Lanjutan · Profesional</option></select><div class="progress-meta"><span id="campusTrackMeta">0 / 8 unit selesai</span><b id="campusTrackPercent">0%</b></div><div class="progress"><i id="campusTrackBar" style="width:0"></i></div><div class="lesson-list" id="campusUnitGrid"></div></div>
-  <div class="surface" id="campusUnitDetail" hidden><div class="eyebrow">UNIT PRACTICE</div><h3 id="campusUnitTitle">Pilih satu unit</h3><p class="muted" id="campusUnitFocus" style="font-size:11px"></p><div class="flashcard" style="min-height:150px"><div class="kicker">TARGET PHRASE</div><div class="word" id="campusPhrase"></div><div class="meaning" id="campusMeaning"></div></div><div class="surface" style="background:#f5f2ff"><span class="tag">CONTOH · EXAMPLE</span><b id="campusExample" style="display:block;margin-top:8px"></b><p id="campusExampleId" class="muted" style="font-size:12px"></p></div><h4 style="margin:14px 0 7px">Cek pemahaman</h4><p id="campusQuizQuestion" class="muted" style="font-size:12px"></p><div class="story-choices" id="campusQuizChoices"></div><p id="campusQuizFeedback" class="story-feedback" aria-live="polite"></p><div class="actions"><button class="btn soft" id="campusShareUnit" type="button">Bagikan unit</button><button class="btn ghost" id="campusCloseUnit" type="button">Tutup</button></div></div>
+  <div class="surface" id="campusUnitDetail" hidden><div class="eyebrow">UNIT PRACTICE</div><h3 id="campusUnitTitle">Pilih satu unit</h3><p class="muted" id="campusUnitFocus" style="font-size:11px"></p><div id="campusLessonSteps" aria-label="Urutan belajar bertahap"></div><div class="flashcard" style="min-height:150px"><div class="kicker">TARGET PHRASE</div><div class="word" id="campusPhrase"></div><div class="meaning" id="campusMeaning"></div></div><div class="surface" style="background:#f5f2ff"><span class="tag">CONTOH · EXAMPLE</span><b id="campusExample" style="display:block;margin-top:8px"></b><p id="campusExampleId" class="muted" style="font-size:12px"></p></div><h4 style="margin:14px 0 7px">Cek pemahaman</h4><p id="campusQuizQuestion" class="muted" style="font-size:12px"></p><div class="story-choices" id="campusQuizChoices"></div><p id="campusQuizFeedback" class="story-feedback" aria-live="polite"></p><div class="actions"><button class="btn soft" id="campusSpeakUnit" type="button">🔊 Dengarkan contoh</button><button class="btn soft" id="campusShareUnit" type="button">Bagikan unit</button><button class="btn ghost" id="campusCloseUnit" type="button">Tutup</button></div></div>
  </div>
 <div id="study-playground" class="study-mode" hidden>
   <div class="surface playground-banner"><div class="eyebrow">OFFLINE PRACTICE LOUNGE</div><h3>Read. Think. Play. Grow.</h3><p class="muted">Ruang latihan tambahan berisi novel bilingual, puzzle kosakata, matematika dalam bahasa Inggris, dan pustaka ungkapan. Seluruh konten inti bisa digunakan tanpa internet.</p><div class="academy-points"><span>📖 Novel reader</span><span>🧩 Word puzzle</span><span>➗ Math in English</span><span>💬 Phrase library</span></div></div>
@@ -3220,6 +3227,14 @@ function renderCampus(){
 function openCampusUnit(track,unit){
  window.__ardyilCampusActive={trackId:track.id,unitId:unit.id};
  $('campusUnitDetail').hidden=false;$('campusUnitTitle').textContent=unit.title;$('campusUnitFocus').textContent=unit.focus;
+ const stepPlan=[
+  ['Pahami tujuan',unit.focus],
+  ['Kenali frasa dan artinya',unit.phrase+' — '+unit.meaning],
+  ['Pelajari contoh penggunaan',unit.example+' — '+unit.exampleId],
+  ['Latihan dan evaluasi','Ucapkan contoh English, coba buat kalimat serupa, lalu jawab checkpoint untuk menyimpan penguasaan.']
+ ];
+ $('campusLessonSteps').innerHTML=stepPlan.map((step,index)=>'<article class="campus-step"><span class="campus-step-no">'+String(index+1).padStart(2,'0')+'</span><div><b>'+escapeAccountText(step[0])+'</b><p>'+escapeAccountText(step[1])+'</p></div></article>').join('');
+ $('campusSpeakUnit').onclick=()=>speakTutorNarration(unit.example,'en-US');
  $('campusPhrase').textContent=unit.phrase;$('campusMeaning').textContent=unit.meaning;
  $('campusExample').textContent=unit.example;$('campusExampleId').textContent=unit.exampleId;
  $('campusQuizQuestion').textContent='Apa arti yang paling tepat dari "'+unit.phrase+'"?';
