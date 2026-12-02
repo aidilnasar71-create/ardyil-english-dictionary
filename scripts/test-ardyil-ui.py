@@ -139,6 +139,62 @@ def main() -> int:
                 "document.getElementById('accountGate').hidden === true",
                 timeout=15000,
             )
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
+                raise AssertionError("The first-time student guide must automatically start the placement assessment.")
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            for answer_index in placement_answers:
+                page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
+                page.locator("#placementNext").click()
+            page.locator("#savePlacementResult").click()
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            if page.locator("[data-aigls-guided-lesson]").count() != 1:
+                raise AssertionError("Saving placement results must open the recommended guided lesson automatically.")
+            page.locator("#aiglsStartLesson").click()
+            page.locator("#aiglsNextStep").click()
+            page.locator("#aiglsStartGuidedPractice").click()
+            for _ in range(3):
+                page.locator("[data-aigls-answer]").first.click()
+                page.locator("#aiglsQuestionNext").click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
+                raise AssertionError("The guided lesson must lead into an independent checkpoint after guided practice.")
+            page.locator("#modalClose").click()
+            stored_guided = page.evaluate(
+                "() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state.guidedLearning"
+            )
+            if not stored_guided or not stored_guided.get("activeLessonId"):
+                raise AssertionError("Guided lesson progress must be stored within the student account.")
+            stored = page.evaluate(
+                "() => localStorage.getItem('ardyil_student_accounts_v1') || ''"
+            )
+            if "TestOnly!2026" in stored:
+                raise AssertionError("The test password must not be stored as plaintext.")
+            passed.append("panduan akun, tes penempatan otomatis, pembukaan materi terpandu, tiga tahap arahan dan checkpoint, serta penyimpanan sesi per akun")
+
+            # Complete the account-scoped 12-question placement assessment again to verify result persistence.
+            page.locator("#journeyPlacement").click()
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            for answer_index in placement_answers:
+                page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
+                page.locator("#placementNext").click()
+            if page.locator("#placementResultLevel").inner_text() != "B1":
+                raise AssertionError("A fully correct placement assessment should estimate the B1 starting band.")
+            if page.locator("#placementResultScore").inner_text() != "12 / 12":
+                raise AssertionError("Placement assessment score did not reflect all 12 correct answers.")
+            page.locator("#savePlacementResult").click()
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            page.locator("#modalClose").click()
+            activate_destination(page, "profil")
+            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+                raise AssertionError("Placement result was not saved to the student profile.")
+            account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
+            assessment = account_store.get("qa_student", {}).get("state", {}).get("placementAssessment")
+            if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
+                raise AssertionError("Placement result was not stored in the active account state.")
+            passed.append("tes penempatan 12 soal, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
+                "document.getElementById('accountGate').hidden === true",
+                timeout=15000,
+            )
             stored = page.evaluate(
                 "() => localStorage.getItem('ardyil_student_accounts_v1') || ''"
             )
@@ -747,6 +803,8 @@ def main() -> int:
             page.locator("#closeRecoveryCode").click()
             page.locator("#guideSkip").click()
             page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            page.locator("#modalClose").click()
             activate_destination(page, "profil")
             if page.locator("#profilePlacementLevel").inner_text() != "Belum dites":
                 raise AssertionError("The second student account inherited another student's placement result.")
@@ -756,6 +814,10 @@ def main() -> int:
             page.locator("#loginPassword").fill("TestOnly!2026")
             page.locator('#loginForm button[type="submit"]').click()
             page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            if "Guru belajarmu siap" not in page.locator("#modalTitle").inner_text():
+                raise AssertionError("Returning students must receive a guided learning session prompt after login.")
+            page.locator("#modalClose").click()
             activate_destination(page, "profil")
             if "B1" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
