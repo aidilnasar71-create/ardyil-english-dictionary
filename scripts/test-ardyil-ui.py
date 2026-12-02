@@ -978,6 +978,22 @@ def main() -> int:
                 raise AssertionError("Learner track preference did not update Learning Campus.")
             passed.append("Pengaturan ukuran teks, reduced motion, efek visual dan jalur belajar")
 
+            # ARDYIL 52.0 editorial theme switch updates app shell and offline dictionary.
+            page.locator("#ardyilThemeSetting").select_option("amethyst")
+            page.wait_for_function("document.body.dataset.ardyilTheme === 'amethyst'", timeout=5000)
+            page.wait_for_function(
+                "() => { const f = document.getElementById('dictionaryFrame'); "
+                "return !!f && !!f.contentDocument && "
+                "f.contentDocument.documentElement.dataset.ardyilTheme === 'amethyst'; }",
+                timeout=10000,
+            )
+            page.locator("#ardyilThemeSetting").select_option("midnight")
+            page.wait_for_function("document.body.dataset.ardyilTheme === 'midnight'", timeout=5000)
+            page.locator("#ardyilThemeSetting").select_option("ivory")
+            page.wait_for_function("document.body.dataset.ardyilTheme === 'ivory'", timeout=5000)
+            page.locator("#fontScaleSetting").select_option("normal")
+            passed.append("Tema Midnight Gold, Ivory Classic, Amethyst Royal pada aplikasi dan kamus offline")
+
             page.locator("#shareProgress").click()
             page.locator("#shareApp").click()
             calls = page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])")
@@ -1078,7 +1094,7 @@ def main() -> int:
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
             passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
-            # ARDYIL 51.9 navigation continuity, page resume, and safe exit.
+            # ARDYIL 52.0 navigation continuity, page resume, and safe exit.
             activate_destination(page, "belajar")
             saved_page = page.evaluate("localStorage.getItem('ardyil_last_page_51_9')")
             if saved_page != "belajar":
