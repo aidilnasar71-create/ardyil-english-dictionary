@@ -34,7 +34,7 @@ for path in gradle_files:
     text, n = re.subn(r"(?m)(\bbuildToolsVersion\s*(?:=\s*)?['\"])35\.0\.0(['\"])", r"\g<1>36.0.0\2", text)
     text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5606", text)
     version_code_changed = version_code_changed or n > 0
-    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>56.5\2", text)
+    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>56.6\2", text)
     version_name_changed = version_name_changed or n > 0
     if text != original:
         path.write_text(text, encoding="utf-8")
@@ -45,13 +45,24 @@ if not manifest_files:
 for manifest_path in manifest_files:
     manifest_text = manifest_path.read_text(encoding="utf-8")
     original_manifest = manifest_text
-    if "android.permission.POST_NOTIFICATIONS" not in manifest_text:
+    required_permissions = [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+    ]
+    for permission in required_permissions:
+        if permission not in manifest_text:
+            close = manifest_text.find(">", manifest_text.find("<manifest"))
+            if close < 0:
+                raise SystemExit("Could not safely add Android permission: " + permission)
+            manifest_text = (manifest_text[:close + 1]
+                + '\n    <uses-permission android:name="' + permission + '" />'
+                + manifest_text[close + 1:])
+    if "android.hardware.camera.any" not in manifest_text:
         close = manifest_text.find(">", manifest_text.find("<manifest"))
-        if close < 0:
-            raise SystemExit("Could not safely add Android notification permission.")
         manifest_text = (manifest_text[:close + 1]
-            + '\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
-            + '\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />'
+            + '\n    <uses-feature android:name="android.hardware.camera.any" android:required="false" />'
             + manifest_text[close + 1:])
     receiver_block = '''
         <receiver
@@ -74,15 +85,15 @@ for manifest_path in manifest_files:
         manifest_text = manifest_text[:position] + receiver_block + manifest_text[position:]
     if manifest_text != original_manifest:
         manifest_path.write_text(manifest_text, encoding="utf-8")
-    if "android.permission.POST_NOTIFICATIONS" not in manifest_text or "ArdyilBootReceiver" not in manifest_text:
-        raise SystemExit("Android notification permission or reboot receiver was not registered.")
+    if any(permission not in manifest_text for permission in required_permissions) or "ArdyilBootReceiver" not in manifest_text:
+        raise SystemExit("Android notification, camera, approximate-location permission, or reboot receiver was not registered.")
 notification_manifest_ready = True
 
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
 if not target_changed: missing.append("targetSdk 35 -> 36")
-if not version_code_changed: missing.append("versionCode -> 5606")
-if not version_name_changed: missing.append("versionName -> 56.5")
+if not version_code_changed: missing.append("versionCode -> 5607")
+if not version_name_changed: missing.append("versionName -> 56.6")
 if not agp_changed:
     # Some project templates may already be using a newer AGP. Verify rather than silently downgrading.
     combined = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
@@ -90,5 +101,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 56.5 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5606, versionName 56.5. Android notification permission and reboot receiver registered.")
+print("ARDYIL 56.6 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5607, versionName 56.6. Android notification permission and reboot receiver registered.")
 PY
