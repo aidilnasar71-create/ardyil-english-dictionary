@@ -26,12 +26,20 @@ require_text() {
 [[ -s "$PATCHER" ]] || fail "Skrip patch kamus tidak ditemukan."
 [[ -s "$AUDIO_CHECK" ]] || fail "Pemeriksaan audio core tidak ditemukan."
 [[ -s "$VERSION_PREPARER" ]] || fail "Skrip persiapan versi Android tidak ditemukan."
+require_text "$HTML" "const ACCOUNTS_BACKUP_KEY='ardyil_student_accounts_backup_v1'"
+require_text "$HTML" "function normalizeAccountStore(value)"
+require_text "$HTML" "function readStoredAccounts(key,isBackup)"
+require_text "$HTML" "function loadAccountStore()"
+require_text "$HTML" "schemaVersion:1"
+require_text "$NATIVE" 'settings.setAllowUniversalAccessFromFileURLs(false);'
+require_text "$NATIVE" 'protected void onPause()'
+require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5009'
-require_text "$VERSION_PREPARER" 'versionName -> 50.8'
-require_text "$VERSION_PREPARER" 'versionCode 5009, versionName 50.8.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5010'
+require_text "$VERSION_PREPARER" 'versionName -> 50.9'
+require_text "$VERSION_PREPARER" 'versionCode 5010, versionName 50.9.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -463,3 +471,5 @@ require_text "$HTML" "restored.placementAssessment=d.state.placementAssessment"
 require_text "$HTML" "profile.goal||'pengembangan bahasa Inggris'"
 
 echo "ARDYIL v50 source OK: academy, campus, comics, stories, daily quests, novel, puzzles, math, phrase library, premium theme, preferences, sharing, recovery, backup, dictionary, and native audio. Video assets excluded. No APK was built."
+
+node scripts/test-storage-foundation.js "$HTML"
