@@ -5391,7 +5391,7 @@ function ardyilOpenBookReader(title,pages,onDone,onPage){
 const ardyilOpenLessonBeforeCurriculum = openLesson;
 openLesson = function(id){
  const lesson=lessons.find(x=>x.id===id);
- const guide=ARDYIL_LESSON_DEEP[id];
+ const guide=window.ARDYIL_LESSON_DEEP&&window.ARDYIL_LESSON_DEEP[id];
  if(!lesson||!guide){ardyilOpenLessonBeforeCurriculum(id);return;}
  // Start fresh lessons in the six-stage tutor. Keep the full textbook-first
  // entry for placement recommendations and when explicitly reopening a saved run.
@@ -5403,9 +5403,9 @@ openLesson = function(id){
  if(!placementEntry&&(!hasSavedRun||resumeFromMap)){ardyilOpenLessonBeforeCurriculum(id);return;}
  window.ardyilTutorLessonGuides=window.ardyilTutorLessonGuides||{};window.ardyilTutorLessonGuides[id]=guide;
  window.ardyilTutorContext={title:lesson.title,lesson:lesson,guide:guide,summary:lesson.body};window.ardyilTutorSession=[];
- const pages=ardyilCoreBookPages(lesson,guide);
+ const pages=window.ARDYIL_CORE_BOOK_PAGES(lesson,guide);
  const launchTutor=()=>{closeModal();ardyilOpenLessonBeforeCurriculum(id);};
- ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor);
+ window.ARDYIL_OPEN_BOOK_READER('Buku materi · '+lesson.title,pages,launchTutor);
 };
 
 const ardyilA1Group = ardyilCefrBands[0].groups;
@@ -5509,6 +5509,8 @@ function openArdyilCefrTopic(id){
 }
 
 window.ARDYIL_OPEN_BOOK_READER=ardyilOpenBookReader;
+window.ARDYIL_LESSON_DEEP=ARDYIL_LESSON_DEEP;
+window.ARDYIL_CORE_BOOK_PAGES=ardyilCoreBookPages;
 window.ARDYIL_CURRICULUM_ESC=ardyilCurriculumEsc;
 window.ARDYIL_CURRICULUM_STEPS=ardyilCurriculumSteps;
 window.ARDYIL_OPEN_CEFR_WORKBOOK=openArdyilCefrTopic;
