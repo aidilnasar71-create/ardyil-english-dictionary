@@ -180,6 +180,14 @@ jobs:
             --out "$SIGNED_APK" \
             release-input/ARDYIL-56.0-Private-unsigned.apk
           apksigner verify --verbose --print-certs "$SIGNED_APK"
+          APK_BYTES=$(stat -c%s "$SIGNED_APK")
+          APK_MAX_BYTES=$((100 * 1024 * 1024))
+          if [ "$APK_BYTES" -gt "$APK_MAX_BYTES" ]; then
+            echo "::error::Signed APK exceeds the 100 MiB budget: $APK_BYTES bytes."
+            exit 1
+          fi
+          echo "ARDYIL 56.0 signed APK size: $APK_BYTES bytes (maximum budget: $APK_MAX_BYTES bytes)."
+          printf 'ARDYIL 56.0 APK size: %s bytes\\nMaximum budget: %s bytes\\n' "$APK_BYTES" "$APK_MAX_BYTES" > release-output/APK-SIZE.txt
           install -m 600 "$SIGNED_APK" release-output/ARDYIL-56.0-Private.apk
           sha256sum release-output/ARDYIL-56.0-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
