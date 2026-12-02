@@ -99,7 +99,10 @@ jobs:
           "$RUNNER_TEMP/ardyil-playwright/bin/python" -m pip install --disable-pip-version-check playwright==1.55.0
           "$RUNNER_TEMP/ardyil-playwright/bin/python" -m playwright install --with-deps chromium
       - name: Run ARDYIL browser interaction regression tests
-        run: "$RUNNER_TEMP/ardyil-playwright/bin/python" scripts/test-ardyil-ui.py "$PROJECT_DIR/app/src/main/assets"
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/ardyil-playwright/bin/python" scripts/test-ardyil-ui.py "$PROJECT_DIR/app/src/main/assets"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Package unsigned private APK
