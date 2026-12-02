@@ -1037,7 +1037,11 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_PROFILE_CAMERA) {
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             if (granted && pendingCameraLaunch) launchProfileCameraIntent();
-            else { pendingCameraLaunch = false; finishProfileImage(null); }
+            else {
+                pendingCameraLaunch = false;
+                finishProfileImage(null);
+                dispatchJs("ardyilNativeProfileCameraError", "Izin kamera tidak diberikan. Kamu tetap dapat memilih foto dari galeri.");
+            }
             return;
         }
         if (requestCode == REQUEST_PROFILE_LOCATION) {
