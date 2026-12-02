@@ -44,9 +44,9 @@ require_text "$NATIVE" 'textToSpeech.setPitch(1.05f);'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5104'
-require_text "$VERSION_PREPARER" 'versionName -> 51.4'
-require_text "$VERSION_PREPARER" 'versionCode 5104, versionName 51.4.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5105'
+require_text "$VERSION_PREPARER" 'versionName -> 51.5'
+require_text "$VERSION_PREPARER" 'versionCode 5105, versionName 51.5.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -113,8 +113,8 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 51.4 · ADAPTIVE LEARNING INTELLIGENCE'
-require_text "$HTML" 'ARDYIL 51.4 — COMPLETE MULTI-PAGE CURRICULUM'
+require_text "$HTML" 'ARDYIL 51.5 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 51.5 — COMPLETE MULTI-PAGE CURRICULUM'
 require_text "$HTML" 'const ARDYIL_LESSON_DEEP = {'
 require_text "$HTML" 'function ardyilCoreBookPages(lesson,guide)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
@@ -122,7 +122,7 @@ require_text "$HTML" 'function ardyilOpenBookReader(title,pages,onDone,onPage)'
 require_text "$HTML" 'a1-vowels-consonants'
 require_text "$HTML" 'a1-sentence-foundation'
 require_text "$HTML" 'function ardyilCefrQuizQuestions(band,topic,deep)'
-require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='51.4'"
+require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='51.5'"
 
 
 
@@ -214,7 +214,7 @@ if source.count('<details class="drawer-group" open data-default-open="true">') 
     fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
 for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=3", 'id="effectsVolumeSetting"', 'id="effectsVolumeValue"', 'id="soundTestButton"', 'function runDrawerAction(action)', 'function openLearningHistorySummary()']:
     if token not in source:
-        fail(f"Alur menu dan panduan 51.4 tidak ditemukan: {token}")
+        fail(f"Alur menu dan panduan 51.5 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
@@ -228,7 +228,7 @@ expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound",
 if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 6:
     fail(f"Drawer harus memiliki enam akses cepat personal: {drawer_actions}")
 if "effectsVolume:80" not in source or "guidedTourVersion=3" not in source:
-    fail("Preferensi volume atau panduan navigasi versi 51.4 tidak ditemukan.")
+    fail("Preferensi volume atau panduan navigasi versi 51.5 tidak ditemukan.")
 tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
 expected_tools = {"review", "dialog", "listening", "writing", "skill"}
 if set(tool_ids) != expected_tools or len(tool_ids) != 5:
