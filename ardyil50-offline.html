@@ -3709,13 +3709,14 @@ function openComicEpisode(seriesId,index){
  $('comicPanelList').classList.add('comic-webtoon-story');
  $('comicPanelList').innerHTML=panels.map((panel,i)=>{
   const chip=panel.word?'<span class="comic-webtoon-word">'+escapeComicText(panel.word)+' · '+escapeComicText(panel.meaning)+'</span>':'';
+  const example=panel.example?'<div class="comic-webtoon-example"><b>CONTOH PENGGUNAAN</b><span>'+escapeComicText(panel.example)+'</span><small>'+escapeComicText(panel.exampleId||'')+'</small></div>':'';
   const kind=panel.kind==='narration'?'NARRATION':panel.kind==='vocabulary'?'WORD FOCUS':'DIALOGUE';
   return '<article class="comic-panel comic-vertical-panel comic-webtoon-panel panel-'+((i%4)+1)+'" data-comic-page="'+(i+1)+'">'
    +'<div class="comic-webtoon-art" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)
    +'<span class="comic-webtoon-page-no">'+String(i+1).padStart(2,'0')+' / 30</span>'
    +'<div class="comic-webtoon-bubble"><span class="comic-webtoon-speaker">'+kind+' · '+escapeComicText(panel.speaker)+'</span><b class="comic-webtoon-english">'+escapeComicText(panel.en)+'</b></div>'
    +'<button type="button" class="comic-webtoon-audio" data-comic-audio="'+i+'" aria-label="Dengarkan kalimat English halaman '+(i+1)+'">▶</button>'
-   +'</div><div class="comic-webtoon-translation"><strong>TERJEMAHAN INDONESIA</strong>'+escapeComicText(panel.id)+chip+'</div></article>';
+   +'</div><div class="comic-webtoon-translation"><strong>TERJEMAHAN INDONESIA</strong>'+escapeComicText(panel.id)+chip+example+'</div></article>';
  }).join('');
  $('comicPrevEpisode').disabled=index===0;$('comicNextEpisode').disabled=index===series.episodes.length-1;
  const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
