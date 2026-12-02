@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java AndroidManifest.xml
-          grep -q "ardyil_cinematic_intro_seen_v2" ardyil50-offline.html
+          grep -q "ardyil_cinematic_intro_seen_v3" ardyil50-offline.html
           grep -q "notificationBell" ardyil50-offline.html
           grep -q "scheduleDailyNotification" native-android/MainActivity.java
           grep -q "ArdyilNotificationReceiver" native-android/MainActivity.java
