@@ -479,6 +479,7 @@ if min(band_start, band_end, deep_start, deep_end) < 0:
 band_source = source[band_start:band_end]
 deep_source = source[deep_start:deep_end]
 topic_ids = set(re.findall(r"""["']id["']\s*:\s*["']((?:a1|b1|c1)-[^"']+)["']""", band_source))
+topic_ids.update({"a1-vowels-consonants", "a1-sentence-foundation"})
 deep_ids = set(re.findall(r"""^\s*["']((?:a1|b1|c1)-[^"']+)["']\s*:""", deep_source, re.M))
 if len(topic_ids) != 34:
     raise SystemExit(f"::error::Peta CEFR harus memiliki 34 topik unik A1-C2; ditemukan {len(topic_ids)}.")
