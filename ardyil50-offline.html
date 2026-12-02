@@ -1296,6 +1296,37 @@ body[data-ardyil-theme] #page-studio .comic-read-progress-track i{display:block;
 body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 @media(max-width:430px){body[data-ardyil-theme] #page-studio .comic-vertical-panels{gap:20px}body[data-ardyil-theme] #page-studio .comic-dialogue{padding:12px 13px 15px}}
 
+
+/* ARDYIL 56.3 — notification center and daily reminder */
+.notification-bell{position:relative;display:grid;place-items:center;font-size:23px;line-height:1}
+.notification-badge{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;padding:0 4px;border:2px solid var(--paper);border-radius:99px;background:#d34d63;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center}
+.notification-badge[hidden]{display:none!important}
+.notification-panel{position:fixed;z-index:180;top:calc(env(safe-area-inset-top,0px) + 68px);right:12px;width:min(410px,calc(100vw - 24px));max-height:min(70vh,620px);overflow:auto;padding:17px;border:1px solid var(--line);border-radius:23px;background:var(--paper);color:var(--ink);box-shadow:0 24px 70px rgba(20,16,38,.24)}
+.notification-panel[hidden]{display:none!important}
+.notification-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.notification-panel-head h2{margin:5px 0 0;font-size:21px;letter-spacing:-.04em}
+.notification-panel-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 9px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.notification-panel-actions button{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:850}
+.notification-list{display:grid;gap:9px}
+.notification-item{width:100%;display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--ink);text-align:left}
+.notification-item.unread{background:color-mix(in srgb,var(--accent) 7%,var(--paper));border-color:color-mix(in srgb,var(--accent) 27%,var(--line))}
+.notification-item-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 13%,var(--paper));font-size:16px}
+.notification-item-copy{min-width:0;flex:1}
+.notification-item-copy b{display:block;font-size:12px;line-height:1.4}
+.notification-item-copy span{display:block;margin-top:4px;font-size:11px;line-height:1.55;color:var(--muted)}
+.notification-item-state{font-size:9px;color:var(--accent);font-weight:900;white-space:nowrap}
+.notification-empty{padding:19px;text-align:center;color:var(--muted);font-size:12px}
+.notification-settings-shortcut{width:100%;margin-top:12px;padding:12px;border:0;border-radius:13px;background:color-mix(in srgb,var(--accent) 11%,var(--paper));color:var(--accent);font-weight:850;font-size:12px}
+.reminder-settings{margin:14px 0 18px}
+.reminder-settings h3{margin:6px 0}
+.reminder-settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}
+.reminder-toggle-label{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:750}
+.reminder-toggle-label input{width:18px;height:18px;accent-color:var(--accent)}
+.reminder-time-label{display:grid;gap:5px;font-size:10px;color:var(--muted);font-weight:800}
+.reminder-time-label input{min-width:116px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit}
+.reminder-status{min-height:18px;margin:9px 0 0;font-size:11px;color:var(--muted)}
+@media(max-width:420px){.notification-panel{right:8px;width:calc(100vw - 16px);padding:14px}.notification-item{padding:10px}}
+
 </style>
 <body data-ardyil-theme="ivory">
 <div class="app-splash" id="appSplash" role="dialog" aria-label="Pengenalan ARDYIL">
@@ -1357,8 +1388,14 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
  <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 56.2</div></div></div>
- <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
+ <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn notification-bell" id="notificationBell" type="button" aria-label="Buka notifikasi" aria-controls="notificationPanel" aria-expanded="false">♢<span class="notification-badge" id="notificationBadge" hidden>0</span></button><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
+<section class="notification-panel" id="notificationPanel" role="dialog" aria-modal="false" aria-labelledby="notificationTitle" hidden>
+ <div class="notification-panel-head"><div><span class="eyebrow">ARDYIL LEARNING UPDATES</span><h2 id="notificationTitle">Pusat Notifikasi</h2></div><button class="iconbtn" id="notificationClose" type="button" aria-label="Tutup notifikasi">×</button></div>
+ <div class="notification-panel-actions"><span id="notificationCountLabel">Pembaruan belajar</span><button type="button" id="notificationMarkAll">Tandai semua dibaca</button></div>
+ <div id="notificationList" class="notification-list" aria-live="polite"></div>
+ <button type="button" id="notificationSettingsShortcut" class="notification-settings-shortcut">Atur pengingat belajar →</button>
+</section>
 <nav id="ardyilQuickAccess" class="ardyil-quick-access" aria-label="Navigasi cepat ARDYIL">
  <button type="button" data-go="home" aria-label="Buka Beranda"><span>⌂</span>Beranda</button>
  <button type="button" data-go="belajar" aria-label="Buka Belajar"><span>✧</span>Belajar</button>
@@ -1771,6 +1808,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 
 <section class="page" id="page-profil">
  <div class="eyebrow">LEARNER SPACE · YOUR PROGRESS</div><h1 class="page-title">Profil & Pengaturan 👤</h1><p class="page-intro">Pusat kendali pengalaman belajarmu: pencapaian, preferensi, dan cadangan data.</p><div class="profile-identity"><div class="profile-avatar"><img src="ardyil-logo.svg" alt="ARDYIL"/></div><div><span>ARDYIL LEARNER</span><b id="profileIdentityGreeting">Keep growing, one word at a time.</b><small>Profil dan progres akun aktif di perangkat ini.</small></div><div class="profile-level-chip">LV <b id="profileLevelChip">1</b></div></div><div class="account-profile-card"><h3>👤 Identitas Siswa</h3><div class="account-profile-row"><span>Nama siswa</span><b id="profileStudentName">—</b></div><div class="account-profile-row"><span>Kelompok usia</span><b id="profileStudentAge">—</b></div><div class="account-profile-row"><span>Pendidikan</span><b id="profileStudentEducation">Belum diisi</b></div><div class="account-profile-row"><span>Profesi/peran</span><b id="profileStudentRole">Belum diisi</b></div><div class="account-profile-row"><span>Asal</span><b id="profileStudentOrigin">Belum diisi</b></div><div class="account-profile-row"><span>Tujuan belajar</span><b id="profileStudentGoal">—</b></div><div class="account-profile-row"><span>Motivasi</span><b id="profileStudentMotivation">Belum diisi</b></div><div class="account-profile-row"><span>Nama akun</span><b id="profileStudentUsername">—</b></div><div class="account-profile-actions"><button class="btn soft" id="editStudentProfile" type="button">Edit profil</button><button class="btn ghost" id="switchStudentAccount" type="button">Ganti akun</button></div></div>
+ <section class="surface reminder-settings" id="ardyilReminderSettings"><div class="eyebrow">PERSONAL LEARNING ROUTINE</div><h3>Pengingat Belajar Harian</h3><p class="muted">Atur satu pengingat lokal agar ARDYIL mengingatkanmu untuk melanjutkan belajar. Pengingat dapat dimatikan kapan saja.</p><div class="reminder-settings-row"><label class="reminder-toggle-label" for="ardyilDailyReminderToggle"><input id="ardyilDailyReminderToggle" type="checkbox"><span>Aktifkan notifikasi harian</span></label><label class="reminder-time-label" for="ardyilReminderTime">Waktu pengingat<input id="ardyilReminderTime" type="time" value="19:00"></label></div><button class="btn primary" id="ardyilReminderSave" type="button">Simpan pengingat</button><p class="reminder-status" id="ardyilReminderStatus" role="status" aria-live="polite">Pengingat belum diaktifkan.</p></section>
  <div class="surface placement-card" id="placementAssessmentCard">
   <div class="eyebrow">PERSONAL STUDENT INTELLIGENCE</div>
   <h3>🧭 Tes Penempatan Awal ARDYIL</h3>
@@ -1803,7 +1841,7 @@ const ACCOUNTS_KEY='ardyil_student_accounts_v1';
 const ACCOUNTS_BACKUP_KEY='ardyil_student_accounts_backup_v1';
 const ACTIVE_KEY='ardyil_active_student_v1';
 const STORAGE_META_KEY='ardyil_storage_meta_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],motivationFavorites:[],comicCompleted:[],comicReadingProgress:{},comicQuizAttempts:{},comicQuizBest:{},campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',designTheme:'ivory',reducedMotion:false,effectsEnabled:true,effectsVolume:80,energy:5,dark:false,translation:true,autoVoice:true,guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0},currentRun:null};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],motivationFavorites:[],comicCompleted:[],comicReadingProgress:{},comicQuizAttempts:{},comicQuizBest:{},campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',designTheme:'ivory',reducedMotion:false,effectsEnabled:true,effectsVolume:80,energy:5,dark:false,translation:true,autoVoice:true,notificationPreferences:{dailyEnabled:false,hour:19,minute:0},notificationReadIds:[],guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0},currentRun:null};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;
 function normalizeAccountStore(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
@@ -4382,17 +4420,83 @@ function initSplashCarousel(){
  skipButton.addEventListener('click',dismiss);
  document.addEventListener('keydown',onKeyDown);
  if(hasSeen){
-  splash.classList.add('is-returning');
-  const returning=$('splashReturning');if(returning)returning.hidden=false;
-  skipButton.textContent='Lanjutkan belajar';
-  if(!autoDisabled())autoTimer=window.setTimeout(dismiss,3200);
-  return;
+  const returningText=$('splashWelcomeText');
+  if(returningText)returningText.textContent='Selamat datang kembali. Mari lanjutkan perjalanan belajarmu di ARDYIL.';
  }
+ // Selalu tampilkan pembukaan yang dapat dilewati; pengguna lama tidak lagi
+ // kehilangan intro lengkap karena penanda localStorage dari versi sebelumnya.
  render();
- if(state.autoVoice!==false)speakTutorNarration('Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.','id-ID');
+ if(state.autoVoice!==false)speakTutorNarration(hasSeen?'Selamat datang kembali di ARDYIL. Siap melanjutkan satu langkah belajar hari ini?':'Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.','id-ID');
  scheduleNext();
 }
 
+function ardyilNotificationItems(){
+ const today=todayKey(),items=[];
+ const quest=state.dailyQuest||{};
+ if(quest.date!==today||!quest.rewarded){
+  items.push({id:'daily-session-'+today,icon:'✦',title:'Sesi belajar hari ini menunggu',body:'Selesaikan satu materi atau misi singkat untuk menjaga ritme belajarmu.',page:'belajar'});
+ }
+ const streak=Math.max(0,Number(state.streak)||0);
+ if(streak>1){
+  items.push({id:'streak-'+today,icon:'◇',title:'Ritme belajarmu berkembang',body:'Kamu sudah membangun rangkaian belajar '+streak+' hari. Lanjutkan secara konsisten tanpa terburu-buru.',page:'dashboard'});
+ }
+ const review=state.adaptiveReview&&state.adaptiveReview.records?Object.keys(state.adaptiveReview.records).length:0;
+ if(review>0){
+  items.push({id:'review-'+today,icon:'↻',title:'Waktunya menguatkan ingatan',body:'Ada catatan latihan yang bisa kamu tinjau kembali melalui Smart Mistake Review.',page:'belajar'});
+ }
+ if(!items.length){
+  items.push({id:'progress-'+today,icon:'✓',title:'Progres hari ini tersimpan',body:'Aktivitas belajar dan pencapaianmu tersimpan pada akun siswa ini.',page:'dashboard'});
+ }
+ return items;
+}
+function renderArdyilNotifications(){
+ const list=$('notificationList'),badge=$('notificationBadge'),label=$('notificationCountLabel');
+ if(!list)return;
+ if(!Array.isArray(state.notificationReadIds))state.notificationReadIds=[];
+ const items=ardyilNotificationItems(),unread=items.filter(item=>!state.notificationReadIds.includes(item.id)).length;
+ if(badge){badge.textContent=unread>9?'9+':String(unread);badge.hidden=unread===0;}
+ if(label)label.textContent=items.length+' pembaruan';
+ list.innerHTML=items.map(item=>'<button type="button" class="notification-item '+(state.notificationReadIds.includes(item.id)?'':'unread')+'" data-notification-id="'+item.id+'" data-notification-page="'+item.page+'"><span class="notification-item-icon" aria-hidden="true">'+item.icon+'</span><span class="notification-item-copy"><b>'+item.title+'</b><span>'+item.body+'</span></span><span class="notification-item-state">'+(state.notificationReadIds.includes(item.id)?'DIBACA':'BARU')+'</span></button>').join('');
+}
+function markArdyilNotificationRead(id){
+ if(!Array.isArray(state.notificationReadIds))state.notificationReadIds=[];
+ if(!state.notificationReadIds.includes(id))state.notificationReadIds.push(id);
+ state.notificationReadIds=state.notificationReadIds.slice(-100);
+ save();renderArdyilNotifications();
+}
+function initArdyilNotificationSystem(){
+ if(!state.notificationPreferences||typeof state.notificationPreferences!=='object')state.notificationPreferences={dailyEnabled:false,hour:19,minute:0};
+ if(!Array.isArray(state.notificationReadIds))state.notificationReadIds=[];
+ const bell=$('notificationBell'),panel=$('notificationPanel'),toggle=$('ardyilDailyReminderToggle'),time=$('ardyilReminderTime'),status=$('ardyilReminderStatus');
+ if(toggle)toggle.checked=state.notificationPreferences.dailyEnabled===true;
+ if(time)time.value=String(state.notificationPreferences.hour??19).padStart(2,'0')+':'+String(state.notificationPreferences.minute??0).padStart(2,'0');
+ const close=()=>{if(panel)panel.hidden=true;if(bell)bell.setAttribute('aria-expanded','false');};
+ const applyReminder=()=>{
+  const parts=(time&&time.value?time.value:'19:00').split(':').map(Number),hour=Math.max(0,Math.min(23,parts[0]||0)),minute=Math.max(0,Math.min(59,parts[1]||0));
+  state.notificationPreferences={dailyEnabled:Boolean(toggle&&toggle.checked),hour,minute};save();
+  if(window.ArdyilNative&&typeof window.ArdyilNative.setDailyReminder==='function'){
+   window.ArdyilNative.setDailyReminder(state.notificationPreferences.dailyEnabled,hour,minute);
+   if(status)status.textContent=state.notificationPreferences.dailyEnabled?'Memproses izin dan jadwal pengingat Android…':'Pengingat harian dimatikan.';
+  }else if(status){status.textContent=state.notificationPreferences.dailyEnabled?'Pengingat Android tersedia setelah aplikasi dipasang sebagai APK.':'Pengingat harian belum diaktifkan.';}
+ };
+ if(bell)bell.addEventListener('click',()=>{renderArdyilNotifications();panel.hidden=!panel.hidden;bell.setAttribute('aria-expanded',String(!panel.hidden));});
+ const closeButton=$('notificationClose');if(closeButton)closeButton.addEventListener('click',close);
+ const markAll=$('notificationMarkAll');if(markAll)markAll.addEventListener('click',()=>{state.notificationReadIds=ardyilNotificationItems().map(item=>item.id);save();renderArdyilNotifications();});
+ if(listen= $('notificationList'))listen.addEventListener('click',event=>{const button=event.target.closest('[data-notification-id]');if(!button)return;markArdyilNotificationRead(button.dataset.notificationId);close();if(button.dataset.notificationPage)go(button.dataset.notificationPage);});
+ const shortcut=$('notificationSettingsShortcut');if(shortcut)shortcut.addEventListener('click',()=>{close();go('profil');$('ardyilReminderSettings')?.scrollIntoView({behavior:'smooth',block:'center'});});
+ if(toggle)toggle.addEventListener('change',applyReminder);
+ const saveButton=$('ardyilReminderSave');if(saveButton)saveButton.addEventListener('click',applyReminder);
+ document.addEventListener('click',event=>{if(!panel||panel.hidden)return;if(!panel.contains(event.target)&&!bell.contains(event.target))close();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&panel&&!panel.hidden)close();});
+ window.ardyilReminderPermissionResult=function(result){
+  if(result==='granted'||result==='scheduled'){if(status)status.textContent='Pengingat aktif pukul '+(time?time.value:'19:00')+' setiap hari.';}
+  else if(result==='denied'){if(toggle)toggle.checked=false;state.notificationPreferences.dailyEnabled=false;save();if(status)status.textContent='Izin notifikasi ditolak. Aktifkan izin ARDYIL melalui Setelan Android untuk memakai pengingat.';}
+  else if(result==='disabled'){if(status)status.textContent='Pengingat harian dimatikan.';}
+ };
+ if(state.notificationPreferences.dailyEnabled&&window.ArdyilNative&&typeof window.ArdyilNative.setDailyReminder==='function')window.ArdyilNative.setDailyReminder(true,Number(state.notificationPreferences.hour)||19,Number(state.notificationPreferences.minute)||0);
+ renderArdyilNotifications();
+}
+initArdyilNotificationSystem();
 initSplashCarousel();
 $('homeContinueLearning').addEventListener('click',()=>{const recommendation=getHomeRecommendedLesson(),lesson=recommendation.lesson;if(lesson){go('belajar');openLesson(lesson.id);}else go('dashboard');});
 $('homeReviewNow').addEventListener('click',openAdaptiveReview);
