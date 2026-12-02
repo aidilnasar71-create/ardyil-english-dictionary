@@ -296,17 +296,28 @@ def main() -> int:
                         const x = luminance(a), y = luminance(b);
                         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
                     };
-                    let background = "rgb(255, 255, 255)";
-                    for (let current = node; current; current = current.parentElement) {
-                        const candidate = getComputedStyle(current).backgroundColor;
-                        const values = candidate.match(/[\d.]+/g);
-                        if (values && (values.length < 4 || Number(values[3]) > 0)) {
-                            background = candidate;
-                            break;
-                        }
-                    }
+                    const probe = document.createElement("span");
+                    probe.style.position = "absolute";
+                    probe.style.visibility = "hidden";
+                    document.body.append(probe);
+                    probe.style.backgroundColor = "var(--paper)";
+                    const paper = getComputedStyle(probe).backgroundColor;
+                    probe.style.backgroundColor = "var(--bg)";
+                    const appBackground = getComputedStyle(probe).backgroundColor;
+                    probe.remove();
                     const style = getComputedStyle(node);
-                    return {theme, font: parseFloat(style.fontSize), ratio: contrast(style.color, background), color: style.color, background};
+                    const paperContrast = contrast(style.color, paper);
+                    const backgroundContrast = contrast(style.color, appBackground);
+                    return {
+                        theme,
+                        font: parseFloat(style.fontSize),
+                        ratio: Math.min(paperContrast, backgroundContrast),
+                        paperContrast,
+                        backgroundContrast,
+                        color: style.color,
+                        paper,
+                        appBackground
+                    };
                 }""", theme)
                 if book_readability.get("missing") or book_readability.get("ratio", 0) < 4.5 or book_readability.get("font", 0) < 15:
                     raise AssertionError(
