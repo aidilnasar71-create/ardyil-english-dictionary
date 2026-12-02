@@ -349,6 +349,9 @@ public class MainActivity extends Activity {
                     if (locationTimeout != null) locationHandler.removeCallbacks(locationTimeout);
                     reverseGeocodeProfileLocation(location);
                 }
+                @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+                @Override public void onProviderEnabled(String provider) {}
+                @Override public void onProviderDisabled(String provider) {}
             };
             boolean requested = false;
             for (String provider : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
@@ -1141,17 +1144,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() {
-        if (pendingFileChooser != null) { pendingFileChooser.onReceiveValue(null); pendingFileChooser = null; }
-        if (pendingProfileLocationListener != null) {
-            try { ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(pendingProfileLocationListener); } catch (Exception ignored) {}
-            pendingProfileLocationListener = null;
-        }
-        if (locationTimeout != null) locationHandler.removeCallbacks(locationTimeout);
-        super.onDestroy();
-    }
-
-    @Override
     protected void onPause() {
         // Do not leave the microphone or speech engine active after ARDYIL goes to background.
         if (nativeRecording) stopNativeRecording();
@@ -1193,6 +1185,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pendingFileChooser != null) { pendingFileChooser.onReceiveValue(null); pendingFileChooser = null; }
+        if (pendingProfileLocationListener != null) {
+            try { ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(pendingProfileLocationListener); } catch (Exception ignored) {}
+            pendingProfileLocationListener = null;
+        }
+        if (locationTimeout != null) locationHandler.removeCallbacks(locationTimeout);
         if (pendingAudioRequest != null) {
             pendingAudioRequest.deny();
             pendingAudioRequest = null;
