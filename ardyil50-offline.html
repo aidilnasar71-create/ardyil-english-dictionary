@@ -1970,6 +1970,7 @@ function getProgressSnapshot(){
  return {completed,totalCompleted:completed.size,sequentialCompleted};
 }
 function renderStats(){
+ if(typeof window.renderArdyilMistakeReviewDashboard==='function')window.renderArdyilMistakeReviewDashboard();
  const journey=getProgressSnapshot(),lv=level(),done=journey.totalCompleted,progress=Math.min(100,journey.sequentialCompleted/50*100);
  $('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=journey.sequentialCompleted+' / 50 langkah';$('homeCompletedMeta').textContent=done+' materi selesai total';$('homeProgress').style.width=progress+'%';$('homeProgress').parentElement.setAttribute('aria-valuenow',String(journey.sequentialCompleted));
  $('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=(state.favorites||[]).length;$('profileBadges').textContent=getAchievements().filter(item=>item.unlocked).length;
@@ -5821,6 +5822,7 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
  window.recordArdyilMistake=recordArdyilMistake;
  window.openMistakeReview=openMistakeReview;
  window.ardyilMistakeReviewSnapshot=mistakeReviewSnapshot;
+ window.renderArdyilMistakeReviewDashboard=renderMistakeReviewDashboard;
  if($('openMistakeReviewFeature'))$('openMistakeReviewFeature').addEventListener('click',openMistakeReview);
  if($('openMistakeReviewDashboard'))$('openMistakeReviewDashboard').addEventListener('click',openMistakeReview);
  renderMistakeReviewDashboard();
