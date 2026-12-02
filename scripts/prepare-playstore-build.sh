@@ -90,5 +90,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 56.3 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5604, versionName 56.3; notification permission and reboot receiver registered.")
+print("ARDYIL 56.3 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5604, versionName 56.3. Android notification permission and reboot receiver registered.")
 PY
