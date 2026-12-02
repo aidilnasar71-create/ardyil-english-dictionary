@@ -347,6 +347,19 @@ def main() -> int:
                 raise AssertionError("Learning intelligence did not identify the weakest category.")
             if page.locator("#learningIntelligenceAction").count() != 1:
                 raise AssertionError("Learning intelligence recommendation action is unavailable.")
+            motivation_stats = page.evaluate("() => window.ARDYIL_MOTIVATION_STATS")
+            if not motivation_stats or motivation_stats.get("quoteCount") != 365 or motivation_stats.get("uniqueQuotes") != 365:
+                raise AssertionError(f"Daily Motivation must contain 365 unique quotes: {motivation_stats}")
+            if not page.locator("#motivationEnglish").inner_text() or not page.locator("#motivationIndonesian").inner_text():
+                raise AssertionError("Daily Motivation must display English and Indonesian text.")
+            page.locator("#motivationListenEn").click()
+            if not any(call[0] == "speak" and call[2] == "en-US" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Daily Motivation English audio did not call the local speech bridge.")
+            page.locator("#motivationFavorite").click()
+            page.locator("#motivationFavorite[aria-pressed='true']").wait_for()
+            page.locator("#motivationNext").click()
+            if page.locator("#motivationDayLabel").inner_text() == "":
+                raise AssertionError("The 365-day quote browser did not navigate.")
             activate_destination(page, "fitur")
             if page.locator("#page-fitur [data-tool-card]").count() != 5:
                 raise AssertionError("Five personalised learning tools must be available.")
@@ -879,17 +892,34 @@ def main() -> int:
             if scene_ids != {str(i) for i in range(1, 31)}:
                 raise AssertionError("Comic episode must render thirty uniquely numbered vertical pages.")
             if not page.locator("#comicMarkRead").is_disabled():
-                raise AssertionError("An episode must not be marked complete before all thirty pages are read.")
+                raise AssertionError("An episode must not be marked complete before the quiz is passed.")
+            if page.locator("#comicPanelList [data-comic-audio]").count() != 30:
+                raise AssertionError("Every comic page must include its own English listening control.")
+            page.locator("#comicPanelList [data-comic-audio='0']").click()
+            if not any(call[0] == "speak" and call[2] == "en-US" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Comic page audio did not use the local speech bridge.")
             page.locator("#comicShareEpisode").click()
             if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
                 raise AssertionError("Comic share action did not call the native bridge.")
             page.locator("#comicPanelList .comic-panel").last.scroll_into_view_if_needed()
-            page.wait_for_function("document.getElementById('comicMarkRead').disabled === false", timeout=10000)
+            page.wait_for_function("!document.getElementById('comicEpisodeQuiz').hidden", timeout=10000)
             if "30 / 30" not in page.locator("#comicReadProgress").inner_text():
                 raise AssertionError("The comic reading progress did not reach page 30.")
-            page.locator("#comicMarkRead").click()
+            if page.locator("#comicEpisodeQuiz .comic-quiz-question").count() != 0:
+                raise AssertionError("Episode quiz should start collapsed until the learner starts it.")
+            page.locator("#comicQuizStart").click()
+            if page.locator("#comicEpisodeQuiz .comic-quiz-question").count() != 5:
+                raise AssertionError("Episode quiz must contain five questions.")
+            for question_index in range(5):
+                page.locator(f"#comicEpisodeQuiz input[name='ardyilComicQuiz{question_index}'][data-correct='true']").check()
+            page.locator("#comicQuizSubmit").click()
+            if "LULUS" not in page.locator("#comicQuizFeedback").inner_text():
+                raise AssertionError("A full-score episode quiz should pass.")
             if not page.locator("#comicMarkRead").is_disabled():
-                raise AssertionError("Comic episode completion did not persist in the UI.")
+                raise AssertionError("Comic episode completion should remain protected after quiz submission.")
+            quiz_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            if "sd-ep1" not in quiz_state.get("comicCompleted", []) or quiz_state.get("comicQuizBest", {}).get("sd-ep1") != 5:
+                raise AssertionError("Comic quiz completion and best score were not persisted to the active account.")
             page.locator("#comicBackToEpisodes").click()
             if "30 halaman · selesai" not in page.locator("#comicEpisodeGrid").inner_text():
                 raise AssertionError("Completed comic episode progress was not restored in the episode list.")
@@ -943,11 +973,11 @@ def main() -> int:
 
             # Phrase library: searchable categories, bilingual phrases and favorites.
             page.locator("#playOpenPhrases").click()
-            if page.locator("#phraseList .phrase-card").count() != 24:
-                raise AssertionError("Phrase Library must contain 24 useful phrases.")
+            if page.locator("#phraseList .phrase-card").count() != 72:
+                raise AssertionError("Phrase Library must contain 72 useful bilingual phrases.")
             page.locator('#phraseCategory [data-phrase-category="polite"]').click()
-            if page.locator("#phraseList .phrase-card").count() != 6:
-                raise AssertionError("Polite phrase category did not filter correctly.")
+            if page.locator("#phraseList .phrase-card").count() != 18:
+                raise AssertionError("Polite phrase category must contain 18 phrases.")
             page.locator("#phraseSearch").fill("sebaiknya")
             if page.locator("#phraseList .phrase-card").count() != 0:
                 raise AssertionError("Phrase search should respect the selected category.")
@@ -956,7 +986,7 @@ def main() -> int:
             page.locator("#phraseList .phrase-card").first.wait_for()
             page.locator("#phraseList .phrase-card").first.locator("button").nth(1).click()
             page.locator("#phraseSearch").fill("")
-            passed.append("Phrase Library: 24 ungkapan, kategori, pencarian, dan favorit")
+            passed.append("Phrase Library: 72 ungkapan, kategori, pencarian, audio, dan favorit")
 
             # Daily word review counts distinct flipped flashcards, not repeated flips.
             page.locator('#studyTabs [data-mode="flashcards"]').click()
