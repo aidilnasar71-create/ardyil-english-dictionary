@@ -846,38 +846,40 @@ def main() -> int:
                 raise AssertionError("The professional campus track does not expose eight units.")
             passed.append("Learning Campus: lima jalur, delapan unit per jalur, kuis mini, progres dan berbagi")
 
-            # Comic Universe has eight series with eight episodes and four bilingual panels.
+            # Comic Universe has twenty series with ten episodes and thirty illustrated bilingual pages.
             activate_destination(page, "studio")
             page.locator('[data-comic-genre="Misteri"]').click()
-            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 1:
-                raise AssertionError("Comic genre filter did not isolate the mystery series.")
+            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 2:
+                raise AssertionError("Mystery genre should show both mystery learning series.")
             if "The Missing Notebook" not in page.locator("#comicSeriesGrid").inner_text():
                 raise AssertionError("The mystery genre filter returned the wrong series.")
             page.locator('[data-comic-genre="Semua"]').click()
-            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 8:
-                raise AssertionError("Comic Universe must contain eight series.")
+            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 20:
+                raise AssertionError("Comic Universe must contain twenty series.")
             page.locator('[data-comic-series="sd"]').click()
-            if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 8:
-                raise AssertionError("Each comic series must contain eight episodes.")
+            if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 10:
+                raise AssertionError("Each comic series must contain ten episodes.")
             page.locator('[data-comic-episode="0"]').click()
-            if page.locator("#comicPanelList .comic-panel").count() != 4:
-                raise AssertionError("Each comic episode must render four bilingual panels.")
+            if page.locator("#comicPanelList .comic-page-card").count() != 30:
+                raise AssertionError("Each comic episode must render thirty vertical pages.")
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
-            if illustrations.count() != 4:
-                raise AssertionError("Vertical comic reader must render four illustrated SVG scenes.")
+            if illustrations.count() != 30:
+                raise AssertionError("Vertical comic reader must render thirty original SVG scenes.")
             shape_counts = illustrations.evaluate_all("(items) => items.map(svg => svg.querySelectorAll('path,circle,ellipse,rect').length)")
             if any(count < 20 for count in shape_counts):
-                raise AssertionError("Comic scene illustrations are missing detailed background or character shapes.")
+                raise AssertionError("Comic scene illustrations are missing background or character details.")
             scene_ids = set(illustrations.evaluate_all("(items) => items.map(svg => svg.getAttribute('data-scene'))"))
-            if scene_ids != {"1", "2", "3", "4"}:
-                raise AssertionError("Comic episode must render four distinct panel scene states.")
+            if scene_ids != {str(n) for n in range(1, 31)}:
+                raise AssertionError("Comic episode must render thirty distinct scene indices.")
+            if "HALAMAN 1 / 30" not in page.locator("#comicReadProgress").inner_text():
+                raise AssertionError("Comic reader page progress did not initialize correctly.")
             page.locator("#comicShareEpisode").click()
             if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
                 raise AssertionError("Comic share action did not call the native bridge.")
             page.locator("#comicMarkRead").click()
             if not page.locator("#comicMarkRead").is_disabled():
                 raise AssertionError("Comic episode completion did not persist in the UI.")
-            passed.append("Comic Universe: delapan seri, delapan episode, empat panel bilingual dan progres")
+            passed.append("Comic Universe: 20 seri, 200 episode, 6.000 halaman ilustrasi SVG bilingual dan progres")
 
             # Stage 5 offline reading and practice lounge.
             activate_destination(page, "belajar")
