@@ -284,3 +284,31 @@
 - **Status APK:** belum ada bukti hasil build/sign terbaru yang dapat dikonfirmasi dari sesi ini. Jangan menganggap APK 50.5 telah terbit atau siap instal hanya karena sumbernya tersimpan.
 - **Uji perangkat:** Infinix Smart 8, Android 13, masih perlu instalasi kandidat rilis dan pengujian native microphone, TTS, penyimpanan file, serta performa. Jangan menghapus aplikasi lama atau data akun saat pengujian pembaruan.
 
+
+
+## Tahap 9 — Search navigation, rekomendasi adaptif, dan tantangan W.O.W (2 Desember 2026)
+
+### Navigasi dan penemuan fitur
+- Drawer tiga titik mendapat kolom pencarian lokal. Pencarian mencocokkan nama, deskripsi, dan sinonim; kategori yang tidak memiliki hasil disembunyikan dan pesan kosong ditampilkan bila tidak ada kecocokan.
+- Sinonim Bahasa Indonesia dan Inggris ditambahkan untuk menu inti, Studio/komik/Webtoon/cerita/speaking, Game W.O.W, serta alat belajar personal.
+- Pencarian berlangsung lokal tanpa jaringan. Item halaman membuka halaman terkait dan item alat membuka alat belajar yang sesuai.
+
+### Beranda dan rekomendasi belajar
+- Beranda membaca riwayat checkpoint per materi. Hasil terakhir di bawah 80% pada materi yang sudah dapat diakses dapat direkomendasikan untuk dipelajari ulang sebelum melanjutkan urutan berikutnya.
+- Bila belum ada hasil lemah yang perlu diperkuat, rekomendasi tetap menunjuk materi berikutnya yang sudah terbuka. Tombol lanjutkan memakai rekomendasi yang sama agar judul dan tindakannya konsisten.
+- Pengurutan rekomendasi memberi prioritas pada kategori fokus yang dipilih siswa bila tersedia.
+
+### Game W.O.W
+- Word Quest mendapat tantangan harian lokal yang memilih satu kata yang belum ditemukan dari dunia yang sudah terbuka.
+- Menyelesaikan kata target tantangan memberikan bonus +12 XP dan +2 koin satu kali per hari pada akun siswa.
+- Tanggal klaim disimpan pada state akun, ditambahkan ke nilai awal, dan divalidasi saat impor cadangan sehingga hadiah harian tidak dapat diklaim ulang melalui restore file yang dimodifikasi.
+
+### Comic Universe
+- Panel pembaca vertikal diperbesar dan diberi penekanan visual yang lebih konsisten: latar adegan berlapis, avatar karakter lebih besar, warna karakter bervariasi per panel, serta penanda adegan yang lebih jelas.
+- Konten masih berupa dialog bilingual berbasis template kosakata dengan visual ringan. Ilustrasi komik editorial penuh dan storyboard unik untuk seluruh episode masih merupakan pekerjaan konten terpisah; fitur ini tidak dinyatakan setara dengan produksi Webtoon profesional.
+
+### Versi Android
+- Build dinaikkan menjadi versionName **50.7** dan versionCode **5008** agar merupakan pembaruan di atas 50.6 / 5007.
+- Workflow release dan nama artifact diselaraskan ke ARDYIL 50.7. Proses penandatanganan tetap memakai secret keystore privat yang sama; tidak ada kredensial yang ditambahkan ke repository.
+- Build baru hanya dinyatakan siap diunduh setelah GitHub Actions build, signing, dan verifikasi signature sukses serta APK diperiksa sebagai artifact.
+- Instalasi dan pembaruan pada Infinix Smart 8, native TTS/mikrofon, pemilih file, backup/restore fisik, stabilitas, dan performa tetap perlu dikonfirmasi pada perangkat nyata sebelum menyatakan siap Play Store.
