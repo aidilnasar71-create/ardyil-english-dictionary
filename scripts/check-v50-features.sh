@@ -600,6 +600,7 @@ node --check "$TEMP_JS"
 
 # Compile Python utilities without building the Android app.
 python3 -m py_compile "$PATCHER"
+python3 -m py_compile scripts/check-dictionary-10k.py
 bash -n "$AUDIO_CHECK"
 
 # Parse the Android manifest and verify its microphone permission.
@@ -640,7 +641,7 @@ grep -Fq "DICTIONARY.length.toLocaleString('id-ID')" "$PATCH_FIXTURE" || fail "P
 python3 - "$PATCH_FIXTURE" <<'PY'
 import json, re, sys
 html=open(sys.argv[1],encoding="utf-8").read()
-match=re.search(r'<script\\b[^>]*\\bid=["\\']dictionaryData["\\'][^>]*>([\\s\\S]*?)</script\\s*>',html,re.I)
+match=re.search(r"""<script\b[^>]*\bid=["']dictionaryData["'][^>]*>([\s\S]*?)</script\s*>""",html,re.I)
 if not match: raise SystemExit("Dictionary fixture JSON missing.")
 entries=json.loads(match.group(1))
 keys=[re.sub(r"[^a-z0-9]+"," ",str(x.get("en","")).casefold()).strip() for x in entries]
