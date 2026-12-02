@@ -78,6 +78,7 @@ def main() -> int:
             page.on("pageerror", lambda error: page_errors.append(str(error)))
             page.add_init_script(
                 """
+                window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
                 window.__ardyilNativeCalls = [];
                 window.ArdyilNative = {
                   speak: (...args) => window.__ardyilNativeCalls.push(["speak", ...args]),
@@ -112,6 +113,19 @@ def main() -> int:
                 page.locator("#splashNext").click()
             page.locator("#splashNext").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
+
+            # Returning learners receive a compact and skippable brand transition.
+            page.reload(wait_until="domcontentloaded")
+            page.locator("#appSplash.is-returning").wait_for(timeout=10000)
+            page.locator("#splashReturning").wait_for(state="visible", timeout=5000)
+            returning_display = page.locator("#splashSlides").evaluate("(node) => getComputedStyle(node).display")
+            if returning_display != "none":
+                raise AssertionError("Returning intro must skip the six-scene tour.")
+            if page.locator("#splashSkip").inner_text() != "Masuk sekarang":
+                raise AssertionError("Returning intro must provide a clear enter-now action.")
+            page.locator("#splashSkip").click()
+            page.locator("#appSplash").wait_for(state="detached", timeout=10000)
+            passed.append("six-scene first introduction, progress indicator, and skippable compact returning intro")
 
 
             # Use a disposable test account only; no personal data or real credentials.
