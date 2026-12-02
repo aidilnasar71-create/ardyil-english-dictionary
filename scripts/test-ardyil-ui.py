@@ -275,6 +275,8 @@ def main() -> int:
             page.locator('[data-ardyil-tutor-prompt="breakdown"]').click()
             if page.locator("#ardyilTutorMessages .ardyil-tutor-message.tutor").count() < 1:
                 raise AssertionError("Contextual tutor did not provide a sentence breakdown.")
+            page.locator("#ardyilBookPrev").click()
+            page.locator("#ardyilBookNext").wait_for()
             passed.append("context-aware offline tutor: simpler explanation, follow-up chat, examples, and sentence breakdown inside the textbook")
             for _ in range(7):
                 page.locator("#ardyilBookNext").click()
