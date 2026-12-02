@@ -891,6 +891,15 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   </div>
   <div class="home-orb orb-one"></div><div class="home-orb orb-two"></div>
  </div>
+ <section class="guided-session-card" id="guidedSessionCard" aria-label="Sesi belajar terpandu">
+  <div class="guided-session-top"><span>ARDYIL INTELLIGENT GUIDED LEARNING</span><span class="guided-session-status" id="aiglsSessionStatus">SESI BELAJAR</span></div>
+  <h2 id="aiglsSessionTitle">ARDYIL akan membimbing langkah belajarmu.</h2>
+  <p id="aiglsSessionDescription">Ikuti arahan dari materi, contoh, latihan terbimbing, sampai evaluasi. Kamu tidak perlu mencari fitur sendiri.</p>
+  <div class="guided-session-steps" aria-label="Urutan belajar">
+   <span><b>01</b> Pahami</span><i></i><span><b>02</b> Lihat contoh</span><i></i><span><b>03</b> Praktik</span><i></i><span><b>04</b> Evaluasi</span>
+  </div>
+  <div class="guided-session-bottom"><small id="aiglsSessionMeta">Satu langkah pada satu waktu · Progres tersimpan di akunmu.</small><button class="btn primary" id="startGuidedSessionButton" type="button">Mulai sesi terpandu →</button></div>
+ </section>
  <div class="surface daily-quest-card" id="dailyQuestCard">
    <div class="daily-quest-head"><div><span class="eyebrow">MISI HARIAN · TARGET PRIBADI</span><h3>Tiga capaian kecil hari ini</h3><p class="muted">Selesaikan tiga aktivitas singkat untuk mendapatkan bonus XP dan koin.</p></div><div class="daily-quest-ring"><b id="dailyQuestCount">0/3</b><small>SELESAI</small></div></div>
    <div class="daily-quest-progress"><i id="dailyQuestProgress" style="width:0%"></i></div>
@@ -1205,7 +1214,7 @@ const ACCOUNTS_KEY='ardyil_student_accounts_v1';
 const ACCOUNTS_BACKUP_KEY='ardyil_student_accounts_backup_v1';
 const ACTIVE_KEY='ardyil_active_student_v1';
 const STORAGE_META_KEY='ardyil_storage_meta_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false,guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0}};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;
 function normalizeAccountStore(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
@@ -2936,7 +2945,55 @@ document.querySelectorAll('[data-story-open]').forEach(b=>b.addEventListener('cl
 function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;$('accountRecoveryStatus').textContent=active&&active.recoveryHash?'Kode pemulihan sudah aktif.':'Kode pemulihan belum disiapkan.';$('darkToggle').checked=!!state.dark;$('translationToggle').checked=!!state.translation;$('autoVoice').checked=!!state.autoVoice;$('reducedMotionToggle').checked=!!state.reducedMotion;$('effectsToggle').checked=state.effectsEnabled!==false;$('fontScaleSetting').value=state.fontScale||'normal';$('learnerTrackPref').value=state.learnerTrack||'sd';applyExperiencePreferences();$('showTranslation').checked=!!state.translation;$('campusTrackSelect').value=state.learnerTrack||'sd';const a=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null,p=a&&a.profile?a.profile:{};$('profileStudentName').textContent=p.displayName||'Belum diisi';$('profileStudentAge').textContent=ageGroupLabel(p.ageGroup);$('profileStudentEducation').textContent=p.education||'Belum diisi';$('profileStudentRole').textContent=p.role||'Belum diisi';$('profileStudentOrigin').textContent=[p.region,p.country].filter(Boolean).join(', ')||'Belum diisi';$('profileStudentGoal').textContent=p.goal||'Belum diisi';$('profileStudentMotivation').textContent=p.motivation||'Belum diisi';$('profileStudentUsername').textContent=activeAccountId||'—';$('profileIdentityGreeting').textContent=p.displayName?'Belajar terus, '+p.displayName+'.':'Keep growing, one word at a time.';drawScene();renderPlacementProfile();renderStats();renderQuizHistory();renderAchievements()}
 function getAchievements(){const done=Array.isArray(state.completed)?state.completed:[],favorites=Array.isArray(state.favorites)?state.favorites:[],storiesDone=Array.isArray(state.storyCompleted)?state.storyCompleted:[],history=Array.isArray(state.quizHistory)?state.quizHistory:[],grammarDone=lessons.filter(l=>l.cat==='Grammar'&&done.includes(l.id)).length,best=history.reduce((max,item)=>Math.max(max,Number(item.percent)||0),0);return [{id:'first',icon:'🌱',title:'Langkah Pertama',desc:'Selesaikan 1 materi',unlocked:done.length>=1},{id:'five',icon:'📘',title:'Pembelajar Tekun',desc:'Selesaikan 5 materi',unlocked:done.length>=5},{id:'grammar',icon:'🧠',title:'Penjelajah Grammar',desc:'Selesaikan 5 materi grammar',unlocked:grammarDone>=5},{id:'words',icon:'⭐',title:'Pengumpul Kosakata',desc:'Simpan 10 kata favorit',unlocked:favorites.length>=10},{id:'stories',icon:'📖',title:'Penjelajah Cerita',desc:'Selesaikan 3 cerita interaktif',unlocked:storiesDone.length>=3},{id:'quiz',icon:'⚡',title:'Bintang Kuis',desc:'Raih nilai minimal 80%',unlocked:best>=80},{id:'half',icon:'🏅',title:'Setengah Perjalanan',desc:'Selesaikan 25 materi',unlocked:done.length>=25},{id:'master',icon:'👑',title:'ARDYIL Master',desc:'Selesaikan seluruh 50 materi',unlocked:done.length>=50}]}
 function renderAchievements(){const root=$('achievementList');if(!root)return;root.innerHTML='';const list=getAchievements();list.forEach(item=>{const card=document.createElement('div');card.className='lesson-card';const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=item.unlocked?item.icon:'🔒';const body=document.createElement('span');body.className='lesson-text';const title=document.createElement('b');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;body.append(title,desc);const status=document.createElement('span');status.className='tag';status.textContent=item.unlocked?'TERBUKA':'BELUM';card.append(icon,body,status);root.appendChild(card);});const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;$('downloadCertificate').disabled=done<50;}
-function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}} </style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
+function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}} 
+/* ARDYIL Intelligent Guided Learning System */
+.guided-session-card{position:relative;overflow:hidden;margin:14px 0 16px;padding:19px;border-radius:23px;border:1px solid #d9c9a7;background:radial-gradient(circle at 95% 5%,#e7d6b05c,transparent 30%),linear-gradient(130deg,#2d2530,#463747 60%,#61503e);color:#fff;box-shadow:0 10px 22px #271d2b18}
+.guided-session-card:after{content:"";position:absolute;width:145px;height:145px;border:1px solid #ead8b21c;border-radius:50%;right:-52px;bottom:-80px;pointer-events:none}
+.guided-session-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#e7d3a5;font-size:9px;letter-spacing:.12em;font-weight:950}
+.guided-session-status{border:1px solid #e8d6ad55;background:#ffffff12;border-radius:99px;padding:5px 8px;font-size:8px}
+.guided-session-card h2{position:relative;z-index:1;font-size:clamp(20px,4.8vw,25px);line-height:1.18;letter-spacing:-.035em;margin:12px 0 7px;color:#fff}
+.guided-session-card p{position:relative;z-index:1;color:#e7dfe6;font-size:11px;line-height:1.6;margin:0;max-width:620px}
+.guided-session-steps{position:relative;z-index:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:15px 0}
+.guided-session-steps span{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff26;color:#f5eee8;font-size:9px;font-weight:800}
+.guided-session-steps b{color:#e9d3a4;font-size:9px}
+.guided-session-steps i{height:1px;width:10px;background:#ddc99b70;display:block}
+.guided-session-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.guided-session-bottom small{font-size:9px;color:#d7cbd3}
+.guided-session-card .btn.primary{background:linear-gradient(110deg,#e5cf9f,#c0a16b);border:0;color:#302735;font-weight:950;box-shadow:0 4px 0 #9a7b4d}
+.aigls-shell{color:var(--ink)}
+.aigls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 11px}
+.aigls-step-badge{font-size:9px;font-weight:950;letter-spacing:.1em;color:#876b42;background:#f4ecdf;border:1px solid #e8dcc8;border-radius:99px;padding:7px 9px}
+.aigls-progress{height:7px;background:#eee8df;border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.aigls-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4b806e,#bd9d68);transition:width .2s}
+.aigls-panel{border:1px solid #e9e0d4;background:linear-gradient(145deg,#fffefa,#f8f4ed);border-radius:18px;padding:15px;margin:10px 0}
+.aigls-panel h3{font-size:16px;margin:3px 0 8px;color:#362d39}
+.aigls-panel p{font-size:12px;color:#716873;line-height:1.65;margin:6px 0}
+.aigls-objective{display:flex;align-items:flex-start;gap:9px;background:#f0ece3;border:1px solid #e4dbcb;border-radius:13px;padding:11px;margin-top:10px}
+.aigls-objective b{display:block;font-size:10px;color:#594a40}
+.aigls-objective small{display:block;font-size:10px;color:#776d72;margin-top:3px}
+.aigls-examples{display:grid;gap:8px;margin-top:10px}
+.aigls-example{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e9e1d7;border-radius:13px;padding:11px;background:#fff}
+.aigls-example b{font-size:12px;display:block;color:#332b37}
+.aigls-example small{font-size:10px;display:block;color:#817680;margin-top:4px}
+.aigls-example .btn{flex:0 0 auto;font-size:10px;padding:8px 10px}
+.aigls-question{font-size:15px;font-weight:850;line-height:1.5;color:#332b39;margin:12px 0}
+.aigls-hint{font-size:10px;color:#806b46;background:#f5efdf;border:1px solid #e8dcc1;border-radius:11px;padding:9px;margin:8px 0}
+.aigls-options{display:grid;gap:8px}
+.aigls-option{width:100%;text-align:left;border:1px solid #e7dfd5;background:#fff;border-radius:13px;padding:12px;font-size:12px;color:#39313d;font-weight:700}
+.aigls-option:disabled{opacity:1}
+.aigls-option.correct{background:#e9f6ef;border-color:#8ccbad;color:#236b4b}
+.aigls-option.wrong{background:#fff0f0;border-color:#e3a4a4;color:#8d3939}
+.aigls-feedback{min-height:32px;background:#f4f0e9;border-radius:11px;padding:10px;font-size:11px;color:#625863;margin-top:10px;line-height:1.55}
+.aigls-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+.aigls-footer .btn{flex:1;min-width:110px}
+.aigls-footer small{font-size:9px;color:#897e87}
+.aigls-result-score{font-size:36px;font-weight:950;letter-spacing:-.05em;color:#745b37;text-align:center;margin:4px 0}
+.aigls-success{border:1px solid #b9ddc8;background:#edf8f1;color:#2a6b4c;border-radius:13px;padding:12px;font-size:11px;line-height:1.55}
+.aigls-review{border:1px solid #e8d7b5;background:#fbf5e8;color:#6f562e;border-radius:13px;padding:12px;font-size:11px;line-height:1.55}
+@media(max-width:430px){.guided-session-card{padding:15px}.guided-session-bottom{align-items:stretch}.guided-session-bottom .btn{width:100%}.guided-session-steps{gap:4px}.guided-session-steps span{font-size:8px;padding:6px}.aigls-example{align-items:flex-start}.aigls-example .btn{padding:7px}}
+@media(prefers-reduced-motion:reduce){.aigls-progress i{transition:none}}
+
+</style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
  const root=$('quizHistoryList');
  if(!root)return;
@@ -3185,6 +3242,373 @@ if($('studyTabs')&&!document.querySelector('#studyTabs [data-mode="cefr"]')){
   const button=document.createElement('button');button.className='pill';button.type='button';button.dataset.mode='cefr';button.textContent='🗺️ CEFR A1–C2';
   $('studyTabs').append(button);button.addEventListener('click',()=>setStudyMode('cefr'));
 }
+
+
+/* ARDYIL INTELLIGENT GUIDED LEARNING SYSTEM (AIGLS) */
+function ensureGuidedLearningState(){
+  if(!state.guidedLearning||typeof state.guidedLearning!=='object'||Array.isArray(state.guidedLearning)){
+    state.guidedLearning={version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0};
+  }
+  const gl=state.guidedLearning;
+  gl.version=1;
+  gl.pathStartIndex=Number.isInteger(Number(gl.pathStartIndex))?Math.max(0,Math.min(lessons.length-1,Number(gl.pathStartIndex))):0;
+  if(typeof gl.activeLessonId!=='string')gl.activeLessonId='';
+  if(!Number.isInteger(gl.activeStage))gl.activeStage=0;
+  if(!gl.mastery||typeof gl.mastery!=='object'||Array.isArray(gl.mastery))gl.mastery={};
+  return gl;
+}
+function getGuidedPathLessons(){
+  const gl=ensureGuidedLearningState();
+  return lessons.slice(gl.pathStartIndex);
+}
+const ardyilBaseProgressSnapshot = getProgressSnapshot;
+getProgressSnapshot = function(){
+  const base=ardyilBaseProgressSnapshot();
+  const route=getGuidedPathLessons();
+  let sequential=0;
+  for(const lesson of route){if(base.completed.has(lesson.id))sequential++;else break;}
+  return {...base,sequentialCompleted:sequential,routeTotal:route.length,pathStartIndex:ensureGuidedLearningState().pathStartIndex};
+};
+const ardyilBaseRecommendedLesson = getHomeRecommendedLesson;
+getHomeRecommendedLesson = function(){
+  const gl=ensureGuidedLearningState(),completed=new Set(Array.isArray(state.completed)?state.completed:[]);
+  const active=lessons.find(item=>item.id===gl.activeLessonId);
+  if(active&&!completed.has(active.id))return {lesson:active,review:false,percent:null,resume:true};
+  const route=getGuidedPathLessons();
+  const history=Array.isArray(state.lessonQuizHistory)?state.lessonQuizHistory:[];
+  const latest=new Map();
+  history.forEach(item=>{
+    const lesson=lessons.find(entry=>entry.id===item.lessonId),percent=Number(item.percent),time=Date.parse(item.date||'');
+    if(!lesson||!route.some(x=>x.id===lesson.id)||!Number.isFinite(percent)||percent<0||percent>100||!Number.isFinite(time))return;
+    const prior=latest.get(item.lessonId);
+    if(!prior||time>prior.time)latest.set(item.lessonId,{percent,time});
+  });
+  const weak=route.filter(item=>completed.has(item.id)&&latest.has(item.id)&&latest.get(item.id).percent<80)
+    .map(lesson=>({lesson,result:latest.get(lesson.id)}))
+    .sort((a,b)=>a.result.percent-b.result.percent||b.result.time-a.result.time)[0];
+  if(weak)return {lesson:weak.lesson,review:true,percent:weak.result.percent};
+  const next=route.find((item,index)=>!completed.has(item.id)&&(index===0||completed.has(route[index-1].id)));
+  return {lesson:next,review:false,percent:null};
+};
+function renderGuidedSessionCard(){
+  const card=$('guidedSessionCard');if(!card)return;
+  const gl=ensureGuidedLearningState(),assessment=getSavedPlacementAssessment(),recommendation=getHomeRecommendedLesson(),lesson=recommendation.lesson;
+  if(!assessment){
+    $('aiglsSessionStatus').textContent='LANGKAH AWAL';
+    $('aiglsSessionTitle').textContent='Mari tentukan titik awal belajarmu.';
+    $('aiglsSessionDescription').textContent='ARDYIL akan memandu tes kemampuan singkat, menentukan materi awal, lalu membimbingmu belajar dan berlatih.';
+    $('aiglsSessionMeta').textContent='Mulai dengan tes penempatan 12 soal.';
+    $('startGuidedSessionButton').textContent='Mulai tes kemampuan →';
+  }else if(lesson){
+    $('aiglsSessionStatus').textContent=recommendation.review?'PENGUATAN MATERI':'SESI BERIKUTNYA';
+    $('aiglsSessionTitle').textContent=(recommendation.resume?'Lanjutkan: ':recommendation.review?'Perkuat: ':'Langkah berikutnya: ')+lesson.title;
+    $('aiglsSessionDescription').textContent='ARDYIL akan memandu penjelasan, contoh bilingual, praktik dengan petunjuk, dan checkpoint sampai kamu mencapai target penguasaan.';
+    $('aiglsSessionMeta').textContent='Level awal '+assessment.level+' · '+getProgressSnapshot().sequentialCompleted+' dari '+getProgressSnapshot().routeTotal+' langkah jalurmu.';
+    $('startGuidedSessionButton').textContent=recommendation.resume?'Lanjutkan pelajaran →':recommendation.review?'Ulangi dengan arahan →':'Mulai sesi terpandu →';
+  }else{
+    $('aiglsSessionStatus').textContent='JALUR INTI SELESAI';
+    $('aiglsSessionTitle').textContent='Kamu telah menyelesaikan jalur materi inti.';
+    $('aiglsSessionDescription').textContent='Lanjutkan ke topik pengayaan CEFR, latihan empat keterampilan, atau review yang dijadwalkan ARDYIL.';
+    $('aiglsSessionMeta').textContent='Pilih pengayaan lanjutan yang direkomendasikan.';
+    $('startGuidedSessionButton').textContent='Lanjut ke pengayaan CEFR →';
+  }
+}
+const ardyilBaseRenderHomeFeed=renderHomeFeed;
+renderHomeFeed=function(){
+  ardyilBaseRenderHomeFeed();
+  const progress=getProgressSnapshot();
+  const meta=$('homeLearningProgress');if(meta)meta.textContent=progress.sequentialCompleted+' / '+progress.routeTotal+' langkah';
+  renderGuidedSessionCard();
+};
+const ardyilBaseRenderStats=renderStats;
+renderStats=function(){
+  ardyilBaseRenderStats();
+  const progress=getProgressSnapshot();
+  const percent=progress.routeTotal?Math.min(100,progress.sequentialCompleted/progress.routeTotal*100):100;
+  const text=$('homeProgressMeta');if(text)text.textContent=progress.sequentialCompleted+' / '+progress.routeTotal+' langkah';
+  const bar=$('homeProgress');if(bar){bar.style.width=percent+'%';bar.parentElement.setAttribute('aria-valuemax',String(progress.routeTotal));bar.parentElement.setAttribute('aria-valuenow',String(progress.sequentialCompleted));}
+  renderGuidedSessionCard();
+};
+const ardyilBaseRenderLessons=renderLessons;
+renderLessons=function(){
+  const root=$('lessonList');if(!root)return;
+  root.innerHTML='';
+  const gl=ensureGuidedLearningState(),completed=new Set(Array.isArray(state.completed)?state.completed:[]),route=getGuidedPathLessons();
+  const current=route.find(item=>!completed.has(item.id)),currentIndex=current?lessons.indexOf(current):-1;
+  lessons.filter(item=>lessonFilter==='Semua'||item.cat===lessonFilter).forEach(lesson=>{
+    const globalIndex=lessons.indexOf(lesson),done=completed.has(lesson.id),beforeStart=globalIndex<gl.pathStartIndex;
+    const active=globalIndex===currentIndex,locked=!beforeStart&&currentIndex>=0&&globalIndex>currentIndex;
+    const status=done?'✓ SELESAI':beforeStart?'MATERI SEBELUM LEVEL AWAL · OPSIONAL':active?'LANGKAH AKTIF · +'+lesson.xp+' XP':locked?'TERBUKA SETELAH LANGKAH SEBELUMNYA':'+'+lesson.xp+' XP · '+lesson.cat.toUpperCase();
+    const b=document.createElement('button');b.className='lesson-card lesson-path-card'+(done?' is-complete':'')+(active?' is-next':'')+(locked?' is-locked':'');
+    b.innerHTML='<span class="lesson-path-number">'+String(globalIndex+1).padStart(2,'0')+'</span><span class="lesson-icon" style="background:linear-gradient(145deg,#e3f8f1,#ece8ff)">'+lesson.icon+'</span><span class="lesson-text"><b>'+escapeAccountText(lesson.title)+'</b><small>'+escapeAccountText(lesson.desc)+' · '+escapeAccountText(lesson.time)+'</small><small style="color:'+(done?'#239b73':active?'#9a7437':'#8b879a')+';font-weight:900">'+escapeAccountText(status)+'</small></span><span class="go">'+(done?'✓':locked?'🔒':'›')+'</span>';
+    b.addEventListener('click',()=>{if(locked){toast('Selesaikan langkah sebelumnya untuk membuka pelajaran ini.');return;}openLesson(lesson.id);});
+    root.appendChild(b);
+  });
+};
+const ardyilBaseRenderJourneyMap=renderJourneyMap;
+renderJourneyMap=function(){
+  const root=$('journeyWorlds');if(!root||!Array.isArray(lessons)||!lessons.length)return;
+  const gl=ensureGuidedLearningState(),completed=new Set(Array.isArray(state.completed)?state.completed:[]),route=getGuidedPathLessons();
+  const nextIndex=route.findIndex((lesson,index)=>!completed.has(lesson.id)&&(index===0||completed.has(route[index-1].id)))+gl.pathStartIndex;
+  const nextLesson=nextIndex>=gl.pathStartIndex&&nextIndex<lessons.length?lessons[nextIndex]:null;
+  const doneCount=route.filter(lesson=>completed.has(lesson.id)).length,percent=Math.round(doneCount/Math.max(1,route.length)*100);
+  $('journeyProgressText').textContent=doneCount+' / '+route.length+' langkah jalur aktif';
+  $('journeyProgressBar').style.width=percent+'%';$('journeyLevelBadge').textContent='LEVEL '+level();
+  $('journeyNextText').textContent=nextLesson?'Langkah berikutnya: '+nextLesson.title:'Semua langkah pada jalur ini sudah selesai.';
+  $('journeyResume').textContent=nextLesson?'Lanjutkan · '+(nextIndex-gl.pathStartIndex+1)+'/'+route.length+' →':'Jelajahi pengayaan →';
+  $('journeyResume').dataset.lesson=nextLesson?nextLesson.id:'';
+  $('journeyWorlds').innerHTML='';
+  const worlds=[
+   {title:'First Steps',subtitle:'Bangun fondasi kata dan kalimat pertamamu.',icon:'🌱'},
+   {title:'Everyday Explorer',subtitle:'Gunakan English dalam rutinitas dan percakapan.',icon:'🧭'},
+   {title:'Grammar Builder',subtitle:'Susun ide lebih jelas dan percaya diri.',icon:'🧩'},
+   {title:'Real-World Communicator',subtitle:'Terapkan bahasa untuk situasi nyata.',icon:'🌍'},
+   {title:'Global Voice',subtitle:'Satukan keterampilan menuju komunikasi global.',icon:'🏆'}
+  ];
+  const points=[[160,28],[88,98],[160,168],[232,238],[160,308],[88,378],[160,448],[232,518],[160,588],[160,658]];
+  worlds.forEach((world,worldIndex)=>{
+   const start=worldIndex*10,items=lessons.slice(start,start+10),done=items.filter(lesson=>completed.has(lesson.id)).length;
+   const section=document.createElement('section');section.className='journey-world'+(done===items.length?' journey-world-complete':'');
+   let nodes='<svg class="journey-route" viewBox="0 0 320 690" preserveAspectRatio="none" aria-hidden="true"><path d="M160 28 C75 50 66 76 88 98 C115 128 153 142 160 168 C168 202 253 216 232 238 C211 262 165 276 160 308 C153 340 65 350 88 378 C116 409 159 420 160 448 C163 483 256 493 232 518 C210 542 165 555 160 588 C157 619 151 640 160 658"/></svg>';
+   items.forEach((lesson,localIndex)=>{
+    const globalIndex=start+localIndex,isDone=completed.has(lesson.id),beforeStart=globalIndex<gl.pathStartIndex;
+    const unlocked=beforeStart||globalIndex===gl.pathStartIndex||(globalIndex>gl.pathStartIndex&&completed.has(lessons[globalIndex-1].id));
+    const isCurrent=unlocked&&!isDone&&globalIndex===nextIndex;
+    const point=points[localIndex],nodeClass=isDone?'done':(isCurrent?'active':(unlocked?'open':'locked')),icon=isDone?'✓':(unlocked?lesson.icon:'🔒');
+    const status=isDone?'Selesai':(isCurrent?'Langkah aktif':(beforeStart?'Materi sebelum level awal · opsional':(unlocked?'Terbuka':'Terkunci')));
+    nodes+='<button type="button" class="journey-node '+nodeClass+'" data-journey-lesson="'+lesson.id+'" aria-label="'+escapeAccountText(status+': '+lesson.title)+'" style="left:'+(point[0]/320*100)+'%;top:'+point[1]+'px"><span class="journey-node-orb"><span>'+icon+'</span></span><span class="journey-node-title">'+(globalIndex+1)+'. '+escapeAccountText(lesson.title)+'</span></button>';
+   });
+   section.innerHTML='<div class="journey-world-head"><div><span class="journey-world-kicker">WORLD '+String(worldIndex+1).padStart(2,'0')+' · '+world.icon+'</span><h2>'+world.title+'</h2><p>'+world.subtitle+'</p></div><span class="journey-world-counter">'+done+'/10</span></div><div class="journey-world-map">'+nodes+'</div>';
+   root.appendChild(section);
+  });
+  root.querySelectorAll('[data-journey-lesson]').forEach(button=>button.addEventListener('click',()=>{
+   const id=button.dataset.journeyLesson;
+   if(button.classList.contains('locked')){playUiSound('error');toast('Selesaikan langkah sebelumnya untuk membuka pelajaran ini.');return;}
+   playUiSound('map');openLesson(id);
+  }));
+};
+function renderAiglsQuestion(question,index,total,mode){
+  const options=(question.a||[]).map((option,i)=>'<button type="button" class="aigls-option" data-aigls-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+escapeAccountText(option)+'</button>').join('');
+  const modeLabel=mode==='guided'?'PRAKTIK DENGAN ARAHAN':'CHECKPOINT MANDIRI';
+  return '<div class="aigls-head"><span class="aigls-step-badge">'+modeLabel+'</span><small>SOAL '+(index+1)+' / '+total+'</small></div><div class="aigls-progress"><i style="width:'+((index)/total*100)+'%"></i></div><div class="aigls-panel"><div class="eyebrow">'+(mode==='guided'?'LATIHAN BERTAHAP':'UJI PEMAHAMAN')+'</div><div class="aigls-question">'+escapeAccountText(question.q)+'</div>'+(mode==='guided'?'<div class="aigls-hint" id="aiglsHint" hidden>Petunjuk: periksa subjek, kata kerja, dan konteks waktu dalam kalimat. Cari pilihan yang memenuhi seluruh petunjuk.</div><button type="button" class="btn soft" id="aiglsShowHint">Tampilkan petunjuk</button>':'<p class="muted" style="font-size:10px">Kerjakan sendiri. Setelah memilih, baca umpan balik sebelum lanjut.</p>')+'<div class="aigls-options" id="aiglsOptions">'+options+'</div><p class="aigls-feedback" id="aiglsFeedback" aria-live="polite">Pilih satu jawaban untuk melihat pembahasan.</p></div><div class="aigls-footer"><small>Jawabanmu dicatat pada sesi belajar ini.</small><button type="button" class="btn primary" id="aiglsQuestionNext" disabled>Berikutnya →</button></div>';
+}
+function openLesson(id){
+  const lesson=lessons.find(item=>item.id===id);if(!lesson)return;
+  const pool=buildLessonQuestionPool(id);if(!pool||pool.length<8){toast('Latihan topik ini belum cukup untuk checkpoint.');return;}
+  const gl=ensureGuidedLearningState(),completed=Array.isArray(state.completed)?state.completed:[];
+  const resume=gl.activeLessonId===id&&!completed.includes(id);
+  const run={lessonId:id,questions:shuffledCopy(pool),guidedIndex:0,checkpointIndex:0,guidedScore:0,checkpointScore:0,answered:false,stage:resume&&gl.activeStage<=2?Math.max(0,gl.activeStage):0,attempts:Number((gl.mastery[id]||{}).attempts)||0};
+  run.guidedSet=run.questions.slice(0,3);run.checkpointSet=run.questions.slice(3,8);
+  gl.activeLessonId=id;gl.activeStage=run.stage;save();
+  function persistStage(){gl.activeLessonId=id;gl.activeStage=run.stage;gl.lastSessionAt=new Date().toISOString();save();}
+  function render(){
+    const totalStages=6,labels=['ORIENTASI','PAHAMI KONSEP','CONTOH BILINGUAL','PRAKTIK TERBIMBING','CHECKPOINT','HASIL'];
+    const percent=(run.stage+1)/totalStages*100;
+    const shellTop='<div class="aigls-shell"><div class="aigls-head"><span class="aigls-step-badge">ARDYIL GUIDED LEARNING</span><small>LANGKAH '+(run.stage+1)+' / '+totalStages+'</small></div><div class="aigls-progress"><i style="width:'+percent+'%"></i></div>';
+    let body='';
+    if(run.stage===0){
+      body='<div class="aigls-panel"><div class="eyebrow">TUJUAN SESI</div><h3>'+escapeAccountText(lesson.title)+'</h3><p>'+escapeAccountText(lesson.desc)+' · '+escapeAccountText(lesson.time)+'</p><div class="aigls-objective"><span>🎯</span><div><b>Target belajarmu</b><small>Memahami konsep, mengenali contoh, menyelesaikan latihan dengan arahan, lalu mencapai minimal 80% pada checkpoint mandiri.</small></div></div><div class="aigls-objective"><span>🧭</span><div><b>ARDYIL akan mengarahkan setiap langkah</b><small>Ikuti satu instruksi pada satu waktu. Tombol berikutnya muncul setelah aktivitas yang diperlukan selesai.</small></div></div></div><div class="aigls-footer"><small>Progres sesi tersimpan pada akun siswa.</small><button class="btn primary" id="aiglsStartLesson" type="button">Mulai pelajaran →</button></div>';
+    }else if(run.stage===1){
+      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 1 · PAHAMI KONSEP</div><h3>Kenali inti materinya</h3><p>'+escapeAccountText(lesson.body)+'</p><div class="aigls-hint">Arahan ARDYIL: baca contoh di tahap berikutnya sambil mencari bagian kalimat yang sedang dibahas. Tidak perlu menghafal semuanya sekaligus.</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBack" type="button">← Kembali</button><button class="btn primary" id="aiglsNextStep" type="button">Saya siap melihat contoh →</button></div>';
+    }else if(run.stage===2){
+      const examples=(lesson.examples||[]).map(example=>{
+        const parts=String(example).split(' — '),en=parts[0]||example,idn=parts.slice(1).join(' — ');
+        return '<article class="aigls-example"><div><b>'+escapeAccountText(en)+'</b><small>'+escapeAccountText(idn)+'</small></div><button class="btn soft" type="button" data-aigls-speak="'+escapeAccountText(en)+'">🔊 Dengarkan</button></article>';
+      }).join('');
+      body='<div class="aigls-panel"><div class="eyebrow">LANGKAH 2 · LIHAT DAN DENGARKAN</div><h3>Amati contoh kalimat</h3><p>Dengarkan contoh bila suara English tersedia pada perangkat, lalu baca maknanya. Perhatikan bagaimana pola materi digunakan.</p><div class="aigls-examples">'+examples+'</div></div><div class="aigls-footer"><button class="btn soft" id="aiglsBack" type="button">← Kembali</button><button class="btn primary" id="aiglsStartGuidedPractice" type="button">Mulai praktik dengan arahan →</button></div>';
+    }else if(run.stage===3){
+      body=renderAiglsQuestion(run.guidedSet[run.guidedIndex],run.guidedIndex,run.guidedSet.length,'guided');
+    }else if(run.stage===4){
+      body=renderAiglsQuestion(run.checkpointSet[run.checkpointIndex],run.checkpointIndex,run.checkpointSet.length,'checkpoint');
+    }else{
+      const passed=run.checkpointScore>=4,percentScore=Math.round(run.checkpointScore/run.checkpointSet.length*100);
+      const next=getHomeRecommendedLesson().lesson;
+      body='<div class="aigls-panel" style="text-align:center"><div style="font-size:38px">'+(passed?'🏆':'📘')+'</div><div class="eyebrow">'+(passed?'TARGET PENGUASAAN TERCAPAI':'ULANGI DENGAN ARAHAN')+'</div><div class="aigls-result-score">'+run.checkpointScore+' / '+run.checkpointSet.length+'</div><h3>'+percentScore+'% · '+(passed?'Materi dikuasai':'Perlu latihan tambahan')+'</h3><p>'+(passed?'Kamu telah mencapai standar checkpoint ARDYIL. Materi berikutnya sekarang terbuka.':'Belum mencapai target 80%. Baca kembali konsep dan contoh, lalu coba checkpoint baru dengan soal yang diacak.')+'</p>'+(passed?'<div class="aigls-success">Materi tersimpan sebagai selesai. XP dan progres sudah masuk ke akunmu.</div>':'<div class="aigls-review">Saran ARDYIL: kembali ke penjelasan, dengarkan contoh, lalu ulangi praktik terbimbing sebelum checkpoint berikutnya.</div>')+'</div><div class="aigls-footer">'+(passed?'<button class="btn soft" id="aiglsBackToMap" type="button">Lihat peta perjalanan</button><button class="btn primary" id="aiglsNextLesson" type="button">'+(next?'Lanjut ke materi berikutnya →':'Jelajahi pengayaan CEFR →')+'</button>':'<button class="btn primary" id="aiglsRetryLesson" type="button">Ulangi dengan bimbingan →</button>')+'</div>';
+    }
+    openModal(lesson.title,'<div class="aigls-shell" data-aigls-guided-lesson="'+id+'" data-aigls-stage="'+run.stage+'">'+shellTop+body+'</div>');
+    if(run.stage===0)$('aiglsStartLesson').addEventListener('click',()=>{run.stage=1;persistStage();render();});
+    if(run.stage===1||run.stage===2){
+      $('aiglsBack')?.addEventListener('click',()=>{run.stage=Math.max(0,run.stage-1);persistStage();render();});
+      $('aiglsNextStep')?.addEventListener('click',()=>{run.stage=2;persistStage();render();});
+      $('aiglsStartGuidedPractice')?.addEventListener('click',()=>{run.stage=3;persistStage();render();});
+      document.querySelectorAll('[data-aigls-speak]').forEach(button=>button.addEventListener('click',()=>speak(button.dataset.aiglsSpeak,.85,1)));
+    }
+    if(run.stage===3||run.stage===4){
+      const question=run.stage===3?run.guidedSet[run.guidedIndex]:run.checkpointSet[run.checkpointIndex];
+      const guided=run.stage===3;
+      $('aiglsShowHint')?.addEventListener('click',()=>{$('aiglsHint').hidden=false;$('aiglsShowHint').disabled=true;});
+      document.querySelectorAll('[data-aigls-answer]').forEach(button=>button.addEventListener('click',()=>{
+        if(run.answered)return;
+        run.answered=true;
+        const selected=Number(button.dataset.aiglsAnswer),correct=selected===question.c;
+        if(guided){if(correct)run.guidedScore++;}
+        else if(correct)run.checkpointScore++;
+        document.querySelectorAll('[data-aigls-answer]').forEach((choice,index)=>{choice.disabled=true;if(index===question.c)choice.classList.add('correct');else if(index===selected)choice.classList.add('wrong');});
+        $('aiglsFeedback').textContent=(correct?'Jawaban tepat. ':'Jawaban belum tepat. ')+String(question.why||'Baca kembali penjelasan konsep dan perhatikan pola kalimatnya.');
+        $('aiglsQuestionNext').disabled=false;
+      }));
+      $('aiglsQuestionNext').addEventListener('click',()=>{
+        if(!run.answered)return;
+        if(guided){
+          run.guidedIndex++;
+          if(run.guidedIndex>=run.guidedSet.length){run.stage=4;run.checkpointIndex=0;run.answered=false;}
+        }else{
+          run.checkpointIndex++;
+          if(run.checkpointIndex>=run.checkpointSet.length){recordAiglsAttempt();return;}
+        }
+        run.answered=false;persistStage();render();
+      });
+    }
+    if(run.stage===5){
+      $('aiglsBackToMap')?.addEventListener('click',()=>{closeModal();go('map');});
+      $('aiglsNextLesson')?.addEventListener('click',()=>{
+        closeModal();
+        if(next){go('belajar');openLesson(next.id);}
+        else{go('belajar','cefr');}
+      });
+      $('aiglsRetryLesson')?.addEventListener('click',()=>{
+        run.questions=shuffledCopy(pool);run.guidedSet=run.questions.slice(0,3);run.checkpointSet=run.questions.slice(3,8);
+        run.guidedIndex=0;run.checkpointIndex=0;run.guidedScore=0;run.checkpointScore=0;run.answered=false;run.stage=1;persistStage();render();
+      });
+    }
+  }
+  function recordAiglsAttempt(){
+    const total=run.checkpointSet.length,percent=Math.round(run.checkpointScore/total*100),passed=percent>=80;
+    state.lessonQuizHistory=Array.isArray(state.lessonQuizHistory)?state.lessonQuizHistory:[];
+    state.lessonQuizHistory.unshift({lessonId:id,date:new Date().toISOString(),total:total,score:run.checkpointScore,percent:percent,kind:'guided-checkpoint'});
+    state.lessonQuizHistory=state.lessonQuizHistory.slice(0,100);
+    gl.mastery[id]=gl.mastery[id]||{attempts:0,bestScore:0,mastered:false};
+    gl.mastery[id].attempts=(Number(gl.mastery[id].attempts)||0)+1;
+    gl.mastery[id].lastScore=percent;gl.mastery[id].bestScore=Math.max(Number(gl.mastery[id].bestScore)||0,percent);
+    if(passed){
+      state.completed=Array.isArray(state.completed)?state.completed:[];
+      state.practiceCompleted=Array.isArray(state.practiceCompleted)?state.practiceCompleted:[];
+      const firstCompletion=!state.completed.includes(id);
+      if(firstCompletion)state.completed.push(id);
+      if(!state.practiceCompleted.includes(id))state.practiceCompleted.push(id);
+      gl.mastery[id].mastered=true;gl.mastery[id].masteredAt=new Date().toISOString();
+      gl.activeLessonId='';gl.activeStage=0;gl.lastCompletedLessonId=id;
+      if(gl.startLessonId===id)gl.startLessonId='';
+      state.lessonDoneToday=true;
+      save();
+      if(firstCompletion)award(lesson.xp,5);
+      renderLessons();renderStats();
+    }else{
+      gl.activeLessonId=id;gl.activeStage=1;save();
+    }
+    run.stage=5;render();
+  }
+  render();
+}
+function startGuidedSession(){
+  const gl=ensureGuidedLearningState(),assessment=getSavedPlacementAssessment();
+  if(!assessment){openModal('Mulai perjalanan belajarmu','<div class="aigls-panel"><h3>Tentukan titik awal</h3><p>Ikuti tes penempatan 12 soal. Setelah hasil tersimpan, ARDYIL langsung membukakan materi yang direkomendasikan.</p><div class="aigls-footer"><button class="btn primary" id="aiglsStartPlacement" type="button">Mulai tes penempatan →</button></div></div>');$('aiglsStartPlacement').addEventListener('click',startPlacementTest);return;}
+  gl.lastSessionAt=new Date().toISOString();gl.totalSessions=(Number(gl.totalSessions)||0)+1;save();
+  const recommendation=getHomeRecommendedLesson();
+  if(recommendation.lesson){go('belajar');openLesson(recommendation.lesson.id);}
+  else{go('belajar','cefr');setStudyMode('cefr');}
+}
+function startGuidedSessionPrompt(){
+  const assessment=getSavedPlacementAssessment(),recommendation=getHomeRecommendedLesson(),lesson=recommendation.lesson;
+  if(!assessment){startGuidedSession();return;}
+  const gl=ensureGuidedLearningState();
+  const body='<div class="aigls-panel"><div class="eyebrow">SESI BELAJAR SIAP</div><h3>'+(lesson?escapeAccountText(lesson.title):'Jalur inti selesai')+'</h3><p>'+(lesson?'ARDYIL sudah menyiapkan langkah berikutnya berdasarkan level dan progres akunmu. Ikuti materi, dengarkan contoh, praktik dengan arahan, lalu buktikan pemahaman melalui checkpoint.':'Kamu dapat melanjutkan ke pengayaan CEFR dan latihan empat keterampilan.')+'</p><div class="aigls-objective"><span>🧭</span><div><b>Level awal '+escapeAccountText(assessment.level)+'</b><small>Hasil tes penempatan tersimpan pada profil siswa.</small></div></div></div><div class="aigls-footer"><button class="btn primary" id="aiglsBeginNow" type="button">'+(lesson?'Mulai sesi terpandu →':'Buka pengayaan CEFR →')+'</button><button class="btn soft" id="aiglsLater" type="button">Nanti</button></div>';
+  openModal('Guru belajarmu siap',body);
+  $('aiglsBeginNow').addEventListener('click',()=>{closeModal();startGuidedSession();});
+  $('aiglsLater').addEventListener('click',closeModal);
+}
+function finishStudentGuide(){
+  if(activeAccountId&&accountDb[activeAccountId]){
+    accountDb[activeAccountId].profile=accountDb[activeAccountId].profile||{};
+    accountDb[activeAccountId].profile.guidedTourSeen=true;persistAccounts();
+  }
+  closeModal();
+  if(!getSavedPlacementAssessment()){
+    window.setTimeout(()=>startPlacementTest(),320);
+    toast('Langkah berikutnya: tes kemampuan awal 12 soal.');
+  }else{
+    window.setTimeout(startGuidedSessionPrompt,320);
+  }
+}
+function startStudentGuide(index){
+  const steps=[
+    {title:'ARDYIL akan memandu perjalananmu',icon:'🧭',body:'Setiap siswa memiliki profil dan progres sendiri. Setelah pengenalan singkat, ARDYIL akan memandu tes awal dan memilih materi berikutnya.'},
+    {title:'Tes kemampuan menentukan titik awal',icon:'🎯',body:'Tes penempatan internal berisi 12 soal grammar dan pola kalimat. Hasilnya memperkirakan titik awal belajar, bukan sertifikat CEFR resmi.'},
+    {title:'Satu pelajaran punya urutan jelas',icon:'📘',body:'ARDYIL mengarahkanmu memahami konsep, melihat contoh bilingual, mendengar pengucapan, dan mengikuti praktik dengan arahan.'},
+    {title:'Checkpoint membuktikan pemahaman',icon:'✍️',body:'Setelah praktik terbimbing, kerjakan lima soal mandiri. Target penguasaan adalah 80%. Bila belum tercapai, ARDYIL mengarahkanmu mengulang penjelasan dan contoh.'},
+    {title:'Progres tersimpan dan langkah berikutnya terbuka',icon:'📈',body:'XP, materi selesai, percobaan, dan pengulangan tersimpan pada akun siswa. Saat kembali, ARDYIL langsung menawarkan sesi berikutnya.'}
+  ];
+  const i=Math.max(0,Math.min(steps.length-1,Number(index)||0)),item=steps[i];
+  const body='<div class="student-guide"><div class="student-guide-progress">'+steps.map((_,n)=>'<i class="'+(n<=i?'active':'')+'"></i>').join('')+'</div><div class="student-guide-icon">'+item.icon+'</div><span class="eyebrow">PANDUAN LANGKAH '+(i+1)+' / '+steps.length+'</span><h3>'+item.title+'</h3><p>'+item.body+'</p><div class="student-guide-actions">'+(i>0?'<button type="button" class="btn soft" id="guidePrevious">← Kembali</button>':'')+'<button type="button" class="btn ghost" id="guideSkip">Lewati pengenalan</button><button type="button" class="btn primary" id="guideNext">'+(i===steps.length-1?'Mulai tes kemampuan →':'Lanjutkan →')+'</button></div></div>';
+  openModal('Selamat datang di ARDYIL',body);
+  if(i>0)$('guidePrevious').addEventListener('click',()=>startStudentGuide(i-1));
+  $('guideSkip').addEventListener('click',finishStudentGuide);
+  $('guideNext').addEventListener('click',()=>{if(i===steps.length-1)finishStudentGuide();else startStudentGuide(i+1);});
+}
+finishAccountLogin=function(username,deferGuide=false){
+  activeAccountId=username;lastAccountId=username;state={...initial,...(accountDb[username].state||{})};
+  state.placementAssessment=normalizePlacementAssessment(state.placementAssessment);
+  ensureGuidedLearningState();persistAccounts();localStorage.removeItem(KEY);
+  document.body.classList.add('app-unlocked');$('accountGate').hidden=true;
+  visitDay();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();go('home');
+  if(storageRecoveryNotice){const notice=storageRecoveryNotice;storageRecoveryNotice='';window.setTimeout(()=>toast(notice),700);}
+  if(!deferGuide){
+    const profile=accountDb[username].profile||{};
+    window.setTimeout(()=>{if(!profile.guidedTourSeen)startStudentGuide(0);else startGuidedSessionPrompt();},550);
+  }
+};
+function renderAiglsHomeProgress(){
+  const progress=getProgressSnapshot(),card=$('guidedSessionCard');if(!card)return;
+  const assessment=getSavedPlacementAssessment(),recommendation=getHomeRecommendedLesson(),lesson=recommendation.lesson;
+  if(!assessment){
+    $('aiglsSessionStatus').textContent='LANGKAH AWAL';
+    $('aiglsSessionTitle').textContent='Mulai dari tes kemampuan awal.';
+    $('aiglsSessionDescription').textContent='ARDYIL akan mengukur titik awal, memilih materi, lalu membimbingmu melalui penjelasan, contoh, praktik, dan evaluasi.';
+    $('aiglsSessionMeta').textContent='Tes penempatan internal · 12 soal · tanpa batas waktu.';
+    $('startGuidedSessionButton').textContent='Mulai tes kemampuan →';
+  }else if(lesson){
+    $('aiglsSessionStatus').textContent=recommendation.resume?'LANJUTKAN PELAJARAN':recommendation.review?'PENGUATAN MATERI':'SESI BERIKUTNYA';
+    $('aiglsSessionTitle').textContent=(recommendation.resume?'Lanjutkan: ':recommendation.review?'Perkuat: ':'Langkah berikutnya: ')+lesson.title;
+    $('aiglsSessionDescription').textContent='ARDYIL membimbingmu dari konsep, contoh bilingual dan audio, praktik bertahap, sampai checkpoint mandiri.';
+    $('aiglsSessionMeta').textContent='Level '+assessment.level+' · '+progress.sequentialCompleted+' / '+progress.routeTotal+' langkah pada jalur aktif.';
+    $('startGuidedSessionButton').textContent='Mulai sesi terpandu →';
+  }else{
+    $('aiglsSessionStatus').textContent='JALUR INTI SELESAI';
+    $('aiglsSessionTitle').textContent='Jalur inti selesai. Siap ke tingkat berikutnya?';
+    $('aiglsSessionDescription').textContent='Lanjutkan dengan silabus CEFR, latihan empat keterampilan, dan review adaptif.';
+    $('aiglsSessionMeta').textContent='Materi tambahan tersedia di Akademi CEFR.';
+    $('startGuidedSessionButton').textContent='Buka pengayaan CEFR →';
+  }
+}
+function startGuidedSession(){
+  const gl=ensureGuidedLearningState(),assessment=getSavedPlacementAssessment();
+  if(!assessment){
+    openModal('Mulai perjalanan belajarmu','<div class="aigls-panel"><h3>Tentukan titik awal</h3><p>Ikuti tes penempatan 12 soal. Setelah hasil tersimpan, ARDYIL langsung membukakan materi yang direkomendasikan.</p><div class="aigls-footer"><button class="btn primary" id="aiglsStartPlacement" type="button">Mulai tes penempatan →</button></div></div>');
+    $('aiglsStartPlacement').addEventListener('click',startPlacementTest);return;
+  }
+  gl.lastSessionAt=new Date().toISOString();gl.totalSessions=(Number(gl.totalSessions)||0)+1;save();
+  const recommendation=getHomeRecommendedLesson();
+  if(recommendation.lesson){go('belajar');openLesson(recommendation.lesson.id);}
+  else{go('belajar','cefr');setStudyMode('cefr');}
+}
+$('startGuidedSessionButton').addEventListener('click',startGuidedSession);
+const ardyilBasePlacementResult=drawPlacementResult;
+drawPlacementResult=function(){
+  ardyilBasePlacementResult();
+  const saveButton=$('savePlacementResult');
+  if(saveButton&&!saveButton.dataset.aiglsHooked){
+    saveButton.dataset.aiglsHooked='yes';
+    saveButton.addEventListener('click',()=>{
+      const saved=getSavedPlacementAssessment();
+      if(!saved)return;
+      const lesson=getPlacementLesson(saved),gl=ensureGuidedLearningState();
+      gl.pathStartIndex=Math.max(0,lessons.findIndex(item=>item.id===(lesson?lesson.id:'l1')));
+      gl.startLessonId=lesson?lesson.id:'l1';
+      save();
+      window.setTimeout(()=>{if(lesson){go('belajar');openLesson(lesson.id);}},260);
+    });
+  }
+};
 
 </script>
 </body>
