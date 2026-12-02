@@ -79,6 +79,7 @@ def main() -> int:
             page.add_init_script(
                 """
                 window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
+                localStorage.setItem("ardyil_cinematic_intro_seen_v1", "1");
                 window.__ardyilNativeCalls = [];
                 window.ArdyilNative = {
                   speak: (...args) => window.__ardyilNativeCalls.push(["speak", ...args]),
@@ -98,7 +99,16 @@ def main() -> int:
                     );
                   },
                   saveFile: (...args) => window.__ardyilNativeCalls.push(["saveFile", ...args]),
-                  shareText: (...args) => window.__ardyilNativeCalls.push(["shareText", ...args])
+                  shareText: (...args) => window.__ardyilNativeCalls.push(["shareText", ...args]),
+                  requestNotifications: () => {
+                    window.__ardyilNativeCalls.push(["requestNotifications"]);
+                    window.ardyilNotificationPermissionResult("granted");
+                  },
+                  scheduleDailyNotification: (...args) => {
+                    window.__ardyilNativeCalls.push(["scheduleDailyNotification", ...args]);
+                    window.ardyilNotificationScheduleResult("scheduled");
+                  },
+                  cancelDailyNotification: () => window.__ardyilNativeCalls.push(["cancelDailyNotification"])
                 };
                 HTMLMediaElement.prototype.play = function () {
                   return Promise.resolve();
@@ -304,6 +314,27 @@ def main() -> int:
             if "TestOnly!2026" in stored:
                 raise AssertionError("The test password must not be stored as plaintext.")
             passed.append("panduan akun, tes penempatan otomatis, pembelajaran enam tahap, praktik terbimbing, checkpoint, pemulihan posisi dan jawaban sesi, serta penyimpanan per akun")
+
+            # Notification center: exercise the Android permission and daily reminder bridge.
+            page.locator("#notificationBell").click()
+            page.locator("#modalWrap.open").wait_for()
+            if page.locator("#notificationFeed .notification-item").count() < 1:
+                raise AssertionError("The notification center must seed a daily learning reminder.")
+            page.locator("#notificationTime").fill("20:15")
+            page.locator("#notificationEnable").click()
+            native_calls = page.evaluate("() => window.__ardyilNativeCalls")
+            if not any(call[0] == "requestNotifications" for call in native_calls):
+                raise AssertionError("The notification center did not request Android notification permission.")
+            if not any(call[0] == "scheduleDailyNotification" and call[1:3] == [20, 15] for call in native_calls):
+                raise AssertionError("The selected daily reminder time was not sent to the Android bridge.")
+            if "aktif pada 20:15" not in page.locator("#notificationStatus").inner_text():
+                raise AssertionError("The notification center did not confirm the scheduled reminder.")
+            page.locator("#notificationDisable").click()
+            if not any(call[0] == "cancelDailyNotification" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Disabling reminders did not cancel the Android alarm.")
+            page.locator("#modalClose").click()
+            passed.append("account-scoped notification inbox, Android permission request, daily reminder scheduling, and cancellation")
+
 
             # Complete the account-scoped 12-question placement assessment again to verify result persistence.
             activate_destination(page, "map")
