@@ -4910,6 +4910,8 @@ function openLesson(id){
   const lesson=lessons.find(item=>item.id===id);if(!lesson)return;
   const pool=buildLessonQuestionPool(id);
   if(!Array.isArray(pool)||pool.length<8){toast('Latihan topik ini belum cukup untuk checkpoint.');return;}
+  const tutorGuide=ARDYIL_LESSON_DEEP[id]||{goal:lesson.body||lesson.desc,terms:[],examples:lesson.examples||[],steps:[],pattern:lesson.title};
+  const tutorContext={lesson:lesson,guide:tutorGuide,messages:[{role:'assistant',text:'Saya tutor offline ARDYIL untuk materi ini. Tanyakan bagian yang belum jelas; saya akan menjelaskan berdasarkan konsep, pola, contoh, dan latihan bab.'}]};
   const gl=ensureGuidedLearningState(),saved=gl.currentRun;
   const validSaved=!!saved&&saved.lessonId===id&&Array.isArray(saved.questionIndexes)&&saved.questionIndexes.length===8&&
     new Set(saved.questionIndexes).size===8&&saved.questionIndexes.every(index=>Number.isInteger(index)&&index>=0&&index<pool.length)&&
@@ -4983,7 +4985,8 @@ function openLesson(id){
       const next=getHomeRecommendedLesson().lesson;
       body='<div class="aigls-panel" style="text-align:center"><div style="font-size:38px">'+(passed?'🏆':'📘')+'</div><div class="eyebrow">'+(passed?'TARGET PENGUASAAN TERCAPAI':'ULANGI DENGAN ARAHAN')+'</div><div class="aigls-result-score">'+run.checkpointScore+' / 5</div><h3>'+percentScore+'% · '+(passed?'Materi dikuasai':'Perlu latihan tambahan')+'</h3><p>'+(passed?'Kamu telah mencapai standar checkpoint ARDYIL. Materi berikutnya sekarang terbuka.':'Belum mencapai target 80%. Baca kembali konsep dan contoh, lalu coba checkpoint baru dengan soal yang diacak.')+'</p><div class="aigls-objective"><span>✦</span><div><b>Hasil praktik terbimbing</b><small>'+run.guidedScore+' dari 3 soal berhasil dijawab pada tahap latihan dengan arahan.</small></div></div>'+(passed?'<div class="aigls-success">Materi tersimpan sebagai selesai. XP dan progres sudah masuk ke akunmu.</div>':'<div class="aigls-review">Saran ARDYIL: kembali ke penjelasan, dengarkan contoh, lalu ulangi praktik terbimbing sebelum checkpoint berikutnya.</div>')+'</div><div class="aigls-footer">'+(passed?'<button class="btn soft" id="aiglsBackToMap" type="button">Lihat peta perjalanan</button><button class="btn primary" id="aiglsNextLesson" type="button">'+(next?'Lanjut ke materi berikutnya →':'Jelajahi pengayaan CEFR →')+'</button>':'<button class="btn primary" id="aiglsRetryLesson" type="button">Ulangi dengan bimbingan →</button>')+'</div>';
     }
-    openModal(lesson.title,'<div class="aigls-shell">'+shellTop+body+'</div>');
+    openModal(lesson.title,'<div class="aigls-shell">'+shellTop+body+ardyilTutorBuildPanel(tutorContext)+'</div>');
+    ardyilTutorBindPanel(tutorContext);
     narrateTutorStage();
     if(run.stage===0)$('aiglsStartLesson').addEventListener('click',()=>{run.stage=1;run.answered=false;run.selectedAnswer=null;persistStage();render();});
     if(run.stage===1||run.stage===2){
