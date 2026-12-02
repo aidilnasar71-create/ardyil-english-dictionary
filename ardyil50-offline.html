@@ -4099,13 +4099,14 @@ openLesson = function(id){
  const lesson=lessons.find(x=>x.id===id);
  const guide=ARDYIL_LESSON_DEEP[id];
  if(!lesson||!guide){ardyilOpenLessonBeforeCurriculum(id);return;}
- // Resume an unfinished tutor session directly from its active map node.
- // New lessons and explicit textbook reopening still use the textbook first.
+ // Start fresh lessons in the six-stage tutor. Keep the full textbook-first
+ // entry for placement recommendations and when explicitly reopening a saved run.
  const savedGuided=ensureGuidedLearningState();
  const savedRun=savedGuided.currentRun;
- const resumeActiveMapSession=!!document.getElementById('page-map')?.classList.contains('active')&&
-  savedGuided.activeLessonId===id&&savedRun&&savedRun.lessonId===id;
- if(resumeActiveMapSession){ardyilOpenLessonBeforeCurriculum(id);return;}
+ const hasSavedRun=!!savedRun&&savedRun.lessonId===id&&savedGuided.activeLessonId===id;
+ const placementEntry=savedGuided.startLessonId===id&&!hasSavedRun;
+ const resumeFromMap=!!document.getElementById('page-map')?.classList.contains('active')&&hasSavedRun;
+ if(!placementEntry&&(!hasSavedRun||resumeFromMap)){ardyilOpenLessonBeforeCurriculum(id);return;}
  const pages=ardyilCoreBookPages(lesson,guide);
  const launchTutor=()=>{closeModal();ardyilOpenLessonBeforeCurriculum(id);};
  ardyilOpenBookReader('Buku materi · '+lesson.title,pages,launchTutor,function(pageIndex){
