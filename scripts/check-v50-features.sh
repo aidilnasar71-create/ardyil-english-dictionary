@@ -558,6 +558,10 @@ require_text "$HTML" 'id="ardyilTutorForm"'
 require_text "$HTML" 'id="profileAvatarImage"'
 require_text "$HTML" 'id="profilePhotoChooseGallery"'
 require_text "$HTML" 'id="profilePhotoTakeCamera"'
+require_text "$HTML" 'id="profileDeviceAccess"'
+require_text "$HTML" 'window.ardyilProfilePhotoResult=applyArdyilProfilePhoto'
+require_text "$HTML" 'window.ardyilProfileLocationResult=function(region)'
+require_text "$NATIVE" 'manager.requestSingleUpdate(LocationManager.NETWORK_PROVIDER'
 require_text "$HTML" 'id="autoDetectStudentRegion"'
 
 # Every CEFR syllabus topic must have a topic-specific deep guide.
