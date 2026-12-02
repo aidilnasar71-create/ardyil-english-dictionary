@@ -1286,13 +1286,34 @@ def main() -> int:
             # Portrait and landscape checks: the fixed bottom navigation must be absent.
             for width, height in ((360, 800), (412, 915), (915, 412)):
                 page.set_viewport_size({"width": width, "height": height})
-                overflow = page.evaluate(
-                    "document.documentElement.scrollWidth > "
-                    "document.documentElement.clientWidth"
-                )
-                if overflow:
+                overflow = page.evaluate("""() => {
+                    const root = document.documentElement;
+                    const offenders = Array.from(document.querySelectorAll('body *')).map(el => {
+                        const r = el.getBoundingClientRect();
+                        const css = getComputedStyle(el);
+                        return {
+                            tag: el.tagName.toLowerCase(),
+                            id: el.id || '',
+                            className: typeof el.className === 'string' ? el.className.slice(0, 90) : '',
+                            left: Math.round(r.left * 10) / 10,
+                            right: Math.round(r.right * 10) / 10,
+                            width: Math.round(r.width * 10) / 10,
+                            position: css.position,
+                            overflowX: css.overflowX
+                        };
+                    }).filter(item => item.width > 0 && (item.left < -1 || item.right > root.clientWidth + 1))
+                      .sort((a, b) => Math.max(b.right - root.clientWidth, -b.left) - Math.max(a.right - root.clientWidth, -a.left))
+                      .slice(0, 12);
+                    return {
+                        hasOverflow: root.scrollWidth > root.clientWidth,
+                        scrollWidth: root.scrollWidth,
+                        clientWidth: root.clientWidth,
+                        offenders
+                    };
+                }""")
+                if overflow["hasOverflow"]:
                     raise AssertionError(
-                        f"Unexpected horizontal overflow at viewport {width}x{height}."
+                        f"Unexpected horizontal overflow at viewport {width}x{height}: {json.dumps(overflow, ensure_ascii=False)}"
                     )
                 if page.locator(".bottomnav").count() != 0:
                     raise AssertionError("The bottom navigation must be removed from the screen.")
