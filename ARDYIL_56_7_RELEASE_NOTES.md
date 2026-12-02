@@ -2,7 +2,7 @@
 
 Date: 3 December 2026  
 Version name: 56.7  
-Android version code: 5608  
+Android version code: 5609  
 Release type: offline word-game interaction and visual accessibility refinement
 
 ## Word Quest — W.O.W.-inspired gameplay pattern
@@ -36,9 +36,11 @@ Release type: offline word-game interaction and visual accessibility refinement
 
 ## Build configuration
 
-- Android package preparation uses versionName 56.7 and versionCode 5608.
+- Android package preparation uses versionName 56.7 and versionCode 5609.
 - APK build and signing are handled by the existing private GitHub Actions workflow.
-- This note records the source implementation and test coverage; it does not claim that a new APK build or physical-device test has completed.
+- Build code 5609 is reserved for this installable update; it supersedes build code 5608 while retaining versionName 56.7 and the existing ARDYIL release signing identity.
+
+This note records the source implementation and test coverage; APK build/test status is reported only from the actual workflow run below.
 
 ## Device validation still required
 
