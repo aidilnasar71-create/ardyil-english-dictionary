@@ -47,6 +47,8 @@ require_text "$NATIVE" 'RECORDING_URL'
 # Android Text-to-Speech engine must remain available.
 require_text "$NATIVE" 'new TextToSpeech(this'
 require_text "$NATIVE" 'private void speakPendingText()'
+require_text "$NATIVE" 'findPreferredLocalVoice'
+require_text "$NATIVE" 'textToSpeech.playSilentUtterance('
 require_text "$NATIVE" 'TextToSpeech.QUEUE_FLUSH'
 require_text "$NATIVE" 'TextToSpeech.QUEUE_ADD'
 
