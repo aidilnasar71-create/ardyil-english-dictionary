@@ -10,6 +10,9 @@ on:
       - 'native-android/**'
       - 'scripts/check-v50-features.sh'
       - 'scripts/test-storage-foundation.js'
+      - 'scripts/test-ardyil-ui.py'
+      - 'scripts/check-audio-core.sh'
+      - 'scripts/patch-kamus-native.py'
       - '.github/workflows/check-v50-source.yml'
   push:
     branches:
