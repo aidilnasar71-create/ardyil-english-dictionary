@@ -784,7 +784,7 @@ def main() -> int:
                 readability = page.evaluate("""(theme) => {
                     document.body.dataset.ardyilTheme = theme;
                     const parse = (value) => {
-                        const parts = value.match(/[\\d.]+/g).map(Number);
+                        const parts = value.match(/[\d.]+/g).map(Number);
                         return parts.slice(0, 3).map(channel => {
                             const v = channel / 255;
                             return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -801,7 +801,7 @@ def main() -> int:
                     const effectiveBackground = (node) => {
                         for (let current = node; current; current = current.parentElement) {
                             const color = getComputedStyle(current).backgroundColor;
-                            const values = color.match(/[\\d.]+/g);
+                            const values = color.match(/[\d.]+/g);
                             if (values && (values.length < 4 || Number(values[3]) > 0)) return color;
                         }
                         return getComputedStyle(document.body).backgroundColor;
