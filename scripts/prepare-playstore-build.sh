@@ -32,9 +32,9 @@ for path in gradle_files:
     text, n = re.subn(r"(?m)(\btargetSdk(?:Version)?\s*(?:=\s*)?)35\b", r"\g<1>36", text)
     target_changed = target_changed or n > 0
     text, n = re.subn(r"(?m)(\bbuildToolsVersion\s*(?:=\s*)?['\"])35\.0\.0(['\"])", r"\g<1>36.0.0\2", text)
-    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5108", text)
+    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5109", text)
     version_code_changed = version_code_changed or n > 0
-    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>51.8\2", text)
+    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>51.9\2", text)
     version_name_changed = version_name_changed or n > 0
     if text != original:
         path.write_text(text, encoding="utf-8")
@@ -42,8 +42,8 @@ for path in gradle_files:
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
 if not target_changed: missing.append("targetSdk 35 -> 36")
-if not version_code_changed: missing.append("versionCode -> 5108")
-if not version_name_changed: missing.append("versionName -> 51.8")
+if not version_code_changed: missing.append("versionCode -> 5109")
+if not version_name_changed: missing.append("versionName -> 51.9")
 if not agp_changed:
     # Some project templates may already be using a newer AGP. Verify rather than silently downgrading.
     combined = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
@@ -51,5 +51,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 51.8 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5108, versionName 51.8.")
+print("ARDYIL 51.9 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5109, versionName 51.9.")
 PY
