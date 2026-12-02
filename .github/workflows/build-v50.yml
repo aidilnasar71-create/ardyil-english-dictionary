@@ -11,7 +11,7 @@ on:
       - 'native-android/**'
       - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
-    branches: [main]
+    branches: [main, 'feature/ardyil-56-7-word-connect-contrast']
 
 permissions:
   contents: read
