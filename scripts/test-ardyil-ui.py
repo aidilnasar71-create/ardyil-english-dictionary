@@ -429,6 +429,30 @@ def main() -> int:
             page.locator("#modalClose").click()
             passed.append("review adaptif: kartu bilingual, penilaian ingatan, dan jadwal pengulangan akun")
 
+            # Smart Mistake Review: wrong answers are account-scoped and due-date scheduled.
+            activate_destination(page, "fitur")
+            page.evaluate("""() => window.recordArdyilMistake(
+                "l1",
+                {q: "Which word is the verb in this sentence?", a: ["student", "learn", "English"], c: 1, why: "Learn is the verb because it expresses the action."},
+                0,
+                "browser-regression"
+            )""")
+            mistake_snapshot = page.evaluate("() => window.ardyilMistakeReviewSnapshot()")
+            if mistake_snapshot.get("dueCount") != 1:
+                raise AssertionError("A wrong answer was not added to the Smart Mistake Review queue.")
+            page.locator("#openMistakeReviewFeature").click()
+            page.locator("#modalWrap.open").wait_for()
+            page.locator('[data-mistake-choice="1"]').click()
+            page.locator('[data-mistake-interval="3"]').click()
+            mistake_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            review_items = mistake_state.get("mistakeReview", {}).get("items", [])
+            if len(review_items) != 1 or review_items[0].get("status") != "scheduled" or review_items[0].get("intervalDays") != 3:
+                raise AssertionError("Smart Mistake Review did not save the student's 3-day review schedule.")
+            if not mistake_state.get("mistakeReview", {}).get("reviewCount", 0):
+                raise AssertionError("Smart Mistake Review did not save a completed review.")
+            page.locator("#modalClose").click()
+            passed.append("smart mistake review: capture jawaban salah, review, interval 1/3/7 hari, dan penyimpanan akun")
+
             activate_tool(page, "dialog")
             page.locator('[data-dialog-option="0"]').click()
             page.locator("#dialogContinue").click()
