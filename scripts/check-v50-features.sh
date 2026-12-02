@@ -29,9 +29,9 @@ require_text() {
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5006'
-require_text "$VERSION_PREPARER" 'versionName -> 50.5'
-require_text "$VERSION_PREPARER" 'versionCode 5006, versionName 50.5.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5007'
+require_text "$VERSION_PREPARER" 'versionName -> 50.6'
+require_text "$VERSION_PREPARER" 'versionCode 5007, versionName 50.6.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -42,6 +42,13 @@ require_text "$HTML" 'function renderDashboardAnalytics()'
 require_text "$HTML" 'function translatePatternEnding('
 require_text "$HTML" 'function tutorReply(q)'
 require_text "$HTML" 'function renderGuidedStep()'
+require_text "$HTML" 'function openAdaptiveReview()'
+require_text "$HTML" 'function openBranchDialog()'
+require_text "$HTML" 'function openListeningLab()'
+require_text "$HTML" 'function openWritingCoach()'
+require_text "$HTML" 'function openAdaptiveSkillMap()'
+require_text "$HTML" 'id="homePersonalFeed"'
+require_text "$HTML" 'id="homeContinueLearning"'
 require_text "$HTML" 'id="registerEnglishLevel"'
 require_text "$HTML" 'id="registerFocusSkill"'
 require_text "$HTML" 'id="registerLearningStyle"'
@@ -123,8 +130,8 @@ home_start = source.find('<section class="page active" id="page-home">')
 home_end = source.find('<section class="page" id="page-dashboard">', home_start)
 home_source = source[home_start:home_end]
 home_actions = re.findall(r'<button class="home-action ', home_source)
-if len(home_actions) != 4:
-    fail(f"Beranda harus menampilkan tepat empat akses utama; ditemukan {len(home_actions)}.")
+if len(home_actions) != 0:
+    fail(f"Beranda tidak boleh memiliki tombol navigasi kategori; ditemukan {len(home_actions)}.")
 
 wordquest_start = source.find("const wordQuestLevels=[")
 wordquest_end = source.find("let wordQuestActiveLevel=", wordquest_start)
@@ -138,15 +145,23 @@ for feature in ['id="comicGenreFilters"', 'id="comicSearch"', 'id="comicSpotligh
     if feature not in source:
         fail(f"Fitur Comic Universe tidak ditemukan: {feature}")
 
-# Six destinations live in the bottom bar; four secondary destinations remain in the drawer.
-nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
-expected_nav = {"home", "dashboard", "map", "belajar", "kamus", "profil"}
-if set(nav_ids) != expected_nav or len(nav_ids) != 6:
-    fail(f"Navigasi bawah harus memiliki enam target unik: {nav_ids}")
+# All ten pages and five learning tools are reachable through the three-dot drawer.
+if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
+    fail("Bottom navigation must be removed; use the three-dot drawer.")
 drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)
 expected_drawer = {"home", "dashboard", "map", "belajar", "kamus", "profil", "jelajah", "studio", "game", "fitur"}
 if set(drawer_ids) != expected_drawer or len(drawer_ids) != 10:
-    fail(f"Drawer harus memiliki sepuluh target unik: {drawer_ids}")
+    fail(f"Drawer harus memiliki sepuluh halaman unik: {drawer_ids}")
+tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
+expected_tools = {"review", "dialog", "listening", "writing", "skill"}
+if set(tool_ids) != expected_tools or len(tool_ids) != 5:
+    fail(f"Drawer harus memiliki lima alat belajar: {tool_ids}")
+tool_cards = re.findall(r'data-tool-card="([^"]+)"', source)
+if set(tool_cards) != expected_tools or len(tool_cards) != 5:
+    fail(f"Halaman fitur harus memuat lima alat aktif: {tool_cards}")
+feature_section = source[source.find('<section class="page" id="page-fitur">'):source.find('<section class="page" id="page-map">')]
+if "BELUM AKTIF" in feature_section:
+    fail("Halaman Fitur Belajar masih menampilkan rekomendasi yang belum diterapkan.")
 for token in ['id="menuToggle"', 'id="navDrawerBackdrop"', 'id="navDrawer"', 'function openNavDrawer()', "function closeNavDrawer()"]:
     if token not in source:
         fail(f"Navigasi drawer tidak lengkap: {token}")
