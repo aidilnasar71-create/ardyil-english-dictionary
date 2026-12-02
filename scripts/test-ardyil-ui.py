@@ -784,6 +784,9 @@ def main() -> int:
             drawer_links = page.locator(".nav-drawer .drawer-link")
             if drawer_links.count() != 15:
                 raise AssertionError("Side drawer must expose ten pages and five learning tools.")
+            # Expand each accordion group before measuring its hidden destination tap targets.
+            for group in page.locator(".nav-drawer .drawer-group").all():
+                group.evaluate("(details) => { details.open = true; }")
             for index in range(drawer_links.count()):
                 box = drawer_links.nth(index).bounding_box()
                 if not box or box["width"] < 160 or box["height"] < 40:
