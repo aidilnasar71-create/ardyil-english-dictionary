@@ -1117,7 +1117,7 @@ body.reduce-motion .splash-welcome-dot,body.reduce-motion .ardyil-exit-orbit,bod
 </style>
 <style id="ardyil52-signature-styles">
 
-/* ARDYIL SIGNATURE DESIGN SYSTEM 55.0 — Luxury Editorial Learning */
+/* ARDYIL SIGNATURE DESIGN SYSTEM 56.0 — Luxury Editorial Learning */
 :root{--ardyil-display:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;--ardyil-body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 body{font-family:var(--ardyil-body);line-height:1.62;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 body[data-ardyil-theme="ivory"]{--bg:#f4efe5;--paper:#fffdf8;--ink:#282238;--muted:#776f7e;--line:#e7dece;--accent:#a47d42;--accent-soft:#f1e8d8;--accent2:#6d557e;--navy:#21182d;--shadow:0 14px 34px rgba(40,29,42,.075);background:radial-gradient(ellipse at 7% 0%,#fffaf0 0,transparent 34%),#f4efe5;color:var(--ink)}
@@ -1424,7 +1424,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
   </div>
   <div class="home-orb orb-one"></div><div class="home-orb orb-two"></div>
  </div>
- <div class="home-quick-launch" aria-label="Akses cepat ARDYIL">
+ <div id="home-quick-launch" class="home-quick-launch" aria-label="Akses cepat ARDYIL">
   <button type="button" data-ardyil-launch="kamus" data-sfx="open"><span class="launch-icon">📚</span><b>Kamus 10K</b><small>Kosakata A–Z</small></button>
   <button type="button" data-ardyil-launch="curriculum" data-sfx="lesson"><span class="launch-icon">🎓</span><b>Kurikulum</b><small>SD sampai lanjutan</small></button>
   <button type="button" data-ardyil-launch="tutor" data-sfx="chat"><span class="launch-icon">💡</span><b>Tutor offline</b><small>Tanya materi lokal</small></button>
@@ -3887,7 +3887,7 @@ function buildArdyilTutorSearchIndex(){
  lessons.forEach(lesson=>add(lesson.title,[lesson.desc,lesson.body,...(lesson.examples||[])].join(' '),'Materi inti'));
  if(typeof ARDYIL_LESSON_DEEP==='object'&&ARDYIL_LESSON_DEEP)Object.entries(ARDYIL_LESSON_DEEP).forEach(([key,value])=>add(key,JSON.stringify(value),'Pendalaman materi'));
  if(typeof ARDYIL_CEFR_DEEP==='object'&&ARDYIL_CEFR_DEEP)Object.entries(ARDYIL_CEFR_DEEP).forEach(([key,value])=>add(key,JSON.stringify(value),'CEFR'));
- if(Array.isArray(campusTracks))campusTracks.forEach(track=>{add(track.title,track.description,'Learning Campus');(track.units||[]).forEach(unit=>add(unit.title||unit.topic,[unit.focus,unit.phrase,unit.meaning,unit.example,unit.exampleId,unit.explanation].join(' '),'Learning Campus'));});
+ if(typeof campusTracks!=='undefined'&&Array.isArray(campusTracks))campusTracks.forEach(track=>{add(track.title,track.description,'Learning Campus');(track.units||[]).forEach(unit=>add(unit.title||unit.topic,[unit.focus,unit.phrase,unit.meaning,unit.example,unit.exampleId,unit.explanation].join(' '),'Learning Campus'));});
  if(Array.isArray(ardyilCefrSkillPaths))ardyilCefrSkillPaths.forEach(path=>(path.levels||[]).forEach(level=>add(path.id+' '+level.level,[level.goal,...(level.units||[]),level.model?.en,level.model?.id,...(level.practice||[])].join(' '),'CEFR '+level.level)));
  if(Array.isArray(pronunciationBank))pronunciationBank.forEach(entry=>add(entry.topic,[entry.english,entry.indonesian,entry.focus].join(' '),'Pronunciation'));
  if(Array.isArray(words))words.forEach(entry=>add(entry[0],[entry[1],entry[2],entry[3]].join(' '),'Kosakata'));
