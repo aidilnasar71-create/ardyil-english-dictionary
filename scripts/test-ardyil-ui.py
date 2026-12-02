@@ -431,6 +431,8 @@ def main() -> int:
 
             # Smart Mistake Review: wrong answers are account-scoped and due-date scheduled.
             activate_destination(page, "fitur")
+            mistake_baseline = page.evaluate("() => window.ardyilMistakeReviewSnapshot()")
+            expected_due = int(mistake_baseline.get("dueCount", 0)) + 1
             mistake_result = page.evaluate("""() => {
                 const id = window.recordArdyilMistake(
                     "l1",
@@ -447,20 +449,38 @@ def main() -> int:
                 };
             }""")
             mistake_snapshot = mistake_result.get("snapshot") or {}
-            if not mistake_result.get("id") or mistake_snapshot.get("dueCount") != 1:
+            if not mistake_result.get("id") or mistake_snapshot.get("dueCount") != expected_due:
                 raise AssertionError("Smart Mistake Review capture failed: " + json.dumps(mistake_result, ensure_ascii=False, default=str))
             page.locator("#openMistakeReviewFeature").click()
             page.locator("#modalWrap.open").wait_for()
-            page.locator('[data-mistake-choice="1"]').click()
-            page.locator('[data-mistake-interval="3"]').click()
+            for _ in range(expected_due):
+                current_due = page.evaluate("""() => {
+                    const store = JSON.parse(localStorage.getItem("ardyil_student_accounts_v1") || "{}");
+                    const student = store.qa_student && store.qa_student.state;
+                    if (!student || !student.mistakeReview) return null;
+                    const now = new Date();
+                    const today = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+                    const due = student.mistakeReview.items
+                        .filter(item => item.status !== "mastered" && String(item.nextDue || today) <= today)
+                        .sort((a, b) => String(a.nextDue || "").localeCompare(String(b.nextDue || "")) ||
+                            String(a.lastWrongAt || "").localeCompare(String(b.lastWrongAt || "")));
+                    return due.length ? {id: due[0].id, correctIndex: due[0].correctIndex} : null;
+                }""")
+                if not current_due:
+                    raise AssertionError("Smart Mistake Review ended before every due item was tested.")
+                page.locator(f'[data-mistake-choice="{current_due["correctIndex"]}"]').click()
+                page.locator('[data-mistake-interval="3"]').click()
             mistake_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
             review_items = mistake_state.get("mistakeReview", {}).get("items", [])
-            if len(review_items) != 1 or review_items[0].get("status") != "scheduled" or review_items[0].get("intervalDays") != 3:
+            target_item = next((item for item in review_items if item.get("id") == mistake_result["id"]), None)
+            if not target_item or target_item.get("status") != "scheduled" or target_item.get("intervalDays") != 3:
                 raise AssertionError("Smart Mistake Review did not save the student's 3-day review schedule.")
-            if not mistake_state.get("mistakeReview", {}).get("reviewCount", 0):
-                raise AssertionError("Smart Mistake Review did not save a completed review.")
+            if int(mistake_state.get("mistakeReview", {}).get("reviewCount", 0)) < expected_due:
+                raise AssertionError("Smart Mistake Review did not save every completed review.")
+            if page.evaluate("() => window.ardyilMistakeReviewSnapshot().dueCount") != 0:
+                raise AssertionError("Reviewed items should no longer be due immediately after the selected 3-day interval.")
             page.locator("#modalClose").click()
-            passed.append("smart mistake review: capture jawaban salah, review, interval 1/3/7 hari, dan penyimpanan akun")
+            passed.append("smart mistake review: capture jawaban salah, review semua antrean jatuh tempo, interval 1/3/7 hari, dan penyimpanan akun")
 
             activate_tool(page, "dialog")
             page.locator('[data-dialog-option="0"]').click()
