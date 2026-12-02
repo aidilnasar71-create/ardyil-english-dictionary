@@ -4,7 +4,7 @@ Repository: aidilnasar71-create/ardyil-english-dictionary
 Working branch: feature/ardyil-56-7-word-connect-contrast  
 Target release: ARDYIL 56.7  
 Version name: 56.7  
-Android version code: 5608
+Android version code: 5609
 
 ## User-requested update
 
@@ -35,6 +35,7 @@ Android version code: 5608
 
 ## Release safeguards
 
+- Build code 5609 must be greater than the previous 5608 build so Android can install it as an update.
 - Do not remove the existing app or clear app data during upgrade testing.
 - Confirm account progress and Word Quest state before treating the APK as the final device-verified release.
 - Do not claim device-level verification until the target handset has been tested.
