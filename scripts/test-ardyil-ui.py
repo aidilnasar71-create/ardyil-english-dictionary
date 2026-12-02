@@ -199,7 +199,30 @@ def main() -> int:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
             page.locator("#savePlacementResult").click()
-            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            try:
+                page.locator("#modalWrap.open").wait_for(timeout=15000)
+            except Exception:
+                diagnostic = page.evaluate("""() => {
+                    let assessment = null, lesson = null, poolLength = null, error = null;
+                    try {
+                        assessment = typeof getSavedPlacementAssessment === 'function' ? getSavedPlacementAssessment() : 'function-unavailable';
+                        lesson = assessment && typeof getPlacementLesson === 'function' ? getPlacementLesson(assessment) : null;
+                        poolLength = lesson && typeof buildLessonQuestionPool === 'function' ? buildLessonQuestionPool(lesson.id).length : null;
+                    } catch (caught) { error = String(caught); }
+                    return {
+                        modalClass: document.getElementById('modalWrap')?.className,
+                        modalTitle: document.getElementById('modalTitle')?.innerText,
+                        assessment,
+                        recommendedLesson: lesson ? { id: lesson.id, title: lesson.title } : null,
+                        poolLength,
+                        error,
+                        openLessonSource: typeof openLesson === 'function' ? String(openLesson).slice(0, 1800) : 'function-unavailable',
+                        stateAssessment: window.state?.placementAssessment || null
+                    };
+                }""")
+                print("[ARDYIL_PLACEMENT_SAVE_DIAGNOSTIC] " + json.dumps(diagnostic, ensure_ascii=False))
+                print("[ARDYIL_PAGE_ERRORS] " + json.dumps(page_errors, ensure_ascii=False))
+                raise
             if page.locator("[data-aigls-guided-lesson]").count() != 1:
                 raise AssertionError("Saving placement results must open the recommended guided lesson automatically.")
             page.locator("#aiglsStartLesson").click()
