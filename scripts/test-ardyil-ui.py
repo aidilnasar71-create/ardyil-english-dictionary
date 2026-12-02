@@ -296,6 +296,9 @@ def main() -> int:
             page.locator("#wordQuestLevelSelect").select_option("wq-01")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
             clue_text = page.locator("#wordQuestActiveClue").inner_text()
+            print("DEBUG Word Quest active clue:", repr(clue_text))
+            active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
+            print("DEBUG Word Quest selected list item:", repr(active_clue_text))
             if "Mendatar" not in clue_text or "5 huruf" not in clue_text:
                 raise AssertionError("Word Quest did not display selected clue direction and answer length.")
             for letter in "APPLE":
