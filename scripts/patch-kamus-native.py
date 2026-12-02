@@ -193,6 +193,18 @@ if dictionary_stage2_marker not in s:
         {"en": "it seems", "id": "sepertinya / tampaknya", "category": "Beliefs, Doubts & Probability"},
         {"en": "seemingly", "id": "tampaknya / seolah-olah", "category": "Beliefs, Doubts & Probability"},
         {"en": "longing", "id": "kerinduan / rasa rindu", "category": "Nouns"},
+        {"en": "xenon", "id": "xenon, gas mulia yang digunakan dalam lampu dan peralatan khusus", "category": "Nouns"},
+        {"en": "xerophyte", "id": "tumbuhan yang beradaptasi dengan lingkungan kering", "category": "Nouns"},
+        {"en": "x-ray", "id": "sinar-X / hasil pemeriksaan radiografi", "category": "Nouns"},
+        {"en": "xylem", "id": "jaringan tumbuhan yang mengangkut air dan mineral", "category": "Nouns"},
+        {"en": "xylophone", "id": "alat musik pukul dengan bilah nada", "category": "Nouns"},
+        {"en": "zebra", "id": "zebra / hewan mamalia berbelang", "category": "Nouns"},
+        {"en": "zero", "id": "nol / angka 0", "category": "Nouns"},
+        {"en": "zest", "id": "semangat dan antusiasme; kulit luar buah sitrus", "category": "Nouns"},
+        {"en": "zigzag", "id": "pola atau gerakan berkelok-kelok", "category": "Nouns"},
+        {"en": "zipper", "id": "ritsleting / pengancing pakaian", "category": "Nouns"},
+        {"en": "zone", "id": "zona / kawasan dengan batas tertentu", "category": "Nouns"},
+        {"en": "zoo", "id": "kebun binatang", "category": "Nouns"},
     ]
     def norm_entry(value):
         value = str(value or "").casefold()
