@@ -524,7 +524,20 @@ def main() -> int:
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
             page.locator("#wordQuestLevelSelect").select_option("wq-01")
+            world_cards = page.locator("#wordQuestWorldCards .wordquest-world-card")
+            if world_cards.count() != 5:
+                raise AssertionError("Word Quest should display five illustrated world cards.")
+            if world_cards.nth(0).is_disabled() or not world_cards.nth(1).is_disabled():
+                raise AssertionError("Word Quest world cards did not reflect the first-world unlock rule.")
+            if page.locator("#wordQuestWorldCards svg").count() != 5:
+                raise AssertionError("Every Word Quest world card should have an offline illustration.")
+            if page.locator(".wordquest-shortcuts button").count() != 3:
+                raise AssertionError("Word Quest should expose three direct navigation shortcuts.")
+            world_cards.nth(0).click()
             page.locator("#wordQuestClues .wordquest-clue").first.click()
+            play_card_top = page.locator("#wordQuestPlayCard").evaluate("(node) => node.getBoundingClientRect().top")
+            if play_card_top < -40 or play_card_top > page.evaluate("window.innerHeight"):
+                raise AssertionError("Selecting a Word Quest clue did not scroll directly to the answer area.")
             clue_text = page.locator("#wordQuestActiveClue").inner_text()
             active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
             if "mendatar" not in clue_text.lower() or "5 huruf" not in clue_text.lower():
@@ -923,6 +936,15 @@ def main() -> int:
             scene_ids = set(illustrations.evaluate_all("(items) => items.map(svg => svg.getAttribute('data-scene'))"))
             if scene_ids != {str(i) for i in range(1, 31)}:
                 raise AssertionError("Comic episode must render thirty uniquely numbered vertical pages.")
+            backdrop_ids = set(illustrations.evaluate_all("(items) => items.map(svg => svg.getAttribute('data-backdrop'))"))
+            if backdrop_ids != {str(i) for i in range(8)}:
+                raise AssertionError("Comic episode should rotate through eight distinct illustrated environments.")
+            guest_page = page.locator('#comicPanelList [data-comic-page="22"]')
+            if guest_page.locator(".comic-scene-character").count() < 3:
+                raise AssertionError("Comic story should introduce a supporting character in its middle act.")
+            guest_dialogue = guest_page.locator(".comic-webtoon-bubble").inner_text()
+            if not any(name in guest_dialogue for name in ("Kak Naya", "Bu Rina")):
+                raise AssertionError("Comic supporting character dialogue is missing from the episode.")
             if not page.locator("#comicMarkRead").is_disabled():
                 raise AssertionError("An episode must not be marked complete before the quiz is passed.")
             if page.locator("#comicPanelList [data-comic-audio]").count() != 30:
