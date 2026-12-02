@@ -90,6 +90,8 @@ def main() -> int:
             context = browser.new_context(viewport={"width": 360, "height": 800})
             page = context.new_page()
             page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.add_init_script("window.__ardyilTestPageErrors = []")
+            page.on("pageerror", lambda error: page.evaluate("(message) => window.__ardyilTestPageErrors.push(message)", str(error)))
             page.add_init_script(
                 """
                 window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
@@ -293,7 +295,30 @@ def main() -> int:
             advance_book_to_last_page(page)
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
             page.locator("#ardyilStartTutorFromBook").click()
-            page.locator("[data-aigls-guided-lesson]").wait_for(timeout=15000)
+            try:
+                page.locator("[data-aigls-guided-lesson]").wait_for(timeout=15000)
+            except Exception:
+                diagnostic = page.evaluate("""() => {
+                    const store = JSON.parse(localStorage.getItem("ardyil_student_accounts_v1") || "{}");
+                    const account = store.qa_student || {};
+                    const state = account.state || {};
+                    const gl = state.guidedLearning || {};
+                    const title = document.getElementById("modalTitle");
+                    const body = document.getElementById("modalBody");
+                    let poolLength = null;
+                    try { poolLength = typeof buildLessonQuestionPool === "function" ? buildLessonQuestionPool(gl.startLessonId || "l43").length : "unavailable"; } catch (e) { poolLength = String(e); }
+                    return {
+                        modalOpen: document.getElementById("modalWrap")?.className,
+                        modalTitle: title?.innerText,
+                        modalText: (body?.innerText || "").slice(0, 1000),
+                        guidedCount: document.querySelectorAll("[data-aigls-guided-lesson]").length,
+                        guidedLearning: gl,
+                        startLessonId: gl.startLessonId,
+                        poolLength,
+                        pageErrors: window.__ardyilTestPageErrors || []
+                    };
+                }""")
+                raise AssertionError("The textbook tutor CTA did not launch the guided lesson: " + json.dumps(diagnostic, ensure_ascii=False, default=str))
             if page.locator("[data-aigls-guided-lesson]").count() != 1:
                 raise AssertionError("The textbook must launch exactly one guided lesson for the recommended topic.")
             page.locator("#aiglsStartLesson").click()
