@@ -15,6 +15,7 @@ on:
       - '.github/workflows/build-v50.yml'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
+      - 'scripts/check-dictionary-10k.py'
       - '.github/workflows/check-v50-source.yml'
   push:
     branches:
@@ -80,6 +81,7 @@ jobs:
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
+          python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
           echo "QA_ASSET_DIR=$ASSET_DIR" >> "$GITHUB_ENV"
           echo "Prepared the packaged index, patched dictionary, and logo for browser QA."
