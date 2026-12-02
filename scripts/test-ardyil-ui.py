@@ -80,6 +80,7 @@ def main() -> int:
                 """
                 window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
                 localStorage.setItem("ardyil_cinematic_intro_seen_v1", "1");
+                localStorage.setItem("ardyil_cinematic_intro_seen_v2", "1");
                 window.__ardyilNativeCalls = [];
                 window.ArdyilNative = {
                   speak: (...args) => window.__ardyilNativeCalls.push(["speak", ...args]),
@@ -117,6 +118,10 @@ def main() -> int:
                 """
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
+            if page.locator('[data-intro-slide="0"].active').count() != 1:
+                raise AssertionError("An update from a previously seen intro must show the complete new intro.")
+            if page.evaluate("localStorage.getItem('ardyil_cinematic_intro_seen_v3')") is not None:
+                raise AssertionError("The new intro version must not be marked complete before the learner starts.")
             narration = page.evaluate("""() => window.__ardyilNativeCalls.find(call =>
                 call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))""")
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
@@ -145,6 +150,8 @@ def main() -> int:
                 raise AssertionError("Final intro scene must remain visible until the learner starts.")
             page.locator("#splashNext").click()
             page.locator("#appSplash").wait_for(state="detached", timeout=10000)
+            if page.evaluate("localStorage.getItem('ardyil_cinematic_intro_seen_v3')") != "1":
+                raise AssertionError("The new intro must be marked complete only after the start action.")
 
             # Returning learners receive a compact, personalized and skippable transition.
             page.reload(wait_until="domcontentloaded")
