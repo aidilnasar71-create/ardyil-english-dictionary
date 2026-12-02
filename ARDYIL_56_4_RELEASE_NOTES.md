@@ -9,10 +9,11 @@ Release type: intro launch and upgrade reliability fix
 
 - Advances the intro completion key to `ardyil_cinematic_intro_seen_v3`.
 - Treats existing `v1` and `v2` intro completion markers as legacy, so an installation updated from ARDYIL 56.0–56.3 receives the six-scene introduction again.
+- Resets the saved intro rotation for the first 56.4 launch so the tour always begins at scene one.
 - Keeps the existing Subject–Verb–Object mini lesson, manual navigation, final “Mulai perjalanan” action, and intro replay button.
 - A returning learner receives the compact transition only after completing the new six-scene intro in this release.
 - Updates Android versionName to 56.4 and versionCode to 5605.
-- Extends automated browser tests to preseed both legacy intro keys and verify the new full intro remains visible until the learner starts.
+- Extends automated browser tests to preseed both legacy intro keys plus a non-zero old scene position, then verifies the new tour starts at scene one and remains visible until the learner starts.
 
 ## Verification required
 
