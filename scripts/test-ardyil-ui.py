@@ -107,6 +107,10 @@ def main() -> int:
                 """
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
+            narration = page.evaluate("""() => window.__ardyilNativeCalls.find(call =>
+                call[0] === "speak" && String(call[1]).includes("selamat datang di ARDYIL"))""")
+            if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
+                raise AssertionError(f"Natural tutor narration profile was not sent to Android TTS: {narration}")
 
             # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
             page.locator("#splashNext").click()
