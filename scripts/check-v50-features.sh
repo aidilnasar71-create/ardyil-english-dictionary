@@ -96,6 +96,7 @@ require_text "$HTML" 'function startStudentGuide(index)'
 require_text "$HTML" 'function prepareRegistrationWizard()'
 require_text "$HTML" 'function playUiSound(kind)'
 require_text "$HTML" 'id="splashNext"'
+require_text "$HTML" "window.ArdyilNative.speak(phrase,locale,.97,1)"
 require_text "$HTML" 'data-intro-interactive="true"'
 require_text "$HTML" 'id="splashSentenceFeedback"'
 require_text "$HTML" 'id="splashSentenceHint"'
