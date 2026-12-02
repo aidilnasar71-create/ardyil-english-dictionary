@@ -839,6 +839,41 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 .aigls-review{border:1px solid #e8d7b5;background:#fbf5e8;color:#6f562e;border-radius:13px;padding:12px;font-size:11px;line-height:1.55}
 @media(max-width:430px){.guided-session-card{padding:15px}.guided-session-bottom{align-items:stretch}.guided-session-bottom .btn{width:100%}.guided-session-steps{gap:4px}.guided-session-steps span{font-size:8px;padding:6px}.aigls-example{align-items:flex-start}.aigls-example .btn{padding:7px}}
 @media(prefers-reduced-motion:reduce){.aigls-progress i{transition:none}}
+
+/* ARDYIL 55.0 feature additions */
+
+.motivation-365{background:linear-gradient(135deg,#211b3d,#4b3d7e 65%,#9b7950);color:#fff;border-color:#675a83}
+.motivation-365 .dash-kicker,.motivation-365 .dash-panel-note{color:#e6d9bc}
+.motivation-365 .dash-panel-heading h3{color:#fff}
+.motivation-365 .dash-range{background:#ffffff18;color:#f5e4bd;border-color:#ffffff30}
+.motivation-quote{margin:12px 0 16px;padding:16px;border-left:3px solid #e7cb8c;background:#ffffff12;border-radius:0 16px 16px 0}
+.motivation-quote p:first-child{font:700 19px/1.45 Georgia,serif;color:#fff;margin:0 0 9px}
+.motivation-quote p:last-child{font-size:13px;line-height:1.6;color:#f4e8d2;margin:0}
+.motivation-actions,.motivation-navigation{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.motivation-365 .btn{border-color:#ffffff45;color:#fff;background:#ffffff12}
+.motivation-365 .btn:focus-visible,#comicEpisodeQuiz button:focus-visible,#comicPanelList button:focus-visible{outline:3px solid #d9bc7b;outline-offset:3px}
+.darkmode .motivation-365{background:linear-gradient(135deg,#19172b,#30284f 65%,#59462f)}
+@media(max-width:430px){.motivation-quote p:first-child{font-size:17px}.motivation-navigation .btn{flex:1}}
+
+
+.comic-quiz-card{margin:18px 0;padding:18px;border-radius:20px;border:1px solid #d8c8a6;background:linear-gradient(145deg,#fffaf0,#f4f0e8);box-shadow:0 7px 20px #211a3d10}
+.comic-quiz-card h4{margin:7px 0;color:#30253e;font-size:19px}
+.comic-quiz-card>p{font-size:12px;line-height:1.55}
+.comic-quiz-question{margin:12px 0;padding:13px;border:1px solid #e6dcc9;border-radius:14px;background:#fff}
+.comic-quiz-question legend{padding:0 4px;color:#312840;font-size:13px;line-height:1.55}
+.comic-quiz-question legend b{color:#977342;font-size:10px;letter-spacing:.1em}
+.comic-quiz-option{display:flex;align-items:flex-start;gap:9px;padding:9px 7px;border-top:1px solid #f0ece4;font-size:12px;line-height:1.45;cursor:pointer}
+.comic-quiz-option input{margin-top:2px;accent-color:#6c55b5;flex:0 0 auto}
+.comic-quiz-feedback{font-weight:800;color:#4c3974;font-size:13px;line-height:1.55}
+.comic-word-chip{display:inline-flex;max-width:100%;margin:5px 0;padding:7px 10px;border:1px solid #ddcda8;border-radius:99px;background:#f8f0dd;color:#674b29;font-size:11px;font-weight:800;cursor:pointer}
+.comic-audio-button{margin-top:10px;font-size:10px!important}
+.darkmode .comic-quiz-card{background:#28263f;border-color:#5b526c}
+.darkmode .comic-quiz-card h4,.darkmode .comic-quiz-question legend{color:#f4ecff}
+.darkmode .comic-quiz-question{background:#211f34;border-color:#49415d}
+.darkmode .comic-quiz-option{border-color:#403950}
+.darkmode .comic-word-chip{background:#3a3045;color:#f1dfba;border-color:#68577a}
+@media(max-width:430px){.comic-quiz-card{padding:13px}}
+
 </style>
 
 <style id="ardyil-cefr-styles">
@@ -1375,6 +1410,13 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
    <article class="dash-kpi"><span class="dash-kpi-icon">⭐</span><strong id="dashFavorites">0</strong><small>KOSAKATA FAVORIT</small><em>Disimpan di akunmu</em></article>
    <article class="dash-kpi"><span class="dash-kpi-icon">🔥</span><strong id="dashStreak">0</strong><small>HARI BERUNTUN</small><em id="dashBestScore">Skor terbaik —</em></article>
   </div>
+  <article class="dash-panel motivation-365" id="motivation365Card" aria-label="365 daily motivation quotes">
+   <div class="dash-panel-heading"><div><span class="dash-kicker">ARDYIL DAILY MOTIVATION · OFFLINE</span><h3>365 Hari, 365 Pengingat</h3></div><span class="dash-range" id="motivationDayLabel">KUTIPAN 001 / 365</span></div>
+   <blockquote class="motivation-quote"><p id="motivationEnglish">A curious mind can open a path that was not visible before.</p><p id="motivationIndonesian">Pikiran yang ingin tahu dapat membuka jalan yang sebelumnya belum terlihat.</p></blockquote>
+   <div class="motivation-actions"><button class="btn soft" id="motivationListenEn" type="button">🔊 English</button><button class="btn soft" id="motivationListenId" type="button">🔊 Indonesia</button><button class="btn ghost" id="motivationFavorite" type="button">☆ Simpan</button></div>
+   <div class="motivation-navigation"><button class="btn ghost" id="motivationPrevious" type="button">← Sebelumnya</button><button class="btn ghost" id="motivationToday" type="button">Kutipan hari ini</button><button class="btn ghost" id="motivationNext" type="button">Berikutnya →</button></div>
+   <p class="dash-panel-note" id="motivationMeta">365 kutipan bilingual tersimpan di aplikasi. Audio memakai Text-to-Speech lokal perangkat.</p>
+  </article>
   <div class="dash-panel-grid">
    <article class="dash-panel"><div class="dash-panel-heading"><div><span class="dash-kicker">WEEKLY ACTIVITY</span><h3>Aktivitas 7 hari</h3></div><span class="dash-range">7 HARI</span></div><div class="dash-week-bars" id="dashWeekBars" aria-label="Grafik hasil kuis tujuh hari"></div><p class="dash-panel-note" id="dashWeekNote">Aktivitas kuis akan diringkas di sini.</p></article>
    <article class="dash-panel"><div class="dash-panel-heading"><div><span class="dash-kicker">MONTHLY REVIEW</span><h3>Ringkasan bulan ini</h3></div><span class="dash-range">BULAN INI</span></div><div class="dash-month-grid"><div><strong id="dashMonthAttempts">0</strong><small>Percobaan kuis</small></div><div><strong id="dashMonthAvgLarge">—</strong><small>Rata-rata nilai</small></div><div><strong id="dashCampusCount">0</strong><small>Unit Campus total</small></div><div><strong id="dashStoryCount">0</strong><small>Cerita selesai total</small></div></div><p class="dash-panel-note">Statistik dihitung dari riwayat yang tersimpan pada akun ini.</p></article>
@@ -1605,7 +1647,15 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
   <div class="surface comic-universe"><div class="sectionhead"><h3>🗯️ ARDYIL Comic Universe</h3><span>20 JUDUL · 200 EPISODE</span></div><p class="muted" style="font-size:11px">Dua puluh kisah edukatif dan inspiratif. Setiap judul memiliki 10 episode; setiap episode berisi 30 panel ilustrasi vektor orisinal, dialog English–Indonesia, kosakata, dan alur cerita yang dibaca dengan gulir vertikal.</p><div class="comic-library-tools"><div class="pillrow" id="comicGenreFilters" aria-label="Filter genre komik">
 <button class="pill active" type="button" data-comic-genre="Semua">Semua genre</button><button class="pill" type="button" data-comic-genre="Sekolah">Sekolah</button><button class="pill" type="button" data-comic-genre="Misteri">Misteri</button><button class="pill" type="button" data-comic-genre="Persahabatan">Persahabatan</button><button class="pill" type="button" data-comic-genre="Sains">Sains</button><button class="pill" type="button" data-comic-genre="Kehidupan">Kehidupan</button><button class="pill" type="button" data-comic-genre="Lingkungan">Lingkungan</button><button class="pill" type="button" data-comic-genre="Digital">Digital</button><button class="pill" type="button" data-comic-genre="Budaya">Budaya</button><button class="pill" type="button" data-comic-genre="Kesehatan">Kesehatan</button><button class="pill" type="button" data-comic-genre="Keuangan">Keuangan</button><button class="pill" type="button" data-comic-genre="Komunitas">Komunitas</button></div><input class="field" id="comicSearch" type="search" placeholder="Cari judul komik atau genre..." autocomplete="off"></div>
 <div class="comic-spotlight" id="comicSpotlight"><div><span>REKOMENDASI ARDYIL</span><b id="comicSpotlightTitle">The Missing Notebook</b><small id="comicSpotlightDescription">Misteri ringan dengan petunjuk dan teka-teki.</small></div><button class="btn white" id="comicSpotlightOpen" type="button">Baca episode →</button></div>
-<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">ARDYIL VERTICAL COMIC · BACA DENGAN SCROLL</div><h4 id="comicEpisodeTitle"></h4><div class="comic-reader-progress"><span id="comicReadProgress">0 / 30 HALAMAN · OFFLINE</span><span>GULIR UNTUK MEMBACA ↓</span></div><div class="comic-read-progress-track" aria-hidden="true"><i id="comicReadProgressFill"></i></div><div id="comicPanelList" class="comic-vertical-panels"></div><p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions comic-episode-navigation"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></div><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Setiap episode dirender offline menjadi 30 panel bergambar vektor dengan dialog bilingual. Posisi baca disimpan per akun; lanjutkan dari halaman terakhir saat kembali.</p></div></div>
+<div class="two-grid" id="comicSeriesGrid"></div><div id="comicEpisodeArea" hidden><div class="actions"><button class="btn ghost" id="comicBackToSeries" type="button">← Semua seri</button></div><h4 id="comicSeriesTitle"></h4><p id="comicSeriesDescription" class="muted" style="font-size:11px"></p><div class="lesson-list" id="comicEpisodeGrid"></div></div><div id="comicEpisodeReader" hidden><div class="actions"><button class="btn ghost" id="comicBackToEpisodes" type="button">← Daftar episode</button></div><div class="eyebrow">ARDYIL VERTICAL COMIC · BACA DENGAN SCROLL</div><h4 id="comicEpisodeTitle"></h4><div class="comic-reader-progress"><span id="comicReadProgress">0 / 30 HALAMAN · OFFLINE</span><span>GULIR UNTUK MEMBACA ↓</span></div><div class="comic-read-progress-track" aria-hidden="true"><i id="comicReadProgressFill"></i></div><div id="comicPanelList" class="comic-vertical-panels"></div>
+ <section id="comicEpisodeQuiz" class="comic-quiz-card" hidden aria-live="polite">
+  <div class="dash-kicker">EPISODE MASTERY CHECK</div><h4 id="comicQuizHeading">Kuis pemahaman episode</h4>
+  <p id="comicQuizIntro" class="muted">Baca 30 halaman, lalu jawab lima soal bilingual untuk menuntaskan episode.</p>
+  <button class="btn primary" id="comicQuizStart" type="button">Mulai kuis episode →</button>
+  <div id="comicQuizQuestions" hidden></div><p id="comicQuizFeedback" class="comic-quiz-feedback" aria-live="polite"></p>
+  <div class="actions"><button class="btn primary" id="comicQuizSubmit" type="button" hidden>Periksa jawaban</button><button class="btn soft" id="comicQuizRetry" type="button" hidden>Coba lagi</button></div>
+ </section>
+ <p id="comicEpisodeStatus" class="muted" style="font-size:11px"></p><div class="actions comic-episode-navigation"><button class="btn ghost" id="comicPrevEpisode" type="button">← Episode sebelumnya</button><button class="btn soft" id="comicNextEpisode" type="button">Episode berikutnya →</button></div><div class="actions"><button class="btn primary" id="comicMarkRead" type="button">Tandai episode selesai</button><button class="btn soft" id="comicShareEpisode" type="button">Bagikan episode</button></div></div><p class="muted" style="font-size:10px;margin:10px 0 0">Setiap episode dirender offline menjadi 30 panel bergambar vektor dengan dialog bilingual. Posisi baca disimpan per akun; lanjutkan dari halaman terakhir saat kembali.</p></div></div>
 </section>
 
 <section class="page" id="page-profil">
@@ -1642,7 +1692,7 @@ const ACCOUNTS_KEY='ardyil_student_accounts_v1';
 const ACCOUNTS_BACKUP_KEY='ardyil_student_accounts_backup_v1';
 const ACTIVE_KEY='ardyil_active_student_v1';
 const STORAGE_META_KEY='ardyil_storage_meta_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],comicReadingProgress:{},campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',designTheme:'ivory',reducedMotion:false,effectsEnabled:true,effectsVolume:80,energy:5,dark:false,translation:true,autoVoice:true,guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0},currentRun:null};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],motivationFavorites:[],comicCompleted:[],comicReadingProgress:{},comicQuizAttempts:{},comicQuizBest:{},campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,wordQuestDailyClaimedDate:'',adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',designTheme:'ivory',reducedMotion:false,effectsEnabled:true,effectsVolume:80,energy:5,dark:false,translation:true,autoVoice:true,guidedLearning:{version:1,pathStartIndex:0,activeLessonId:'',activeStage:0,lastSessionAt:'',mastery:{},totalSessions:0},currentRun:null};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;
 function normalizeAccountStore(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
@@ -1862,7 +1912,38 @@ function renderLearningIntelligence(){
  if(action)action.addEventListener('click',()=>{if(target){go('belajar');openLesson(target.id);}else go('map');});
 }
 
+
+const motivationSeeds=[["A curious mind","Pikiran yang ingin tahu"],["One small step","Satu langkah kecil"],["A clear goal","Tujuan yang jelas"],["Patient practice","Latihan yang sabar"],["A brave question","Pertanyaan yang berani"],["A kind word","Kata yang baik"],["A thoughtful pause","Jeda yang penuh pertimbangan"],["A useful habit","Kebiasaan yang bermanfaat"],["An open book","Buku yang terbuka"],["A shared idea","Gagasan yang dibagikan"],["A careful plan","Rencana yang cermat"],["A steady rhythm","Irama yang teratur"],["A fresh start","Awal yang baru"],["A helpful friend","Teman yang suka membantu"],["A quiet moment","Momen yang tenang"],["A growing skill","Keterampilan yang berkembang"],["Honest feedback","Umpan balik yang jujur"],["A simple routine","Rutinitas sederhana"],["A focused effort","Usaha yang terarah"],["An open conversation","Percakapan yang terbuka"],["A creative idea","Gagasan yang kreatif"],["A respectful debate","Diskusi yang saling menghormati"],["A learning journal","Jurnal belajar"],["A solved problem","Masalah yang terselesaikan"],["A new perspective","Sudut pandang yang baru"],["A generous teacher","Guru yang murah hati"],["A supportive team","Tim yang saling mendukung"],["A determined learner","Pelajar yang tekun"],["A meaningful challenge","Tantangan yang bermakna"],["A small discovery","Penemuan kecil"],["A well-used question","Pertanyaan yang digunakan dengan tepat"],["A patient explanation","Penjelasan yang sabar"],["A thoughtful choice","Pilihan yang dipertimbangkan"],["A second attempt","Percobaan kedua"],["A completed lesson","Pelajaran yang dituntaskan"],["An encouraging note","Catatan yang memberi semangat"],["A balanced schedule","Jadwal yang seimbang"],["A healthy break","Istirahat yang sehat"],["A careful observation","Pengamatan yang cermat"],["A reliable source","Sumber yang tepercaya"],["A shared responsibility","Tanggung jawab bersama"],["A practical example","Contoh yang praktis"],["A clear sentence","Kalimat yang jelas"],["A new vocabulary word","Kosakata yang baru"],["A listening moment","Saat untuk mendengarkan"],["A spoken sentence","Kalimat yang diucapkan"],["A written paragraph","Paragraf yang ditulis"],["A corrected mistake","Kesalahan yang diperbaiki"],["A consistent routine","Rutinitas yang konsisten"],["A flexible strategy","Strategi yang fleksibel"],["A generous response","Tanggapan yang terbuka"],["A calm mindset","Pola pikir yang tenang"],["A positive classroom","Ruang belajar yang positif"],["A curious student","Siswa yang ingin tahu"],["A supportive mentor","Mentor yang mendukung"],["A focused study session","Sesi belajar yang fokus"],["A meaningful conversation","Percakapan yang bermakna"],["A personal portfolio","Portofolio pribadi"],["A well-earned achievement","Pencapaian yang diperoleh dengan usaha"],["A thoughtful reflection","Refleksi yang mendalam"],["A courageous question","Pertanyaan yang berani"],["A prepared presentation","Presentasi yang dipersiapkan"],["A helpful explanation","Penjelasan yang membantu"],["A respectful disagreement","Perbedaan pendapat yang saling menghormati"],["A careful decision","Keputusan yang cermat"],["A useful connection","Hubungan yang bermanfaat"],["A shared success","Keberhasilan bersama"],["A new language skill","Keterampilan bahasa yang baru"],["A creative project","Proyek yang kreatif"],["A simple experiment","Percobaan sederhana"],["A community effort","Usaha bersama masyarakat"],["A responsible choice","Pilihan yang bertanggung jawab"],["A hopeful beginning","Awal yang penuh harapan"]];
+const motivationClosers=[["can open a path that was not visible before.","dapat membuka jalan yang sebelumnya belum terlihat."],["can turn today's effort into tomorrow's progress.","dapat mengubah usaha hari ini menjadi kemajuan esok."],["can make a difficult lesson easier to understand.","dapat membuat pelajaran sulit lebih mudah dipahami."],["can build confidence through steady practice.","dapat membangun rasa percaya diri melalui latihan teratur."],["can bring people closer to a meaningful goal.","dapat mendekatkan banyak orang pada tujuan yang bermakna."]];
+const motivationQuotes=motivationSeeds.flatMap((seed,seedIndex)=>motivationClosers.map((ending,endingIndex)=>({id:'mot-'+String(seedIndex*5+endingIndex+1).padStart(3,'0'),en:seed[0]+' '+ending[0],idn:seed[1]+' '+ending[1]})));
+if(motivationQuotes.length!==365)throw new Error('ARDYIL motivation bank must contain 365 quotes.');
+let motivationBrowseOffset=0;
+function ardyilDayOfYear(date){const start=new Date(date.getFullYear(),0,0);const today=new Date(date.getFullYear(),date.getMonth(),date.getDate());return Math.floor((today-start)/86400000);}
+function renderDailyMotivation(){
+ const index=(ardyilDayOfYear(new Date())-1+motivationBrowseOffset+365)%365,quote=motivationQuotes[index];
+ if(!$('motivationEnglish'))return;
+ $('motivationEnglish').textContent=quote.en;$('motivationIndonesian').textContent=quote.idn;
+ $('motivationDayLabel').textContent='KUTIPAN '+String(index+1).padStart(3,'0')+' / 365';
+ const favorites=Array.isArray(state.motivationFavorites)?state.motivationFavorites:[],saved=favorites.includes(quote.id);
+ $('motivationFavorite').textContent=saved?'★ Tersimpan':'☆ Simpan';$('motivationFavorite').setAttribute('aria-pressed',saved?'true':'false');
+ $('motivationMeta').textContent=(motivationBrowseOffset===0?'Kutipan hari ini':'Menjelajahi bank motivasi')+' · '+favorites.length+' favorit tersimpan · 365 kutipan bilingual tersedia offline.';
+ window.ARDYIL_MOTIVATION_STATS={quoteCount:motivationQuotes.length,uniqueQuotes:new Set(motivationQuotes.map(item=>item.en)).size};
+}
+window.ardyilMotivationQuote=index=>motivationQuotes[((Math.trunc(Number(index)||1)-1)%365+365)%365];
+$('motivationPrevious').addEventListener('click',()=>{motivationBrowseOffset=(motivationBrowseOffset+364)%365;renderDailyMotivation();});
+$('motivationNext').addEventListener('click',()=>{motivationBrowseOffset=(motivationBrowseOffset+1)%365;renderDailyMotivation();});
+$('motivationToday').addEventListener('click',()=>{motivationBrowseOffset=0;renderDailyMotivation();});
+$('motivationListenEn').addEventListener('click',()=>speakTutorNarration($('motivationEnglish').textContent,'en-US'));
+$('motivationListenId').addEventListener('click',()=>speakTutorNarration($('motivationIndonesian').textContent,'id-ID'));
+$('motivationFavorite').addEventListener('click',()=>{
+ const quote=motivationQuotes[(ardyilDayOfYear(new Date())-1+motivationBrowseOffset+365)%365];
+ const favorites=Array.isArray(state.motivationFavorites)?state.motivationFavorites:[];
+ state.motivationFavorites=favorites.includes(quote.id)?favorites.filter(id=>id!==quote.id):[...favorites,quote.id];
+ save();renderDailyMotivation();
+});
+
 function renderDashboardAnalytics(){
+ renderDailyMotivation();
  const profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{},displayName=profile.displayName||activeAccountId||'learner';
  $('dashGreeting').textContent='Halo, '+displayName+'. Ini perkembangan belajarmu.';$('dashGoal').textContent=profile.goal?'Tujuan belajar: '+profile.goal+'.':'Tambahkan tujuan belajarmu agar rekomendasi lebih terarah.';
  const assessment=state.placementAssessment;$('dashLevel').textContent=assessment&&assessment.level?'LEVEL '+assessment.level:'BELUM DIUKUR';
@@ -2851,7 +2932,55 @@ const phraseItems=[
 {id:'p21',cat:'connector',en:'As a result, we learned something new.',idn:'Akibatnya, kami mempelajari sesuatu yang baru.',note:'Menunjukkan hasil'},
 {id:'p22',cat:'connector',en:'For example, you can start with one sentence.',idn:'Sebagai contoh, kamu bisa memulai dengan satu kalimat.',note:'Memberikan contoh'},
 {id:'p23',cat:'connector',en:'On the other hand, there is another option.',idn:'Di sisi lain, ada pilihan lain.',note:'Membandingkan ide'},
-{id:'p24',cat:'connector',en:'That is why I keep practicing.',idn:'Itulah sebabnya saya terus berlatih.',note:'Menyatakan alasan'}
+{id:'p24',cat:'connector',en:'That is why I keep practicing.',idn:'Itulah sebabnya saya terus berlatih.',note:'Menyatakan alasan'},
+{id:"p25",cat:"daily",en:"I will be there in a minute.",idn:"Saya akan sampai sebentar lagi.",note:"Memberi kabar waktu"},
+{id:"p26",cat:"daily",en:"Let me check first.",idn:"Biar saya periksa dahulu.",note:"Memastikan informasi"},
+{id:"p27",cat:"daily",en:"I have a question about this.",idn:"Saya punya pertanyaan tentang ini.",note:"Memulai pertanyaan"},
+{id:"p28",cat:"daily",en:"Could we talk later?",idn:"Bisakah kita berbicara nanti?",note:"Mengatur waktu bicara"},
+{id:"p29",cat:"daily",en:"I do not understand this part yet.",idn:"Saya belum memahami bagian ini.",note:"Mengakui belum paham"},
+{id:"p30",cat:"daily",en:"That is not what I expected.",idn:"Itu bukan yang saya harapkan.",note:"Menjelaskan harapan"},
+{id:"p31",cat:"daily",en:"I will keep you updated.",idn:"Saya akan terus memberi kabar.",note:"Memberi kepastian"},
+{id:"p32",cat:"daily",en:"It is worth trying.",idn:"Ini layak dicoba.",note:"Mendorong percobaan"},
+{id:"p33",cat:"daily",en:"I need a little more time.",idn:"Saya membutuhkan sedikit waktu lagi.",note:"Meminta waktu"},
+{id:"p34",cat:"daily",en:"What would you recommend?",idn:"Apa yang Anda sarankan?",note:"Meminta rekomendasi"},
+{id:"p35",cat:"daily",en:"I am ready to begin.",idn:"Saya siap untuk memulai.",note:"Menyampaikan kesiapan"},
+{id:"p36",cat:"daily",en:"Let us do it step by step.",idn:"Mari kita lakukan langkah demi langkah.",note:"Mengatur proses"},
+{id:"p37",cat:"polite",en:"Could you speak a little more slowly?",idn:"Bisakah Anda berbicara sedikit lebih pelan?",note:"Meminta tempo bicara"},
+{id:"p38",cat:"polite",en:"Would you please show me an example?",idn:"Bisakah Anda menunjukkan sebuah contoh?",note:"Meminta contoh"},
+{id:"p39",cat:"polite",en:"I am sorry for the confusion.",idn:"Maaf atas kebingungannya.",note:"Meminta maaf"},
+{id:"p40",cat:"polite",en:"Thank you for your patience.",idn:"Terima kasih atas kesabaran Anda.",note:"Menghargai kesabaran"},
+{id:"p41",cat:"polite",en:"May I have a moment to think?",idn:"Bolehkah saya mendapat waktu sejenak untuk berpikir?",note:"Meminta waktu"},
+{id:"p42",cat:"polite",en:"I would be grateful for your advice.",idn:"Saya akan sangat berterima kasih atas saran Anda.",note:"Meminta saran"},
+{id:"p43",cat:"polite",en:"Please let me know if anything changes.",idn:"Mohon beri tahu saya jika ada perubahan.",note:"Meminta kabar"},
+{id:"p44",cat:"polite",en:"Could we find another suitable time?",idn:"Bisakah kita mencari waktu lain yang sesuai?",note:"Menjadwalkan ulang"},
+{id:"p45",cat:"polite",en:"I understand your point of view.",idn:"Saya memahami sudut pandang Anda.",note:"Menunjukkan penghargaan"},
+{id:"p46",cat:"polite",en:"Thank you for bringing this up.",idn:"Terima kasih sudah menyampaikan hal ini.",note:"Mengapresiasi masukan"},
+{id:"p47",cat:"polite",en:"I did not mean to interrupt.",idn:"Saya tidak bermaksud menyela.",note:"Menjaga kesopanan"},
+{id:"p48",cat:"polite",en:"Please correct me if I am mistaken.",idn:"Silakan koreksi saya jika saya keliru.",note:"Membuka koreksi"},
+{id:"p49",cat:"emotion",en:"I am pleased with the result.",idn:"Saya senang dengan hasilnya.",note:"Menyampaikan kepuasan"},
+{id:"p50",cat:"emotion",en:"I need a moment to collect my thoughts.",idn:"Saya perlu waktu sejenak untuk menata pikiran.",note:"Mengungkapkan kebutuhan"},
+{id:"p51",cat:"emotion",en:"I feel more confident than before.",idn:"Saya merasa lebih percaya diri daripada sebelumnya.",note:"Menggambarkan perkembangan"},
+{id:"p52",cat:"emotion",en:"That means a lot to me.",idn:"Itu sangat berarti bagi saya.",note:"Mengungkapkan apresiasi"},
+{id:"p53",cat:"emotion",en:"I am not sure how to explain it.",idn:"Saya belum yakin bagaimana menjelaskannya.",note:"Mengakui kesulitan"},
+{id:"p54",cat:"emotion",en:"I feel encouraged to continue.",idn:"Saya merasa terdorong untuk melanjutkan.",note:"Menyatakan motivasi"},
+{id:"p55",cat:"emotion",en:"I appreciate the small details.",idn:"Saya menghargai hal-hal kecil.",note:"Mengungkapkan penghargaan"},
+{id:"p56",cat:"emotion",en:"I am learning to be patient with myself.",idn:"Saya sedang belajar untuk lebih sabar terhadap diri sendiri.",note:"Refleksi diri"},
+{id:"p57",cat:"emotion",en:"I was surprised by the outcome.",idn:"Saya terkejut dengan hasilnya.",note:"Menyampaikan reaksi"},
+{id:"p58",cat:"emotion",en:"I am grateful for this opportunity.",idn:"Saya bersyukur atas kesempatan ini.",note:"Mengungkapkan rasa syukur"},
+{id:"p59",cat:"emotion",en:"I would like to understand it better.",idn:"Saya ingin memahaminya dengan lebih baik.",note:"Menyampaikan rasa ingin tahu"},
+{id:"p60",cat:"emotion",en:"I am looking forward to learning more.",idn:"Saya menantikan kesempatan untuk belajar lebih banyak.",note:"Menyampaikan antusiasme"},
+{id:"p61",cat:"connector",en:"First, let us define the main problem.",idn:"Pertama, mari kita jelaskan masalah utamanya.",note:"Mengurutkan gagasan"},
+{id:"p62",cat:"connector",en:"For this reason, we changed our approach.",idn:"Karena alasan ini, kami mengubah pendekatan.",note:"Menjelaskan alasan"},
+{id:"p63",cat:"connector",en:"Even so, we can continue carefully.",idn:"Meskipun begitu, kita dapat melanjutkan dengan hati-hati.",note:"Menunjukkan kontras"},
+{id:"p64",cat:"connector",en:"Meanwhile, the team is preparing the materials.",idn:"Sementara itu, tim sedang menyiapkan bahan-bahannya.",note:"Menunjukkan waktu bersamaan"},
+{id:"p65",cat:"connector",en:"In other words, the result needs more evidence.",idn:"Dengan kata lain, hasilnya membutuhkan lebih banyak bukti.",note:"Memperjelas makna"},
+{id:"p66",cat:"connector",en:"Compared with the first attempt, this is clearer.",idn:"Dibandingkan percobaan pertama, ini lebih jelas.",note:"Membandingkan"},
+{id:"p67",cat:"connector",en:"As long as we communicate, we can adjust the plan.",idn:"Selama kita berkomunikasi, kita dapat menyesuaikan rencana.",note:"Menentukan syarat"},
+{id:"p68",cat:"connector",en:"Therefore, we should review the key points.",idn:"Oleh karena itu, kita sebaiknya meninjau poin-poin utama.",note:"Menyimpulkan"},
+{id:"p69",cat:"connector",en:"For instance, one clear example can help.",idn:"Sebagai contoh, satu contoh yang jelas dapat membantu.",note:"Memberi ilustrasi"},
+{id:"p70",cat:"connector",en:"In contrast, the second option is more flexible.",idn:"Sebaliknya, pilihan kedua lebih fleksibel.",note:"Membandingkan pilihan"},
+{id:"p71",cat:"connector",en:"After that, we can check the final result.",idn:"Setelah itu, kita dapat memeriksa hasil akhir.",note:"Mengurutkan langkah"},
+{id:"p72",cat:"connector",en:"Overall, the group made steady progress.",idn:"Secara keseluruhan, kelompok itu mengalami kemajuan yang stabil.",note:"Merangkum"}
 ];
 let activePhraseCategory='all';
 function renderPhrases(){
@@ -3226,6 +3355,72 @@ function normalizeComicReadingProgress(value){
  });
  return safe;
 }
+let comicActivePanels=[];
+let comicQuizQuestions=[];
+function comicMakeQuizOptions(correct,source,episodeIndex,questionIndex){
+ const choices=[...new Set(source.map(value=>String(value||'').trim()).filter(Boolean))].filter(value=>value!==correct).slice(0,3);
+ const pool=[correct,...choices];while(pool.length<4)pool.push('—');
+ const correctSlot=(episodeIndex+questionIndex)%4,options=new Array(4);
+ options[correctSlot]={text:correct,correct:true};
+ let cursor=1;for(let index=0;index<4;index++){if(index!==correctSlot)options[index]={text:pool[cursor++]||'—',correct:false};}
+ return options;
+}
+function comicBuildEpisodeQuiz(panels,episodeIndex){
+ const vocabulary=panels.filter(panel=>panel.kind==='vocabulary'&&panel.word);
+ if(vocabulary.length<5)throw new Error('Comic episode needs at least five vocabulary panels.');
+ const sample=[0,2,4,6,8].map(index=>vocabulary[index%vocabulary.length]);
+ const words=vocabulary.map(panel=>panel.word),meanings=vocabulary.map(panel=>panel.meaning),examples=vocabulary.map(panel=>panel.example),translations=vocabulary.map(panel=>panel.exampleId);
+ const gap=sample[4],lower=gap.example.toLowerCase(),at=lower.indexOf(gap.word.toLowerCase());
+ const blank=at>=0?gap.example.slice(0,at)+'_____'+gap.example.slice(at+gap.word.length):'Focus word: _____';
+ return [
+  {question:'Apa arti kosakata "'+sample[0].word+'" dalam episode ini?',options:comicMakeQuizOptions(sample[0].meaning,meanings,episodeIndex,0)},
+  {question:'Kalimat bahasa Inggris mana yang memakai kata "'+sample[1].word+'"?',options:comicMakeQuizOptions(sample[1].example,examples,episodeIndex,1)},
+  {question:'Apa terjemahan dari "'+sample[2].example+'"?',options:comicMakeQuizOptions(sample[2].exampleId,translations,episodeIndex,2)},
+  {question:'Kata bahasa Inggris apa yang berarti "'+sample[3].meaning+'"?',options:comicMakeQuizOptions(sample[3].word,words,episodeIndex,3)},
+  {question:'Lengkapi kalimat: "'+blank+'"',options:comicMakeQuizOptions(gap.word,words,episodeIndex,4)}
+ ];
+}
+function comicRenderQuizIntro(){
+ const key=comicCurrentProgressKey,done=(state.comicCompleted||[]).includes(key),attempts=(state.comicQuizAttempts||{})[key]||0,best=(state.comicQuizBest||{})[key];
+ $('comicQuizQuestions').hidden=true;$('comicQuizQuestions').innerHTML='';$('comicQuizSubmit').hidden=true;$('comicQuizRetry').hidden=true;
+ $('comicQuizStart').hidden=done;$('comicQuizStart').disabled=done;
+ $('comicQuizFeedback').textContent=done?'Episode ini sudah dituntaskan. Kuis lulus dan hadiah akun telah disimpan.':'';
+ $('comicQuizIntro').textContent=done?'Selesai · '+attempts+' percobaan · skor terbaik '+(best===undefined?'—':best+'/5')+'.':'Baca 30 halaman, lalu jawab lima soal bilingual. Nilai minimal 4 dari 5 untuk menuntaskan episode dan memperoleh XP serta koin.';
+ $('comicMarkRead').disabled=true;$('comicMarkRead').textContent=done?'Episode sudah selesai':'Selesaikan kuis untuk menuntaskan episode';
+}
+function comicStartEpisodeQuiz(){
+ if(!comicCurrentProgressKey||!comicActivePanels.length)return;
+ comicQuizQuestions=comicBuildEpisodeQuiz(comicActivePanels,comicActiveEpisodeIndex);
+ $('comicQuizHeading').textContent='Kuis · '+comicQuizQuestions.length+' soal';
+ $('comicQuizIntro').textContent='Pilih satu jawaban pada setiap soal. Syarat lulus: minimal 4 jawaban benar dari 5.';
+ $('comicQuizStart').hidden=true;
+ $('comicQuizQuestions').innerHTML=comicQuizQuestions.map((question,index)=>'<fieldset class="comic-quiz-question"><legend><b>SOAL '+(index+1)+'</b> · '+escapeComicText(question.question)+'</legend>'+question.options.map((option,choice)=>'<label class="comic-quiz-option"><input type="radio" name="ardyilComicQuiz'+index+'" value="'+choice+'" data-correct="'+(option.correct?'true':'false')+'"><span>'+escapeComicText(option.text)+'</span></label>').join('')+'</fieldset>').join('');
+ $('comicQuizQuestions').hidden=false;$('comicQuizSubmit').hidden=false;$('comicQuizRetry').hidden=true;$('comicQuizFeedback').textContent='';
+}
+function comicSubmitEpisodeQuiz(){
+ if(!comicQuizQuestions.length||!comicCurrentProgressKey)return;
+ let score=0,answered=0;
+ comicQuizQuestions.forEach((question,index)=>{
+  const selected=$('comicQuizQuestions').querySelector('input[name="ardyilComicQuiz'+index+'"]:checked');
+  if(selected){answered++;if(selected.dataset.correct==='true')score++;}
+ });
+ if(answered!==comicQuizQuestions.length){toast('Jawab semua lima soal terlebih dahulu.');return;}
+ const key=comicCurrentProgressKey,attempts={...(state.comicQuizAttempts||{})},best={...(state.comicQuizBest||{})};
+ attempts[key]=(Number(attempts[key])||0)+1;best[key]=Math.max(Number(best[key])||0,score);
+ state.comicQuizAttempts=attempts;state.comicQuizBest=best;
+ if(score>=4){
+  const completed=Array.isArray(state.comicCompleted)?state.comicCompleted:[];
+  if(!completed.includes(key)){state.comicCompleted=[...completed,key];award(10,3);}
+  $('comicQuizFeedback').textContent='LULUS · '+score+'/5. Episode selesai! +10 XP dan +3 koin diberikan satu kali untuk episode ini.';
+  $('comicQuizSubmit').hidden=true;$('comicQuizRetry').hidden=true;$('comicQuizQuestions').hidden=true;$('comicQuizStart').hidden=true;
+  $('comicMarkRead').disabled=true;$('comicMarkRead').textContent='Episode selesai · kuis lulus';
+  $('comicEpisodeStatus').textContent='Kuis lulus. Progres baca dan hasil belajar tersimpan pada akun ini.';
+ }else{
+  $('comicQuizFeedback').textContent='Belum lulus · '+score+'/5. Baca kembali bagian yang belum jelas, lalu coba lagi. Skor terbaikmu tetap disimpan.';
+  $('comicQuizSubmit').hidden=true;$('comicQuizRetry').hidden=false;
+ }
+ save();
+}
 function comicBuildEpisodePanels(series,episodeIndex){
  const episode=series.episodes[episodeIndex],a=series.characters[0],b=series.characters[1],panels=[];
  comicNarrativeBeats.forEach((beat,beatIndex)=>{
@@ -3233,25 +3428,23 @@ function comicBuildEpisodePanels(series,episodeIndex){
   const fill=value=>String(value).replace(/\{a\}/g,a).replace(/\{b\}/g,b).replace(/\{episode\}/g,episode);
   panels.push({kind:'narration',act:beat.title,speaker:'NARRATOR',en:fill(beat.openEn),id:fill(beat.openId)});
   panels.push({kind:'dialogue',act:beat.title,speaker:beatIndex%2===0?a:b,en:fill(beat.questionEn),id:fill(beat.questionId)});
-  panels.push({kind:'vocabulary',act:beat.title,speaker:beatIndex%2===0?b:a,word:word[0],meaning:word[1],example:word[2],en:fill(beat.answerEn)+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:fill(beat.answerId)+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3]});
+  panels.push({kind:'vocabulary',act:beat.title,speaker:beatIndex%2===0?b:a,word:word[0],meaning:word[1],example:word[2],exampleId:word[3],en:fill(beat.answerEn)+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:fill(beat.answerId)+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3]});
  });
  return panels;
-}
-let comicCurrentProgressKey='';
+}let comicCurrentProgressKey='';
 function comicUpdateReadingProgress(){
  const reader=$('comicEpisodeReader');if(!reader||reader.hidden||!comicCurrentProgressKey)return;
  const panels=Array.from($('comicPanelList').querySelectorAll('[data-comic-page]'));if(!panels.length)return;
- let reached=0;
- panels.forEach((panel,index)=>{if(panel.getBoundingClientRect().top<window.innerHeight*.82)reached=index+1;});
+ let reached=0;panels.forEach((panel,index)=>{if(panel.getBoundingClientRect().top<window.innerHeight*.82)reached=index+1;});
  const store=normalizeComicReadingProgress(state.comicReadingProgress),previous=store[comicCurrentProgressKey]||0;
  if(reached>previous){store[comicCurrentProgressKey]=Math.min(30,reached);state.comicReadingProgress=store;save();}
  const current=Math.max(reached,store[comicCurrentProgressKey]||0),series=comicSeries.find(item=>item.id===comicActiveSeriesId);
  $('comicReadProgress').textContent=current+' / 30 HALAMAN · '+(series?comicGenre(series).toUpperCase():'COMIC');
  $('comicReadProgressFill').style.width=(current/30*100)+'%';
  const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
- $('comicMarkRead').disabled=done||current<30;
- $('comicMarkRead').textContent=done?'Episode sudah selesai':current>=30?'Tandai episode selesai':'Baca sampai halaman 30 ('+current+'/30)';
- if(!done)$('comicEpisodeStatus').textContent=current>=30?'Kamu telah mencapai halaman terakhir. Tandai episode selesai untuk menyimpan pencapaian.':'Progres tersimpan per akun · halaman '+current+' dari 30.';
+ $('comicMarkRead').disabled=true;$('comicMarkRead').textContent=done?'Episode sudah selesai':'Selesaikan kuis untuk menuntaskan episode';
+ if(current>=30&&$('comicEpisodeQuiz').hidden){$('comicEpisodeQuiz').hidden=false;comicRenderQuizIntro();}
+ if(!done)$('comicEpisodeStatus').textContent=current>=30?'Halaman terakhir tercapai. Kuis lima soal sudah terbuka di bawah.':'Progres tersimpan per akun · halaman '+current+' dari 30.';
 }
 function openComicEpisode(seriesId,index){
  const series=comicSeries.find(item=>item.id===seriesId);if(!series||!series.episodes[index])return;
@@ -3260,9 +3453,10 @@ function openComicEpisode(seriesId,index){
  comicCurrentProgressKey=series.id+'-ep'+(index+1);
  const saved=Math.max(0,Math.min(30,Number((state.comicReadingProgress||{})[comicCurrentProgressKey])||0));
  $('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=false;$('comicEpisodeTitle').textContent=series.title+' · Episode '+(index+1)+': '+episode;
+ comicActivePanels=panels;
  $('comicPanelList').innerHTML=panels.map((panel,i)=>{
-  const chip=panel.word?'<span class="comic-word-chip">'+escapeComicText(panel.word)+' · '+escapeComicText(panel.meaning)+'</span>':'';
-  return '<article class="comic-panel comic-vertical-panel panel-'+((i%4)+1)+'" data-comic-page="'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(panel.act)+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>HALAMAN '+(i+1)+' / 30 · '+escapeComicText(panel.speaker)+'</small>'+chip+'<b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p></div></article>';
+  const chip=panel.word?'<button type="button" class="comic-word-chip" data-comic-word="'+i+'" aria-label="Dengarkan kata '+escapeComicText(panel.word)+'">'+escapeComicText(panel.word)+' · '+escapeComicText(panel.meaning)+' · 🔊</button>':'';
+  return '<article class="comic-panel comic-vertical-panel panel-'+((i%4)+1)+'" data-comic-page="'+(i+1)+'"><div class="comic-art-scene" data-panel="'+(i+1)+'">'+comicSceneSvg(series,panel,i,index)+'<small class="comic-scene-caption">'+escapeComicText(panel.act)+' · '+escapeComicText(episode)+'</small></div><div class="comic-dialogue"><small>HALAMAN '+(i+1)+' / 30 · '+escapeComicText(panel.speaker)+'</small>'+chip+'<b>'+escapeComicText(panel.en)+'</b><p>'+escapeComicText(panel.id)+'</p><button type="button" class="btn ghost comic-audio-button" data-comic-audio="'+i+'">🔊 Dengarkan kalimat English</button></div></article>';
  }).join('');
  $('comicPrevEpisode').disabled=index===0;$('comicNextEpisode').disabled=index===series.episodes.length-1;
  const done=(state.comicCompleted||[]).includes(comicCurrentProgressKey);
@@ -3270,6 +3464,8 @@ function openComicEpisode(seriesId,index){
  $('comicMarkRead').textContent=done?'Episode sudah selesai':'Baca sampai halaman 30 ('+saved+'/30)';
  $('comicMarkRead').disabled=done||saved<30;
  $('comicReadProgress').textContent=saved+' / 30 HALAMAN · '+comicGenre(series).toUpperCase();$('comicReadProgressFill').style.width=(saved/30*100)+'%';
+ $('comicMarkRead').disabled=true;$('comicMarkRead').textContent=done?'Episode sudah selesai':'Selesaikan kuis untuk menuntaskan episode';
+ $('comicEpisodeQuiz').hidden=saved<30;comicRenderQuizIntro();
  const resumeIndex=saved>0?Math.min(29,saved-1):0;
  window.requestAnimationFrame(()=>{
   const target=$('comicPanelList').querySelector('[data-comic-page="'+(resumeIndex+1)+'"]');
@@ -3277,17 +3473,27 @@ function openComicEpisode(seriesId,index){
   comicUpdateReadingProgress();
  });
 }
+
+$('comicQuizStart').addEventListener('click',comicStartEpisodeQuiz);
+$('comicQuizSubmit').addEventListener('click',comicSubmitEpisodeQuiz);
+$('comicQuizRetry').addEventListener('click',comicStartEpisodeQuiz);
+$('comicPanelList').addEventListener('click',event=>{
+ const audioButton=event.target.closest('[data-comic-audio]'),wordButton=event.target.closest('[data-comic-word]');
+ if(!audioButton&&!wordButton)return;
+ const button=audioButton||wordButton,index=Number(button.dataset.comicAudio??button.dataset.comicWord),panel=comicActivePanels[index];
+ if(!panel)return;
+ speakTutorNarration(wordButton?panel.word:panel.en,'en-US');
+});
+
 $('comicBackToSeries').addEventListener('click',()=>{$('comicEpisodeArea').hidden=true;$('comicEpisodeReader').hidden=true;$('comicSeriesGrid').hidden=false;comicCurrentProgressKey='';renderComicSeries();});
 window.addEventListener('scroll',comicUpdateReadingProgress,{passive:true});
 $('comicBackToEpisodes').addEventListener('click',()=>{renderComicEpisodes(comicActiveSeriesId);});
 $('comicPrevEpisode').addEventListener('click',()=>{if(comicActiveEpisodeIndex>0)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex-1);});
 $('comicNextEpisode').addEventListener('click',()=>{const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(series&&comicActiveEpisodeIndex<series.episodes.length-1)openComicEpisode(comicActiveSeriesId,comicActiveEpisodeIndex+1);});
 $('comicMarkRead').addEventListener('click',()=>{
- const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series||!comicCurrentProgressKey)return;
- const done=Array.isArray(state.comicCompleted)?state.comicCompleted:[],progress=Number((state.comicReadingProgress||{})[comicCurrentProgressKey])||0;
- if(progress<30){toast('Baca sampai halaman 30 terlebih dahulu.');return;}
- if(!done.includes(comicCurrentProgressKey)){state.comicCompleted=[...done,comicCurrentProgressKey];save();award(10,3);}
- $('comicEpisodeStatus').textContent='Episode selesai. Seluruh 30 halaman telah dibaca dan progres tersimpan di akun ini.';$('comicMarkRead').textContent='Episode sudah selesai';$('comicMarkRead').disabled=true;
+ if((state.comicCompleted||[]).includes(comicCurrentProgressKey)){toast('Episode sudah selesai.');return;}
+ toast('Selesaikan kuis episode dengan nilai minimal 4 dari 5.');
+ $('comicEpisodeQuiz').scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'center'});
 });
 $('comicShareEpisode').addEventListener('click',()=>{
  const series=comicSeries.find(item=>item.id===comicActiveSeriesId);if(!series)return;
