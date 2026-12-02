@@ -3888,9 +3888,9 @@ function buildArdyilTutorSearchIndex(){
  if(typeof ARDYIL_LESSON_DEEP==='object'&&ARDYIL_LESSON_DEEP)Object.entries(ARDYIL_LESSON_DEEP).forEach(([key,value])=>add(key,JSON.stringify(value),'Pendalaman materi'));
  if(typeof ARDYIL_CEFR_DEEP==='object'&&ARDYIL_CEFR_DEEP)Object.entries(ARDYIL_CEFR_DEEP).forEach(([key,value])=>add(key,JSON.stringify(value),'CEFR'));
  if(typeof campusTracks!=='undefined'&&Array.isArray(campusTracks))campusTracks.forEach(track=>{add(track.title,track.description,'Learning Campus');(track.units||[]).forEach(unit=>add(unit.title||unit.topic,[unit.focus,unit.phrase,unit.meaning,unit.example,unit.exampleId,unit.explanation].join(' '),'Learning Campus'));});
- if(Array.isArray(ardyilCefrSkillPaths))ardyilCefrSkillPaths.forEach(path=>(path.levels||[]).forEach(level=>add(path.id+' '+level.level,[level.goal,...(level.units||[]),level.model?.en,level.model?.id,...(level.practice||[])].join(' '),'CEFR '+level.level)));
- if(Array.isArray(pronunciationBank))pronunciationBank.forEach(entry=>add(entry.topic,[entry.english,entry.indonesian,entry.focus].join(' '),'Pronunciation'));
- if(Array.isArray(words))words.forEach(entry=>add(entry[0],[entry[1],entry[2],entry[3]].join(' '),'Kosakata'));
+ if(typeof ardyilCefrSkillPaths!=='undefined'&&Array.isArray(ardyilCefrSkillPaths))ardyilCefrSkillPaths.forEach(path=>(path.levels||[]).forEach(level=>add(path.id+' '+level.level,[level.goal,...(level.units||[]),level.model?.en,level.model?.id,...(level.practice||[])].join(' '),'CEFR '+level.level)));
+ if(typeof pronunciationBank!=='undefined'&&Array.isArray(pronunciationBank))pronunciationBank.forEach(entry=>add(entry.topic,[entry.english,entry.indonesian,entry.focus].join(' '),'Pronunciation'));
+ if(typeof words!=='undefined'&&Array.isArray(words))words.forEach(entry=>add(entry[0],[entry[1],entry[2],entry[3]].join(' '),'Kosakata'));
  ardyilTutorSearchIndex=records;return records;
 }
 function tutorExtendedLocalAnswer(query,tokens){
