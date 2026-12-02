@@ -47,6 +47,20 @@ def activate_tool(page, name: str) -> None:
     page.locator("#modalWrap.open").wait_for()
 
 
+def advance_book_to_last_page(page, expected_pages: int = 8) -> None:
+    """Advance to the final textbook page without pressing its final completion action."""
+    for _ in range(expected_pages + 2):
+        counter = page.locator(".abook-count")
+        if counter.count() and counter.inner_text().strip() == f"Halaman {expected_pages} / {expected_pages}":
+            if page.locator("#ardyilStartTutorFromBook").is_visible():
+                return
+        page.locator("#ardyilBookNext").click()
+    current = page.locator(".abook-count").inner_text() if page.locator(".abook-count").count() else "counter missing"
+    raise AssertionError(
+        f"Could not reach textbook page {expected_pages}/{expected_pages} with tutor CTA visible; current page: {current}."
+    )
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: test-ardyil-ui.py <android-assets-directory>", file=sys.stderr)
@@ -276,9 +290,7 @@ def main() -> int:
             if page.locator("#ardyilTutorMessages .ardyil-tutor-message.tutor").count() < 1:
                 raise AssertionError("Contextual tutor did not provide a sentence breakdown.")
             passed.append("context-aware offline tutor: simpler explanation, follow-up chat, examples, and sentence breakdown inside the textbook")
-            # Return to page 1 above; seven next taps reach page 8 and expose the tutor CTA.
-            for _ in range(7):
-                page.locator("#ardyilBookNext").click()
+            advance_book_to_last_page(page)
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
             page.locator("#ardyilStartTutorFromBook").click()
             page.locator("[data-aigls-guided-lesson]").wait_for(timeout=15000)
@@ -317,8 +329,7 @@ def main() -> int:
             page.locator("#modalWrap.open").wait_for(timeout=10000)
             if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
                 raise AssertionError("Reopening a saved lesson must show its interactive textbook before the tutor resumes.")
-            for _ in range(7):
-                page.locator("#ardyilBookNext").click()
+            advance_book_to_last_page(page)
             page.locator("#ardyilStartTutorFromBook").click()
             page.locator("[data-aigls-guided-lesson][data-aigls-stage='4']").wait_for(timeout=15000)
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
