@@ -877,7 +877,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 @media(max-width:380px){.drawer-journey-top b{font-size:13px}.drawer-journey-card{padding:12px}.drawer-section-label{padding-top:13px}}
 </style>
 <style>
-/* ARDYIL 51.6 · accessible tactile navigation and adjustable interface audio */
+/* ARDYIL 51.8 · accessible tactile navigation and adjustable interface audio */
 .nav-drawer{width:min(91vw,400px);max-width:calc(100vw - 18px);overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#9b8ac4 #ffffff0d}
 .drawer-section-label{min-height:54px;padding:13px 10px 10px;font-size:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .drawer-group .drawer-link{min-height:60px;padding:10px 11px;margin:3px 0;gap:12px;border:1px solid #ffffff10;border-radius:16px;background:linear-gradient(105deg,#ffffff0a,#ffffff03);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s ease,border-color .12s ease,transform .12s ease,box-shadow .12s ease}
@@ -1044,12 +1044,49 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
 
 
 </style>
+<style id="ardyil-navigation-exit-styles">
+#ardyilNavDock{position:fixed;z-index:74;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(420px,calc(100% - 24px));display:flex;gap:9px;pointer-events:none}
+#ardyilNavDock[hidden],#ardyilExitOverlay[hidden]{display:none!important}
+#ardyilNavDock .ardyil-nav-action{pointer-events:auto;flex:1;min-width:0;min-height:48px;border:1px solid #d7c28f;border-radius:16px;padding:10px 13px;background:linear-gradient(145deg,#fffdf6,#eee4d2);color:#30253d;box-shadow:0 8px 22px #1b142a29;font:800 12px/1.2 system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+#ardyilNavDock .ardyil-nav-action:active{transform:scale(.97)}
+#ardyilNavDock .ardyil-nav-home{background:linear-gradient(145deg,#29213d,#584365);color:#f7e9c5;border-color:#9a8057}
+.splash-welcome-line{display:flex;align-items:center;gap:10px;width:min(660px,100%);margin:12px auto 8px;padding:10px 13px;border:1px solid #d9be8260;border-radius:15px;background:linear-gradient(120deg,#fffaf0f2,#efe8f6f2);color:#3e3048;box-shadow:0 7px 20px #120d200f;min-height:43px}
+.splash-welcome-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#b99752;box-shadow:0 0 0 5px #b9975222;animation:ardyilWelcomePulse 2.8s ease-in-out infinite}
+#splashWelcomeText{font-size:12px;line-height:1.45;font-weight:800}
+@keyframes ardyilWelcomePulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.28);opacity:1}}
+#ardyilExitOverlay{position:fixed;inset:0;z-index:1300;display:none;align-items:center;justify-content:center;padding:20px;background:#100d1dd1;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#ardyilExitOverlay.is-open{display:flex;animation:ardyilExitFade .2s ease both}
+.ardyil-exit-card{width:min(430px,100%);padding:24px 21px 20px;border:1px solid #dec38e;border-radius:27px;background:radial-gradient(circle at 50% 0%,#b4915d2b,transparent 45%),linear-gradient(155deg,#fffdf8,#f0e9f1 78%,#eee4d0);color:#2d2439;box-shadow:0 24px 80px #0005;text-align:center;transform:translateY(10px) scale(.985);animation:ardyilExitCardIn .34s ease forwards}
+.ardyil-exit-scene{position:relative;width:96px;height:96px;margin:0 auto 14px;display:grid;place-items:center}
+.ardyil-exit-orbit{position:absolute;inset:3px;border:1px solid #b5915d90;border-radius:50%;box-shadow:0 0 0 9px #b5915d14;animation:ardyilExitOrbit 8s linear infinite}
+.ardyil-exit-mark{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#322640,#6b5372);color:#f2dcaa;font:900 39px/1 Georgia,serif;box-shadow:0 10px 25px #2d213a40;animation:ardyilExitMark 2.8s ease-in-out infinite}
+.ardyil-exit-eyebrow{font-size:9px;font-weight:950;letter-spacing:.2em;color:#9a7947}
+#ardyilExitTitle{font-size:clamp(21px,5vw,27px);line-height:1.16;letter-spacing:-.04em;margin:8px 0 9px;color:#2a2238}
+#ardyilExitText{font-size:12px;line-height:1.6;color:#716a7c;margin:0 auto;max-width:330px}
+.ardyil-exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.ardyil-exit-actions button{min-height:48px;border-radius:14px;padding:10px 12px;font:850 12px/1.2 system-ui,sans-serif;touch-action:manipulation}
+#ardyilExitStay{border:1px solid #ded5c6;background:#fffdf7;color:#51465a}
+#ardyilExitConfirm{border:1px solid #634e6b;background:linear-gradient(130deg,#322640,#695271);color:#f8eac8;box-shadow:0 5px 13px #2f223a29}
+.ardyil-exit-actions button:active{transform:scale(.975)}
+#ardyilExitOverlay.is-leaving .ardyil-exit-card{animation:ardyilExitCardOut .72s ease forwards}
+#ardyilExitOverlay.is-leaving .ardyil-exit-mark{animation:ardyilExitMarkOut .72s ease forwards}
+@keyframes ardyilExitFade{from{opacity:0}to{opacity:1}}
+@keyframes ardyilExitCardIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ardyilExitCardOut{to{opacity:0;transform:translateY(-12px) scale(.97)}}
+@keyframes ardyilExitMarkOut{to{transform:scale(.78) rotate(-9deg);opacity:0}}
+@keyframes ardyilExitOrbit{to{transform:rotate(360deg)}}
+@keyframes ardyilExitMark{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:390px){#ardyilNavDock{gap:7px}#ardyilNavDock .ardyil-nav-action{padding:9px 10px;font-size:11px;min-height:46px}.ardyil-exit-card{padding:22px 17px 18px}}
+@media(prefers-reduced-motion:reduce){.splash-welcome-dot,.ardyil-exit-orbit,.ardyil-exit-mark{animation:none!important}#ardyilExitOverlay.is-open,.ardyil-exit-card,#ardyilExitOverlay.is-leaving .ardyil-exit-card{animation:none!important;transition:none!important;transform:none!important}}
+body.reduce-motion .splash-welcome-dot,body.reduce-motion .ardyil-exit-orbit,body.reduce-motion .ardyil-exit-mark{animation:none!important}
+</style>
 </head>
 <body>
 <div class="app-splash" id="appSplash" role="dialog" aria-label="Pengenalan ARDYIL">
  <div class="splash-glow splash-glow-one"></div><div class="splash-glow splash-glow-two"></div>
  <div class="splash-shell">
   <div class="splash-brand"><div class="splash-logo"><img src="ardyil-logo.svg" alt="Logo ARDYIL"></div><div><div class="splash-wordmark">ARDYIL</div><div class="splash-subtitle">ULTIMATE ENGLISH ACADEMY</div></div></div>
+  <div class="splash-welcome-line" id="splashWelcomeLine" aria-live="polite"><span class="splash-welcome-dot" aria-hidden="true"></span><span id="splashWelcomeText">Halo, selamat datang di ARDYIL. Siap belajar hal baru hari ini?</span></div>
   <div class="splash-returning" id="splashReturning" aria-live="polite" hidden>
    <div class="splash-returning-mark" aria-hidden="true">A</div>
    <b>Siap melangkah lebih jauh?</b>
@@ -1103,7 +1140,7 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
 <div class="app">
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 51.6</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 51.8</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 <div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden>
@@ -1154,7 +1191,7 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
    <button class="drawer-link" type="button" data-drawer-action="sound" data-keywords="suara audio efek volume bunyi tombol sound"><span class="drawer-icon">🔊</span><span><b>Suara & Volume</b><small>Atur dan uji efek suara aplikasi</small></span><i>›</i></button>
    <button class="drawer-link" type="button" data-drawer-action="accessibility" data-keywords="aksesibilitas tampilan ukuran teks gerakan animasi"><span class="drawer-icon">⚙</span><span><b>Tampilan & Aksesibilitas</b><small>Ukuran teks dan kenyamanan tampilan</small></span><i>›</i></button>
   </details>
-  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 51.6</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
+  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 51.8</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
  </aside>
 </div>
 <main>
@@ -1241,7 +1278,7 @@ body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.act
 </section>
 <section class="page" id="page-fitur">
  <div class="page-heading"><span class="eyebrow">ARDYIL LEARNING TOOLS</span><h1 class="page-title">Fitur Belajar</h1><p class="page-intro">Pilih alat sesuai kebutuhan belajarmu. Setiap alat membuka ruang latihan tersendiri dan menyimpan hasil pada profil siswa di perangkat ini.</p></div>
- <div class="surface release-intro"><span class="tag">ARDYIL 51.6 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
+ <div class="surface release-intro"><span class="tag">ARDYIL 51.8 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
  <h2 class="release-section-title">Alat belajar personal</h2><div class="release-grid">
   <article class="release-card" data-tool-card="review"><span class="release-icon">🧠</span><div><b>Review adaptif terjadwal</b><p>Jadwal pengulangan berubah berdasarkan penilaian ingatanmu pada setiap kata.</p><span class="tag">AKTIF · JADWAL PER AKUN</span><button class="btn soft" type="button" data-tool="review">Buka review →</button></div></article>
   <article class="release-card" data-tool-card="dialog"><span class="release-icon">🎭</span><div><b>Dialog bercabang</b><p>Latihan percakapan sekolah, meminta arah, dan rapat kerja dengan pilihan respons serta umpan balik.</p><span class="tag">AKTIF · 3 SKENARIO OFFLINE</span><button class="btn soft" type="button" data-tool="dialog">Mulai dialog →</button></div></article>
@@ -1713,7 +1750,7 @@ function renderLearningIntelligence(){
  const weakestLabel=report.weakestCategory?report.weakestCategory.category+' · '+report.weakestCategory.average+'%':'Belum ada data';
  const strongestLabel=report.strongestCategory?report.strongestCategory.category+' · '+report.strongestCategory.average+'%':'Belum ada data';
  const advice=low?'Nilai terbaru terendah ada pada '+report.weakestLesson.title+' ('+report.weakestLesson.percent+'%). Ulangi konsep dan coba checkpoint kembali.':target?'Belum ada nilai di bawah ambang penguasaan pada riwayat materi. Lanjutkan langkah berikutnya yang terbuka.':'Gunakan peta belajar untuk mengulang atau memilih pengayaan setelah materi inti selesai.';
- root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 51.6 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
+ root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 51.8 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
  const action=$('learningIntelligenceAction');
  if(action)action.addEventListener('click',()=>{if(target){go('belajar');openLesson(target.id);}else go('map');});
 }
@@ -3101,11 +3138,18 @@ function speak(text,rate=0.85,repeats=1){
 function speakTutorNarration(text,locale='id-ID'){
  const phrase=String(text||'').trim().slice(0,1800);if(!phrase)return;
  try{
-  if(window.ArdyilNative&&typeof window.ArdyilNative.speak==='function'){window.ArdyilNative.speak(phrase,locale,.92,1);return;}
+  // A slightly more conversational pace with a natural pitch; pronunciation
+  // drills keep their own slower rate in the dedicated speaking controls.
+  if(window.ArdyilNative&&typeof window.ArdyilNative.speak==='function'){window.ArdyilNative.speak(phrase,locale,.97,1);return;}
   if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
-  speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(phrase);utterance.lang=locale;utterance.rate=.92;utterance.pitch=1.04;
-  const voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];const female=voices.find(v=>/female|woman|feminine/i.test(v.name)&&v.lang.toLowerCase().startsWith(locale.slice(0,2).toLowerCase()));
-  if(female)utterance.voice=female;speechSynthesis.speak(utterance);
+  speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(phrase);utterance.lang=locale;utterance.rate=.97;utterance.pitch=1.0;
+  const voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+  const language=locale.slice(0,2).toLowerCase();
+  const localVoices=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(language)&&v.localService);
+  const female=localVoices.find(v=>/female|woman|feminine/i.test(v.name));
+  const selected=female||localVoices[0]||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(language));
+  if(selected)utterance.voice=selected;
+  speechSynthesis.speak(utterance);
  }catch(error){console.warn('ARDYIL tutor voice unavailable',error);}
 }
 function stopArdyilSpeech(){if(window.ArdyilNative&&typeof window.ArdyilNative.stopSpeech==='function')window.ArdyilNative.stopSpeech();if('speechSynthesis'in window)speechSynthesis.cancel()}
@@ -4223,7 +4267,7 @@ drawPlacementResult=function(){
 };
 
 
-/* ARDYIL 51.6 — COMPLETE MULTI-PAGE CURRICULUM */
+/* ARDYIL 51.8 — COMPLETE MULTI-PAGE CURRICULUM */
 (function(){
 'use strict';
 if(document.getElementById('ardyilCurriculumStyles'))return;
@@ -4530,10 +4574,129 @@ window.ARDYIL_OPEN_BOOK_READER=ardyilOpenBookReader;
 window.ARDYIL_CURRICULUM_ESC=ardyilCurriculumEsc;
 window.ARDYIL_CURRICULUM_STEPS=ardyilCurriculumSteps;
 window.ARDYIL_OPEN_CEFR_WORKBOOK=openArdyilCefrTopic;
-window.ARDYIL_CURRICULUM_VERSION='51.6';
+window.ARDYIL_CURRICULUM_VERSION='51.8';
 window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrTopicIds:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).map(t=>t.id),cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP),skillPaths:ardyilCefrSkillPaths.length,skillPathLevels:ardyilCefrSkillPaths.map(p=>({id:p.id,levels:p.levels.map(l=>l.level)})),specialtyPrograms:ardyilCefrSpecialties.length,specialtyIds:ardyilCefrSpecialties.map(p=>p.id)};
 })();
 
+</script>
+<script id="ardyil-navigation-exit-script">
+(function initArdyilNavigationAndExit(){
+ 'use strict';
+ const splash=document.getElementById('appSplash');
+ const greeting=document.getElementById('splashWelcomeText');
+ const greetings=[
+  'Halo, selamat datang di ARDYIL. Siap belajar hal baru hari ini?',
+  'Hai, pembelajar hebat! Mulai dari satu langkah kecil, lalu terus berkembang.',
+  'Welcome! Yuk, bangun kemampuan bahasa Inggrismu dengan cara yang terarah.',
+  'Senang bertemu kembali. Siap melanjutkan perjalanan belajarmu?',
+  'Tidak harus sempurna untuk mulai. Coba, pahami, lalu ulangi dengan percaya diri.',
+  'Semangat! Satu pola kalimat hari ini bisa membuka banyak kemungkinan.',
+  'Kamu bisa mulai dari dasar. ARDYIL akan memandu langkah demi langkah.',
+  'Belajar dengan tenang, berlatih dengan konsisten, dan rayakan setiap kemajuan.'
+ ];
+ let greetingIndex=0,greetingTimer=null;
+ function rotateGreeting(){
+  if(!greeting||!splash||!splash.isConnected){if(greetingTimer)clearTimeout(greetingTimer);return;}
+  greeting.textContent=greetings[greetingIndex++%greetings.length];
+  greetingTimer=window.setTimeout(rotateGreeting,3600);
+ }
+ if(greeting&&splash)rotateGreeting();
+
+ const dock=document.createElement('div');
+ dock.id='ardyilNavDock';dock.setAttribute('role','group');dock.setAttribute('aria-label','Navigasi cepat ARDYIL');
+ dock.innerHTML='<button type="button" class="ardyil-nav-action" id="ardyilBackAction" aria-label="Kembali ke langkah sebelumnya">← Kembali</button><button type="button" class="ardyil-nav-action ardyil-nav-home" id="ardyilHomeAction" aria-label="Kembali ke beranda">⌂ Beranda</button>';
+ document.body.appendChild(dock);
+
+ const exit=document.createElement('div');
+ exit.id='ardyilExitOverlay';exit.hidden=true;exit.setAttribute('role','dialog');exit.setAttribute('aria-modal','true');exit.setAttribute('aria-labelledby','ardyilExitTitle');
+ exit.innerHTML='<div class="ardyil-exit-card"><div class="ardyil-exit-scene" aria-hidden="true"><div class="ardyil-exit-orbit"></div><div class="ardyil-exit-mark">A</div></div><div class="ardyil-exit-eyebrow">ARDYIL · SEE YOU SOON</div><h2 id="ardyilExitTitle">Yakin keluar dari APK ARDYIL? 😊</h2><p id="ardyilExitText">Perjalanan belajarmu bisa dilanjutkan kapan saja. Mau tetap belajar atau menutup aplikasi sekarang?</p><div class="ardyil-exit-actions"><button type="button" id="ardyilExitStay">Tetap belajar</button><button type="button" id="ardyilExitConfirm">Ya, keluar</button></div></div>';
+ document.body.appendChild(exit);
+ const title=exit.querySelector('#ardyilExitTitle'),message=exit.querySelector('#ardyilExitText'),stay=exit.querySelector('#ardyilExitStay'),confirm=exit.querySelector('#ardyilExitConfirm');
+ let exiting=false;
+ function showExit(){
+  if(exiting||exit.classList.contains('is-open'))return;
+  exit.classList.remove('is-leaving');title.textContent='Yakin keluar dari APK ARDYIL? 😊';
+  message.textContent='Perjalanan belajarmu bisa dilanjutkan kapan saja. Mau tetap belajar atau menutup aplikasi sekarang?';
+  stay.hidden=false;stay.textContent='Tetap belajar';confirm.hidden=false;confirm.textContent='Ya, keluar';
+  exit.hidden=false;requestAnimationFrame(()=>exit.classList.add('is-open'));stay.focus();
+ }
+ function hideExit(){
+  exit.classList.remove('is-open','is-leaving');exit.hidden=true;exiting=false;syncDock();
+ }
+ function confirmExit(){
+  if(exiting)return;exiting=true;
+  title.textContent='Sampai jumpa, pembelajar hebat!';
+  message.textContent='Terima kasih sudah belajar bersama ARDYIL. Sampai bertemu di langkah berikutnya.';
+  stay.hidden=true;confirm.textContent='Menutup ARDYIL…';exit.classList.add('is-leaving');
+  setTimeout(()=>{
+   try{if(window.ArdyilNative&&typeof window.ArdyilNative.closeApp==='function'){window.ArdyilNative.closeApp();return;}}catch(error){}
+   exiting=false;exit.classList.remove('is-leaving');
+   title.textContent='ARDYIL siap saat kamu kembali.';
+   message.textContent='Browser tidak mengizinkan halaman menutup tab otomatis. Tutup tab atau aplikasi melalui kontrol perangkat.';
+   confirm.hidden=true;stay.hidden=false;stay.textContent='Kembali ke ARDYIL';
+  },760);
+ }
+ stay.addEventListener('click',hideExit);confirm.addEventListener('click',confirmExit);
+ exit.addEventListener('click',event=>{if(event.target===exit)hideExit();});
+
+ function activePage(){const p=document.querySelector('.page.active[id^="page-"]');return p?p.id.slice(5):'home';}
+ const validPage=name=>Boolean(name&&document.getElementById('page-'+name));
+ const history=[];let last=activePage(),pendingTarget=null;
+ function syncDock(){
+  const gate=document.getElementById('accountGate'),drawer=document.getElementById('navDrawerBackdrop'),modal=document.getElementById('modalWrap');
+  const gateVisible=Boolean(gate&&gate.getBoundingClientRect().height>0&&getComputedStyle(gate).display!=='none');
+  const hidden=Boolean(document.getElementById('appSplash')||gateVisible||(drawer&&!drawer.hidden)||(modal&&modal.classList.contains('open'))||exit.classList.contains('is-open'));
+  dock.hidden=hidden;
+ }
+ function visit(name){
+  if(!validPage(name))return false;
+  pendingTarget=name;
+  const link=Array.from(document.querySelectorAll('#navDrawer [data-page]')).find(b=>b.dataset.page===name);
+  if(link){link.click();setTimeout(()=>{if(pendingTarget===name){pendingTarget=null;last=activePage();syncDock();}},450);return true;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));return true;
+ }
+ function trackPage(){
+  const now=activePage();if(!now||now===last){syncDock();return;}
+  if(now==='home'){history.length=0;pendingTarget=null;}
+  else if(pendingTarget===now){pendingTarget=null;}
+  else if(validPage(last)){history.push(last);if(history.length>40)history.shift();}
+  last=now;syncDock();
+ }
+ const pageObserver=new MutationObserver(records=>{if(records.some(r=>r.target.classList&&r.target.classList.contains('page')))queueMicrotask(trackPage);});
+ document.querySelectorAll('.page').forEach(p=>pageObserver.observe(p,{attributes:true,attributeFilter:['class']}));
+ const modal=document.getElementById('modalWrap'),drawer=document.getElementById('navDrawerBackdrop'),account=document.getElementById('accountGate');
+ if(modal)new MutationObserver(syncDock).observe(modal,{attributes:true,attributeFilter:['class']});
+ if(drawer)new MutationObserver(syncDock).observe(drawer,{attributes:true,attributeFilter:['class','hidden']});
+ if(account)new MutationObserver(syncDock).observe(account,{attributes:true,attributeFilter:['class','style','hidden']});
+ new MutationObserver(syncDock).observe(document.body,{childList:true});
+ function closeLayer(){
+  if(exit.classList.contains('is-open')){hideExit();return true;}
+  const intro=document.getElementById('appSplash');
+  if(intro){const prev=document.getElementById('splashPrev');if(prev&&!prev.disabled){prev.click();return true;}showExit();return true;}
+  const nav=document.getElementById('navDrawerBackdrop');
+  if(nav&&!nav.hidden){const close=document.getElementById('closeNavDrawer');if(close)close.click();else{nav.classList.remove('open');nav.hidden=true;}syncDock();return true;}
+  const wrapper=document.getElementById('modalWrap');
+  if(wrapper&&wrapper.classList.contains('open')){
+   const bookPrev=document.getElementById('ardyilBookPrev');
+   if(bookPrev&&!bookPrev.disabled){bookPrev.click();return true;}
+   wrapper.classList.remove('open');const reader=wrapper.querySelector('.ardyil-book-modal');if(reader)reader.classList.remove('ardyil-book-modal');syncDock();return true;
+  }
+  const dialogs=Array.from(document.querySelectorAll('dialog[open]'));if(dialogs.length){dialogs[dialogs.length-1].close();return true;}
+  return false;
+ }
+ function handleBack(){
+  if(closeLayer())return true;
+  const current=activePage();
+  while(history.length){const target=history.pop();if(target!==current&&validPage(target)){visit(target);return true;}}
+  if(current!=='home'&&validPage('home')){visit('home');return true;}
+  showExit();return true;
+ }
+ document.getElementById('ardyilBackAction').addEventListener('click',handleBack);
+ document.getElementById('ardyilHomeAction').addEventListener('click',()=>visit('home'));
+ window.ardyilHandleSystemBack=handleBack;
+ window.ardyilRequestExit=showExit;
+ syncDock();
+})();
 </script>
 </body>
 </html>
