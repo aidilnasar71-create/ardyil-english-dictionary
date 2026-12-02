@@ -843,6 +843,8 @@ def main() -> int:
             page.locator("#registerEducation").select_option(label="SMA")
             page.locator(".reg-wizard-step[data-reg-step='1'] .account-primary").click()
             page.locator("#registerGoal").select_option(label="Meningkatkan speaking dan listening")
+            page.locator("#registerExperience").select_option("school")
+            page.locator("#registerTargetLevel").select_option("A2")
             page.locator("#registerEnglishLevel").select_option(label="Bisa membuat kalimat sederhana")
             page.locator("#registerFocusSkill").select_option(label="Speaking · berbicara")
             page.locator("#registerConsent").check()
