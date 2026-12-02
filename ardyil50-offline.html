@@ -1563,9 +1563,11 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
  <div class="wordquest-hero"><div class="wordquest-hero-copy"><span>WORD QUEST · VOCABULARY CROSSWORD</span><h2>Temukan kata. Buka kotak. Kumpulkan XP.</h2><p>Permainan kosakata bergaya teka silang, dibuat khusus untuk ARDYIL dan dapat dimainkan tanpa internet.</p></div><div class="wordquest-trophy">✦</div></div>
  <div class="wordquest-daily" id="wordQuestDaily"><div><span>✦ TANTANGAN HARIAN</span><b id="wordQuestDailyTitle">Menyiapkan tantangan...</b><p id="wordQuestDailyText">Selesaikan satu kata untuk bonus XP dan koin.</p></div><button class="btn soft" id="wordQuestDailyStart" type="button">Mulai tantangan →</button></div>
  <div class="wordquest-toolbar"><label for="wordQuestLevelSelect">PILIH DUNIA</label><select class="field" id="wordQuestLevelSelect"><option value="wq-01">01 · Everyday Words</option><option value="wq-02">02 · Food & Nature</option><option value="wq-03">03 · School & Learning</option><option value="wq-04">04 · People & Actions</option><option value="wq-05">05 · Adventure & Journey</option></select></div>
+ <div class="wordquest-worlds" id="wordQuestWorldCards" aria-label="Pilih dunia petualangan kosakata"></div>
+ <nav class="wordquest-shortcuts" aria-label="Akses cepat permainan"><button type="button" data-wordquest-jump="wordQuestGridWrap">Papan teka silang</button><button type="button" data-wordquest-jump="wordQuestClues">Daftar petunjuk</button><button type="button" data-wordquest-jump="wordQuestPlayCard">Rakit huruf</button></nav>
  <div class="wordquest-stats"><div><b id="wordQuestSolvedCount">0 / 5</b><small>KATA DITEMUKAN</small></div><div><b id="wordQuestLevelStatus">BELUM SELESAI</b><small>STATUS DUNIA</small></div><div><b id="wordQuestBest">0</b><small>REKOR KATA</small></div></div>
- <div class="wordquest-board-card"><div class="wordquest-board-heading"><div><span class="tag">CROSSWORD BOARD</span><h3 id="wordQuestBoardTitle">Everyday Words</h3></div><span id="wordQuestBoardHint">Isi semua kata yang saling bersilangan.</span></div><div class="wordquest-grid-wrap"><div id="wordQuestGrid" class="wordquest-grid" aria-label="Papan teka silang kosakata"></div></div><div class="wordquest-clues-heading"><b>Petunjuk kata</b><small>Pilih petunjuk, lalu susun hurufnya.</small></div><div id="wordQuestClues" class="wordquest-clues"></div></div>
- <div class="wordquest-play-card"><div class="wordquest-answer-head"><span>HURUF PILIHANMU</span><b id="wordQuestCurrent">—</b><span id="wordQuestGuessProgress" class="wordquest-guess-progress">0/5</span></div><div id="wordQuestActiveClue" class="wordquest-active-clue" aria-live="polite">Pilih petunjuk untuk melihat arahan kata.</div><div id="wordQuestSelection" class="wordquest-selection" aria-label="Huruf yang sudah dipilih"></div><div id="wordQuestLetters" class="wordquest-letter-wheel" aria-label="Huruf untuk disusun"></div><div class="wordquest-actions"><button class="btn ghost" id="wordQuestClear" type="button">Hapus</button><button class="btn soft" id="wordQuestHint" type="button">Petunjuk huruf</button><button class="btn primary" id="wordQuestCheck" type="button">Periksa kata</button></div><p id="wordQuestFeedback" class="wordquest-feedback" aria-live="polite">Pilih satu petunjuk dan susun huruf yang tersedia.</p></div>
+ <div class="wordquest-board-card"><div class="wordquest-board-heading"><div><span class="tag">CROSSWORD BOARD</span><h3 id="wordQuestBoardTitle">Everyday Words</h3></div><span id="wordQuestBoardHint">Isi semua kata yang saling bersilangan.</span></div><div class="wordquest-grid-wrap" id="wordQuestGridWrap"><div id="wordQuestGrid" class="wordquest-grid" aria-label="Papan teka silang kosakata"></div></div><div class="wordquest-clues-heading"><b>Petunjuk kata</b><small>Pilih petunjuk, lalu susun hurufnya.</small></div><div id="wordQuestClues" class="wordquest-clues"></div></div>
+ <div class="wordquest-play-card" id="wordQuestPlayCard"><div class="wordquest-answer-head"><span>HURUF PILIHANMU</span><b id="wordQuestCurrent">—</b><span id="wordQuestGuessProgress" class="wordquest-guess-progress">0/5</span></div><div id="wordQuestActiveClue" class="wordquest-active-clue" aria-live="polite">Pilih petunjuk untuk melihat arahan kata.</div><div id="wordQuestSelection" class="wordquest-selection" aria-label="Huruf yang sudah dipilih"></div><div id="wordQuestLetters" class="wordquest-letter-wheel" aria-label="Huruf untuk disusun"></div><div class="wordquest-actions"><button class="btn ghost" id="wordQuestClear" type="button">Hapus</button><button class="btn soft" id="wordQuestHint" type="button">Petunjuk huruf</button><button class="btn primary" id="wordQuestCheck" type="button">Periksa kata</button></div><p id="wordQuestFeedback" class="wordquest-feedback" aria-live="polite">Pilih satu petunjuk dan susun huruf yang tersedia.</p></div>
  <div class="wordquest-footer-note">Setiap kata yang benar memberi XP. Setelah seluruh kotak terisi, dunia berikutnya dapat dibuka.</div>
 </section>
 
@@ -3360,8 +3362,49 @@ function renderWordQuestDaily(){
  $('wordQuestDailyStart').disabled=claimed;
  $('wordQuestDailyStart').textContent=claimed?'Hadiah diklaim':'Mulai tantangan →';
 }
+function wordQuestWorldIllustration(id,index){
+ const palettes=[['#e6c98d','#607b78','#31465b'],['#d5e7d1','#6f9a83','#345c56'],['#d4dbee','#7d8fb5','#3d4669'],['#efd6ae','#b97e63','#54445d'],['#d0d9eb','#788fb8','#39475f']];
+ const p=palettes[index%palettes.length],uid='wq-world-'+id;
+ const common='<defs><linearGradient id="'+uid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs><rect width="320" height="112" fill="url(#'+uid+')"/><circle cx="265" cy="24" r="18" fill="#fff4d4" opacity=".82"/>';
+ const art=[
+  '<path d="M0 82L36 54L72 78L110 40L150 76L194 48L235 82V112H0Z" fill="'+p[2]+'" opacity=".9"/><rect x="28" y="45" width="35" height="45" rx="4" fill="#f5ead0"/><rect x="77" y="32" width="42" height="58" rx="4" fill="'+p[2]+'"/><rect x="135" y="53" width="45" height="37" rx="4" fill="#e6d3b3"/><path d="M0 92H320" stroke="#fff4d4" stroke-width="6"/>',
+  '<path d="M0 88Q62 20 125 84T250 66T320 85V112H0Z" fill="'+p[2]+'"/><path d="M0 102Q95 66 188 100T320 92" fill="none" stroke="#d5eee4" stroke-width="12"/><path d="M62 88L82 44L102 88M228 82L248 39L268 82" fill="none" stroke="#476b53" stroke-width="8" stroke-linecap="round"/>',
+  '<path d="M55 90V48L160 18L265 48V90Z" fill="#f6eddc" stroke="'+p[2]+'" stroke-width="7"/><path d="M42 50L160 8L278 50" fill="none" stroke="'+p[2]+'" stroke-width="10"/><path d="M92 60V90M142 60V90M192 60V90M232 60V90" stroke="'+p[1]+'" stroke-width="13"/><rect x="146" y="60" width="29" height="30" fill="'+p[2]+'"/>',
+  '<path d="M0 88Q80 65 150 88T320 77V112H0Z" fill="'+p[2]+'"/><circle cx="105" cy="53" r="17" fill="#f0c7a4"/><circle cx="215" cy="53" r="17" fill="#e8b48f"/><path d="M72 93Q75 65 105 70Q135 65 138 93M181 93Q185 65 215 70Q245 65 248 93" fill="#f3e5cb" stroke="'+p[2]+'" stroke-width="4"/>',
+  '<path d="M0 103L72 26L126 75L194 8L264 78L320 28V112H0Z" fill="'+p[2]+'"/><path d="M170 40l24-22 21 24" fill="none" stroke="#fff4d4" stroke-width="7"/><path d="M245 90h45" stroke="#fff4d4" stroke-width="5" stroke-linecap="round"/>'
+ ];
+ const labels=['CITY QUEST','GREEN VALLEY','LEARNING CAMPUS','TEAM DISTRICT','MOUNTAIN TRAIL'];
+ return '<svg viewBox="0 0 320 112" role="img" aria-label="'+labels[index%5]+'" xmlns="http://www.w3.org/2000/svg">'+common+art[index%5]+'</svg>';
+}
+function renderWordQuestWorldCards(){
+ const root=$('wordQuestWorldCards');if(!root)return;root.innerHTML='';
+ wordQuestLevels.forEach((level,index)=>{
+  const done=wordQuestSolved(level.id).length,complete=(state.wordQuestCompleted||[]).includes(level.id);
+  const unlocked=index===0||(state.wordQuestCompleted||[]).includes(wordQuestLevels[index-1].id);
+  const button=document.createElement('button');button.type='button';
+  button.className='wordquest-world-card'+(wordQuestActiveLevel===level.id?' active':'')+(complete?' complete':'');
+  button.disabled=!unlocked;button.setAttribute('aria-pressed',wordQuestActiveLevel===level.id?'true':'false');
+  button.setAttribute('aria-label',(unlocked?'Buka ':'Terkunci ')+level.title);
+  const art=document.createElement('span');art.className='wordquest-world-art';art.innerHTML=wordQuestWorldIllustration(level.id,index);
+  const copy=document.createElement('span');copy.className='wordquest-world-copy';
+  const number=document.createElement('small');number.textContent='DUNIA '+String(index+1).padStart(2,'0');
+  const title=document.createElement('b');title.textContent=level.title;
+  const progress=document.createElement('i');progress.textContent=unlocked?(done+' / '+level.words.length+' kata'):'Terkunci';
+  copy.append(number,title,progress);button.append(art,copy);
+  button.addEventListener('click',()=>{
+   if(!unlocked)return;
+   wordQuestActiveLevel=level.id;
+   const solved=wordQuestSolved(level.id);const next=level.words.findIndex(item=>!solved.includes(item.word));
+   wordQuestActiveClue=next>=0?next:0;wordQuestSelectedTiles=[];renderWordQuest();wordQuestScrollTo('wordQuestGridWrap');
+  });
+  root.append(button);
+ });
+}
+function wordQuestScrollTo(id){
+ const target=$(id);if(target)target.scrollIntoView({block:'start',behavior:state.reducedMotion?'auto':'smooth'});
+}
 function renderWordQuest(){
- const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);renderWordQuestDaily();
+ const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);renderWordQuestDaily();renderWordQuestWorldCards();
  $('wordQuestBoardTitle').textContent=level.title;$('wordQuestBoardHint').textContent=level.theme+' · susun huruf untuk mengisi kotak.';$('wordQuestLevelSelect').value=level.id;
  $('wordQuestSolvedCount').textContent=solved.length+' / '+level.words.length;$('wordQuestLevelStatus').textContent=solved.length===level.words.length?'SELESAI':(solved.length?'BERJALAN':'BELUM SELESAI');$('wordQuestBest').textContent=String(state.wordQuestBest||0);
  [...$('wordQuestLevelSelect').options].forEach((option,index)=>{option.disabled=index>0&&!(state.wordQuestCompleted||[]).includes(wordQuestLevels[index-1].id);});
@@ -3370,7 +3413,7 @@ function renderWordQuest(){
  const colCount=maxCol-minCol+1,grid=$('wordQuestGrid');grid.style.gridTemplateColumns='repeat('+colCount+',minmax(0,1fr))';grid.innerHTML='';
  for(let row=minRow;row<=maxRow;row++){for(let col=minCol;col<=maxCol;col++){const cell=cells.get(row+':'+col),node=document.createElement('div');node.className='wordquest-cell'+(cell?' filled':'');if(cell){const visible=cell.wordIndices.some(wordIndex=>solved.includes(level.words[wordIndex].word));node.textContent=visible?[...new Set(cell.letters)][0]:'';if(cell.wordIndices.includes(wordQuestActiveClue))node.classList.add('active-cell');if(visible)node.classList.add('revealed');}grid.append(node);}}
  const clues=$('wordQuestClues');clues.innerHTML='';
- level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';});clues.append(button);});
+ level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';wordQuestScrollTo('wordQuestPlayCard');});clues.append(button);});
  const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),wheel=$('wordQuestLetters'),activeClue=level.words[wordQuestActiveClue]||level.words.find((item)=>!solved.includes(item.word));
  wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,300px)';wheel.style.height='210px';
  const guess=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
@@ -3403,7 +3446,8 @@ function clearWordQuestAnswer(){wordQuestSelectedTiles=[];renderWordQuest();$('w
 function hintWordQuest(){const level=wordQuestCurrentLevel(),solved=wordQuestSolved(level.id),item=level.words.find((word,index)=>!solved.includes(word.word)&&index===wordQuestActiveClue)||level.words.find(word=>!solved.includes(word.word));if(!item){$('wordQuestFeedback').textContent='Semua kata sudah ditemukan.';return;}wordQuestActiveClue=level.words.indexOf(item);$('wordQuestFeedback').textContent='Petunjuk tambahan: kata ini dimulai dengan huruf '+item.word[0]+'. Jumlah huruf: '+item.word.length+'.';renderWordQuest();}
 $('wordQuestLevelSelect').addEventListener('change',event=>{wordQuestActiveLevel=event.target.value;wordQuestSelectedTiles=[];wordQuestActiveClue=0;renderWordQuest();});
 $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestClear').addEventListener('click',clearWordQuestAnswer);$('wordQuestHint').addEventListener('click',hintWordQuest);
-$('wordQuestDailyStart').addEventListener('click',()=>{const challenge=wordQuestDailyChallenge();if(!challenge.entry){toast('Semua kata yang terbuka telah selesai.');return;}wordQuestActiveLevel=challenge.entry.level.id;wordQuestActiveClue=challenge.entry.index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Tantangan harian: susun '+challenge.entry.word.word.length+' huruf untuk menemukan kata ini.';});
+document.querySelectorAll('[data-wordquest-jump]').forEach(button=>button.addEventListener('click',()=>wordQuestScrollTo(button.dataset.wordquestJump)));
+$('wordQuestDailyStart').addEventListener('click',()=>{const challenge=wordQuestDailyChallenge();if(!challenge.entry){toast('Semua kata yang terbuka telah selesai.');return;}wordQuestActiveLevel=challenge.entry.level.id;wordQuestActiveClue=challenge.entry.index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Tantangan harian: susun '+challenge.entry.word.word.length+' huruf untuk menemukan kata ini.';wordQuestScrollTo('wordQuestPlayCard');});
 function renderComicSeries(){
  const root=$('comicSeriesGrid');if(!root)return;root.innerHTML='';
  const visible=comicSeries.filter(series=>{
@@ -3490,6 +3534,174 @@ function comicSceneSvg(series,panel,panelIndex,episodeIndex){
  const action=['LET’S GO!','LOOK HERE!','FOUND IT!','THINK AGAIN!','TRY IT!','STAY CALM!','CHECK THE FACTS!','TEAM UP!','WE DID IT!','KEEP GROWING!'][Math.floor(panelIndex/3)%10];
  return '<svg class="comic-scene-illustration" viewBox="0 0 360 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+title+'" data-scene="'+(panelIndex+1)+'" data-series="'+escapeComicText(series.id)+'"><defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.sky+'"/><stop offset="1" stop-color="'+theme.light+'"/></linearGradient></defs><rect width="360" height="230" rx="0" fill="url(#'+uid+'-bg)"/><circle cx="310" cy="36" r="22" fill="'+theme.light+'" opacity=".9"/><path d="M0 168Q58 143 120 165T240 161T360 154V230H0Z" fill="'+theme.second+'" opacity=".35"/><path d="M0 195Q80 181 157 197T360 188V230H0Z" fill="'+theme.dark+'" opacity=".17"/><rect x="18" y="30" width="84" height="57" rx="8" fill="#fff9" stroke="'+theme.light+'" stroke-width="4"/><path d="M60 31V87M19 59H101" stroke="'+theme.accent+'" stroke-width="3"/>'+prop+'<path d="M25 133Q36 113 48 133M310 132Q322 105 336 132" fill="none" stroke="'+theme.dark+'" stroke-width="4" stroke-linecap="round" opacity=".35"/>'+character(104,names[0],0,activeIndex===0)+character(255,names[1],1,activeIndex===1)+'<rect x="116" y="10" width="128" height="25" rx="12" fill="'+theme.dark+'" opacity=".9"/><text x="180" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing="1.4" fill="'+theme.light+'">'+action+'</text><text x="338" y="215" text-anchor="end" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="'+theme.dark+'" opacity=".65">ARDYIL COMIC</text></svg>';
 }
+
+function comicGuestForSeries(series){
+ const guests={
+  sd:{name:'Bu Rina',role:'guru kelas',lineEn:'I can help you check the class display. What do you need first?',lineId:'Saya bisa membantu memeriksa pajangan kelas. Apa yang kalian perlukan dahulu?',replyEn:'Thank you. Your idea helps our team move forward.',replyId:'Terima kasih. Ide Anda membantu tim kami melangkah maju.'},
+  smp:{name:'Kak Naya',role:'mentor klub',lineEn:'I have one more clue. Shall we compare it with your notes?',lineId:'Saya punya satu petunjuk lagi. Mari bandingkan dengan catatan kalian.',replyEn:'That gives us a better way to test our idea.',replyId:'Itu memberi kami cara yang lebih baik untuk menguji gagasan.'},
+  sma:{name:'Kak Dira',role:'kakak pembimbing',lineEn:'I have seen this challenge before. Which option fits your goal?',lineId:'Saya pernah melihat tantangan ini. Pilihan mana yang sesuai dengan tujuan kalian?',replyEn:'Your question helps us choose more carefully.',replyId:'Pertanyaan Anda membantu kami memilih dengan lebih cermat.'},
+  university:{name:'Dr. Raka',role:'dosen pembimbing',lineEn:'I can review your evidence. Which source supports this conclusion?',lineId:'Saya bisa meninjau bukti kalian. Sumber mana yang mendukung kesimpulan ini?',replyEn:'Your feedback makes our explanation clearer.',replyId:'Masukan Anda membuat penjelasan kami lebih jelas.'},
+  professional:{name:'Ms. Sari',role:'team lead',lineEn:'I can coordinate the next step. What should we confirm together?',lineId:'Saya bisa mengoordinasikan langkah berikutnya. Apa yang perlu kita pastikan bersama?',replyEn:'That makes the plan more practical and clear.',replyId:'Itu membuat rencana lebih praktis dan jelas.'},
+  mystery:{name:'Pak Adi',role:'pustakawan',lineEn:'I found a note near the reading table. Would you like to inspect it?',lineId:'Saya menemukan catatan di dekat meja baca. Apakah kalian ingin memeriksanya?',replyEn:'Now the timeline makes sense. Let us return the notebook.',replyId:'Sekarang urutan waktunya masuk akal. Mari kembalikan buku catatan itu.'},
+  friendship:{name:'Hana',role:'teman sekelas',lineEn:'I would like to join. Can we make sure everyone has a part?',lineId:'Aku ingin bergabung. Bisakah kita memastikan semua orang mendapat peran?',replyEn:'Yes. We can listen and share the work fairly.',replyId:'Tentu. Kita bisa saling mendengarkan dan membagi tugas dengan adil.'},
+  science:{name:'Dr. Nova',role:'pembimbing laboratorium',lineEn:'Let us check the observation sheet before changing the setup.',lineId:'Mari periksa lembar pengamatan sebelum mengubah susunannya.',replyEn:'Good point. We should change one detail at a time.',replyId:'Benar. Kita sebaiknya mengubah satu hal setiap kali.'},
+  green:{name:'Pak Banyu',role:'petugas taman',lineEn:'I can show you the garden map. Which area needs attention first?',lineId:'Saya bisa menunjukkan peta taman. Area mana yang perlu diperhatikan dahulu?',replyEn:'We can start with a small, measurable improvement.',replyId:'Kita bisa memulai dari perbaikan kecil yang dapat diukur.'},
+  community:{name:'Bu Rani',role:'relawan warga',lineEn:'I can ask the library team to help with the announcement.',lineId:'Saya bisa meminta tim perpustakaan membantu pengumuman itu.',replyEn:'That will make the information easier for everyone to use.',replyId:'Itu akan membuat informasinya lebih mudah digunakan semua orang.'},
+  indonesia:{name:'Wira',role:'pemandu budaya',lineEn:'A local storyteller can help us check the meaning and context.',lineId:'Seorang pencerita lokal dapat membantu memeriksa makna dan konteksnya.',replyEn:'We should share the story with respect and correct context.',replyId:'Kita sebaiknya membagikan cerita dengan hormat dan konteks yang tepat.'},
+  healthy:{name:'Coach Nala',role:'pembina kebiasaan sehat',lineEn:'Let us make a routine that includes rest, variety, and enjoyable movement.',lineId:'Mari susun rutinitas yang mencakup istirahat, variasi, dan gerak yang menyenangkan.',replyEn:'A balanced routine should be realistic for different people.',replyId:'Rutinitas seimbang perlu realistis bagi setiap orang.'},
+  digital:{name:'Byte',role:'robot pendamping digital',lineEn:'Before sharing the message, can we check who sent it and where it came from?',lineId:'Sebelum membagikan pesan, bisakah kita memeriksa siapa pengirim dan asalnya?',replyEn:'We will verify the source and protect personal information.',replyId:'Kita akan memeriksa sumber dan melindungi informasi pribadi.'},
+  money:{name:'Uncle Rudi',role:'mentor proyek',lineEn:'I can help compare the costs. Which items are needs for the project?',lineId:'Saya bisa membantu membandingkan biaya. Barang mana yang menjadi kebutuhan proyek?',replyEn:'A simple budget helps us make a thoughtful choice.',replyId:'Anggaran sederhana membantu kita membuat pilihan yang dipikirkan baik-baik.'},
+  inventors:{name:'Ms. Nia',role:'mentor maker space',lineEn:'Show me your prototype. What did the first test teach you?',lineId:'Tunjukkan prototipe kalian. Apa yang diajarkan uji pertama?',replyEn:'We will improve it using the results, not guesses.',replyId:'Kami akan memperbaikinya berdasarkan hasil, bukan tebakan.'},
+  animal:{name:'Kak Iman',role:'pengelola konservasi',lineEn:'Let us observe from a safe distance and avoid disturbing the animal.',lineId:'Mari mengamati dari jarak aman dan tidak mengganggu satwa.',replyEn:'Respecting its habitat is part of caring for wildlife.',replyId:'Menghormati habitatnya adalah bagian dari merawat satwa liar.'},
+  history:{name:'Mei',role:'arsiparis muda',lineEn:'I found another source. Let us compare its date and author.',lineId:'Saya menemukan sumber lain. Mari bandingkan tanggal dan penulisnya.',replyEn:'Using more than one source helps us understand the past.',replyId:'Menggunakan lebih dari satu sumber membantu kita memahami masa lalu.'},
+  kitchen:{name:'Chef Lila',role:'koki komunitas',lineEn:'I can explain the ingredient story and the kitchen safety rules.',lineId:'Saya bisa menjelaskan cerita bahan dan aturan keamanan dapur.',replyEn:'We can share the recipe while respecting each family tradition.',replyId:'Kita dapat berbagi resep sambil menghormati tradisi setiap keluarga.'},
+  ocean:{name:'Captain Aru',role:'relawan pesisir',lineEn:'I brought a coastline map. Which observation should we record?',lineId:'Saya membawa peta pesisir. Pengamatan mana yang perlu kita catat?',replyEn:'Clear observations make our conservation message more useful.',replyId:'Pengamatan yang jelas membuat pesan konservasi lebih bermanfaat.'},
+  voice:{name:'Coach Maya',role:'pelatih presentasi',lineEn:'I can listen to your draft. What key idea should the audience remember?',lineId:'Saya bisa mendengarkan draf kalian. Gagasan utama apa yang sebaiknya diingat audiens?',replyEn:'A clear message and a respectful tone make a strong presentation.',replyId:'Pesan yang jelas dan nada yang santun membuat presentasi kuat.'}
+ };
+ return guests[series.id]||{name:'Kak Naya',role:'mentor',lineEn:'I can help you review the next step.',lineId:'Saya bisa membantu meninjau langkah berikutnya.',replyEn:'Let us keep learning together.',replyId:'Mari terus belajar bersama.'};
+}
+function comicStoryArcForSeries(series,episode,guest){
+ const genre=comicGenre(series);
+ const arcs={
+  'Sekolah':{
+   opening:'Before '+episode+', '+series.characters[0]+' and '+series.characters[1]+' notice that the class display is missing an important page.',
+   openingId:'Sebelum '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' menyadari pajangan kelas kehilangan satu halaman penting.',
+   turn:'The first plan does not work: the page is in the wrong folder, and the class presentation is getting closer.',
+   turnId:'Rencana pertama belum berhasil: halaman itu berada di folder yang keliru, sementara presentasi kelas semakin dekat.',
+   resolution:'With help from '+guest.name+', the team checks each folder, finishes the display, and shares the work proudly.',
+   resolutionId:'Dengan bantuan '+guest.name+', tim memeriksa setiap folder, menyelesaikan pajangan, dan membagikan hasil kerja dengan bangga.'
+  },
+  'Misteri':{
+   opening:'During '+episode+', '+series.characters[0]+' and '+series.characters[1]+' discover that a notebook is missing from the reading table.',
+   openingId:'Saat '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' mengetahui sebuah buku catatan hilang dari meja baca.',
+   turn:'A small paper clue points in two directions. The friends compare the time, place, and details before deciding.',
+   turnId:'Sebuah petunjuk kertas kecil mengarah ke dua tempat. Mereka membandingkan waktu, lokasi, dan detail sebelum mengambil keputusan.',
+   resolution:guest.name+' helps them check the library record. The notebook is returned, and the real clue becomes clear.',
+   resolutionId:guest.name+' membantu memeriksa catatan perpustakaan. Buku dikembalikan, dan petunjuk sebenarnya menjadi jelas.'
+  },
+  'Persahabatan':{
+   opening:'While preparing for '+episode+', '+series.characters[0]+' and '+series.characters[1]+' notice that one classmate has not been included in the plan.',
+   openingId:'Saat menyiapkan '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' menyadari seorang teman belum dilibatkan dalam rencana.',
+   turn:'A misunderstanding makes the group quiet. They pause, listen, and ask what each person needs.',
+   turnId:'Kesalahpahaman membuat kelompok terdiam. Mereka berhenti sejenak, mendengarkan, dan bertanya apa yang dibutuhkan setiap orang.',
+   resolution:'With '+guest.name+' joining the conversation, everyone finds a fair role and completes the activity together.',
+   resolutionId:'Dengan '+guest.name+' ikut berbicara, setiap orang menemukan peran yang adil dan menyelesaikan kegiatan bersama.'
+  },
+  'Sains':{
+   opening:'At the start of '+episode+', '+series.characters[0]+' and '+series.characters[1]+' notice an unexpected result in their classroom observation.',
+   openingId:'Pada awal '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' melihat hasil tak terduga dalam pengamatan kelas.',
+   turn:'Their first explanation does not match the notes. They repeat the simple observation and change only one detail.',
+   turnId:'Penjelasan pertama tidak sesuai dengan catatan. Mereka mengulangi pengamatan sederhana dan mengubah hanya satu hal.',
+   resolution:guest.name+' helps the team compare the records. They explain what the evidence supports and what remains unknown.',
+   resolutionId:guest.name+' membantu membandingkan catatan. Mereka menjelaskan hal yang didukung bukti dan hal yang belum diketahui.'
+  },
+  'Lingkungan':{
+   opening:'During '+episode+', '+series.characters[0]+' and '+series.characters[1]+' notice that the school garden needs care after a busy week.',
+   openingId:'Saat '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' melihat taman sekolah perlu dirawat setelah minggu yang sibuk.',
+   turn:'The friends learn that a quick fix will not last. They ask for local guidance and choose one measurable task.',
+   turnId:'Mereka mengetahui bahwa perbaikan terburu-buru tidak akan bertahan. Mereka meminta arahan setempat dan memilih satu tugas terukur.',
+   resolution:'With '+guest.name+' and the garden team, they record the change and make a simple plan to keep the area tidy.',
+   resolutionId:'Bersama '+guest.name+' dan tim taman, mereka mencatat perubahan dan membuat rencana sederhana untuk menjaga area tetap rapi.'
+  },
+  'Digital':{
+   opening:'During '+episode+', '+series.characters[0]+' and '+series.characters[1]+' receive an unfamiliar message in a class group.',
+   openingId:'Saat '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' menerima pesan yang tidak dikenal di grup kelas.',
+   turn:'The message asks them to share it quickly. They do not forward it; instead, they check the source and ask a trusted adult.',
+   turnId:'Pesan itu meminta mereka segera membagikannya. Mereka tidak meneruskannya; mereka memeriksa sumber dan bertanya kepada orang dewasa tepercaya.',
+   resolution:guest.name+' helps them verify the information. The friends protect private details and share only a confirmed notice.',
+   resolutionId:guest.name+' membantu memverifikasi informasi. Mereka melindungi data pribadi dan hanya membagikan pengumuman yang sudah dipastikan.'
+  },
+  'Keuangan':{
+   opening:'For '+episode+', '+series.characters[0]+' and '+series.characters[1]+' need to plan a small group project with limited resources.',
+   openingId:'Untuk '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' perlu merencanakan proyek kelompok dengan sumber daya terbatas.',
+   turn:'The first list includes many wishes but misses a few essentials. They compare needs, costs, and available supplies.',
+   turnId:'Daftar pertama memuat banyak keinginan tetapi melewatkan beberapa kebutuhan utama. Mereka membandingkan kebutuhan, biaya, dan persediaan.',
+   resolution:guest.name+' helps them check the simple budget. The group chooses a realistic plan and records what remains.',
+   resolutionId:guest.name+' membantu memeriksa anggaran sederhana. Kelompok memilih rencana realistis dan mencatat sisa sumber daya.'
+  },
+  'Budaya':{
+   opening:'While preparing '+episode+', '+series.characters[0]+' and '+series.characters[1]+' find a local story they want to share.',
+   openingId:'Saat menyiapkan '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' menemukan cerita daerah yang ingin mereka bagikan.',
+   turn:'Two versions describe the event differently. They compare the sources and ask someone who knows the local context.',
+   turnId:'Dua versi menggambarkan peristiwa dengan cara berbeda. Mereka membandingkan sumber dan bertanya kepada orang yang memahami konteks setempat.',
+   resolution:guest.name+' helps them present the story with respect, clear context, and credit to its source.',
+   resolutionId:guest.name+' membantu menyajikan cerita dengan hormat, konteks yang jelas, dan penghargaan kepada sumbernya.'
+  },
+  'Kesehatan':{
+   opening:'For '+episode+', '+series.characters[0]+' and '+series.characters[1]+' prepare a class guide to everyday wellbeing.',
+   openingId:'Untuk '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' menyiapkan panduan kelas tentang kebiasaan sehat sehari-hari.',
+   turn:'Their first draft focuses on only one habit. They revise it to include rest, variety, hygiene, and enjoyable movement.',
+   turnId:'Draf pertama mereka hanya berfokus pada satu kebiasaan. Mereka memperbaikinya agar mencakup istirahat, variasi, kebersihan, dan gerak yang menyenangkan.',
+   resolution:guest.name+' helps them make the guide practical for different routines and easy to understand.',
+   resolutionId:guest.name+' membantu membuat panduan itu praktis untuk rutinitas yang berbeda dan mudah dipahami.'
+  },
+  'Komunitas':{
+   opening:'In '+episode+', '+series.characters[0]+' and '+series.characters[1]+' notice that a community notice is confusing for new visitors.',
+   openingId:'Dalam '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' melihat pengumuman warga membingungkan pengunjung baru.',
+   turn:'The team checks the time, location, and instructions, then asks which details people need first.',
+   turnId:'Tim memeriksa waktu, lokasi, dan petunjuk, lalu bertanya detail apa yang paling dibutuhkan orang.',
+   resolution:guest.name+' helps review the final bilingual notice so the information is clear and welcoming.',
+   resolutionId:guest.name+' membantu meninjau pengumuman dwibahasa agar informasinya jelas dan ramah.'
+  }
+ };
+ return arcs[genre]||{
+  opening:'At the beginning of '+episode+', '+series.characters[0]+' and '+series.characters[1]+' find a challenge that matters to their team.',
+  openingId:'Pada awal '+episode+', '+series.characters[0]+' dan '+series.characters[1]+' menemukan tantangan yang penting bagi tim mereka.',
+  turn:'Their first idea needs one more detail. They compare the facts, listen to each other, and adjust the plan.',
+  turnId:'Gagasan pertama mereka masih membutuhkan satu detail. Mereka membandingkan fakta, saling mendengarkan, dan menyesuaikan rencana.',
+  resolution:guest.name+' joins the final review. The team explains what changed and what they learned together.',
+  resolutionId:guest.name+' bergabung dalam peninjauan akhir. Tim menjelaskan perubahan dan hal yang mereka pelajari bersama.'
+ };
+}
+function comicSceneSvg(series,panel,panelIndex,episodeIndex){
+ const palettes={
+  sd:{sky:'#b9d5e3',light:'#fff0c9',dark:'#38465d',accent:'#d28d52',second:'#6a9b91',skin:'#f2c6a2',hair:'#433049'},
+  smp:{sky:'#b9ddd1',light:'#f2edc9',dark:'#2d4a4d',accent:'#d99d58',second:'#7199ab',skin:'#dba983',hair:'#342b40'},
+  sma:{sky:'#c9cbe7',light:'#f6e5bd',dark:'#34405c',accent:'#d18a70',second:'#6998a1',skin:'#c98d70',hair:'#29283e'},
+  university:{sky:'#c1d4ea',light:'#f3e2c4',dark:'#333b5b',accent:'#c18a61',second:'#7891b1',skin:'#e8bd9b',hair:'#46334a'},
+  professional:{sky:'#c5d5d8',light:'#eee2c7',dark:'#303d4b',accent:'#b98550',second:'#71968d',skin:'#b98265',hair:'#2a2934'},
+  mystery:{sky:'#c9c5dd',light:'#f2dfb7',dark:'#35324f',accent:'#c79a61',second:'#8291b2',skin:'#e6b998',hair:'#33273e'},
+  friendship:{sky:'#c7e0d0',light:'#f8e9c6',dark:'#38544d',accent:'#d98e9d',second:'#7aa78a',skin:'#e7bd98',hair:'#473143'},
+  science:{sky:'#bad8e1',light:'#e9ebcf',dark:'#2e4c5c',accent:'#d2a65f',second:'#78a6b5',skin:'#dba987',hair:'#303040'}
+ };
+ const theme=palettes[series.id]||comicPaletteForSeries(series.id);
+ const scene=(Math.floor(panelIndex/2)+episodeIndex)%8;
+ const uid=('ardyil-comic-v561-'+series.id+'-'+episodeIndex+'-'+panelIndex).replace(/[^a-z0-9-]/gi,'');
+ const guest=comicGuestForSeries(series);
+ const showGuest=!!panel.supportingCharacter;
+ const speaker=String(panel.speaker||'');
+ const names=[series.characters[0],series.characters[1]];
+ const leadColors=[theme.accent,theme.second];
+ const sky='<rect width="720" height="420" fill="url(#'+uid+'-sky)"/><circle cx="626" cy="72" r="38" fill="'+theme.light+'" opacity=".8"/><path d="M0 300 Q110 248 225 295 T465 278 T720 287 V420 H0Z" fill="'+theme.second+'" opacity=".32"/>';
+ const scenes=[
+  '<rect x="46" y="74" width="628" height="215" rx="16" fill="#fff9" stroke="'+theme.dark+'" stroke-width="8"/><rect x="70" y="98" width="360" height="145" rx="8" fill="'+theme.dark+'"/><path d="M94 135h220m-220 38h170m-170 37h195" stroke="'+theme.light+'" stroke-width="9" stroke-linecap="round" opacity=".8"/><rect x="474" y="103" width="145" height="133" rx="8" fill="'+theme.sky+'" stroke="'+theme.dark+'" stroke-width="7"/><path d="M547 105v129m-70-66h142" stroke="'+theme.light+'" stroke-width="7"/><rect x="78" y="270" width="566" height="28" rx="9" fill="'+theme.accent+'"/>',
+  '<path d="M0 285 Q95 180 205 270 T430 248 T720 250 V420 H0Z" fill="'+theme.second+'" opacity=".62"/><path d="M0 322Q180 278 330 325T720 300V420H0Z" fill="'+theme.dark+'" opacity=".2"/><g fill="'+theme.dark+'"><rect x="77" y="205" width="26" height="95" rx="8"/><circle cx="90" cy="177" r="56"/><rect x="602" y="206" width="26" height="90" rx="8"/><circle cx="615" cy="178" r="52"/></g><path d="M270 420Q344 320 447 420" fill="none" stroke="'+theme.light+'" stroke-width="26" opacity=".85"/>',
+  '<rect x="64" y="76" width="590" height="232" rx="12" fill="'+theme.dark+'"/><g stroke="'+theme.light+'" stroke-width="5" opacity=".8"><path d="M105 112h500M105 165h500M105 218h500M105 270h500"/></g><g fill="'+theme.accent+'"><rect x="115" y="96" width="46" height="18" rx="4"/><rect x="178" y="149" width="46" height="18" rx="4"/><rect x="405" y="202" width="46" height="18" rx="4"/><rect x="520" y="254" width="46" height="18" rx="4"/></g><rect x="90" y="315" width="540" height="26" rx="12" fill="'+theme.accent+'"/>',
+  '<path d="M72 305h576l-48 48H120Z" fill="'+theme.dark+'"/><path d="M117 307l48-150h386l53 150" fill="'+theme.light+'" opacity=".8"/><path d="M210 155v150m125-150v150m125-150v150" stroke="'+theme.second+'" stroke-width="23"/><circle cx="340" cy="180" r="34" fill="'+theme.accent+'"/><path d="M323 181h34m-17-17v34" stroke="'+theme.light+'" stroke-width="7" stroke-linecap="round"/>',
+  '<g fill="'+theme.dark+'" opacity=".78"><rect x="55" y="140" width="100" height="184" rx="10"/><rect x="177" y="88" width="125" height="236" rx="10"/><rect x="324" y="125" width="92" height="199" rx="10"/><rect x="438" y="70" width="130" height="254" rx="10"/><rect x="590" y="155" width="82" height="169" rx="10"/></g><g fill="'+theme.light+'"><path d="M80 165h15v15H80zm26 0h15v15h-15zm26 0h15v15h-15zM205 120h18v18h-18zm33 0h18v18h-18zm33 0h18v18h-18zm-66 42h18v18h-18zm33 0h18v18h-18zm33 0h18v18h-18zM465 105h18v18h-18zm34 0h18v18h-18zm34 0h18v18h-18z"/></g><path d="M0 342H720" stroke="'+theme.light+'" stroke-width="9"/>',
+  '<path d="M0 260Q90 215 180 252T360 252T540 250T720 225V420H0Z" fill="'+theme.second+'" opacity=".58"/><path d="M0 330Q160 285 310 340T720 318V420H0Z" fill="'+theme.dark+'" opacity=".32"/><path d="M80 340Q170 300 270 342T470 340T640 330" fill="none" stroke="'+theme.light+'" stroke-width="13" stroke-linecap="round"/><g fill="'+theme.accent+'"><path d="M105 230l24-56 24 56z"/><path d="M560 245l22-54 22 54z"/></g>',
+  '<rect x="54" y="62" width="612" height="245" rx="18" fill="'+theme.dark+'"/><path d="M95 113h530" stroke="'+theme.light+'" stroke-width="6" opacity=".8"/><path d="M95 266h530" stroke="'+theme.light+'" stroke-width="6" opacity=".8"/><circle cx="360" cy="188" r="70" fill="'+theme.accent+'" opacity=".9"/><path d="M325 188h70m-35-35v70" stroke="'+theme.light+'" stroke-width="13" stroke-linecap="round"/><path d="M75 320h570" stroke="'+theme.second+'" stroke-width="24"/>',
+  '<rect x="0" y="0" width="720" height="420" fill="#22263d" opacity=".36"/><g fill="'+theme.light+'" opacity=".9"><circle cx="108" cy="80" r="4"/><circle cx="236" cy="55" r="5"/><circle cx="480" cy="66" r="4"/><circle cx="610" cy="132" r="4"/></g><path d="M0 294L95 235L178 290L280 205L380 286L510 190L610 275L720 215V420H0Z" fill="'+theme.dark+'" opacity=".8"/><path d="M0 332Q170 300 340 334T720 312V420H0Z" fill="'+theme.second+'" opacity=".55"/><path d="M565 305v-110m-20 20h40" stroke="'+theme.light+'" stroke-width="10" stroke-linecap="round"/>'
+ ];
+ const sceneNames=['CLASSROOM','PARK','LIBRARY','LAB','CITY','JOURNEY','PROJECT STAGE','EVENING CLUE'];
+ const pose=(panelIndex+episodeIndex)%5;
+ function character(x,y,name,person,active,stance){
+  const skin=person===2?theme.skin:theme.skin;
+  const shirt=person===2?theme.dark:leadColors[person]||theme.accent;
+  const hair=person===0?theme.hair:person===1?theme.dark:theme.accent;
+  const arm=stance===0?'<path d="M-43 55Q-82 33 -88 2" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/><path d="M43 55Q82 30 92 2" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/>':stance===1?'<path d="M-43 56Q-78 80 -94 105" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/><path d="M43 56Q82 10 104 -16" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/>':stance===2?'<path d="M-43 55Q-76 10 -66 -24" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/><path d="M43 55Q76 10 66 -24" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/>':stance===3?'<path d="M-43 55Q-90 44 -100 74" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/><path d="M43 55Q73 67 93 50" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/>':'<path d="M-43 55Q-72 77 -84 45" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/><path d="M43 55Q83 35 101 58" fill="none" stroke="'+skin+'" stroke-width="17" stroke-linecap="round"/>';
+  const expression=active?'<path d="M-18-18q8-8 16 0m4 0q8-8 16 0" fill="none" stroke="'+hair+'" stroke-width="4" stroke-linecap="round"/>':'<path d="M-15-18h8m15 0h8" stroke="'+hair+'" stroke-width="3" stroke-linecap="round"/>';
+  const accent=person===2?'<circle cx="26" cy="-45" r="10" fill="'+theme.light+'" stroke="'+theme.accent+'" stroke-width="3"/>':'';
+  return '<g class="comic-scene-character" transform="translate('+x+' '+y+')"><ellipse cx="0" cy="157" rx="54" ry="12" fill="#172034" opacity=".18"/><path d="M-48 148Q-58 70-30 39H30Q58 70 48 148Z" fill="'+shirt+'" stroke="'+theme.light+'" stroke-width="5"/>'+arm+'<path d="M-21 145L-25 194m46-49l25 49" stroke="'+theme.dark+'" stroke-width="14" stroke-linecap="round"/><path d="M-39 201h36m9 0h36" stroke="'+theme.dark+'" stroke-width="18" stroke-linecap="round"/><rect x="-10" y="16" width="20" height="34" rx="9" fill="'+skin+'"/><ellipse cx="0" cy="-14" rx="37" ry="44" fill="'+skin+'" stroke="#704f50" stroke-opacity=".2" stroke-width="3"/><path d="M-39-14Q-38-61 0-58Q40-52 39-8L24-28Q0-41-22-23Z" fill="'+hair+'"/>'+expression+'<circle cx="-13" cy="-8" r="4" fill="#30263c"/><circle cx="13" cy="-8" r="4" fill="#30263c"/><path d="M-9 12Q0 23 10 12" fill="none" stroke="#9d5f58" stroke-width="4" stroke-linecap="round"/>'+accent+'<text x="0" y="229" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="900" fill="'+theme.dark+'">'+escapeComicText(name)+'</text></g>';
+ }
+ const showThree=showGuest||speaker===guest.name;
+ const charMarkup=showThree
+  ?character(145,220,names[0],0,speaker===names[0],pose)+character(360,220,guest.name,2,speaker===guest.name,(pose+2)%5)+character(575,220,names[1],1,speaker===names[1],(pose+4)%5)
+  :character(230,220,names[0],0,speaker===names[0],pose)+character(490,220,names[1],1,speaker===names[1],(pose+2)%5);
+ const action=panel.emotion==='surprised'?'A NEW CLUE':panel.emotion==='proud'?'WE DID IT':panel.emotion==='welcoming'?'JOIN THE TEAM':panel.emotion==='focused'?'THINK IT THROUGH':panel.emotion==='encouraging'?'KEEP LEARNING':'LET’S EXPLORE';
+ return '<svg class="comic-scene-illustration" viewBox="0 0 720 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+escapeComicText(series.title+' · '+series.episodes[episodeIndex]+' · '+speaker)+'" data-scene="'+scene+'" data-series="'+escapeComicText(series.id)+'"><defs><linearGradient id="'+uid+'-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.sky+'"/><stop offset="1" stop-color="'+theme.light+'"/></linearGradient></defs>'+sky+scenes[scene]+'<rect x="22" y="18" width="198" height="34" rx="17" fill="'+theme.dark+'" opacity=".88"/><text x="121" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="900" letter-spacing="1.2" fill="'+theme.light+'">'+sceneNames[scene]+'</text><rect x="500" y="18" width="196" height="34" rx="17" fill="'+theme.light+'" opacity=".94"/><text x="598" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="900" letter-spacing="1" fill="'+theme.dark+'">'+action+'</text>'+charMarkup+'</svg>';
+}
+
 function normalizeComicReadingProgress(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return {};
  const safe={};
@@ -3567,13 +3779,20 @@ function comicSubmitEpisodeQuiz(){
  save();
 }
 function comicBuildEpisodePanels(series,episodeIndex){
- const episode=series.episodes[episodeIndex],a=series.characters[0],b=series.characters[1],panels=[];
+ const episode=series.episodes[episodeIndex],a=series.characters[0],b=series.characters[1],guest=comicGuestForSeries(series),arc=comicStoryArcForSeries(series,episode,guest),panels=[];
  comicNarrativeBeats.forEach((beat,beatIndex)=>{
   const word=series.words[(beatIndex+episodeIndex)%series.words.length];
-  const fill=value=>String(value).replace(/\{a\}/g,a).replace(/\{b\}/g,b).replace(/\{episode\}/g,episode);
-  panels.push({kind:'narration',act:beat.title,speaker:'NARRATOR',en:fill(beat.openEn),id:fill(beat.openId)});
-  panels.push({kind:'dialogue',act:beat.title,speaker:beatIndex%2===0?a:b,en:fill(beat.questionEn),id:fill(beat.questionId)});
-  panels.push({kind:'vocabulary',act:beat.title,speaker:beatIndex%2===0?b:a,word:word[0],meaning:word[1],example:word[2],exampleId:word[3],en:fill(beat.answerEn)+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:fill(beat.answerId)+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3]});
+  const fill=value=>String(value).replace(/\{a\}/g,a).replace(/\{b\}/g,b).replace(/\{c\}/g,guest.name).replace(/\{episode\}/g,episode);
+  const opening=beatIndex===0?arc.opening:beatIndex===5?arc.turn:beatIndex===9?arc.resolution:fill(beat.openEn);
+  const openingId=beatIndex===0?arc.openingId:beatIndex===5?arc.turnId:beatIndex===9?arc.resolutionId:fill(beat.openId);
+  const guestBeat=beatIndex===7;
+  const questionEn=guestBeat?guest.name+': "'+guest.lineEn+'"':fill(beat.questionEn);
+  const questionId=guestBeat?guest.name+': "'+guest.lineId+'"':fill(beat.questionId);
+  const answerEn=guestBeat?a+': "'+guest.replyEn+'"':fill(beat.answerEn);
+  const answerId=guestBeat?a+': "'+guest.replyId+'"':fill(beat.answerId);
+  panels.push({kind:'narration',act:beat.title,speaker:'NARRATOR',en:opening,id:openingId,emotion:beatIndex===5?'surprised':'curious',supportingCharacter:guestBeat?guest.name:''});
+  panels.push({kind:'dialogue',act:beat.title,speaker:guestBeat?guest.name:(beatIndex%2===0?a:b),en:questionEn,id:questionId,emotion:guestBeat?'welcoming':(beatIndex%3===0?'curious':'focused'),supportingCharacter:guestBeat?guest.name:''});
+  panels.push({kind:'vocabulary',act:beat.title,speaker:guestBeat?a:(beatIndex%2===0?b:a),word:word[0],meaning:word[1],example:word[2],exampleId:word[3],en:answerEn+' Focus word: '+word[0]+' ('+word[1]+'). Example: '+word[2],id:answerId+' Kosakata: '+word[0]+' = '+word[1]+'. Contoh: '+word[3],emotion:beatIndex===9?'proud':'encouraging',supportingCharacter:guestBeat?guest.name:''});
  });
  return panels;
 }let comicCurrentProgressKey='';
