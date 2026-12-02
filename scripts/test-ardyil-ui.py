@@ -156,20 +156,53 @@ def main() -> int:
             for _ in range(3):
                 page.locator("[data-aigls-answer]").first.click()
                 page.locator("#aiglsQuestionNext").click()
+            guided_lesson_id = page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-guided-lesson")
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
                 raise AssertionError("The guided lesson must lead into an independent checkpoint after guided practice.")
+            checkpoint_question = page.locator(".aigls-question").inner_text()
+            page.locator("[data-aigls-answer]").first.click()
+            if page.locator("#aiglsQuestionNext").is_disabled():
+                raise AssertionError("Selecting a checkpoint answer must unlock its explanation and next action.")
             page.locator("#modalClose").click()
             stored_guided = page.evaluate(
                 "() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state.guidedLearning"
             )
+            current_run = (stored_guided or {}).get("currentRun") or {}
             if not stored_guided or not stored_guided.get("activeLessonId"):
                 raise AssertionError("Guided lesson progress must be stored within the student account.")
+            if current_run.get("stage") != 4 or current_run.get("checkpointIndex") != 0 or not current_run.get("answered"):
+                raise AssertionError("The active checkpoint index and submitted answer must be persisted.")
+            if len(current_run.get("questionIndexes", [])) != 8:
+                raise AssertionError("The exact shuffled question set must be stored to support reliable session recovery.")
+
+            # Rehydrate the active student account and reopen the same lesson.
+            page.evaluate(
+                "(lessonId) => { finishAccountLogin('qa_student', true); openLesson(lessonId); }",
+                guided_lesson_id,
+            )
+            page.locator("#modalWrap.open").wait_for(timeout=10000)
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
+                raise AssertionError("Reopening ARDYIL must resume the student at the saved checkpoint stage.")
+            if page.locator(".aigls-question").inner_text() != checkpoint_question:
+                raise AssertionError("A resumed session must restore the same checkpoint question.")
+            if page.locator("#aiglsQuestionNext").is_disabled():
+                raise AssertionError("A submitted answer and its feedback must remain available after session recovery.")
+            if not page.locator("#aiglsOptions button").first.is_disabled():
+                raise AssertionError("Restored checkpoint options must remain locked after an answer was submitted.")
+            page.locator("#aiglsQuestionNext").click()
+            restored_run = page.evaluate(
+                "() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state.guidedLearning.currentRun"
+            )
+            if not restored_run or restored_run.get("checkpointIndex") != 1 or restored_run.get("answered"):
+                raise AssertionError("Continuing a restored checkpoint must advance and persist the next question.")
+            page.locator("#modalClose").click()
+
             stored = page.evaluate(
                 "() => localStorage.getItem('ardyil_student_accounts_v1') || ''"
             )
             if "TestOnly!2026" in stored:
                 raise AssertionError("The test password must not be stored as plaintext.")
-            passed.append("panduan akun, tes penempatan otomatis, pembukaan materi terpandu, tiga tahap arahan dan checkpoint, serta penyimpanan sesi per akun")
+            passed.append("panduan akun, tes penempatan otomatis, pembelajaran enam tahap, praktik terbimbing, checkpoint, pemulihan posisi dan jawaban sesi, serta penyimpanan per akun")
 
             # Complete the account-scoped 12-question placement assessment again to verify result persistence.
             activate_destination(page, "map")
