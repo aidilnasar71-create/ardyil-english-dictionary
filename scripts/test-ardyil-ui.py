@@ -523,8 +523,25 @@ def main() -> int:
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
-            page.locator("#wordQuestLevelSelect").select_option("wq-01")
+            world_scroll_before = page.evaluate("window.scrollY")
+            page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
+            world_cards = page.locator("#wordQuestWorldMap .wordquest-world-card")
+            if world_cards.count() != 5:
+                raise AssertionError("Word Quest must show all five illustrated worlds.")
+            if page.locator("#wordQuestWorldMap .wordquest-world-art svg").count() != 5:
+                raise AssertionError("Every Word Quest world should have its own offline landscape illustration.")
+            if not page.locator("#wordQuestWorldMap [data-world='wq-02']").is_disabled():
+                raise AssertionError("A later Word Quest world must stay locked until the previous world is complete.")
+            page.wait_for_function("(before) => window.scrollY > before + 100", arg=world_scroll_before, timeout=5000)
+            board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
+            if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
+                raise AssertionError("Selecting a Word Quest world did not navigate directly to its crossword board.")
+            clue_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
+            page.wait_for_function("(before) => window.scrollY > before + 100", arg=clue_scroll_before, timeout=5000)
+            answer_rect = page.locator("#wordQuestPlayCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
+            if answer_rect["top"] >= page.evaluate("window.innerHeight") or answer_rect["bottom"] <= 0:
+                raise AssertionError("Selecting a Word Quest clue did not navigate directly to the answer wheel.")
             clue_text = page.locator("#wordQuestActiveClue").inner_text()
             active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
             if "mendatar" not in clue_text.lower() or "5 huruf" not in clue_text.lower():
@@ -914,6 +931,11 @@ def main() -> int:
                 raise AssertionError("Each Webtoon panel must overlay the English dialogue in a speech bubble.")
             if page.locator("#comicPanelList .comic-webtoon-translation").count() != 30:
                 raise AssertionError("Each Webtoon panel must include its Indonesian translation strip.")
+            if page.locator("#comicPanelList .comic-webtoon-example").count() != 10:
+                raise AssertionError("Each vocabulary panel must show its English and Indonesian example.")
+            character_counts = page.locator("#comicPanelList svg.comic-scene-illustration").evaluate_all("(items) => items.map(svg => svg.querySelectorAll('[data-comic-character]').length)")
+            if any(count != 3 for count in character_counts):
+                raise AssertionError("Every illustrated story panel must show three distinct characters.")
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             if illustrations.count() != 30:
                 raise AssertionError("The vertical reader must render thirty illustrated scenes.")
