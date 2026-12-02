@@ -101,6 +101,14 @@ def main() -> int:
                     );
                   },
                   saveFile: (...args) => window.__ardyilNativeCalls.push(["saveFile", ...args]),
+                  pickProfilePhoto: () => {
+                    window.__ardyilNativeCalls.push(["pickProfilePhoto"]);
+                    window.ardyilNativeProfilePhotoResult("data:image/jpeg;base64,/9j/2Q==");
+                  },
+                  requestApproximateLocation: () => {
+                    window.__ardyilNativeCalls.push(["requestApproximateLocation"]);
+                    window.ardyilNativeApproximateLocationResult(JSON.stringify({region:"Bandung",country:"Indonesia"}));
+                  },
                   shareText: (...args) => window.__ardyilNativeCalls.push(["shareText", ...args]),
                   requestNotifications: () => {
                     window.__ardyilNativeCalls.push(["requestNotifications"]);
@@ -256,6 +264,31 @@ def main() -> int:
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
                 raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
+
+            # A learner can open a context-aware conversation directly from the current textbook page.
+            if page.locator("#ardyilBookAskTutor").count() != 1:
+                raise AssertionError("The interactive textbook is missing its 'Saya belum paham' tutor action.")
+            page.locator("#ardyilBookAskTutor").click()
+            page.wait_for_function(
+                "document.getElementById('page-belajar').classList.contains('active') && !document.getElementById('study-tutor').hidden"
+            )
+            page.locator("#tutorContextBanner.active").wait_for(timeout=5000)
+            page.locator("#tutorInput").fill("Saya masih bingung. Tolong jelaskan lebih sederhana.")
+            page.locator("#askTutor").click()
+            page.wait_for_function("""() => {
+                const chat = document.getElementById('tutorChat');
+                return chat && Array.from(chat.querySelectorAll('.bubble.bot')).some(node =>
+                    node.innerText.includes('Kita pelajari pelan-pelan'));
+            }""")
+            if not page.locator("#tutorContextBanner").inner_text().strip():
+                raise AssertionError("The Tutor must keep the active lesson context visible.")
+            page.locator("#clearTutorBookContext").click()
+            if "active" in (page.locator("#tutorContextBanner").get_attribute("class") or ""):
+                raise AssertionError("The learner must be able to release the pinned textbook context.")
+            page.evaluate("(lessonId) => openLesson(lessonId)", "l43")
+            page.locator("#modalWrap.open").wait_for(timeout=10000)
+            if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
+                raise AssertionError("The learner must be able to return from the Tutor to the same lesson's textbook.")
             for _ in range(7):
                 page.locator("#ardyilBookNext").click()
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
@@ -359,6 +392,24 @@ def main() -> int:
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             page.locator("#modalClose").click()
             activate_destination(page, "profil")
+            if page.locator("#ardyilMediaSettings").count() != 1:
+                raise AssertionError("The student profile is missing its photo and device-permission controls.")
+            page.locator("#profileGalleryAction").click()
+            if not any(call[0] == "pickProfilePhoto" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("The profile gallery action did not invoke Android's scoped photo picker.")
+            photo_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile")
+            if not photo_state or not str(photo_state.get("photoDataUrl", "")).startswith("data:image/jpeg;base64,"):
+                raise AssertionError("The selected profile photo was not saved to the active student account.")
+            if not page.locator("#profileAvatarImage").get_attribute("src").startswith("data:image/jpeg;base64,"):
+                raise AssertionError("The selected profile photo was not rendered in the profile avatar.")
+            page.locator("#profileLocationAction").click()
+            page.locator("#confirmApproxLocation").click()
+            location_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile")
+            if location_state.get("region") != "Bandung" or location_state.get("country") != "Indonesia":
+                raise AssertionError("The one-time approximate location result was not saved to the student profile.")
+            if not any(call[0] == "requestApproximateLocation" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("The location action did not invoke the native approximate-location bridge.")
+            passed.append("foto profil melalui pemilih foto sistem, penyimpanan lokal per akun, dan pengisian daerah dari lokasi perkiraan satu kali")
             if "B1" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Placement result was not saved to the student profile.")
             account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
