@@ -431,15 +431,24 @@ def main() -> int:
 
             # Smart Mistake Review: wrong answers are account-scoped and due-date scheduled.
             activate_destination(page, "fitur")
-            page.evaluate("""() => window.recordArdyilMistake(
-                "l1",
-                {q: "Which word is the verb in this sentence?", a: ["student", "learn", "English"], c: 1, why: "Learn is the verb because it expresses the action."},
-                0,
-                "browser-regression"
-            )""")
-            mistake_snapshot = page.evaluate("() => window.ardyilMistakeReviewSnapshot()")
-            if mistake_snapshot.get("dueCount") != 1:
-                raise AssertionError("A wrong answer was not added to the Smart Mistake Review queue.")
+            mistake_result = page.evaluate("""() => {
+                const id = window.recordArdyilMistake(
+                    "l1",
+                    {q: "Which word is the verb in this sentence?", a: ["student", "learn", "English"], c: 1, why: "Learn is the verb because it expresses the action."},
+                    0,
+                    "browser-regression"
+                );
+                const store = JSON.parse(localStorage.getItem("ardyil_student_accounts_v1") || "{}");
+                return {
+                    id,
+                    snapshot: window.ardyilMistakeReviewSnapshot(),
+                    activeAccount: localStorage.getItem("ardyil_active_student_v1"),
+                    activeState: store.qa_student ? store.qa_student.state : null
+                };
+            }""")
+            mistake_snapshot = mistake_result.get("snapshot") or {}
+            if not mistake_result.get("id") or mistake_snapshot.get("dueCount") != 1:
+                raise AssertionError("Smart Mistake Review capture failed: " + json.dumps(mistake_result, ensure_ascii=False, default=str))
             page.locator("#openMistakeReviewFeature").click()
             page.locator("#modalWrap.open").wait_for()
             page.locator('[data-mistake-choice="1"]').click()
