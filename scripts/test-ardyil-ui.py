@@ -354,12 +354,17 @@ def main() -> int:
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_groups = page.locator("#navDrawer .drawer-group")
-            if drawer_groups.count() != 3:
-                raise AssertionError("Drawer must contain three grouped accordion sections.")
-            if not drawer_groups.nth(0).evaluate("(group) => group.open"):
-                raise AssertionError("The main menu group should be open by default.")
-            if drawer_groups.nth(1).evaluate("(group) => group.open") or drawer_groups.nth(2).evaluate("(group) => group.open"):
-                raise AssertionError("Secondary drawer groups should start collapsed.")
+            if drawer_groups.count() != 4:
+                raise AssertionError("Drawer must contain four grouped accordion sections.")
+            if not drawer_groups.nth(0).evaluate("(group) => group.open") or not drawer_groups.nth(1).evaluate("(group) => group.open"):
+                raise AssertionError("Start/Learn and Dashboard/Profile groups should be open by default.")
+            if drawer_groups.nth(2).evaluate("(group) => group.open") or drawer_groups.nth(3).evaluate("(group) => group.open"):
+                raise AssertionError("Exploration and Personal Tools groups should start collapsed.")
+            journey_card = page.locator("#drawerJourneyCard")
+            if not journey_card.is_visible() or not page.locator("#drawerJourneyTitle").inner_text().strip():
+                raise AssertionError("The drawer must show a personalised next-step learning card.")
+            if page.locator("#drawerContinueLearning").bounding_box()["height"] < 38:
+                raise AssertionError("The drawer next-step action must have a usable tap target.")
             drawer_search = page.locator("#drawerSearchInput")
             drawer_search.focus()
             outline_style = page.evaluate("() => getComputedStyle(document.getElementById('drawerSearchInput')).outlineStyle")
@@ -374,18 +379,24 @@ def main() -> int:
             drawer_search.fill("fitur-tidak-dikenal-xyz")
             if page.locator("#drawerSearchEmpty").is_hidden():
                 raise AssertionError("Drawer search did not show the empty-result message.")
+            if not journey_card.is_hidden():
+                raise AssertionError("The next-step card should hide while filtering menu search results.")
             page.locator("#drawerSearchClear").click()
             if page.locator("#drawerSearchEmpty").is_visible():
                 raise AssertionError("Clearing drawer search did not restore the menu.")
-            if drawer_groups.nth(1).evaluate("(group) => group.open"):
-                raise AssertionError("Clearing search should restore the default collapsed groups.")
-            drawer_groups.nth(1).locator("summary").click()
+            if journey_card.is_hidden():
+                raise AssertionError("Clearing menu search should restore the next-step card.")
+            if not drawer_groups.nth(0).evaluate("(group) => group.open") or not drawer_groups.nth(1).evaluate("(group) => group.open"):
+                raise AssertionError("Clearing search should restore the two default-open groups.")
+            if drawer_groups.nth(2).evaluate("(group) => group.open") or drawer_groups.nth(3).evaluate("(group) => group.open"):
+                raise AssertionError("Clearing search should restore the two collapsed groups.")
+            drawer_groups.nth(2).locator("summary").click()
             if not page.locator('.drawer-link[data-page="game"]').is_visible():
-                raise AssertionError("Expanding the development group did not reveal its destinations.")
+                raise AssertionError("Expanding the exploration group did not reveal its destinations.")
             drawer_search.fill("komik")
             studio_link.click()
             page.wait_for_function("document.getElementById('page-studio').classList.contains('active')")
-            passed.append("drawer accordion: three groups, expansion, search auto-expand, and compact focus")
+            passed.append("drawer accordion: four groups, personalized next step, search auto-expand, and compact focus")
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
@@ -879,6 +890,8 @@ def main() -> int:
             drawer_links = page.locator(".nav-drawer .drawer-link")
             if drawer_links.count() != 15:
                 raise AssertionError("Side drawer must expose ten pages and five learning tools.")
+            if page.locator("#drawerJourneyCard").count() != 1 or page.locator("#drawerContinueLearning").count() != 1:
+                raise AssertionError("Side drawer is missing the personalized next-step action.")
             # Expand each accordion group before measuring its hidden destination tap targets.
             for group in page.locator(".nav-drawer .drawer-group").all():
                 group.evaluate("(details) => { details.open = true; }")
