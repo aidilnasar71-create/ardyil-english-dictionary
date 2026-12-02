@@ -3712,18 +3712,18 @@ $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestC
  });
  let active=false,startIndex=-1,hasMoved=false,pointerId=null;
  function hitLetter(event){
-  let node=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
-  if(!node&&typeof document.elementFromPoint==='function'){
+  if(typeof document.elementFromPoint==='function'){
    const under=document.elementFromPoint(event.clientX,event.clientY);
-   node=under&&under.closest?under.closest('.wordquest-letter'):null;
+   const hit=under&&under.closest?under.closest('.wordquest-letter'):null;
+   if(hit&&wheel.contains(hit))return Number(hit.dataset.letterIndex);
   }
-  if(node&&wheel.contains(node))return Number(node.dataset.letterIndex);
   for(const button of wheel.querySelectorAll('.wordquest-letter')){
    const rect=button.getBoundingClientRect();
    if(event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom)
     return Number(button.dataset.letterIndex);
   }
-  return -1;
+  const target=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
+  return target&&wheel.contains(target)?Number(target.dataset.letterIndex):-1;
  }
  function begin(event){
   if(event.isPrimary===false||active)return;
