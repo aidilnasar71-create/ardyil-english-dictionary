@@ -680,6 +680,44 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:1;color:#fff8e9;background:#1b172a88;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.08em}
 #page-game .wordquest-letter-wheel{display:block;position:relative;width:min(100%,300px);height:210px;margin:16px auto}
 #page-game .wordquest-letter{position:absolute}
+/* ARDYIL 50.6: drawer-first navigation and personalised home */
+.app{padding-bottom:calc(24px + var(--safe))!important}
+.menu-toggle{font-size:0!important;display:grid;place-items:center}
+.menu-toggle .menu-dots{font-family:Arial,sans-serif;font-size:34px;line-height:1;font-weight:900;display:block;transform:translateY(-2px);color:inherit}
+.home-personal-feed{margin:17px 0 20px;padding:18px;border:1px solid #e2d7c2;border-radius:23px;background:linear-gradient(145deg,#fffdf7,#f5f0e6);box-shadow:0 9px 22px #2e21300b}
+.home-feed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.home-personal-feed h3{margin:9px 0 5px;font-size:20px;color:#30263a}
+.home-personal-feed>p{font-size:12px;line-height:1.55;margin:0 0 14px}
+.home-feed-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 15px}
+.home-feed-stats>div{min-width:0;padding:10px;border-radius:14px;background:#eee8dc}
+.home-feed-stats small{display:block;font-size:8px;font-weight:900;letter-spacing:.06em;color:#87775e}
+.home-feed-stats b{display:block;margin-top:4px;font-size:11px;color:#352b3e;overflow-wrap:anywhere}
+.home-feed-actions{display:flex;gap:8px;flex-wrap:wrap}
+.home-feed-actions .btn{flex:1 1 135px}
+.release-card .btn{margin-top:10px}
+.release-card>div{min-width:0}
+.release-card .tag{white-space:normal}
+#modalBody .tool-note{padding:11px 13px;border-radius:14px;background:#f2eee4;color:#746a5b;font-size:11px;line-height:1.55;margin:12px 0}
+#modalBody .tool-word{font:700 27px Georgia,serif;color:#30263a;margin:12px 0 4px}
+#modalBody .tool-meaning{font-size:15px;font-weight:800;color:#94723b}
+#modalBody .tool-example{padding:12px;border-radius:15px;background:#f6f2e9;margin:12px 0;font-size:13px}
+#modalBody .tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#modalBody .tool-actions .btn{flex:1 1 130px}
+#modalBody .tool-choice{display:block;width:100%;padding:12px 13px;margin:8px 0;border:1px solid #e3d8c4;border-radius:14px;background:#fffdf8;color:#342b3d;text-align:left;font-weight:750;font-size:12px}
+#modalBody .tool-choice:active{transform:scale(.99)}
+#modalBody .tool-feedback{padding:12px;border-radius:14px;background:#edf5ef;color:#315c49;font-size:12px;line-height:1.55;margin-top:12px}
+#modalBody .tool-feedback.warning{background:#f7efe2;color:#795b2e}
+#modalBody .tool-checklist{display:grid;gap:8px;margin:12px 0}
+#modalBody .tool-checkline{padding:9px 11px;border-radius:12px;background:#f6f3ed;font-size:12px}
+#modalBody .skill-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:10px 0;border-bottom:1px solid #eee7dc}
+#modalBody .skill-row:last-child{border-bottom:0}
+#modalBody .skill-row b{font-size:12px}
+#modalBody .skill-row small{font-size:10px;color:#817889}
+#modalBody .skill-track{grid-column:1/-1;height:7px;border-radius:99px;background:#eee9df;overflow:hidden}
+#modalBody .skill-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b99a5e,#5d8c7d)}
+@media(max-width:430px){.home-feed-stats{gap:6px}.home-feed-stats>div{padding:8px 7px}.home-feed-stats small{font-size:7px}.home-feed-stats b{font-size:10px}.home-personal-feed{padding:15px}}
+
+
 </style>
 </head>
 <body>
@@ -727,7 +765,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 <div id="accountMessage" class="account-message" role="status" aria-live="polite"></div></div><div class="account-footer">ARDYIL ENGLISH ACADEMY · OFFLINE STUDENT PROFILE</div></div></div>
 <div class="app">
 <header class="topbar">
- <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="navDrawer" aria-expanded="false">☰</button>
+ <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
  <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
@@ -744,8 +782,14 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <div class="drawer-section-label">RUANG PENGEMBANGAN</div>
   <button class="drawer-link" type="button" data-page="jelajah"><span class="drawer-icon">⌖</span><span><b>Jelajah</b><small>Wilayah dan misi eksplorasi</small></span><i>›</i></button>
   <button class="drawer-link" type="button" data-page="studio"><span class="drawer-icon">▷</span><span><b>Studio</b><small>Komik vertikal, cerita, dan speaking</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="game"><span class="drawer-icon">🧩</span><span><b>Game Kata</b><small>Teka silang kosakata offline</small></span><i>›</i></button>
-  <button class="drawer-link" type="button" data-page="fitur"><span class="drawer-icon">✦</span><span><b>Fitur Terbaru</b><small>Pembaruan dan ide rekomendasi</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="game"><span class="drawer-icon">🧩</span><span><b>Game W.O.W</b><small>Word Quest dan tantangan kosakata</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-page="fitur"><span class="drawer-icon">✦</span><span><b>Fitur Terbaru</b><small>Semua alat belajar yang tersedia</small></span><i>›</i></button>
+  <div class="drawer-section-label">ALAT BELAJAR PERSONAL</div>
+  <button class="drawer-link" type="button" data-tool="review"><span class="drawer-icon">🧠</span><span><b>Review Adaptif</b><small>Ulang kosakata sesuai jadwal</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="dialog"><span class="drawer-icon">🎭</span><span><b>Dialog Bercabang</b><small>Latihan memilih respons percakapan</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="listening"><span class="drawer-icon">🎧</span><span><b>Listening Lab</b><small>Dengar dan tulis dengan suara perangkat</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="writing"><span class="drawer-icon">📝</span><span><b>Writing Coach</b><small>Periksa struktur tulisan dasar</small></span><i>›</i></button>
+  <button class="drawer-link" type="button" data-tool="skill"><span class="drawer-icon">🧩</span><span><b>Skill Map Adaptif</b><small>Peta progres materi per kategori</small></span><i>›</i></button>
   <div class="drawer-note"><b>ARDYIL OFFLINE EDITION</b><span>Materi inti tersedia langsung di perangkat.</span></div>
  </aside>
 </div>
@@ -762,7 +806,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <div class="home-progress-card">
    <div class="home-progress-left"><span class="home-progress-icon">🧭</span><div><small>LEARNING JOURNEY</small><b id="homeProgressMeta">0 / 50 pelajaran</b></div></div>
    <div class="progress"><i id="homeProgress" style="width:0"></i></div>
-   <div class="home-progress-actions"><button class="btn white" data-go="belajar">Lanjutkan belajar <span>→</span></button></div>
+   <div class="home-progress-actions"><button class="btn white" id="homeContinueLearning" type="button">Lanjutkan materi berikutnya <span>→</span></button></div>
   </div>
   <div class="home-orb orb-one"></div><div class="home-orb orb-two"></div>
  </div>
@@ -789,13 +833,12 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
   <p id="homeLearningPathDetail">Tes penempatan 12 soal akan membantu ARDYIL memilih materi awal yang sesuai. Hasil tersimpan pada akun siswa ini.</p>
   <div class="learning-path-actions"><button class="btn primary" id="homeStartPlacement" type="button">Mulai tes penempatan · 12 soal</button><button class="btn soft" id="homeOpenRecommendation" type="button" hidden>Buka materi rekomendasi →</button></div>
  </div>
- <div class="sectionhead"><h2>Akses utama</h2><span>4 PILIHAN</span></div>
- <div class="home-action-grid">
-  <button class="home-action home-action-mint" data-go="belajar"><span>🎓</span><b>Belajar</b><small>Jalur materi bertahap</small><i>LANJUTKAN →</i></button>
-  <button class="home-action home-action-purple" data-go="kamus"><span>🔤</span><b>Kamus</b><small>Kata, frasa, dan terjemahan</small><i>CARI KATA →</i></button>
-  <button class="home-action home-action-gold" data-go="map"><span>🗺️</span><b>Peta Perjalanan</b><small>50 langkah belajar</small><i>LIHAT PETA →</i></button>
-  <button class="home-action home-action-peach" data-go="game"><span>🧩</span><b>Game Kata</b><small>Teka silang kosakata offline</small><i>MAIN SEKARANG →</i></button>
- </div>
+ <section class="surface home-personal-feed" id="homePersonalFeed" aria-label="Rekomendasi belajar personal">
+  <div class="home-feed-top"><span class="eyebrow">YOUR NEXT BEST STEP</span><span class="tag" id="homeFocusTag">PERSONAL LEARNING</span></div>
+  <h3 id="homeFocusTitle">Menyiapkan langkah belajarmu</h3><p class="muted" id="homeFocusDetail">ARDYIL akan menampilkan materi berikutnya dari progres akun siswa.</p>
+  <div class="home-feed-stats"><div><small>FOKUS BELAJAR</small><b id="homeFocusCategory">Belum dipilih</b></div><div><small>REVIEW JATUH TEMPO</small><b id="homeReviewDue">0 kata</b></div><div><small>PROGRES</small><b id="homeLearningProgress">0 / 50</b></div></div>
+  <div class="home-feed-actions"><button class="btn primary" id="homeReviewNow" type="button">Mulai review adaptif →</button><button class="btn soft" id="homeOpenSkillMap" type="button">Lihat skill map</button></div>
+ </section>
  <div class="sectionhead"><h2>Fokus hari ini</h2><span>CHECKLIST</span></div>
  <div class="surface home-checklist">
   <div class="setting"><div><b>📘 Selesaikan satu pelajaran</b><small>Belajar konsep baru sekitar 8–12 menit.</small></div><strong id="targetLesson">○</strong></div>
@@ -823,26 +866,22 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
  </section>
 </section>
 <section class="page" id="page-fitur">
- <div class="page-heading"><span class="eyebrow">ARDYIL RELEASE NOTES & IDE LAB</span><h1 class="page-title">Fitur Terbaru</h1><p class="page-intro">Lihat apa yang sudah tersedia dan ide pengembangan berikutnya. Status setiap fitur ditampilkan dengan jelas.</p></div>
- <div class="surface release-intro"><span class="tag">ARDYIL OFFLINE EDITION · FEATURE UPDATE</span><h3>Belajar harus terasa hidup, terarah, dan terus berkembang.</h3><p class="muted">Halaman ini menjadi pusat catatan pembaruan dan rekomendasi. Ide yang belum diterapkan tidak ditampilkan seolah-olah sudah aktif.</p></div>
- <h2 class="release-section-title">Sudah tersedia</h2><div class="release-grid">
-  <article class="release-card"><span class="release-icon">🧭</span><div><b>Peta perjalanan 50 langkah</b><p>Lima dunia belajar dengan urutan node dan progres akun.</p><span class="tag">AKTIF</span></div></article>
-  <article class="release-card"><span class="release-icon">🎓</span><div><b>Akademi jalur bertahap</b><p>Jalur belajar visual dengan materi bilingual, contoh, checkpoint, XP, dan progres akun.</p><span class="tag">AKTIF</span></div></article>
-  <article class="release-card"><span class="release-icon">🧩</span><div><b>Word Quest Crossword</b><p>Game susun huruf dan teka silang kosakata dengan lima dunia offline.</p><span class="tag">AKTIF</span></div></article>
-  <article class="release-card"><span class="release-icon">📚</span><div><b>Comic Universe · Vertical Reader</b><p>Pustaka komik bilingual dengan genre, pencarian, rekomendasi, dan pembaca panel vertikal.</p><span class="tag">AKTIF · ILUSTRASI VISUAL RINGAN</span></div></article>
-  <article class="release-card"><span class="release-icon">🗣️</span><div><b>Pronunciation & Shadowing Lab</b><p>Latihan dengar, ulang, rekam, dan evaluasi mandiri dengan dukungan Android.</p><span class="tag">AKTIF · PERANGKAT DIPERLUKAN</span></div></article>
-  <article class="release-card"><span class="release-icon">🧠</span><div><b>Tutor Offline Plus</b><p>Pencarian penjelasan dari materi lokal, contoh, terjemahan kata umum, dan pemeriksaan pola tertentu.</p><span class="tag">AKTIF · BASIS LOKAL</span></div></article>
-  <article class="release-card"><span class="release-icon">📚</span><div><b>Learning Campus & Comic Universe</b><p>Jalur belajar, unit bilingual, seri cerita, dan progres per akun.</p><span class="tag">AKTIF</span></div></article>
-  <article class="release-card"><span class="release-icon">✨</span><div><b>Alur belajar terpandu</b><p>Setiap materi dibagi menjadi pahami konsep, dengarkan contoh, lalu cek pemahaman.</p><span class="tag">ARDYIL 50.4</span></div></article>
+ <div class="page-heading"><span class="eyebrow">ARDYIL LEARNING TOOLS</span><h1 class="page-title">Fitur Belajar</h1><p class="page-intro">Pilih alat sesuai kebutuhan belajarmu. Setiap alat membuka ruang latihan tersendiri dan menyimpan hasil pada profil siswa di perangkat ini.</p></div>
+ <div class="surface release-intro"><span class="tag">ARDYIL 50.6 · PERSONAL LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
+ <h2 class="release-section-title">Alat belajar personal</h2><div class="release-grid">
+  <article class="release-card" data-tool-card="review"><span class="release-icon">🧠</span><div><b>Review adaptif terjadwal</b><p>Jadwal pengulangan berubah berdasarkan penilaian ingatanmu pada setiap kata.</p><span class="tag">AKTIF · JADWAL PER AKUN</span><button class="btn soft" type="button" data-tool="review">Buka review →</button></div></article>
+  <article class="release-card" data-tool-card="dialog"><span class="release-icon">🎭</span><div><b>Dialog bercabang</b><p>Latihan percakapan sekolah, meminta arah, dan rapat kerja dengan pilihan respons serta umpan balik.</p><span class="tag">AKTIF · 3 SKENARIO OFFLINE</span><button class="btn soft" type="button" data-tool="dialog">Mulai dialog →</button></div></article>
+  <article class="release-card" data-tool-card="listening"><span class="release-icon">🎧</span><div><b>Listening Lab</b><p>Dengarkan kalimat, ulangi dengan tempo lambat, lalu tulis kembali untuk memeriksa pemahaman.</p><span class="tag">AKTIF · MEMAKAI TTS PERANGKAT</span><button class="btn soft" type="button" data-tool="listening">Buka listening →</button></div></article>
+  <article class="release-card" data-tool-card="writing"><span class="release-icon">📝</span><div><b>Writing Coach bertahap</b><p>Periksa kapitalisasi, tanda baca, jumlah kalimat, dan penggunaan penghubung secara lokal.</p><span class="tag">AKTIF · PEMERIKSA ATURAN DASAR</span><button class="btn soft" type="button" data-tool="writing">Periksa tulisan →</button></div></article>
+  <article class="release-card" data-tool-card="skill"><span class="release-icon">🧩</span><div><b>Skill map adaptif</b><p>Ringkasan materi selesai per kategori dan rekomendasi langkah berikutnya dari progres akun.</p><span class="tag">AKTIF · BERDASARKAN PROGRES</span><button class="btn soft" type="button" data-tool="skill">Lihat skill map →</button></div></article>
  </div>
- <h2 class="release-section-title">Rekomendasi pengembangan berikutnya</h2><p class="muted release-note">Ide ini belum aktif dalam APK saat ini.</p><div class="release-grid release-roadmap">
-  <article class="release-card" data-roadmap-item><span class="release-icon">🧠</span><div><b>Review adaptif terjadwal</b><p>Mengulang kosakata dan grammar pada waktu yang tepat berdasarkan jawaban sebelumnya.</p><span class="tag">REKOMENDASI · BELUM AKTIF</span></div></article>
-  <article class="release-card" data-roadmap-item><span class="release-icon">🎭</span><div><b>Dialog bercabang</b><p>Simulasi percakapan sekolah, perjalanan, pertemanan, dan dunia kerja dengan pilihan respons.</p><span class="tag">REKOMENDASI · BELUM AKTIF</span></div></article>
-  <article class="release-card" data-roadmap-item><span class="release-icon">🎧</span><div><b>Paket listening offline</b><p>Paket audio kecil yang dapat diunduh terpisah agar ukuran aplikasi utama tetap ringan.</p><span class="tag">REKOMENDASI · BELUM AKTIF</span></div></article>
-  <article class="release-card" data-roadmap-item><span class="release-icon">📝</span><div><b>Writing Coach bertahap</b><p>Latihan menyusun paragraf, umpan balik struktur, dan contoh revisi bilingual.</p><span class="tag">REKOMENDASI · BELUM AKTIF</span></div></article>
-  <article class="release-card" data-roadmap-item><span class="release-icon">🧩</span><div><b>Skill map adaptif</b><p>Rekomendasi node berdasarkan materi yang sudah dikuasai dan area yang perlu diulang.</p><span class="tag">REKOMENDASI · BELUM AKTIF</span></div></article>
-  <article class="release-card" data-roadmap-item><span class="release-icon">🎨</span><div><b>Studio visual cerita</b><p>Episode ilustrasi interaktif dengan adegan dan panel yang lebih kaya, sebagai paket opsional.</p><span class="tag">REKOMENDASI · BELUM AKTIF</span></div></article>
- </div><div class="surface release-feedback"><b>Prinsip pengembangan ARDYIL</b><p class="muted">Utamakan fitur yang benar-benar berfungsi, hemat penyimpanan, ramah perangkat, dapat digunakan offline, dan menjaga progres setiap akun.</p></div>
+ <h2 class="release-section-title">Ruang belajar lainnya</h2><div class="release-grid">
+  <article class="release-card"><span class="release-icon">🗺️</span><div><b>Peta perjalanan 50 langkah</b><p>Lima dunia belajar, node berurutan, dan progres pada akun siswa.</p><span class="tag">AKTIF</span><button class="btn soft" type="button" data-page="map">Buka peta →</button></div></article>
+  <article class="release-card"><span class="release-icon">📚</span><div><b>Akademi & Learning Campus</b><p>50 materi inti dan lima jalur Campus dengan unit bilingual serta kuis.</p><span class="tag">AKTIF</span><button class="btn soft" type="button" data-page="belajar">Buka akademi →</button></div></article>
+  <article class="release-card"><span class="release-icon">📖</span><div><b>Komix & Story Studio</b><p>Pembaca panel vertikal, cerita bilingual, dan latihan pelafalan. Ilustrasi saat ini berupa panel visual ringan.</p><span class="tag">AKTIF · KONTEN STARTER</span><button class="btn soft" type="button" data-page="studio">Buka Komix →</button></div></article>
+  <article class="release-card"><span class="release-icon">🧩</span><div><b>Game W.O.W · Word Quest</b><p>Susun huruf, pecahkan tantangan kosakata, dan simpan hasil pada profil siswa.</p><span class="tag">AKTIF · 5 DUNIA</span><button class="btn soft" type="button" data-page="game">Mainkan →</button></div></article>
+ </div>
+ <div class="surface release-feedback"><b>Catatan penggunaan offline</b><p class="muted">Review, dialog, skill map, dan pemeriksa tulisan memakai data lokal. Listening memanfaatkan Text-to-Speech English pada HP; suara offline hanya tersedia bila voice English offline sudah terpasang di pengaturan Android. Writing Coach memakai pemeriksaan aturan dasar, bukan penilai AI generatif.</p></div>
 </section>
 
 <section class="page" id="page-map">
@@ -1038,14 +1077,6 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 </main>
 </div>
 
-<nav class="bottomnav" aria-label="Navigasi utama">
- <button class="navbtn active" data-page="home"><span class="nicon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span><span class="nav-label">Beranda</span></button>
- <button class="navbtn" data-page="dashboard"><span class="nicon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg></span><span class="nav-label">Dashboard</span></button>
- <button class="navbtn" data-page="map"><span class="nicon"><svg viewBox="0 0 24 24"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20M12 8l1.5 1.5L12 11l-1.5-1.5z"/></svg></span><span class="nav-label">Peta</span></button>
- <button class="navbtn" data-page="belajar"><span class="nicon"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="M5 10v6c4 3 10 3 14 0v-6M21 8v7"/></svg></span><span class="nav-label">Belajar</span></button>
- <button class="navbtn" data-page="kamus"><span class="nicon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span><span class="nav-label">Kamus</span></button>
- <button class="navbtn" data-page="profil"><span class="nicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nav-label">Profil</span></button>
-</nav>
 <div class="modalwrap" id="modalWrap"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Detail pelajaran</h2><button class="close" id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -1053,7 +1084,7 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 'use strict';
 const $=id=>document.getElementById(id);
 const KEY='ardyil50_offline_state_v1';const ACCOUNTS_KEY='ardyil_student_accounts_v1';const ACTIVE_KEY='ardyil_active_student_v1';
-const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
+const initial={xp:0,coins:0,streak:1,lastDay:'',completed:[],visited:[],favorites:[],practiceCompleted:[],lessonQuizHistory:[],quizDone:false,quizHistory:[],lessonDoneToday:false,quizDoneToday:false,dailyQuest:{date:'',quickQuizDone:false,reviewedWords:[],storyDone:false,rewarded:false},novelCompleted:[],novelRewarded:false,puzzleBest:0,mathBest:0,phraseFavorites:[],comicCompleted:[],campusCompleted:[],wordQuestFound:[],wordQuestCompleted:[],wordQuestBest:0,adaptiveReview:{records:{},reviewCount:0},dialogCompleted:[],listeningAttempts:[],writingAttempts:[],learnerTrack:'sd',placementAssessment:null,fontScale:'normal',reducedMotion:false,effectsEnabled:true,energy:5,dark:false,translation:true,autoVoice:false};let accountDb={};let activeAccountId='';let lastAccountId='';let legacyPending=null;let state={...initial};
 try{const parsed=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))accountDb=parsed;lastAccountId=localStorage.getItem(ACTIVE_KEY)||'';activeAccountId='';if(!Object.keys(accountDb).length){const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')legacyPending=old;}}catch(e){accountDb={};activeAccountId='';lastAccountId='';}
 function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accountDb));if(lastAccountId)localStorage.setItem(ACTIVE_KEY,lastAccountId);else localStorage.removeItem(ACTIVE_KEY);}
 function save(){try{if(activeAccountId&&accountDb[activeAccountId]){accountDb[activeAccountId].state=state;accountDb[activeAccountId].updatedAt=new Date().toISOString();persistAccounts();}else{localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){toast('Penyimpanan penuh. Ekspor cadangan sebelum melanjutkan.')}renderStats();}
@@ -1106,7 +1137,7 @@ function renderStats(){
  $('xpValue').textContent=state.xp;$('levelValue').textContent=lv;$('energyValue').textContent=state.energy+'/5';$('streakValue').textContent=state.streak;$('homeProgressMeta').textContent=done+' / 50 pelajaran';$('homeProgress').style.width=progress+'%';
  $('profileLevel').textContent=lv;$('profileXp').textContent=state.xp+' XP';$('profileBar').style.width=(state.xp%100)+'%';$('profileLessons').textContent=done;$('profileWords').textContent=(state.favorites||[]).length;$('profileBadges').textContent=getAchievements().filter(item=>item.unlocked).length;
  $('targetLesson').textContent=state.lessonDoneToday?'✓':'○';$('targetQuiz').textContent=state.quizDoneToday?'✓':'○';$('targetWords').textContent=Math.min(3,(state.favorites||[]).length)+'/3';$('dailyMissionBar').style.width=((Number(state.lessonDoneToday)+Number(state.quizDoneToday)+Math.min(1,(state.favorites||[]).length/3))*100/3)+'%';$('dailyMissionText').textContent=(Number(state.lessonDoneToday)+Number(state.quizDoneToday)+((state.favorites||[]).length>=3?1:0))+' dari 3 tantangan selesai.';
- renderLearningPathCard();renderDailyQuest();renderDashboardAnalytics();renderJourneyMap();renderJourneyMap();
+ renderLearningPathCard();renderDailyQuest();renderDashboardAnalytics();renderJourneyMap();renderJourneyMap();renderHomeFeed();
 }
 function renderDashboardAnalytics(){
  const profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{},displayName=profile.displayName||activeAccountId||'learner';
@@ -1540,6 +1571,122 @@ function nextLessonPractice(){
 }
 function openModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalWrap').classList.add('open')}
 function closeModal(){$('modalWrap').classList.remove('open')}
+const adaptiveReviewBank=[
+{id:'rev-improve',word:'improve',meaning:'meningkatkan',example:'I want to improve my English.',translation:'Saya ingin meningkatkan bahasa Inggris saya.'},
+{id:'rev-remember',word:'remember',meaning:'mengingat',example:'I remember new words by using them.',translation:'Saya mengingat kata-kata baru dengan menggunakannya.'},
+{id:'rev-although',word:'although',meaning:'meskipun',example:'Although it was hard, I kept learning.',translation:'Meskipun sulit, saya terus belajar.'},
+{id:'rev-available',word:'available',meaning:'tersedia',example:'The dictionary is available offline.',translation:'Kamus itu tersedia secara offline.'},
+{id:'rev-confident',word:'confident',meaning:'percaya diri',example:'I feel more confident when I practice.',translation:'Saya merasa lebih percaya diri ketika berlatih.'},
+{id:'rev-opportunity',word:'opportunity',meaning:'kesempatan',example:'This is a good opportunity to learn.',translation:'Ini kesempatan yang baik untuk belajar.'},
+{id:'rev-carefully',word:'carefully',meaning:'dengan hati-hati',example:'Read the instructions carefully.',translation:'Bacalah petunjuk dengan cermat.'},
+{id:'rev-purpose',word:'purpose',meaning:'tujuan',example:'My purpose is to speak English clearly.',translation:'Tujuan saya adalah berbicara bahasa Inggris dengan jelas.'},
+{id:'rev-choose',word:'choose',meaning:'memilih',example:'Choose the best answer.',translation:'Pilih jawaban yang terbaik.'},
+{id:'rev-explain',word:'explain',meaning:'menjelaskan',example:'Can you explain this sentence?',translation:'Bisakah kamu menjelaskan kalimat ini?'}
+];
+function localDateKey(date){const d=date||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addLocalDays(days){const d=new Date();d.setDate(d.getDate()+days);return localDateKey(d);}
+function ensureStudentToolState(){
+ if(!state.adaptiveReview||typeof state.adaptiveReview!=='object'||Array.isArray(state.adaptiveReview))state.adaptiveReview={records:{},reviewCount:0};
+ if(!state.adaptiveReview.records||typeof state.adaptiveReview.records!=='object'||Array.isArray(state.adaptiveReview.records))state.adaptiveReview.records={};
+ if(!Array.isArray(state.dialogCompleted))state.dialogCompleted=[];
+ if(!Array.isArray(state.listeningAttempts))state.listeningAttempts=[];
+ if(!Array.isArray(state.writingAttempts))state.writingAttempts=[];
+}
+function getDueAdaptiveWords(){ensureStudentToolState();const today=localDateKey();return adaptiveReviewBank.filter(item=>{const r=state.adaptiveReview.records[item.id];return !r||!r.nextDue||r.nextDue<=today;});}
+function openAdaptiveReview(){
+ ensureStudentToolState();const session=getDueAdaptiveWords();let index=0;
+ function draw(){
+  const body=$('modalBody');
+  if(index>=session.length){body.innerHTML='<div style="text-align:center;padding:18px 4px"><div style="font-size:38px">🧠</div><h3>Review sesi ini selesai</h3><p class="muted">Kata yang sudah kamu nilai telah dijadwalkan untuk diulang kembali. Jadwal tersimpan di akun ini.</p><div class="tool-note">Total review tersimpan: '+Number(state.adaptiveReview.reviewCount||0)+' kali.</div><button class="btn primary" id="adaptiveReviewClose" type="button">Selesai</button></div>';$('adaptiveReviewClose').addEventListener('click',closeModal);renderHomeFeed();return;}
+  const item=session[index],record=state.adaptiveReview.records[item.id]||{};
+  body.innerHTML='<div class="eyebrow">ADAPTIVE SPACED REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><div class="tool-word">'+item.word+'</div><p class="muted">Coba ingat artinya sebelum membuka contoh.</p><div id="adaptiveMeaning" hidden><div class="tool-meaning">'+item.meaning+'</div><div class="tool-example"><b>'+item.example+'</b><br><span class="muted">'+item.translation+'</span></div></div><button class="btn soft" id="adaptiveReveal" type="button">Lihat arti dan contoh</button><div class="tool-actions"><button class="btn soft" id="adaptiveAgain" type="button" disabled>Masih sulit · ulang besok</button><button class="btn primary" id="adaptiveKnown" type="button" disabled>Sudah ingat · atur jadwal</button></div><p class="muted" style="font-size:10px;margin-top:10px">Riwayat kata: '+Number(record.repetitions||0)+' pengulangan berhasil.</p>';
+  $('adaptiveReveal').addEventListener('click',()=>{$('adaptiveMeaning').hidden=false;$('adaptiveAgain').disabled=false;$('adaptiveKnown').disabled=false;$('adaptiveReveal').disabled=true;});
+  function recordAnswer(remembered){const current=state.adaptiveReview.records[item.id]||{repetitions:0};let interval=1;if(remembered){const intervals=[3,7,14,30];interval=intervals[Math.min(Number(current.repetitions)||0,intervals.length-1)];current.repetitions=(Number(current.repetitions)||0)+1;}else current.repetitions=0;current.intervalDays=interval;current.nextDue=addLocalDays(interval);current.lastReviewed=localDateKey();current.lastRemembered=!!remembered;state.adaptiveReview.records[item.id]=current;state.adaptiveReview.reviewCount=Number(state.adaptiveReview.reviewCount||0)+1;save();index++;draw();}
+  $('adaptiveAgain').addEventListener('click',()=>recordAnswer(false));$('adaptiveKnown').addEventListener('click',()=>recordAnswer(true));
+ }
+ openModal('Review Adaptif','');draw();
+}
+const dialogScenarios=[
+{id:'school',title:'Diskusi kelompok',level:'A2',intro:'Kamu sedang mengerjakan proyek bersama teman sekelas.',nodes:{
+ start:{prompt:'Your classmate asks, “Can you help with our group project?”',translation:'Teman sekelasmu bertanya, “Bisakah kamu membantu proyek kelompok kita?”',options:[{text:'Sure. Let’s divide the tasks fairly.',feedback:'Respons kolaboratif. Kamu menawarkan bantuan dan mengajak tim membagi tugas.',score:2,next:'helpful'},{text:'I do not want to work with anyone.',feedback:'Respons ini menutup kerja sama. Coba pilih kalimat yang tetap sopan dan terbuka.',score:0,next:'independent'}]},
+ helpful:{prompt:'Your teammate is unsure about the presentation.',translation:'Teman satu timmu belum yakin tentang presentasi.',options:[{text:'Would you like me to explain the first slide?',feedback:'Bagus. Kamu menawarkan bantuan secara spesifik dan sopan.',score:2,next:'finish'},{text:'That is not my problem.',feedback:'Kalimat ini terdengar tidak membantu. Tawarkan arahan yang jelas.',score:0,next:'finish'}]},
+ independent:{prompt:'The group asks whether you can still contribute.',translation:'Kelompok bertanya apakah kamu masih bisa berkontribusi.',options:[{text:'I can prepare the vocabulary list.',feedback:'Kamu memperbaiki percakapan dengan menawarkan tugas yang jelas.',score:2,next:'finish'},{text:'Just do it without me.',feedback:'Respons ini membuat koordinasi sulit. Gunakan kalimat lebih kooperatif.',score:0,next:'finish'}]},
+ finish:{finish:true,message:'Kamu menyelesaikan percakapan proyek kelompok.'}
+}},
+{id:'travel',title:'Meminta petunjuk arah',level:'A2',intro:'Kamu berada di kota baru dan mencari perpustakaan.',nodes:{
+ start:{prompt:'You ask a local, “Excuse me, how can I get to the library?”',translation:'Kamu bertanya kepada warga, “Permisi, bagaimana cara menuju perpustakaan?”',options:[{text:'Could you show me the way, please?',feedback:'Permintaan sopan dan jelas.',score:2,next:'follow'},{text:'You must tell me now.',feedback:'Nada ini terdengar memaksa. Gunakan could you atau please.',score:0,next:'follow'}]},
+ follow:{prompt:'The local gives you directions. What do you say?',translation:'Warga itu memberi petunjuk arah. Apa yang kamu katakan?',options:[{text:'Thank you for your help.',feedback:'Tepat. Ucapan terima kasih menutup percakapan dengan baik.',score:2,next:'finish'},{text:'Whatever.',feedback:'Jawaban ini terdengar tidak sopan. Gunakan ungkapan terima kasih.',score:0,next:'finish'}]},
+ finish:{finish:true,message:'Kamu menyelesaikan percakapan meminta petunjuk arah.'}
+}},
+{id:'meeting',title:'Rapat kerja',level:'B1',intro:'Kamu ikut rapat tim dan diminta memberi pendapat.',nodes:{
+ start:{prompt:'Your manager asks, “What do you think about this plan?”',translation:'Manajermu bertanya, “Bagaimana pendapatmu tentang rencana ini?”',options:[{text:'I think we should review the schedule first.',feedback:'Bagus. Kamu menyampaikan pendapat dengan alasan relevan.',score:2,next:'follow'},{text:'I have no idea. Do it yourself.',feedback:'Respons ini tidak menjelaskan pendapat. Beri saran yang bisa ditindaklanjuti.',score:0,next:'follow'}]},
+ follow:{prompt:'A teammate disagrees. How do you respond?',translation:'Rekan tim tidak setuju. Bagaimana kamu menanggapi?',options:[{text:'That is a fair point. Let’s compare both options.',feedback:'Tepat. Kamu mengakui pendapat lain dan mengajak tim menimbang pilihan.',score:2,next:'finish'},{text:'You are always wrong.',feedback:'Serangan pribadi tidak membantu diskusi. Fokus pada alasan dan pilihan.',score:0,next:'finish'}]},
+ finish:{finish:true,message:'Kamu menyelesaikan percakapan rapat kerja.'}
+}}
+];
+function openBranchDialog(){
+ let scenarioIndex=0,nodeId='start',score=0,turn=0,pendingNext='';
+ function draw(){
+  const scenario=dialogScenarios[scenarioIndex],node=scenario.nodes[nodeId],body=$('modalBody');
+  if(node.finish){ensureStudentToolState();if(!state.dialogCompleted.includes(scenario.id)){state.dialogCompleted.push(scenario.id);save();}
+   body.innerHTML='<div class="eyebrow">BRANCHING DIALOG · '+scenario.level+'</div><div style="text-align:center;padding:12px 4px"><div style="font-size:38px">🎭</div><h3>'+scenario.title+' selesai</h3><p class="muted">'+node.message+'</p><div class="tool-feedback">Skor respons: '+score+' / '+(turn*2)+' poin.</div><div class="tool-actions"><button class="btn soft" id="dialogRetry" type="button">Ulangi skenario</button><button class="btn primary" id="dialogNextScenario" type="button">Skenario berikutnya →</button></div></div>';
+   $('dialogRetry').addEventListener('click',()=>{nodeId='start';score=0;turn=0;draw();});
+   $('dialogNextScenario').addEventListener('click',()=>{scenarioIndex=(scenarioIndex+1)%dialogScenarios.length;nodeId='start';score=0;turn=0;draw();});return;
+  }
+  body.innerHTML='<div class="eyebrow">BRANCHING DIALOG · '+scenario.level+' · '+(turn+1)+' / 2</div><h3>'+scenario.title+'</h3><p class="muted">'+scenario.intro+'</p><div class="tool-example"><b>'+node.prompt+'</b><br><span class="muted">'+node.translation+'</span></div><p style="font-size:11px;font-weight:850">Pilih respons yang paling sesuai:</p>'+node.options.map((o,i)=>'<button class="tool-choice" type="button" data-dialog-option="'+i+'">'+o.text+'</button>').join('');
+  body.querySelectorAll('[data-dialog-option]').forEach(button=>button.addEventListener('click',()=>{const o=node.options[Number(button.dataset.dialogOption)];score+=o.score;turn++;pendingNext=o.next;body.querySelectorAll('[data-dialog-option]').forEach(choice=>choice.disabled=true);const fb=document.createElement('div');fb.className='tool-feedback'+(o.score===0?' warning':'');fb.textContent=o.feedback;body.appendChild(fb);const next=document.createElement('button');next.className='btn primary';next.id='dialogContinue';next.type='button';next.textContent='Lanjutkan percakapan →';body.appendChild(next);next.addEventListener('click',()=>{nodeId=pendingNext;draw();});}));
+ }
+ openModal('Dialog Bercabang','');draw();
+}
+function openListeningLab(){
+ if(typeof pronunciationBank==='undefined'||!pronunciationBank.length){toast('Bank listening belum tersedia.');return;}
+ let currentId=pronunciationBank[0].id;openModal('Listening Lab','');
+ function draw(){
+  const item=pronunciationBank.find(x=>x.id===currentId)||pronunciationBank[0],body=$('modalBody');
+  body.innerHTML='<div class="eyebrow">LISTENING PRACTICE · '+item.level+'</div><h3>'+item.topic+'</h3><div class="tool-note">Tekan dengarkan, lalu tulis kembali kalimat yang kamu dengar. Audio memakai Text-to-Speech English pada HP; ketersediaan suara tanpa internet bergantung pada paket voice offline yang terpasang.</div><div class="tool-example"><b>Terjemahan:</b> '+item.indonesian+'</div><label class="account-label" for="listeningTranscript">Tulis kalimat yang kamu dengar</label><textarea class="field textarea" id="listeningTranscript" rows="3" placeholder="Ketik kalimat English di sini"></textarea><div class="tool-actions"><button class="btn primary" id="listeningPlay" type="button">▶ Dengarkan</button><button class="btn soft" id="listeningSlow" type="button">Dengarkan pelan</button></div><div class="tool-actions"><button class="btn soft" id="listeningCheck" type="button">Periksa jawaban</button><button class="btn ghost" id="listeningNext" type="button">Kalimat berikutnya →</button></div><div id="listeningFeedback" aria-live="polite"></div><p class="muted" style="font-size:10px">Kalimat: '+(pronunciationBank.indexOf(item)+1)+' / '+pronunciationBank.length+'</p>';
+  $('listeningPlay').addEventListener('click',()=>{speak(item.english,.85,1);$('listeningFeedback').textContent='Meminta contoh dari engine suara perangkat.';});
+  $('listeningSlow').addEventListener('click',()=>{speak(item.english,.62,2);$('listeningFeedback').textContent='Meminta contoh dengan tempo lambat.';});
+  $('listeningCheck').addEventListener('click',()=>{const norm=v=>String(v||'').toLowerCase().replace(/[.,!?;:]/g,'').replace(/\s+/g,' ').trim(),answer=norm($('listeningTranscript').value),correct=norm(item.english),ok=!!answer&&answer===correct;ensureStudentToolState();state.listeningAttempts.unshift({phraseId:item.id,correct:ok,at:new Date().toISOString()});state.listeningAttempts=state.listeningAttempts.slice(0,40);save();$('listeningFeedback').innerHTML='<div class="tool-feedback'+(ok?'':' warning')+'">'+(ok?'Tepat. Tulisanmu cocok dengan kalimat latihan.':'Belum sama. Dengarkan kembali, perhatikan kata dan urutannya.')+'<br><b>'+item.english+'</b></div>';});
+  $('listeningNext').addEventListener('click',()=>{const i=pronunciationBank.findIndex(x=>x.id===currentId);currentId=pronunciationBank[(i+1)%pronunciationBank.length].id;draw();});
+ }
+ draw();
+}
+function analyzeWritingDraft(raw){
+ const v=String(raw||'').trim(),words=v?v.split(/\s+/).filter(Boolean):[],sentences=v.split(/[.!?]+/).map(x=>x.trim()).filter(Boolean);
+ const checks=[
+  {label:'Kalimat diawali huruf kapital',ok:sentences.length>0&&sentences.every(x=>/^[A-Z]/.test(x)),tip:'Mulai setiap kalimat dengan huruf besar.'},
+  {label:'Tanda baca akhir digunakan',ok:/[.!?]\s*$/.test(v),tip:'Akhiri kalimat dengan tanda baca yang sesuai.'},
+  {label:'Memiliki sedikitnya tiga kalimat',ok:sentences.length>=3,tip:'Kembangkan ide menjadi minimal tiga kalimat.'},
+  {label:'Memakai kata penghubung',ok:/\b(and|but|because|so|although|however|first|then|also|finally)\b/i.test(v),tip:'Coba gunakan and, but, because, so, atau although.'}
+ ];
+ return {words:words.length,sentences:sentences.length,checks:checks,score:Math.round(checks.filter(x=>x.ok).length/checks.length*100)};
+}
+function openWritingCoach(){
+ openModal('Writing Coach','');
+ $('modalBody').innerHTML='<div class="eyebrow">WRITING COACH · OFFLINE</div><h3>Bangun paragraf yang jelas</h3><p class="muted" style="font-size:11px">Tulis minimal tiga kalimat. Pemeriksa akan menilai beberapa aturan dasar dan memberi saran latihan.</p><label class="account-label" for="writingDraft">Tulisan English kamu</label><textarea class="field textarea" id="writingDraft" rows="7" placeholder="Contoh: I study English every day. I practice with short sentences. I want to improve because it helps me communicate."></textarea><div class="tool-actions"><button class="btn primary" id="writingAnalyze" type="button">Periksa tulisan</button><button class="btn soft" id="writingClear" type="button">Bersihkan</button></div><div id="writingResult" aria-live="polite"></div><div class="tool-note">Pemeriksaan dilakukan secara lokal berdasarkan kapitalisasi, tanda baca, jumlah kalimat, dan kata penghubung. Ini bukan penilaian AI generatif dan belum menilai kualitas argumen atau tata bahasa secara menyeluruh.</div>';
+ $('writingClear').addEventListener('click',()=>{$('writingDraft').value='';$('writingResult').textContent='';});
+ $('writingAnalyze').addEventListener('click',()=>{const draft=$('writingDraft').value.trim();if(!draft){$('writingResult').innerHTML='<div class="tool-feedback warning">Masukkan tulisan sebelum diperiksa.</div>';return;}const r=analyzeWritingDraft(draft),miss=r.checks.filter(x=>!x.ok);ensureStudentToolState();state.writingAttempts.unshift({text:draft.slice(0,4000),score:r.score,at:new Date().toISOString()});state.writingAttempts=state.writingAttempts.slice(0,20);save();$('writingResult').innerHTML='<div class="tool-feedback'+(r.score>=75?'':' warning')+'"><b>Skor struktur dasar: '+r.score+'/100</b><br>'+r.words+' kata · '+r.sentences+' kalimat</div><div class="tool-checklist">'+r.checks.map(x=>'<div class="tool-checkline">'+(x.ok?'✓ ':'○ ')+x.label+'</div>').join('')+'</div>'+(miss.length?'<p class="muted" style="font-size:11px"><b>Langkah perbaikan:</b><br>'+miss.map(x=>'• '+x.tip).join('<br>')+'</p>':'<p class="muted" style="font-size:11px">Semua pemeriksaan dasar terpenuhi. Baca ulang untuk memastikan maknanya jelas.</p>');});
+}
+function openAdaptiveSkillMap(){
+ ensureStudentToolState();const categories=[...new Set(lessons.map(x=>x.cat))],completed=new Set(state.completed||[]);
+ const stats=categories.map(category=>{const group=lessons.filter(x=>x.cat===category),done=group.filter(x=>completed.has(x.id)).length;return {category,total:group.length,done:done,percent:Math.round(done/group.length*100)};}).sort((a,b)=>a.percent-b.percent||a.category.localeCompare(b.category));
+ const next=lessons.find((x,i)=>!completed.has(x.id)&&(i===0||completed.has(lessons[i-1].id))),lowest=stats[0],profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{},focus=profile.focusSkill||'Belajar seimbang';
+ openModal('Skill Map Adaptif','<div class="eyebrow">PERSONAL SKILL MAP · ACCOUNT PROGRESS</div><h3>Progres berdasarkan kategori</h3><p class="muted" style="font-size:11px">Persentase dihitung dari materi selesai pada kategori tersebut, bukan nilai kemampuan mutlak.</p><div id="skillCategoryList">'+stats.map(x=>'<div class="skill-row"><div><b>'+x.category+'</b><br><small>'+x.done+' dari '+x.total+' materi selesai</small></div><strong>'+x.percent+'%</strong><div class="skill-track"><i style="width:'+x.percent+'%"></i></div></div>').join('')+'</div><div class="tool-note">Fokus profil: <b>'+escapeAccountText(focus)+'</b>. Area dengan progres paling sedikit: <b>'+escapeAccountText(lowest?lowest.category:'Belum tersedia')+'</b>.</div><div class="tool-example"><b>Langkah berikutnya</b><br>'+(next?escapeAccountText(next.title)+' · '+escapeAccountText(next.cat):'Semua 50 materi telah selesai.')+'</div><div class="tool-actions"><button class="btn primary" id="skillOpenNext" type="button" '+(next?'':'disabled')+'>Buka materi berikutnya →</button><button class="btn soft" id="skillOpenMap" type="button">Lihat peta 50 langkah</button></div>');
+ $('skillOpenNext').addEventListener('click',()=>{if(next){closeModal();go('belajar');openLesson(next.id);}});
+ $('skillOpenMap').addEventListener('click',()=>{closeModal();go('map');});
+}
+function openStudentTool(id){closeNavDrawer();if(id==='review')openAdaptiveReview();else if(id==='dialog')openBranchDialog();else if(id==='listening')openListeningLab();else if(id==='writing')openWritingCoach();else if(id==='skill')openAdaptiveSkillMap();else toast('Alat belajar tidak ditemukan.');}
+function renderHomeFeed(){
+ const el=$('homeFocusTitle');if(!el)return;ensureStudentToolState();
+ const completed=new Set(state.completed||[]),next=lessons.find((x,i)=>!completed.has(x.id)&&(i===0||completed.has(lessons[i-1].id))),due=getDueAdaptiveWords().length,profile=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{};
+ el.textContent=next?'Lanjutkan: '+next.title:'Semua 50 materi inti selesai';
+ $('homeFocusDetail').textContent=next?'Materi berikutnya berada di kategori '+next.cat+'. Selesaikan satu langkah untuk membuka materi setelahnya.':'Perjalanan inti selesai. Gunakan review kosakata dan skill map untuk mempertahankan progres.';
+ $('homeFocusTag').textContent=next?'LANGKAH '+(lessons.indexOf(next)+1)+' DARI 50':'ACADEMY COMPLETED';
+ $('homeFocusCategory').textContent=profile.focusSkill||(next?next.cat:'Review & pengayaan');
+ $('homeReviewDue').textContent=due+' kata';$('homeLearningProgress').textContent=completed.size+' / 50';
+ $('homeContinueLearning').textContent=next?'Buka materi berikutnya →':'Lihat dashboard →';
+}
+
 function accountMessage(message){const el=$('accountMessage');if(el)el.textContent=message||'';}
 window.ardyilNativeFileSaved=function(name){toast('File berhasil disimpan: '+(name||'ARDYIL'));};
 window.ardyilNativeFileError=function(message){toast(message||'File belum berhasil disimpan.');};
@@ -2579,6 +2726,15 @@ $('importProgress').addEventListener('change',async e=>{
   }else{restored.dailyQuest={...initial.dailyQuest};}
   restored.comicCompleted=[...new Set((d.state.comicCompleted||[]).filter(id=>validComicIds.has(id)))].slice(0,64);
   restored.campusCompleted=[...new Set((d.state.campusCompleted||[]).filter(id=>validCampusIds.has(id)))].slice(0,40);
+  const validReviewIds=new Set(adaptiveReviewBank.map(item=>item.id));
+  const reviewData=d.state.adaptiveReview&&typeof d.state.adaptiveReview==='object'&&!Array.isArray(d.state.adaptiveReview)?d.state.adaptiveReview:{};
+  const reviewRecords=reviewData.records&&typeof reviewData.records==='object'&&!Array.isArray(reviewData.records)?reviewData.records:{};
+  restored.adaptiveReview={records:{},reviewCount:Math.max(0,Math.min(10000,Number(reviewData.reviewCount)||0))};
+  for(const [id,r] of Object.entries(reviewRecords)){if(validReviewIds.has(id)&&r&&typeof r==='object'){restored.adaptiveReview.records[id]={repetitions:Math.max(0,Math.min(20,Number(r.repetitions)||0)),intervalDays:Math.max(0,Math.min(365,Number(r.intervalDays)||0)),nextDue:typeof r.nextDue==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.nextDue)?r.nextDue:'',lastReviewed:typeof r.lastReviewed==='string'?r.lastReviewed:'',lastRemembered:!!r.lastRemembered};}}
+  restored.dialogCompleted=[...new Set((Array.isArray(d.state.dialogCompleted)?d.state.dialogCompleted:[]).filter(id=>['school','travel','meeting'].includes(id)))];
+  restored.listeningAttempts=(Array.isArray(d.state.listeningAttempts)?d.state.listeningAttempts:[]).filter(item=>item&&typeof item==='object'&&pronunciationBank.some(entry=>entry.id===item.phraseId)).slice(0,40).map(item=>({phraseId:item.phraseId,correct:!!item.correct,at:typeof item.at==='string'?item.at:''}));
+  restored.writingAttempts=(Array.isArray(d.state.writingAttempts)?d.state.writingAttempts:[]).filter(item=>item&&typeof item==='object'&&typeof item.text==='string'&&item.text.length<=4000).slice(0,20).map(item=>({text:item.text,score:Math.max(0,Math.min(100,Number(item.score)||0)),at:typeof item.at==='string'?item.at:''}));
+
   if(d.state.wordQuestFound!==undefined&&!Array.isArray(d.state.wordQuestFound))throw new Error('Riwayat Word Quest pada cadangan tidak valid.');
   if(d.state.wordQuestCompleted!==undefined&&!Array.isArray(d.state.wordQuestCompleted))throw new Error('Progres dunia Word Quest pada cadangan tidak valid.');
   restored.wordQuestFound=[...new Set((d.state.wordQuestFound||[]).filter(id=>validWordQuestWords.has(id)))].slice(0,100);
@@ -2615,6 +2771,11 @@ function initSplashCarousel(){
 }
 
 initSplashCarousel();
+$('homeContinueLearning').addEventListener('click',()=>{const next=lessons.find((x,i)=>!state.completed.includes(x.id)&&(i===0||state.completed.includes(lessons[i-1].id)));if(next){go('belajar');openLesson(next.id);}else go('dashboard');});
+$('homeReviewNow').addEventListener('click',openAdaptiveReview);
+$('homeOpenSkillMap').addEventListener('click',openAdaptiveSkillMap);
+document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>openStudentTool(button.dataset.tool)));
+
 $('dashEditPlan').addEventListener('click',()=>{const p=activeAccountId&&accountDb[activeAccountId]?(accountDb[activeAccountId].profile||{}):{};const options=(id,label,values,current)=>'<label class="account-label" for="'+id+'">'+label+'</label><select class="account-input" id="'+id+'">'+values.map(v=>'<option value="'+escapeAccountText(v)+'" '+(v===current?'selected':'')+'>'+escapeAccountText(v||'Pilih (opsional)')+'</option>').join('')+'</select>';openModal('Rencana Belajar Pribadi','<form id="learningPlanForm">'+options('planEnglishLevel','Kemampuan English',['','Baru mulai dari nol','Mengetahui kosakata dasar','Bisa membuat kalimat sederhana','Bisa percakapan sehari-hari','Cukup lancar dan ingin berkembang','Belum yakin, ingin tes penempatan'],p.englishLevel)+options('planFocusSkill','Fokus utama',['','Speaking · berbicara','Listening · memahami percakapan','Vocabulary · kosakata','Grammar · tata bahasa','Pronunciation · pelafalan','Reading · membaca','Writing · menulis','Semua kemampuan secara seimbang'],p.focusSkill)+options('planLearningStyle','Gaya belajar',['','Latihan interaktif dan kuis','Contoh kalimat dan penjelasan singkat','Audio, pengulangan, dan speaking','Cerita, komik, dan skenario','Flashcard dan hafalan kosakata','Campuran semua metode'],p.learningStyle)+options('planDailyTime','Target waktu harian',['','5 menit','10 menit','15 menit','20 menit','30 menit','45 menit atau lebih'],p.dailyTime)+options('planConfidence','Keyakinan speaking',['','Belum berani mencoba','Masih sering ragu','Berani dengan kalimat sederhana','Cukup percaya diri','Nyaman berbicara dan ingin lebih lancar'],p.speakingConfidence)+'<button class="btn primary" type="submit">Simpan rencana belajar</button></form>');$('learningPlanForm').addEventListener('submit',e=>{e.preventDefault();accountDb[activeAccountId].profile={...p,englishLevel:$('planEnglishLevel').value,focusSkill:$('planFocusSkill').value,learningStyle:$('planLearningStyle').value,dailyTime:$('planDailyTime').value,speakingConfidence:$('planConfidence').value};persistAccounts();closeModal();renderStats();toast('Rencana belajar diperbarui.');});});
 if(activeAccountId){visitDay();ensureDailyQuest();renderStats();renderLessons();renderRegions();drawFlash();renderProfile();}else{showAccountGate('landing');}
 </script>

@@ -23,15 +23,10 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def activate_destination(page, name: str) -> None:
-    primary = {"home", "dashboard", "map", "belajar", "kamus", "profil"}
-    if name in primary:
-        page.locator(f'.navbtn[data-page="{name}"]').click()
-        active_selector = f'.navbtn[data-page="{name}"]'
-    else:
-        page.locator("#menuToggle").click()
-        page.locator("#navDrawerBackdrop.open").wait_for()
-        page.locator(f'.drawer-link[data-page="{name}"]').click()
-        active_selector = f'.drawer-link[data-page="{name}"]'
+    page.locator("#menuToggle").click()
+    page.locator("#navDrawerBackdrop.open").wait_for()
+    page.locator(f'.drawer-link[data-page="{name}"]').click()
+    active_selector = f'.drawer-link[data-page="{name}"]'
     page.wait_for_function(
         "(name) => document.getElementById('page-' + name).classList.contains('active')",
         arg=name,
@@ -39,6 +34,13 @@ def activate_destination(page, name: str) -> None:
     active_class = page.locator(active_selector).get_attribute("class") or ""
     if "active" not in active_class:
         raise AssertionError(f"Navigation state failed for {name}.")
+
+
+def activate_tool(page, name: str) -> None:
+    page.locator("#menuToggle").click()
+    page.locator("#navDrawerBackdrop.open").wait_for()
+    page.locator(f'.drawer-link[data-tool="{name}"]').click()
+    page.locator("#modalWrap.open").wait_for()
 
 
 def main() -> int:
@@ -151,7 +153,7 @@ def main() -> int:
             if page.locator("#placementResultScore").inner_text() != "12 / 12":
                 raise AssertionError("Placement assessment score did not reflect all 12 correct answers.")
             page.locator("#savePlacementResult").click()
-            page.locator('.navbtn[data-page="profil"]').click()
+            activate_destination(page, "profil")
             if "B1" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Placement result was not saved to the student profile.")
             account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
@@ -165,15 +167,80 @@ def main() -> int:
             if page.locator("#page-dashboard #dashboardAnalytics").count() != 1:
                 raise AssertionError("The standalone dashboard analytics page is missing.")
             activate_destination(page, "fitur")
-            if page.locator("#page-fitur [data-roadmap-item]").count() < 5:
-                raise AssertionError("The feature recommendation roadmap is incomplete.")
-            if "BELUM AKTIF" not in page.locator("#page-fitur").inner_text():
-                raise AssertionError("Planned features must be clearly distinguished from active features.")
+            if page.locator("#page-fitur [data-tool-card]").count() != 5:
+                raise AssertionError("Five personalised learning tools must be available.")
+            if "BELUM AKTIF" in page.locator("#page-fitur").inner_text():
+                raise AssertionError("The feature page still presents inactive roadmap cards as release content.")
+            if page.locator("#page-home .home-action-grid .home-action").count() != 0:
+                raise AssertionError("Beranda must not display static category navigation cards.")
             activate_destination(page, "home")
-            passed.append("dashboard mandiri dan pusat fitur terbaru dengan status roadmap yang jelas")
+            if page.locator("#homePersonalFeed").count() != 1:
+                raise AssertionError("The personalised learning feed is missing.")
+            passed.append("dashboard mandiri, pusat alat belajar, dan beranda personal tanpa tombol kategori")
+
+            activate_tool(page, "review")
+            if page.locator("#adaptiveReveal").count() != 1:
+                raise AssertionError("Adaptive review did not render a vocabulary card.")
+            page.locator("#adaptiveReveal").click()
+            page.locator("#adaptiveKnown").click()
+            review_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            if not review_state.get("adaptiveReview", {}).get("reviewCount", 0):
+                raise AssertionError("Adaptive review was not saved to the student account.")
+            page.locator("#modalClose").click()
+            passed.append("review adaptif: kartu bilingual, penilaian ingatan, dan jadwal pengulangan akun")
+
+            activate_tool(page, "dialog")
+            page.locator('[data-dialog-option="0"]').click()
+            page.locator("#dialogContinue").click()
+            page.locator('[data-dialog-option="0"]').click()
+            page.locator("#dialogContinue").click()
+            if "selesai" not in page.locator("#modalBody").inner_text().lower():
+                raise AssertionError("Branching dialogue did not reach its completion screen.")
+            page.locator("#modalClose").click()
+            dialog_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            if "school" not in dialog_state.get("dialogCompleted", []):
+                raise AssertionError("Dialogue completion was not saved to the account.")
+            passed.append("dialog bercabang: pilihan respons, umpan balik, dan progres skenario")
+
+            activate_tool(page, "listening")
+            page.locator("#listeningPlay").click()
+            calls = page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])")
+            if "speak" not in calls:
+                raise AssertionError("Listening playback did not call the native TTS bridge.")
+            page.locator("#listeningTranscript").fill("I study English every day.")
+            page.locator("#listeningCheck").click()
+            if "Tepat" not in page.locator("#listeningFeedback").inner_text():
+                raise AssertionError("Listening dictation did not accept the correct transcript.")
+            page.locator("#modalClose").click()
+            listening_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            if not listening_state.get("listeningAttempts"):
+                raise AssertionError("Listening attempts were not saved to the account.")
+            passed.append("listening lab: pemanggilan TTS, latihan dikte dan riwayat akun")
+
+            activate_tool(page, "writing")
+            page.locator("#writingDraft").fill(
+                "I study English every day. I practice with short sentences. "
+                "I want to improve because it helps me communicate."
+            )
+            page.locator("#writingAnalyze").click()
+            if "100/100" not in page.locator("#writingResult").inner_text():
+                raise AssertionError("Writing Coach did not pass a complete basic-structure sample.")
+            page.locator("#modalClose").click()
+            writing_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            if not writing_state.get("writingAttempts"):
+                raise AssertionError("Writing Coach attempts were not stored in the account.")
+            passed.append("writing coach: pemeriksaan offline dasar dan penyimpanan hasil")
+
+            activate_tool(page, "skill")
+            if page.locator("#skillCategoryList .skill-row").count() < 4:
+                raise AssertionError("Skill Map did not render the lesson categories.")
+            if page.locator("#skillOpenNext").count() != 1:
+                raise AssertionError("Skill Map is missing its next-lesson action.")
+            page.locator("#modalClose").click()
+            passed.append("skill map adaptif: progres kategori dan rekomendasi langkah berikutnya")
 
             # The new map contains five worlds and 50 sequential lesson nodes.
-            page.locator('.navbtn[data-page="map"]').click()
+            activate_destination(page, "map")
             if page.locator("#journeyWorlds .journey-world").count() != 5:
                 raise AssertionError("The learning map must contain five worlds.")
             if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
@@ -195,8 +262,8 @@ def main() -> int:
             # Four bottom tabs and two secondary drawer destinations must all work.
             for name in ("home", "map", "kamus", "belajar", "jelajah", "studio", "game", "profil"):
                 activate_destination(page, name)
-            if page.locator("#page-home .home-action-grid .home-action").count() != 4:
-                raise AssertionError("Beranda must expose exactly four primary shortcuts.")
+            if page.locator("#page-home .home-action-grid .home-action").count() != 0:
+                raise AssertionError("Beranda must not show category navigation shortcuts.")
             passed.append("empat akses utama pada Beranda dan navigasi halaman tambahan")
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
@@ -216,7 +283,7 @@ def main() -> int:
 
             # Exercise the packaged offline dictionary, not just the outer iframe.
             # The main page defers this iframe until the Kamus destination is opened.
-            page.locator('.navbtn[data-page="kamus"]').click()
+            activate_destination(page, "kamus")
             page.locator("#page-kamus").wait_for(state="visible")
             dictionary = page.frame_locator("#dictionaryFrame")
             search = dictionary.locator("#searchInput")
@@ -229,7 +296,7 @@ def main() -> int:
             passed.append("iframe kamus offline: pencarian bahasa Indonesia 'kangen'")
 
             # Lesson detail and the per-lesson generated question flow.
-            page.locator('.navbtn[data-page="belajar"]').click()
+            activate_destination(page, "belajar")
             page.locator("#lessonList .lesson-card").first.wait_for()
             lesson_count = page.locator("#lessonList .lesson-card").count()
             if lesson_count != 50:
@@ -300,7 +367,7 @@ def main() -> int:
                     )
             if "benar" not in page.locator("#quizArea").inner_text().lower():
                 raise AssertionError("The quiz result screen did not appear.")
-            page.locator('.navbtn[data-page="profil"]').click()
+            activate_destination(page, "profil")
             if "Kuis umum" not in page.locator("#quizHistoryList").inner_text():
                 raise AssertionError("General quiz result was not saved to profile history.")
             passed.append("kuis umum 10 soal, hasil akhir, dan riwayat profil")
@@ -394,7 +461,7 @@ def main() -> int:
             passed.append("Studio bersih dari elemen video dan referensi MP4")
 
             # Learning Campus has five tracks and eight units per track.
-            page.locator('.navbtn[data-page="belajar"]').click()
+            activate_destination(page, "belajar")
             page.locator('#studyTabs [data-mode="campus"]').click()
             if page.locator("#campusTrackSelect option").count() != 5:
                 raise AssertionError("Learning Campus must have five learner tracks.")
@@ -441,7 +508,7 @@ def main() -> int:
             passed.append("Comic Universe: delapan seri, delapan episode, empat panel bilingual dan progres")
 
             # Stage 5 offline reading and practice lounge.
-            page.locator('.navbtn[data-page="belajar"]').click()
+            activate_destination(page, "belajar")
             page.locator('#studyTabs [data-mode="playground"]').click()
             if page.locator("#playgroundMenu .playground-card").count() != 4:
                 raise AssertionError("Play & Read must expose four offline modules.")
@@ -517,7 +584,7 @@ def main() -> int:
             passed.append("Daily Quest: 5 review kosakata, puzzle, cerita, reset harian, dan bonus")
 
             # Accessibility and learner preferences are persisted in the account state.
-            page.locator('.navbtn[data-page="profil"]').click()
+            activate_destination(page, "profil")
             page.locator("#reducedMotionToggle").check()
             page.locator("#effectsToggle").uncheck()
             page.locator("#fontScaleSetting").select_option("large")
@@ -547,7 +614,7 @@ def main() -> int:
             passed.append("Native Share chooser: unit, komik, progres, dan undangan aplikasi")
 
             # Test that the native file-export bridge receives a safe student backup.
-            page.locator('.navbtn[data-page="profil"]').click()
+            activate_destination(page, "profil")
             page.locator("#exportProgress").click()
             exports = page.evaluate(
                 "() => window.__ardyilNativeCalls.filter((call) => call[0] === 'saveFile')"
@@ -617,7 +684,7 @@ def main() -> int:
             page.locator("#closeRecoveryCode").click()
             page.locator("#guideSkip").click()
             page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
-            page.locator('.navbtn[data-page="profil"]').click()
+            activate_destination(page, "profil")
             if page.locator("#profilePlacementLevel").inner_text() != "Belum dites":
                 raise AssertionError("The second student account inherited another student's placement result.")
             page.locator("#switchStudentAccount").click()
@@ -626,12 +693,12 @@ def main() -> int:
             page.locator("#loginPassword").fill("TestOnly!2026")
             page.locator('#loginForm button[type="submit"]').click()
             page.wait_for_function("document.getElementById('accountGate').hidden === true", timeout=15000)
-            page.locator('.navbtn[data-page="profil"]').click()
+            activate_destination(page, "profil")
             if "B1" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
             passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
-            # Portrait and landscape layout checks, including bottom-nav tap targets.
+            # Portrait and landscape checks: the fixed bottom navigation must be absent.
             for width, height in ((360, 800), (412, 915), (915, 412)):
                 page.set_viewport_size({"width": width, "height": height})
                 overflow = page.evaluate(
@@ -642,50 +709,18 @@ def main() -> int:
                     raise AssertionError(
                         f"Unexpected horizontal overflow at viewport {width}x{height}."
                     )
-                nav_geometry = page.locator(".bottomnav").evaluate(
-                    """el => {
-                      const nav = el.getBoundingClientRect();
-                      const buttons = [...el.querySelectorAll(".navbtn")].map(button => {
-                        const rect = button.getBoundingClientRect();
-                        return {
-                          width: rect.width,
-                          height: rect.height,
-                          left: rect.left,
-                          right: rect.right
-                        };
-                      });
-                      return {
-                        navLeft: nav.left,
-                        navRight: nav.right,
-                        navBottom: nav.bottom,
-                        buttons
-                      };
-                    }"""
-                )
-                if nav_geometry["navLeft"] < -1 or nav_geometry["navRight"] > width + 1:
-                    raise AssertionError(
-                        f"Bottom navigation is clipped at viewport {width}x{height}."
-                    )
-                if nav_geometry["navBottom"] > height + 1:
-                    raise AssertionError(
-                        f"Bottom navigation extends below the viewport at {width}x{height}."
-                    )
-                if len(nav_geometry["buttons"]) != 6:
-                    raise AssertionError("Bottom navigation must expose exactly six primary tabs.")
-                for index, button in enumerate(nav_geometry["buttons"]):
-                    if button["width"] < 40 or button["height"] < 40:
-                        raise AssertionError(
-                            f"Bottom tab {index + 1} has a small tap target "
-                            f"({button['width']:.1f}x{button['height']:.1f}) "
-                            f"at viewport {width}x{height}."
-                        )
+                if page.locator(".bottomnav").count() != 0:
+                    raise AssertionError("The bottom navigation must be removed from the screen.")
+                menu_box = page.locator("#menuToggle").bounding_box()
+                if not menu_box or menu_box["width"] < 40 or menu_box["height"] < 40:
+                    raise AssertionError("The three-dot menu trigger must have a usable tap target.")
 
             # Secondary destinations must remain reachable from the drawer.
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 10:
-                raise AssertionError("Side drawer must expose all ten destinations.")
+            if drawer_links.count() != 15:
+                raise AssertionError("Side drawer must expose ten pages and five learning tools.")
             for index in range(drawer_links.count()):
                 box = drawer_links.nth(index).bounding_box()
                 if not box or box["width"] < 160 or box["height"] < 40:
@@ -695,7 +730,7 @@ def main() -> int:
 
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "enam tab utama dan sepuluh tujuan drawer memiliki area sentuh memadai"
+                "menu tiga titik dan lima belas tautan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
