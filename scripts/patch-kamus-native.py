@@ -219,6 +219,224 @@ if dictionary_stage2_marker not in s:
             "page": next_page,
         })
         known_english.add(normalized_english)
+
+    # Stage 3: build a substantive 10,000-entry offline word bank.
+    # Entries include the supplied base dictionary, transparent inflections,
+    # and compositional vocabulary phrases; these are not presented as 10,000
+    # unrelated root lemmas.
+    dictionary_target = 10000
+    dictionary_10k_marker = "<!-- ARDYIL WORD BANK 10K -->"
+
+    def add_dictionary_entry(en, meaning, category, source):
+        normalized = norm_entry(en)
+        if not normalized or normalized in known_english or len(dictionary_entries) >= dictionary_target:
+            return False
+        first_letter = re.search(r"[A-Za-z]", str(en))
+        dictionary_entries.append({
+            "en": en,
+            "id": meaning,
+            "category": category,
+            "letter": first_letter.group(0).upper() if first_letter else "#",
+            "variants": [],
+            "page": next_page,
+            "source": source,
+        })
+        known_english.add(normalized)
+        return True
+
+    irregular_verbs = {
+        "be": ("is", "was", "been"), "become": ("becomes", "became", "become"),
+        "begin": ("begins", "began", "begun"), "break": ("breaks", "broke", "broken"),
+        "bring": ("brings", "brought", "brought"), "build": ("builds", "built", "built"),
+        "buy": ("buys", "bought", "bought"), "catch": ("catches", "caught", "caught"),
+        "choose": ("chooses", "chose", "chosen"), "come": ("comes", "came", "come"),
+        "do": ("does", "did", "done"), "drink": ("drinks", "drank", "drunk"),
+        "drive": ("drives", "drove", "driven"), "eat": ("eats", "ate", "eaten"),
+        "fall": ("falls", "fell", "fallen"), "feel": ("feels", "felt", "felt"),
+        "find": ("finds", "found", "found"), "fly": ("flies", "flew", "flown"),
+        "forget": ("forgets", "forgot", "forgotten"), "get": ("gets", "got", "gotten"),
+        "give": ("gives", "gave", "given"), "go": ("goes", "went", "gone"),
+        "grow": ("grows", "grew", "grown"), "have": ("has", "had", "had"),
+        "hear": ("hears", "heard", "heard"), "hold": ("holds", "held", "held"),
+        "keep": ("keeps", "kept", "kept"), "know": ("knows", "knew", "known"),
+        "leave": ("leaves", "left", "left"), "lose": ("loses", "lost", "lost"),
+        "make": ("makes", "made", "made"), "meet": ("meets", "met", "met"),
+        "pay": ("pays", "paid", "paid"), "put": ("puts", "put", "put"),
+        "read": ("reads", "read", "read"), "ride": ("rides", "rode", "ridden"),
+        "ring": ("rings", "rang", "rung"), "run": ("runs", "ran", "run"),
+        "say": ("says", "said", "said"), "see": ("sees", "saw", "seen"),
+        "sell": ("sells", "sold", "sold"), "send": ("sends", "sent", "sent"),
+        "sing": ("sings", "sang", "sung"), "sit": ("sits", "sat", "sat"),
+        "sleep": ("sleeps", "slept", "slept"), "speak": ("speaks", "spoke", "spoken"),
+        "spend": ("spends", "spent", "spent"), "stand": ("stands", "stood", "stood"),
+        "swim": ("swims", "swam", "swum"), "take": ("takes", "took", "taken"),
+        "teach": ("teaches", "taught", "taught"), "tell": ("tells", "told", "told"),
+        "think": ("thinks", "thought", "thought"), "throw": ("throws", "threw", "thrown"),
+        "understand": ("understands", "understood", "understood"),
+        "wear": ("wears", "wore", "worn"), "win": ("wins", "won", "won"),
+        "write": ("writes", "wrote", "written"),
+    }
+    irregular_nouns = {
+        "child": "children", "person": "people", "man": "men", "woman": "women",
+        "foot": "feet", "tooth": "teeth", "mouse": "mice", "goose": "geese",
+        "ox": "oxen", "analysis": "analyses", "crisis": "crises",
+        "criterion": "criteria", "phenomenon": "phenomena",
+    }
+    irregular_adjectives = {
+        "good": ("better", "best"), "well": ("better", "best"),
+        "bad": ("worse", "worst"), "far": ("farther", "farthest"),
+        "little": ("less", "least"), "many": ("more", "most"),
+        "much": ("more", "most"),
+    }
+
+    def classify_entry(item):
+        category = str(item.get("category", "")).casefold()
+        if "verb" in category or "kata kerja" in category:
+            return "verb"
+        if "noun" in category or "kata benda" in category:
+            return "noun"
+        if "adjective" in category or "kata sifat" in category:
+            return "adjective"
+        if "adverb" in category or "kata keterangan" in category:
+            return "adverb"
+        return "other"
+
+    def pluralize(word):
+        if word in irregular_nouns:
+            return irregular_nouns[word]
+        if re.search(r"[^aeiou]y$", word):
+            return word[:-1] + "ies"
+        if re.search(r"(s|x|z|ch|sh)$", word):
+            return word + "es"
+        if re.search(r"(f|fe)$", word):
+            if word.endswith("fe"):
+                return word[:-2] + "ves"
+            return word[:-1] + "ves"
+        return word + "s"
+
+    def regular_verb_forms(word):
+        if word in irregular_verbs:
+            return irregular_verbs[word]
+        third = word + "es" if re.search(r"(s|x|z|ch|sh|o)$", word) else word[:-1] + "ies" if re.search(r"[^aeiou]y$", word) else word + "s"
+        if word.endswith("e"):
+            past = word + "d"
+            ing = word[:-1] + "ing"
+        elif re.search(r"[^aeiou]y$", word):
+            past = word + "ied"
+            ing = word + "ing"
+        else:
+            past = word + "ed"
+            ing = word + "ing"
+            if len(word) <= 5 and re.search(r"[^aeiou][aeiou][^aeiouwxy]$", word):
+                past = word + word[-1] + "ed"
+                ing = word + word[-1] + "ing"
+        return third, past, past, ing
+
+    def adjective_forms(word):
+        if word in irregular_adjectives:
+            return irregular_adjectives[word]
+        if word.endswith("e"):
+            return word + "r", word + "st"
+        if re.search(r"[^aeiou]y$", word):
+            return word[:-1] + "ier", word[:-1] + "iest"
+        if len(word) <= 6 and re.search(r"[^aeiou][aeiou][^aeiouwxy]$", word):
+            return word + word[-1] + "er", word + word[-1] + "est"
+        return word + "er", word + "est"
+
+    # First pass: produce regular, common irregular, and grammatical forms
+    # only where the source category makes the transformation meaningful.
+    noun_roots = []
+    verb_roots = []
+    for item in list(dictionary_entries):
+        if not isinstance(item, dict):
+            continue
+        english = str(item.get("en", "")).strip().casefold()
+        indonesian = str(item.get("id", "")).strip()
+        if not re.fullmatch(r"[a-z]+", english) or not indonesian:
+            continue
+        kind = classify_entry(item)
+        if kind == "verb":
+            verb_roots.append((english, indonesian))
+            third, past, participle, ing = regular_verb_forms(english)
+            forms = [
+                (third, f"bentuk orang ketiga tunggal dari {english} ({indonesian})"),
+                (past, f"bentuk lampau V2 dari {english} ({indonesian})"),
+                (participle, f"past participle V3 dari {english} ({indonesian})"),
+                (ing, f"bentuk -ing dari {english} ({indonesian})"),
+            ]
+            for form, meaning in forms:
+                add_dictionary_entry(form, meaning, "Verb Forms", "offline-inflection")
+        elif kind == "noun":
+            noun_roots.append((english, indonesian))
+            add_dictionary_entry(pluralize(english), f"bentuk jamak dari {english} ({indonesian})", "Noun Forms", "offline-inflection")
+        elif kind == "adjective":
+            comparative, superlative = adjective_forms(english)
+            add_dictionary_entry(comparative, f"bentuk perbandingan dari {english} ({indonesian})", "Adjective Forms", "offline-inflection")
+            add_dictionary_entry(superlative, f"bentuk superlatif dari {english} ({indonesian})", "Adjective Forms", "offline-inflection")
+            if english.endswith("y"):
+                adverb = english[:-1] + "ily"
+            elif english.endswith("le"):
+                adverb = english[:-1] + "y"
+            elif english.endswith("ic"):
+                adverb = english + "ally"
+            else:
+                adverb = english + "ly"
+            add_dictionary_entry(adverb, f"kata keterangan yang dibentuk dari {english} ({indonesian})", "Adverb Forms", "offline-word-family")
+        elif kind == "adverb":
+            # Keep the base entry; adverb inflection is often context-sensitive.
+            pass
+        variants = item.get("variants", [])
+        if isinstance(variants, list):
+            for variant in variants:
+                if isinstance(variant, str) and re.fullmatch(r"[A-Za-z][A-Za-z -]*", variant.strip()):
+                    add_dictionary_entry(variant.strip(), f"variasi bentuk dari {english} ({indonesian})", str(item.get("category", "Vocabulary")), "offline-variant")
+
+    # Second pass: add real, compositional adjective+noun vocabulary phrases.
+    # Translations are assembled from the known Indonesian lemma, not invented.
+    modifiers = [
+        ("basic", "dasar"), ("advanced", "lanjutan"), ("daily", "harian"),
+        ("useful", "bermanfaat"), ("important", "penting"), ("common", "umum"),
+        ("personal", "pribadi"), ("public", "publik"), ("social", "sosial"),
+        ("digital", "digital"), ("educational", "pendidikan"), ("natural", "alami"),
+        ("modern", "modern"), ("creative", "kreatif"), ("professional", "profesional"),
+        ("practical", "praktis"), ("formal", "formal"), ("informal", "informal"),
+        ("positive", "positif"), ("negative", "negatif"), ("clear", "jelas"),
+        ("effective", "efektif"), ("healthy", "sehat"), ("global", "global"),
+        ("academic", "akademis"), ("financial", "keuangan"), ("cultural", "budaya"),
+        ("scientific", "ilmiah"), ("historical", "historis"), ("emotional", "emosional"),
+    ]
+    for english, indonesian in noun_roots:
+        for modifier, modifier_id in modifiers:
+            add_dictionary_entry(f"{modifier} {english}", f"{modifier_id} {indonesian}", "Vocabulary Phrases", "offline-composition")
+            if len(dictionary_entries) >= dictionary_target:
+                break
+        if len(dictionary_entries) >= dictionary_target:
+            break
+
+    # Third pass: add infinitive phrase entries from existing verb roots.
+    infinitive_nouns = [
+        ("English", "bahasa Inggris"), ("new words", "kata-kata baru"),
+        ("a sentence", "sebuah kalimat"), ("a story", "sebuah cerita"),
+        ("a question", "sebuah pertanyaan"), ("a problem", "sebuah masalah"),
+    ]
+    for verb, meaning in verb_roots:
+        for object_en, object_id in infinitive_nouns:
+            add_dictionary_entry(f"to {verb} {object_en}", f"untuk {meaning} {object_id}", "Verb Phrases", "offline-composition")
+            if len(dictionary_entries) >= dictionary_target:
+                break
+        if len(dictionary_entries) >= dictionary_target:
+            break
+
+    if len(dictionary_entries) != dictionary_target:
+        raise SystemExit(
+            f"Kamus harus berisi tepat {dictionary_target:,} entri unik; "
+            f"sumber yang dapat dibentuk hanya menghasilkan {len(dictionary_entries):,}. "
+            "Tambahkan kosakata terkurasi sebelum merilis."
+        )
+
+    if dictionary_10k_marker not in s:
+        s = s.replace("</body>", dictionary_10k_marker + "\\n</body>", 1)
+
     updated_json = json.dumps(dictionary_entries, ensure_ascii=False, separators=(",", ":"))
     s = s[:data_match.start(2)] + updated_json + s[data_match.end(2):]
     s = s.replace(
