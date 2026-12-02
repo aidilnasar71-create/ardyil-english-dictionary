@@ -3456,6 +3456,8 @@ function ardyilCefrCompletedSet(){
   state.cefrCompleted=state.cefrCompleted.filter(id=>valid.has(id));
   return new Set(state.cefrCompleted);
 }
+function ardyilSkillEsc(value){return escapeAccountText(String(value==null?'':value));}
+function ardyilSkillSteps(rows){return '<div class="abook-steps">'+rows.map(row=>'<div class="abook-step">'+ardyilSkillEsc(row)+'</div>').join('')+'</div>';}
 function openArdyilSkillPath(id){
  const skill=ardyilCefrSkills.find(item=>item.id===id),path=ardyilCefrSkillPaths.find(item=>item.id===id);
  if(!skill||!path)return;
