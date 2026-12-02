@@ -645,8 +645,8 @@ def main() -> int:
                     raise AssertionError(
                         f"Bottom navigation extends below the viewport at {width}x{height}."
                     )
-                if len(nav_geometry["buttons"]) != 5:
-                    raise AssertionError("Bottom navigation must expose exactly five primary tabs.")
+                if len(nav_geometry["buttons"]) != 6:
+                    raise AssertionError("Bottom navigation must expose exactly six primary tabs.")
                 for index, button in enumerate(nav_geometry["buttons"]):
                     if button["width"] < 40 or button["height"] < 40:
                         raise AssertionError(
@@ -659,8 +659,8 @@ def main() -> int:
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 7:
-                raise AssertionError("Side drawer must expose all seven destinations.")
+            if drawer_links.count() != 9:
+                raise AssertionError("Side drawer must expose all nine destinations.")
             for index in range(drawer_links.count()):
                 box = drawer_links.nth(index).bounding_box()
                 if not box or box["width"] < 160 or box["height"] < 40:
@@ -670,7 +670,7 @@ def main() -> int:
 
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "lima tab utama dan tujuh tujuan drawer memiliki area sentuh memadai"
+                "enam tab utama dan sembilan tujuan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
