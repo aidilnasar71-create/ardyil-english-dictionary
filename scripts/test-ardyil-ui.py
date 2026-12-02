@@ -772,6 +772,61 @@ def main() -> int:
             board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest world did not navigate directly to its crossword board.")
+
+            # Every world must have a non-overlapping adaptive wheel, including the 19-letter level.
+            wheel_layouts = page.evaluate("""() => {
+                const saved = {
+                    level: wordQuestActiveLevel,
+                    clue: wordQuestActiveClue,
+                    selected: wordQuestSelectedTiles.slice(),
+                    order: wordQuestWheelOrder.slice()
+                };
+                const layouts = [];
+                for (const level of wordQuestLevels) {
+                    wordQuestActiveLevel = level.id;
+                    wordQuestActiveClue = 0;
+                    wordQuestSelectedTiles = [];
+                    wordQuestWheelOrder = [];
+                    renderWordQuest();
+                    const wheel = document.getElementById("wordQuestLetters");
+                    const buttons = [...wheel.querySelectorAll(".wordquest-letter")];
+                    const centers = buttons.map(button => {
+                        const r = button.getBoundingClientRect();
+                        return {x:r.left+r.width/2,y:r.top+r.height/2,size:r.width};
+                    });
+                    let minimumGap = Infinity;
+                    for (let i=0;i<centers.length;i++) {
+                        for (let j=i+1;j<centers.length;j++) {
+                            const distance = Math.hypot(centers[i].x-centers[j].x,centers[i].y-centers[j].y);
+                            minimumGap = Math.min(minimumGap,distance-(centers[i].size+centers[j].size)/2);
+                        }
+                    }
+                    layouts.push({
+                        level: level.id,
+                        letters: buttons.length,
+                        wheelWidth: wheel.getBoundingClientRect().width,
+                        wheelHeight: wheel.getBoundingClientRect().height,
+                        buttonSize: centers[0]?.size || 0,
+                        minimumGap
+                    });
+                }
+                wordQuestActiveLevel = saved.level;
+                wordQuestActiveClue = saved.clue;
+                wordQuestSelectedTiles = saved.selected;
+                wordQuestWheelOrder = saved.order;
+                renderWordQuest();
+                return layouts;
+            }""")
+            if len(wheel_layouts) != 5 or any(
+                item["letters"] < 10 or item["minimumGap"] < -0.5
+                for item in wheel_layouts
+            ):
+                raise AssertionError(
+                    "Word Quest letter wheels must not overlap in any of the five worlds: "
+                    + json.dumps(wheel_layouts, ensure_ascii=False)
+                )
+            passed.append("Word Quest adaptive circular wheel: five worlds, no overlapping touch targets")
+
             clue_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
             page.wait_for_function("(before) => window.scrollY > before + 100", arg=clue_scroll_before, timeout=5000)
