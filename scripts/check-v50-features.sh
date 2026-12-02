@@ -27,6 +27,11 @@ require_text() {
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
+require_text "$HTML" 'id="page-game"'
+require_text "$HTML" 'function checkWordQuestAnswer()'
+require_text "$HTML" 'id="wordQuestLevelSelect"'
+require_text "$HTML" 'id="comicGenreFilters"'
+require_text "$HTML" 'id="comicEpisodeReader"'
 require_text "$HTML" 'id="page-fitur"'
 require_text "$HTML" 'function renderDashboardAnalytics()'
 require_text "$HTML" 'function translatePatternEnding('
@@ -103,20 +108,20 @@ for token in required_logic:
         fail(f"Logika akademi wajib tidak ditemukan: {token}")
 
 
-# Nine app pages include a standalone dashboard and a feature center.
+# Ten app pages include a standalone dashboard, feature center and Word Quest.
 page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', source)
-expected_pages = {"page-home", "page-dashboard", "page-fitur", "page-map", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-profil"}
+expected_pages = {"page-home", "page-dashboard", "page-fitur", "page-map", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-game", "page-profil"}
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
     fail(f"Sembilan halaman aplikasi tidak lengkap atau memiliki ID ganda: {page_ids}")
 
-# Six destinations live in the bottom bar; other destinations remain in the drawer.
+# Six destinations live in the bottom bar; four secondary destinations remain in the drawer.
 nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
 expected_nav = {"home", "dashboard", "map", "belajar", "kamus", "profil"}
 if set(nav_ids) != expected_nav or len(nav_ids) != 6:
     fail(f"Navigasi bawah harus memiliki enam target unik: {nav_ids}")
 drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)
-expected_drawer = {"home", "dashboard", "map", "belajar", "kamus", "profil", "jelajah", "studio", "fitur"}
-if set(drawer_ids) != expected_drawer or len(drawer_ids) != 9:
+expected_drawer = {"home", "dashboard", "map", "belajar", "kamus", "profil", "jelajah", "studio", "game", "fitur"}
+if set(drawer_ids) != expected_drawer or len(drawer_ids) != 10:
     fail(f"Drawer harus memiliki sembilan target unik: {drawer_ids}")
 for token in ['id="menuToggle"', 'id="navDrawerBackdrop"', 'id="navDrawer"', 'function openNavDrawer()', "function closeNavDrawer()"]:
     if token not in source:
