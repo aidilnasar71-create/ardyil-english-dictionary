@@ -931,6 +931,86 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 @keyframes ardyilTutorOrbit{to{transform:rotate(360deg)}}
 @keyframes ardyilMasteryPulse{50%{transform:scale(1.045);box-shadow:0 0 0 13px #d8c28d18,0 0 48px #e3cb8a55}}
 @keyframes ardyilIntroRise{from{opacity:.25;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* ARDYIL Premium Cinematic Experience 2.0 — lightweight, offline-first intro */
+.app-splash{
+ isolation:isolate;
+ background:radial-gradient(ellipse at 50% 9%,#624c6b 0%,#30243e 46%,#151321 100%);
+}
+.app-splash::before{
+ content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;opacity:.62;
+ background:
+  radial-gradient(ellipse at 22% 27%,#e2c58924 0,transparent 34%),
+  radial-gradient(ellipse at 83% 73%,#9a7dbb25 0,transparent 38%),
+  radial-gradient(circle at 50% 50%,transparent 43%,#0b09151f 100%);
+ animation:ardyilCinematicAtmosphere 15s ease-in-out infinite;
+}
+.splash-shell{
+ overflow:hidden;isolation:isolate;
+ border-color:#e6d2a15c;
+ background:linear-gradient(145deg,#ffffff12,#ffffff05);
+ box-shadow:0 28px 80px #07061099,0 0 0 1px #e7cc8a16;
+}
+.splash-shell::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(118deg,#e9d2a40c 0%,transparent 36%,#bba0d30b 72%,transparent 100%);
+}
+.splash-brand{position:relative}
+.splash-logo{border:1px solid #fff0c3;box-shadow:0 10px 28px #08071166,0 0 24px #e4c88724}
+.splash-wordmark{text-shadow:0 2px 18px #dfc18a48}
+.splash-slide.active h1{animation:introSlideIn .42s cubic-bezier(.2,.7,.25,1) both}
+.splash-art{
+ border-color:#e8d09a4a;
+ background:linear-gradient(145deg,#ffffff12,#ffffff04);
+ box-shadow:inset 0 1px 0 #ffffff0b,0 12px 28px #05040a24;
+}
+.splash-art::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 0%,#e4c88a16,transparent 65%);
+}
+.splash-progress{height:3px;width:100%;overflow:hidden;border-radius:99px;margin:0 0 14px;background:#ffffff23}
+.splash-progress i{display:block;width:16.6667%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ac8a55,#f4e4bc,#d5b574);box-shadow:0 0 13px #e6ce9870;transition:width .38s ease}
+.splash-returning[hidden]{display:none!important}
+.splash-returning{
+ min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:10px;text-align:center;padding:25px 6px 18px;color:#f9eed8;
+}
+.splash-returning-mark{
+ width:76px;height:76px;display:grid;place-items:center;border-radius:25px;
+ border:1px solid #f5e6bd;background:linear-gradient(145deg,#f6e6c3,#ac8c57);
+ color:#30233d;font:900 43px Georgia,serif;
+ box-shadow:0 0 0 9px #e6cc9714,0 14px 36px #07061166;
+}
+.splash-returning>b{font:700 clamp(22px,5vw,27px)/1.2 Georgia,serif;color:#fff5e3}
+.splash-returning>span{font-size:11px;line-height:1.6;color:#d2c5d5}
+.splash-returning-progress{width:min(210px,75%);height:3px;border-radius:99px;background:#ffffff24;overflow:hidden;margin-top:7px}
+.splash-returning-progress i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#b4935b,#f5e5bd);animation:ardyilReturningLoad 3.2s linear forwards}
+.app-splash.is-returning .splash-brand{justify-content:center;border:0;padding:0}
+.app-splash.is-returning .splash-logo{width:47px;height:47px;flex-basis:47px}
+.app-splash.is-returning .splash-wordmark{font-size:20px}
+.app-splash.is-returning .splash-subtitle{font-size:7px}
+.app-splash.is-returning .splash-slides,.app-splash.is-returning .splash-footer{display:none!important}
+.app-splash.is-returning .splash-shell{width:min(100%,390px);padding:clamp(20px,6vw,30px)}
+.app-splash.is-returning .splash-returning{display:flex}
+@keyframes ardyilCinematicAtmosphere{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(1.2%,-1%,0) scale(1.025)}}
+@keyframes ardyilReturningLoad{to{transform:scaleX(1)}}
+@media(max-width:430px){
+ .splash-slides{min-height:335px}
+ .splash-shell{backdrop-filter:none}
+ .splash-art{margin-top:15px}
+ .splash-returning{min-height:210px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-splash::before,.splash-returning-progress i{animation:none!important}
+ .splash-progress i{transition:none!important}
+ .splash-returning-progress i{transform:scaleX(1)}
+}
+body.reduce-motion .app-splash::before,body.reduced-motion .app-splash::before,body.effects-off .app-splash::before{animation:none!important;opacity:.22}
+body.reduce-motion .splash-returning-progress i,body.reduce-motion .splash-slide.active h1,body.reduce-motion .splash-art-tutor .tutor-orbit,body.reduce-motion .splash-art-mastery .mastery-ring,
+body.reduce-motion .splash-art,body.reduce-motion .splash-logo,body.reduce-motion .splash-content,
+body.reduce-motion .splash-returning-mark,body.reduce-motion .splash-returning>span,
+body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.active h1{animation:none!important}
+
+
 </style>
 </head>
 <body>
@@ -4151,85 +4231,6 @@ document.head.insertAdjacentHTML('beforeend','<style id="ardyilCurriculumStyles"
 .darkmode .abook-page p,.darkmode .abook-term span,.darkmode .abook-rule span,.darkmode .abook-example small,.darkmode .abook-task p{color:#c3bdd4}\
 .darkmode .abook-callout{background:#322c50;color:#e0d9ff}.darkmode .abook-count{background:#37314f;color:#e0d9ff}\
 @media(max-width:430px){.modal.ardyil-book-modal{padding:13px 11px 15px;max-height:95dvh}.abook-page{padding:15px 12px;min-height:310px}.abook-page h3{font-size:19px}.abook-grid{grid-template-columns:1fr 1fr}.abook-nav .btn{min-width:88px;padding:10px 9px}.abook-nav small{font-size:8px}}\
-
-/* ARDYIL Premium Cinematic Experience 2.0 — lightweight, offline-first intro */
-.app-splash{
- isolation:isolate;
- background:radial-gradient(ellipse at 50% 9%,#624c6b 0%,#30243e 46%,#151321 100%);
-}
-.app-splash::before{
- content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;opacity:.62;
- background:
-  radial-gradient(ellipse at 22% 27%,#e2c58924 0,transparent 34%),
-  radial-gradient(ellipse at 83% 73%,#9a7dbb25 0,transparent 38%),
-  radial-gradient(circle at 50% 50%,transparent 43%,#0b09151f 100%);
- animation:ardyilCinematicAtmosphere 15s ease-in-out infinite;
-}
-.splash-shell{
- overflow:hidden;isolation:isolate;
- border-color:#e6d2a15c;
- background:linear-gradient(145deg,#ffffff12,#ffffff05);
- box-shadow:0 28px 80px #07061099,0 0 0 1px #e7cc8a16;
-}
-.splash-shell::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(118deg,#e9d2a40c 0%,transparent 36%,#bba0d30b 72%,transparent 100%);
-}
-.splash-brand{position:relative}
-.splash-logo{border:1px solid #fff0c3;box-shadow:0 10px 28px #08071166,0 0 24px #e4c88724}
-.splash-wordmark{text-shadow:0 2px 18px #dfc18a48}
-.splash-slide.active h1{animation:introSlideIn .42s cubic-bezier(.2,.7,.25,1) both}
-.splash-art{
- border-color:#e8d09a4a;
- background:linear-gradient(145deg,#ffffff12,#ffffff04);
- box-shadow:inset 0 1px 0 #ffffff0b,0 12px 28px #05040a24;
-}
-.splash-art::before{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:radial-gradient(ellipse at 50% 0%,#e4c88a16,transparent 65%);
-}
-.splash-progress{height:3px;width:100%;overflow:hidden;border-radius:99px;margin:0 0 14px;background:#ffffff23}
-.splash-progress i{display:block;width:16.6667%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ac8a55,#f4e4bc,#d5b574);box-shadow:0 0 13px #e6ce9870;transition:width .38s ease}
-.splash-returning[hidden]{display:none!important}
-.splash-returning{
- min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:10px;text-align:center;padding:25px 6px 18px;color:#f9eed8;
-}
-.splash-returning-mark{
- width:76px;height:76px;display:grid;place-items:center;border-radius:25px;
- border:1px solid #f5e6bd;background:linear-gradient(145deg,#f6e6c3,#ac8c57);
- color:#30233d;font:900 43px Georgia,serif;
- box-shadow:0 0 0 9px #e6cc9714,0 14px 36px #07061166;
-}
-.splash-returning>b{font:700 clamp(22px,5vw,27px)/1.2 Georgia,serif;color:#fff5e3}
-.splash-returning>span{font-size:11px;line-height:1.6;color:#d2c5d5}
-.splash-returning-progress{width:min(210px,75%);height:3px;border-radius:99px;background:#ffffff24;overflow:hidden;margin-top:7px}
-.splash-returning-progress i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#b4935b,#f5e5bd);animation:ardyilReturningLoad 3.2s linear forwards}
-.app-splash.is-returning .splash-brand{justify-content:center;border:0;padding:0}
-.app-splash.is-returning .splash-logo{width:47px;height:47px;flex-basis:47px}
-.app-splash.is-returning .splash-wordmark{font-size:20px}
-.app-splash.is-returning .splash-subtitle{font-size:7px}
-.app-splash.is-returning .splash-slides,.app-splash.is-returning .splash-footer{display:none!important}
-.app-splash.is-returning .splash-shell{width:min(100%,390px);padding:clamp(20px,6vw,30px)}
-.app-splash.is-returning .splash-returning{display:flex}
-@keyframes ardyilCinematicAtmosphere{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(1.2%,-1%,0) scale(1.025)}}
-@keyframes ardyilReturningLoad{to{transform:scaleX(1)}}
-@media(max-width:430px){
- .splash-slides{min-height:335px}
- .splash-shell{backdrop-filter:none}
- .splash-art{margin-top:15px}
- .splash-returning{min-height:210px}
-}
-@media(prefers-reduced-motion:reduce){
- .app-splash::before,.splash-returning-progress i{animation:none!important}
- .splash-progress i{transition:none!important}
- .splash-returning-progress i{transform:scaleX(1)}
-}
-body.reduce-motion .app-splash::before,body.reduced-motion .app-splash::before,body.effects-off .app-splash::before{animation:none!important;opacity:.22}
-body.reduce-motion .splash-returning-progress i,body.reduce-motion .splash-slide.active h1,body.reduce-motion .splash-art-tutor .tutor-orbit,body.reduce-motion .splash-art-mastery .mastery-ring,
-body.reduce-motion .splash-art,body.reduce-motion .splash-logo,body.reduce-motion .splash-content,
-body.reduce-motion .splash-returning-mark,body.reduce-motion .splash-returning>span,
-body.effects-off .splash-returning-progress i,body.effects-off .splash-slide.active h1{animation:none!important}
 
 </style>');
 
