@@ -82,6 +82,20 @@
 - [ ] Untuk uji pemulihan, gunakan akun uji dengan username yang sama; jangan memulihkan cadangan uji ke akun pribadi.
 - [ ] Pastikan aplikasi tetap dapat dibuka kembali setelah ditutup dan dijalankan ulang.
 
+## Uji tambahan ARDYIL 56.6 — Tutor, foto profil, dan lokasi opsional
+
+- [ ] Buka salah satu buku materi, tekan "Saya belum paham · Tanya ARDYIL", dan pastikan Tutor menampilkan judul materi/halaman yang sedang dibuka.
+- [ ] Tanyakan "Saya masih bingung. Jelaskan lebih sederhana" dan pastikan penjelasan berkaitan dengan materi yang aktif.
+- [ ] Minta contoh tambahan, lalu lepaskan konteks materi dan pastikan Tutor kembali ke pertanyaan umum.
+- [ ] Profil > Ganti foto profil > Ambil dengan kamera. Pastikan Android menampilkan izin Kamera hanya saat fitur ini dipakai; batalkan dan coba lagi dengan izin diberikan.
+- [ ] Ambil foto, pastikan crop persegi tampil pada avatar, lalu tutup dan buka ulang ARDYIL untuk memeriksa persistensi foto.
+- [ ] Profil > Pilih foto. Pastikan pemilih dokumen/foto Android terbuka dan hanya foto yang dipilih yang digunakan.
+- [ ] Hapus foto profil dan pastikan logo ARDYIL digunakan kembali.
+- [ ] Profil > Isi daerah. Baca pemberitahuan, setujui penggunaan lokasi satu kali, dan uji pilihan izin lokasi perkiraan.
+- [ ] Pastikan kolom daerah/negara terisi jika layanan geocoder tersedia. Bila lokasi ditolak atau nama kota tidak tersedia, pastikan input manual tetap dapat dipakai.
+- [ ] Pastikan lokasi tidak terus diminta, tidak dilacak setelah aplikasi ditutup, dan tidak ada latitude/longitude yang ditampilkan atau disimpan.
+- [ ] Pastikan aplikasi tetap bisa digunakan penuh setelah izin Kamera atau Lokasi ditolak.
+
 ## Catatan hasil pengujian
 Isi hanya informasi teknis yang diperlukan; jangan kirim password, kode pemulihan, token, atau isi cadangan pribadi.
 
