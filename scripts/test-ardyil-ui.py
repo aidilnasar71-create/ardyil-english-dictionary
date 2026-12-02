@@ -536,8 +536,15 @@ def main() -> int:
             page.locator('[data-comic-episode="0"]').click()
             if page.locator("#comicPanelList .comic-panel").count() != 4:
                 raise AssertionError("Each comic episode must render four bilingual panels.")
-            if page.locator("#comicPanelList .comic-avatar").count() != 4:
-                raise AssertionError("Vertical comic reader must render speaker scene badges.")
+            illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
+            if illustrations.count() != 4:
+                raise AssertionError("Vertical comic reader must render four illustrated SVG scenes.")
+            shape_counts = illustrations.evaluate_all("(items) => items.map(svg => svg.querySelectorAll('path,circle,ellipse,rect').length)")
+            if any(count < 20 for count in shape_counts):
+                raise AssertionError("Comic scene illustrations are missing detailed background or character shapes.")
+            scene_ids = set(illustrations.evaluate_all("(items) => items.map(svg => svg.getAttribute('data-scene'))"))
+            if scene_ids != {"1", "2", "3", "4"}:
+                raise AssertionError("Comic episode must render four distinct panel scene states.")
             page.locator("#comicShareEpisode").click()
             if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
                 raise AssertionError("Comic share action did not call the native bridge.")
