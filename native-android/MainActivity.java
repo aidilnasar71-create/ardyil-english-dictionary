@@ -18,6 +18,7 @@ import android.graphics.BitmapFactory;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -25,6 +26,8 @@ import android.media.AudioAttributes;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
@@ -647,11 +650,45 @@ public class MainActivity extends Activity {
                 try { location = manager.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER); }
                 catch (SecurityException ignored) {}
             }
-            if (location == null) {
-                dispatchJs("ardyilProfileLocationResult",
-                        "Lokasi perkiraan belum tersedia. Aktifkan layanan lokasi lalu coba lagi, atau isi daerah asal secara manual.");
+            if (location != null) {
+                resolveProfileLocationName(location);
                 return;
             }
+            // Request one approximate network-based fix only after the student's explicit action.
+            final boolean[] completed = {false};
+            final LocationManager locationManager = manager;
+            LocationListener listener = new LocationListener() {
+                @Override public void onLocationChanged(Location freshLocation) {
+                    if (completed[0]) return;
+                    completed[0] = true;
+                    locationManager.removeUpdates(this);
+                    resolveProfileLocationName(freshLocation);
+                }
+                @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+                @Override public void onProviderEnabled(String provider) {}
+                @Override public void onProviderDisabled(String provider) {}
+            };
+            try {
+                manager.requestSingleUpdate(LocationManager.NETWORK_PROVIDER, listener, Looper.getMainLooper());
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (completed[0]) return;
+                    completed[0] = true;
+                    locationManager.removeUpdates(listener);
+                    dispatchJs("ardyilProfileLocationResult",
+                            "Lokasi perkiraan belum tersedia. Aktifkan layanan lokasi lalu coba lagi, atau isi daerah asal secara manual.");
+                }, 15000L);
+            } catch (Exception e) {
+                dispatchJs("ardyilProfileLocationResult",
+                        "Lokasi perkiraan belum tersedia. Isi daerah asal secara manual.");
+            }
+        } catch (Exception e) {
+            dispatchJs("ardyilProfileLocationResult",
+                    "Lokasi belum dapat dibaca. Kamu tetap bisa mengisi daerah asal secara manual.");
+        }
+    }
+
+    private void resolveProfileLocationName(Location location) {
+        try {
             Geocoder geocoder = new Geocoder(this, new Locale("id", "ID"));
             List<Address> addresses = geocoder.getFromLocation(
                     location.getLatitude(), location.getLongitude(), 1);
@@ -675,7 +712,7 @@ public class MainActivity extends Activity {
                     result.isEmpty() ? "Nama wilayah belum ditemukan. Isi manual." : result);
         } catch (Exception e) {
             dispatchJs("ardyilProfileLocationResult",
-                    "Lokasi belum dapat dibaca. Kamu tetap bisa mengisi daerah asal secara manual.");
+                    "Nama wilayah belum dapat dibaca. Kamu tetap dapat mengisi daerah asal secara manual.");
         }
     }
 
