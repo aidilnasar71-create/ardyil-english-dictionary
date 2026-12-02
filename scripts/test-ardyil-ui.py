@@ -266,6 +266,31 @@ def main() -> int:
                 raise AssertionError("Beranda must not show category navigation shortcuts.")
             passed.append("empat akses utama pada Beranda dan navigasi halaman tambahan")
 
+            # Verify the drawer search alias, empty-result state, reset, and compact focus treatment.
+            page.locator("#menuToggle").click()
+            page.locator("#navDrawerBackdrop.open").wait_for()
+            drawer_search = page.locator("#drawerSearchInput")
+            drawer_search.focus()
+            outline_style = page.evaluate("() => getComputedStyle(document.getElementById('drawerSearchInput')).outlineStyle")
+            if outline_style != "none":
+                raise AssertionError("Drawer search input must not show the oversized browser outline.")
+            drawer_search.fill("komik")
+            studio_link = page.locator('.drawer-link[data-page="studio"]')
+            if not studio_link.is_visible():
+                raise AssertionError("Searching 'komik' did not find the Studio destination.")
+            if page.locator('.drawer-link[data-page="game"]').is_visible():
+                raise AssertionError("Drawer search did not filter unrelated menu destinations.")
+            drawer_search.fill("fitur-tidak-dikenal-xyz")
+            if page.locator("#drawerSearchEmpty").is_hidden():
+                raise AssertionError("Drawer search did not show the empty-result message.")
+            page.locator("#drawerSearchClear").click()
+            if page.locator("#drawerSearchEmpty").is_visible() or not page.locator('.drawer-link[data-page="game"]').is_visible():
+                raise AssertionError("Clearing drawer search did not restore the menu.")
+            drawer_search.fill("komik")
+            studio_link.click()
+            page.wait_for_function("document.getElementById('page-studio').classList.contains('active')")
+            passed.append("drawer search: alias komik, empty state, reset, and compact focus")
+
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
             page.locator("#wordQuestLevelSelect").select_option("wq-01")
