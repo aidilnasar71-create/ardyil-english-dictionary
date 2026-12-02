@@ -733,6 +733,27 @@ def main() -> int:
             active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
             if "mendatar" not in clue_text.lower() or "5 huruf" not in clue_text.lower():
                 raise AssertionError("Word Quest did not display selected clue direction and answer length.")
+            legibility = page.evaluate("""() => {
+                const node = document.getElementById("wordQuestActiveClue");
+                const css = getComputedStyle(node);
+                return {font: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor};
+            }""")
+            if legibility["font"] < 13 or legibility["color"] == legibility["background"]:
+                raise AssertionError("Word Quest clue text must be readable and at least 13px.")
+            wheel_before = page.locator("#wordQuestLetters .wordquest-letter").all_text_contents()
+            page.locator("#wordQuestShuffle").click()
+            wheel_after = page.locator("#wordQuestLetters .wordquest-letter").all_text_contents()
+            if sorted(wheel_before) != sorted(wheel_after):
+                raise AssertionError("Word Quest shuffle must preserve the same set of available letters.")
+            first_box = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])").nth(0).bounding_box()
+            second_box = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])").nth(1).bounding_box()
+            page.mouse.move(first_box["x"] + first_box["width"] / 2, first_box["y"] + first_box["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(second_box["x"] + second_box["width"] / 2, second_box["y"] + second_box["height"] / 2, steps=5)
+            page.mouse.up()
+            if page.locator("#wordQuestSelection [data-remove-position]").count() < 2:
+                raise AssertionError("Dragging across the letter wheel did not connect the selected letters.")
+            page.locator("#wordQuestClear").click()
             for letter in "APPLE":
                 page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
             if page.locator("#wordQuestCurrent").inner_text() != "APPLE":
