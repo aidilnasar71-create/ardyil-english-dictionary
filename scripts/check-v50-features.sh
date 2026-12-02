@@ -93,6 +93,10 @@ require_text "$HTML" 'function startStudentGuide(index)'
 require_text "$HTML" 'function prepareRegistrationWizard()'
 require_text "$HTML" 'function playUiSound(kind)'
 require_text "$HTML" 'id="splashNext"'
+require_text "$HTML" "ardyil_cinematic_intro_seen_v1"
+require_text "$HTML" 'id="splashReturning"'
+require_text "$HTML" 'id="splashProgressBar"'
+require_text "$HTML" 'window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__'
 require_text "$HTML" 'id="journeyWorlds"'
 require_text "$HTML" 'data-journey-lesson'
 require_text "$HTML" "function ensureGuidedLearningState()"
