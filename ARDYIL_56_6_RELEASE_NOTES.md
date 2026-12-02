@@ -3,7 +3,7 @@
 ## Pembaruan
 
 ### 1. Tutor interaktif per materi
-- Setiap halaman buku materi menyediakan panel **Tanya ARDYIL**.
+- Buku materi dan seluruh tahap Guided Learning menyediakan panel **Tanya ARDYIL**, sehingga siswa dapat meminta bantuan tanpa keluar dari pelajaran.
 - Siswa dapat mengetik pertanyaan atau memilih bantuan cepat: penjelasan lebih sederhana, contoh tambahan, alasan aturan, perbedaan istilah, dan latihan.
 - Jawaban diambil dari tujuan, istilah, pola, langkah, contoh, kesalahan umum, serta praktik pada materi yang sedang dibuka.
 - Tutor ini bekerja offline dan berbasis panduan materi lokal; bukan chatbot generatif online.
