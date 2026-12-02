@@ -85,6 +85,12 @@ jobs:
           bash scripts/check-audio-core.sh "$ASSET_DIR" "$ACTIVITY_DIR/MainActivity.java" "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           echo "Verified private ARDYIL release source and Android audio bridge."
+      - name: Install Playwright Chromium for browser QA
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+      - name: Run ARDYIL browser interaction regression tests
+        run: python3 scripts/test-ardyil-ui.py "$PROJECT_DIR/app/src/main/assets"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           if find "$ASSET_DIR" -type f \( -iname '*.mp4' -o -iname '*.m4v' \) -print -quit | grep -q .; then
             echo "::error::Video assets are not permitted in the private APK."
