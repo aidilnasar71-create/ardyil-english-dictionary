@@ -6,6 +6,7 @@ NATIVE="$2"
 MANIFEST="$3"
 PATCHER="${4:-scripts/patch-kamus-native.py}"
 AUDIO_CHECK="${5:-scripts/check-audio-core.sh}"
+VERSION_PREPARER="${6:-scripts/prepare-playstore-build.sh}"
 
 fail() {
   echo "::error::ARDYIL v50 source check failed: $1" >&2
@@ -24,9 +25,13 @@ require_text() {
 [[ -s "$MANIFEST" ]] || fail "AndroidManifest tidak ditemukan."
 [[ -s "$PATCHER" ]] || fail "Skrip patch kamus tidak ditemukan."
 [[ -s "$AUDIO_CHECK" ]] || fail "Pemeriksaan audio core tidak ditemukan."
+[[ -s "$VERSION_PREPARER" ]] || fail "Skrip persiapan versi Android tidak ditemukan."
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
+require_text "$VERSION_PREPARER" 'versionCode -> 5006'
+require_text "$VERSION_PREPARER" 'versionName -> 50.5'
+require_text "$VERSION_PREPARER" 'versionCode 5006, versionName 50.5.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
