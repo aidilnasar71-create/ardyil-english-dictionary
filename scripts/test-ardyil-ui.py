@@ -234,12 +234,18 @@ def main() -> int:
             if len(current_run.get("questionIndexes", [])) != 8:
                 raise AssertionError("The exact shuffled question set must be stored to support reliable session recovery.")
 
-            # Rehydrate the active student account and reopen the same lesson.
+            # Rehydrate the active student account, reopen its textbook, then resume the same checkpoint.
             page.evaluate(
                 "(lessonId) => { finishAccountLogin('qa_student', true); openLesson(lessonId); }",
                 guided_lesson_id,
             )
             page.locator("#modalWrap.open").wait_for(timeout=10000)
+            if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
+                raise AssertionError("Reopening a saved lesson must show its interactive textbook before the tutor resumes.")
+            for _ in range(7):
+                page.locator("#ardyilBookNext").click()
+            page.locator("#ardyilStartTutorFromBook").click()
+            page.locator("[data-aigls-guided-lesson][data-aigls-stage='4']").wait_for(timeout=15000)
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
                 raise AssertionError("Reopening ARDYIL must resume the student at the saved checkpoint stage.")
             if page.locator(".aigls-question").inner_text() != checkpoint_question:
