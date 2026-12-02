@@ -310,18 +310,21 @@ def main() -> int:
                 raise AssertionError("The learning map must contain five worlds.")
             if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
                 raise AssertionError("The learning map must contain exactly 50 lesson nodes.")
-            page.locator('[data-journey-lesson="l1"]').click()
-            if "LANGKAH 1 / 3" not in page.locator("#modalBody").inner_text():
-                raise AssertionError("Lesson detail did not begin with the guided learning step.")
-            page.locator("#guidedNext").click()
-            page.locator("#guidedNext").click()
-            page.locator("#guidedChoices [data-guided-choice]").first.click()
-            page.locator("#completeLesson").click()
-            if "locked" in (page.locator('[data-journey-lesson="l2"]').get_attribute("class") or ""):
-                raise AssertionError("Completing the first lesson did not unlock the second map node.")
-            if "locked" not in (page.locator('[data-journey-lesson="l3"]').get_attribute("class") or ""):
-                raise AssertionError("The map unlocked more than the next sequential lesson.")
-            passed.append("peta perjalanan lima dunia, 50 node, dan pembukaan progres satu langkah");
+            page.locator('[data-journey-lesson="l43"]').click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "0":
+                raise AssertionError("Lesson detail must open at the guided lesson orientation.")
+            page.locator("#aiglsStartLesson").click()
+            page.locator("#aiglsNextStep").click()
+            page.locator("#aiglsStartGuidedPractice").click()
+            for _ in range(3):
+                page.locator("[data-aigls-answer]").first.click()
+                page.locator("#aiglsQuestionNext").click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
+                raise AssertionError("The lesson path must lead from guided practice into the independent checkpoint.")
+            page.locator("#modalClose").click()
+            if "locked" not in (page.locator('[data-journey-lesson="l44"]').get_attribute("class") or ""):
+                raise AssertionError("A following lesson must remain locked until the mastery checkpoint is passed.")
+            passed.append("peta lima dunia, 50 node, level awal personal, dan gerbang checkpoint penguasaan");
 
 
             # Four bottom tabs and two secondary drawer destinations must all work.
