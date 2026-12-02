@@ -1229,11 +1229,11 @@ def main() -> int:
             page_links = page.locator('.nav-drawer .drawer-link[data-page]')
             tool_links = page.locator('.nav-drawer .drawer-link[data-tool]')
             quick_links = page.locator('.nav-drawer .drawer-link[data-drawer-action]')
-            if page_links.count() != 10 or tool_links.count() != 5 or quick_links.count() != 6:
-                raise AssertionError("Side drawer must expose ten pages, five learning tools, and six quick actions.")
+            if page_links.count() != 10 or tool_links.count() != 5 or quick_links.count() != 10:
+                raise AssertionError("Side drawer must expose ten pages, five learning tools, and ten quick actions.")
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 21:
-                raise AssertionError("Side drawer must expose 21 actionable links in total.")
+            if drawer_links.count() != 25:
+                raise AssertionError("Side drawer must expose 25 actionable links in total.")
             if page.locator("#drawerJourneyCard").count() != 1 or page.locator("#drawerContinueLearning").count() != 1:
                 raise AssertionError("Side drawer is missing the personalized next-step action.")
             # Expand each accordion group before measuring its hidden destination tap targets.
