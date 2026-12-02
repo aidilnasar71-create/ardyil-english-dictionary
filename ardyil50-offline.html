@@ -680,6 +680,44 @@ body{background:radial-gradient(ellipse at 14% 0%,#fffaf0 0,transparent 36%),var
 #page-studio .comic-scene-caption{position:absolute;left:10px;bottom:10px;z-index:1;color:#fff8e9;background:#1b172a88;padding:5px 9px;border-radius:99px;font-size:8px;font-weight:950;letter-spacing:.08em}
 #page-game .wordquest-letter-wheel{display:block;position:relative;width:min(100%,300px);height:210px;margin:16px auto}
 #page-game .wordquest-letter{position:absolute}
+/* ARDYIL 50.6: drawer-first navigation and personalised home */
+.app{padding-bottom:calc(24px + var(--safe))!important}
+.menu-toggle{font-size:0!important;display:grid;place-items:center}
+.menu-toggle .menu-dots{font-family:Arial,sans-serif;font-size:34px;line-height:1;font-weight:900;display:block;transform:translateY(-2px);color:inherit}
+.home-personal-feed{margin:17px 0 20px;padding:18px;border:1px solid #e2d7c2;border-radius:23px;background:linear-gradient(145deg,#fffdf7,#f5f0e6);box-shadow:0 9px 22px #2e21300b}
+.home-feed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.home-personal-feed h3{margin:9px 0 5px;font-size:20px;color:#30263a}
+.home-personal-feed>p{font-size:12px;line-height:1.55;margin:0 0 14px}
+.home-feed-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 15px}
+.home-feed-stats>div{min-width:0;padding:10px;border-radius:14px;background:#eee8dc}
+.home-feed-stats small{display:block;font-size:8px;font-weight:900;letter-spacing:.06em;color:#87775e}
+.home-feed-stats b{display:block;margin-top:4px;font-size:11px;color:#352b3e;overflow-wrap:anywhere}
+.home-feed-actions{display:flex;gap:8px;flex-wrap:wrap}
+.home-feed-actions .btn{flex:1 1 135px}
+.release-card .btn{margin-top:10px}
+.release-card>div{min-width:0}
+.release-card .tag{white-space:normal}
+#modalBody .tool-note{padding:11px 13px;border-radius:14px;background:#f2eee4;color:#746a5b;font-size:11px;line-height:1.55;margin:12px 0}
+#modalBody .tool-word{font:700 27px Georgia,serif;color:#30263a;margin:12px 0 4px}
+#modalBody .tool-meaning{font-size:15px;font-weight:800;color:#94723b}
+#modalBody .tool-example{padding:12px;border-radius:15px;background:#f6f2e9;margin:12px 0;font-size:13px}
+#modalBody .tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#modalBody .tool-actions .btn{flex:1 1 130px}
+#modalBody .tool-choice{display:block;width:100%;padding:12px 13px;margin:8px 0;border:1px solid #e3d8c4;border-radius:14px;background:#fffdf8;color:#342b3d;text-align:left;font-weight:750;font-size:12px}
+#modalBody .tool-choice:active{transform:scale(.99)}
+#modalBody .tool-feedback{padding:12px;border-radius:14px;background:#edf5ef;color:#315c49;font-size:12px;line-height:1.55;margin-top:12px}
+#modalBody .tool-feedback.warning{background:#f7efe2;color:#795b2e}
+#modalBody .tool-checklist{display:grid;gap:8px;margin:12px 0}
+#modalBody .tool-checkline{padding:9px 11px;border-radius:12px;background:#f6f3ed;font-size:12px}
+#modalBody .skill-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:10px 0;border-bottom:1px solid #eee7dc}
+#modalBody .skill-row:last-child{border-bottom:0}
+#modalBody .skill-row b{font-size:12px}
+#modalBody .skill-row small{font-size:10px;color:#817889}
+#modalBody .skill-track{grid-column:1/-1;height:7px;border-radius:99px;background:#eee9df;overflow:hidden}
+#modalBody .skill-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b99a5e,#5d8c7d)}
+@media(max-width:430px){.home-feed-stats{gap:6px}.home-feed-stats>div{padding:8px 7px}.home-feed-stats small{font-size:7px}.home-feed-stats b{font-size:10px}.home-personal-feed{padding:15px}}
+
+
 </style>
 </head>
 <body>
@@ -2585,43 +2623,6 @@ function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId
 function getAchievements(){const done=Array.isArray(state.completed)?state.completed:[],favorites=Array.isArray(state.favorites)?state.favorites:[],storiesDone=Array.isArray(state.storyCompleted)?state.storyCompleted:[],history=Array.isArray(state.quizHistory)?state.quizHistory:[],grammarDone=lessons.filter(l=>l.cat==='Grammar'&&done.includes(l.id)).length,best=history.reduce((max,item)=>Math.max(max,Number(item.percent)||0),0);return [{id:'first',icon:'🌱',title:'Langkah Pertama',desc:'Selesaikan 1 materi',unlocked:done.length>=1},{id:'five',icon:'📘',title:'Pembelajar Tekun',desc:'Selesaikan 5 materi',unlocked:done.length>=5},{id:'grammar',icon:'🧠',title:'Penjelajah Grammar',desc:'Selesaikan 5 materi grammar',unlocked:grammarDone>=5},{id:'words',icon:'⭐',title:'Pengumpul Kosakata',desc:'Simpan 10 kata favorit',unlocked:favorites.length>=10},{id:'stories',icon:'📖',title:'Penjelajah Cerita',desc:'Selesaikan 3 cerita interaktif',unlocked:storiesDone.length>=3},{id:'quiz',icon:'⚡',title:'Bintang Kuis',desc:'Raih nilai minimal 80%',unlocked:best>=80},{id:'half',icon:'🏅',title:'Setengah Perjalanan',desc:'Selesaikan 25 materi',unlocked:done.length>=25},{id:'master',icon:'👑',title:'ARDYIL Master',desc:'Selesaikan seluruh 50 materi',unlocked:done.length>=50}]}
 function renderAchievements(){const root=$('achievementList');if(!root)return;root.innerHTML='';const list=getAchievements();list.forEach(item=>{const card=document.createElement('div');card.className='lesson-card';const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=item.unlocked?item.icon:'🔒';const body=document.createElement('span');body.className='lesson-text';const title=document.createElement('b');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;body.append(title,desc);const status=document.createElement('span');status.className='tag';status.textContent=item.unlocked?'TERBUKA':'BELUM';card.append(icon,body,status);root.appendChild(card);});const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;$('downloadCertificate').disabled=done<50;}
 function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}} 
-/* ARDYIL 50.6: drawer-first navigation and personalised home */
-.app{padding-bottom:calc(24px + var(--safe))!important}
-.menu-toggle{font-size:0!important;display:grid;place-items:center}
-.menu-toggle .menu-dots{font-family:Arial,sans-serif;font-size:34px;line-height:1;font-weight:900;display:block;transform:translateY(-2px);color:inherit}
-.home-personal-feed{margin:17px 0 20px;padding:18px;border:1px solid #e2d7c2;border-radius:23px;background:linear-gradient(145deg,#fffdf7,#f5f0e6);box-shadow:0 9px 22px #2e21300b}
-.home-feed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.home-personal-feed h3{margin:9px 0 5px;font-size:20px;color:#30263a}
-.home-personal-feed>p{font-size:12px;line-height:1.55;margin:0 0 14px}
-.home-feed-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 15px}
-.home-feed-stats>div{min-width:0;padding:10px;border-radius:14px;background:#eee8dc}
-.home-feed-stats small{display:block;font-size:8px;font-weight:900;letter-spacing:.06em;color:#87775e}
-.home-feed-stats b{display:block;margin-top:4px;font-size:11px;color:#352b3e;overflow-wrap:anywhere}
-.home-feed-actions{display:flex;gap:8px;flex-wrap:wrap}
-.home-feed-actions .btn{flex:1 1 135px}
-.release-card .btn{margin-top:10px}
-.release-card>div{min-width:0}
-.release-card .tag{white-space:normal}
-#modalBody .tool-note{padding:11px 13px;border-radius:14px;background:#f2eee4;color:#746a5b;font-size:11px;line-height:1.55;margin:12px 0}
-#modalBody .tool-word{font:700 27px Georgia,serif;color:#30263a;margin:12px 0 4px}
-#modalBody .tool-meaning{font-size:15px;font-weight:800;color:#94723b}
-#modalBody .tool-example{padding:12px;border-radius:15px;background:#f6f2e9;margin:12px 0;font-size:13px}
-#modalBody .tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-#modalBody .tool-actions .btn{flex:1 1 130px}
-#modalBody .tool-choice{display:block;width:100%;padding:12px 13px;margin:8px 0;border:1px solid #e3d8c4;border-radius:14px;background:#fffdf8;color:#342b3d;text-align:left;font-weight:750;font-size:12px}
-#modalBody .tool-choice:active{transform:scale(.99)}
-#modalBody .tool-feedback{padding:12px;border-radius:14px;background:#edf5ef;color:#315c49;font-size:12px;line-height:1.55;margin-top:12px}
-#modalBody .tool-feedback.warning{background:#f7efe2;color:#795b2e}
-#modalBody .tool-checklist{display:grid;gap:8px;margin:12px 0}
-#modalBody .tool-checkline{padding:9px 11px;border-radius:12px;background:#f6f3ed;font-size:12px}
-#modalBody .skill-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:10px 0;border-bottom:1px solid #eee7dc}
-#modalBody .skill-row:last-child{border-bottom:0}
-#modalBody .skill-row b{font-size:12px}
-#modalBody .skill-row small{font-size:10px;color:#817889}
-#modalBody .skill-track{grid-column:1/-1;height:7px;border-radius:99px;background:#eee9df;overflow:hidden}
-#modalBody .skill-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b99a5e,#5d8c7d)}
-@media(max-width:430px){.home-feed-stats{gap:6px}.home-feed-stats>div{padding:8px 7px}.home-feed-stats small{font-size:7px}.home-feed-stats b{font-size:10px}.home-personal-feed{padding:15px}}
-
 </style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
  const root=$('quizHistoryList');
