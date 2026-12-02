@@ -523,6 +523,15 @@ def main() -> int:
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
+            quick_access = page.locator("#ardyilQuickAccess [data-go]")
+            if quick_access.count() != 7:
+                raise AssertionError("Global quick navigation must expose seven direct destinations.")
+            page.locator('#ardyilQuickAccess [data-go="studio"]').click()
+            page.wait_for_function("document.getElementById('page-studio').classList.contains('active')")
+            page.locator('#ardyilQuickAccess [data-go="game"]').click()
+            page.wait_for_function("document.getElementById('page-game').classList.contains('active')")
+            if page.locator('#ardyilQuickAccess [data-go="game"]').get_attribute("aria-current") != "page":
+                raise AssertionError("Quick navigation did not reflect the active destination.")
             world_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
             world_cards = page.locator("#wordQuestWorldMap .wordquest-world-card")
@@ -536,11 +545,9 @@ def main() -> int:
             board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest world did not navigate directly to its crossword board.")
-            page.locator("#wordQuestClues .wordquest-clue:not([disabled])").first.click()
-            page.wait_for_function(
-                "() => { const node = document.getElementById('wordQuestPlayCard'); if (!node) return false; const r = node.getBoundingClientRect(); return r.top < window.innerHeight - 48 && r.bottom > 48; }",
-                timeout=8000,
-            )
+            clue_scroll_before = page.evaluate("window.scrollY")
+            page.locator("#wordQuestClues .wordquest-clue").first.click()
+            page.wait_for_function("(before) => window.scrollY > before + 100", arg=clue_scroll_before, timeout=5000)
             answer_rect = page.locator("#wordQuestPlayCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if answer_rect["top"] >= page.evaluate("window.innerHeight") or answer_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest clue did not navigate directly to the answer wheel.")
@@ -916,6 +923,12 @@ def main() -> int:
             if page.locator("#comicEpisodeGrid [data-comic-episode]").count() != 10:
                 raise AssertionError("Each comic series must contain ten episodes.")
             page.locator('[data-comic-episode="0"]').click()
+            if not page.locator("#comicStorylineStrip").is_visible():
+                raise AssertionError("Comic reader must show a visible episode storyline summary.")
+            if page.locator("#comicCharacterRoster .comic-cast-chip").count() != 4:
+                raise AssertionError("Comic reader must list two lead characters and two supporting characters.")
+            if "EPISODE 1 / 10" not in page.locator("#comicStorylineStrip").inner_text():
+                raise AssertionError("Comic reader must identify the current episode in its story arc.")
             comic_panel_count = page.locator("#comicPanelList .comic-panel").count()
             if comic_panel_count != 30:
                 reader_text = page.locator("#comicEpisodeReader").inner_text()
@@ -938,6 +951,9 @@ def main() -> int:
             character_counts = page.locator("#comicPanelList svg.comic-scene-illustration").evaluate_all("(items) => items.map(svg => svg.querySelectorAll('[data-comic-character]').length)")
             if any(count != 3 for count in character_counts):
                 raise AssertionError("Every illustrated story panel must show three distinct characters.")
+            speaking_counts = illustrations.evaluate_all("(items) => items.map(svg => svg.querySelectorAll('[data-comic-speaking=\"true\"]').length)")
+            if sum(speaking_counts) != 20:
+                raise AssertionError("Twenty dialogue/vocabulary panels must identify their active speaker for animation.")
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             if illustrations.count() != 30:
                 raise AssertionError("The vertical reader must render thirty illustrated scenes.")
