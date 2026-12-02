@@ -4391,7 +4391,13 @@ function initSplashCarousel(){
  let current=0,closed=false,start=0,autoTimer=null,hasSeen=false;
  try{
   hasSeen=localStorage.getItem(introSeenKey)==='1';
-  start=Math.max(0,Number(localStorage.getItem('ardyil_intro_rotation_v1')||0))%allSlides.length;
+  if(!hasSeen){
+   // A new intro release always begins at scene one, regardless of the previous tour position.
+   localStorage.removeItem('ardyil_intro_rotation_v1');
+   start=0;
+  }else{
+   start=Math.max(0,Number(localStorage.getItem('ardyil_intro_rotation_v1')||0))%allSlides.length;
+  }
  }catch(e){}
  const slides=[...allSlides.slice(start),...allSlides.slice(0,start)];
  slides.forEach(slide=>host.appendChild(slide));
