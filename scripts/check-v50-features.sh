@@ -37,9 +37,9 @@ require_text "$NATIVE" 'protected void onResume()'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5012'
-require_text "$VERSION_PREPARER" 'versionName -> 50.11'
-require_text "$VERSION_PREPARER" 'versionCode 5012, versionName 50.11.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5013'
+require_text "$VERSION_PREPARER" 'versionName -> 50.12'
+require_text "$VERSION_PREPARER" 'versionCode 5013, versionName 50.12.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -98,6 +98,12 @@ require_text "$HTML" 'id="aiglsStartGuidedPractice"'
 require_text "$HTML" 'id="aiglsQuestionNext"'
 require_text "$HTML" "const ardyilBaseRecommendedLesson = getHomeRecommendedLesson;"
 require_text "$HTML" "percent>=80"
+require_text "$HTML" "function renderAiglsQuestion(question,index,total,mode,run,lesson)"
+require_text "$HTML" "questionIndexes:[...run.questionIndexes]"
+require_text "$HTML" "answered:run.answered,selectedAnswer:run.selectedAnswer"
+require_text "$HTML" "gl.currentRun=null"
+require_text "$HTML" "data-aigls-question"
+require_text "$HTML" "function persistStage()"
 
 
 
