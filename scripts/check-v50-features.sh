@@ -114,6 +114,25 @@ expected_pages = {"page-home", "page-dashboard", "page-fitur", "page-map", "page
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
     fail(f"Sepuluh halaman aplikasi tidak lengkap atau memiliki ID ganda: {page_ids}")
 
+home_start = source.find('<section class="page active" id="page-home">')
+home_end = source.find('<section class="page" id="page-dashboard">', home_start)
+home_source = source[home_start:home_end]
+home_actions = re.findall(r'<button class="home-action ', home_source)
+if len(home_actions) != 4:
+    fail(f"Beranda harus menampilkan tepat empat akses utama; ditemukan {len(home_actions)}.")
+
+wordquest_start = source.find("const wordQuestLevels=[")
+wordquest_end = source.find("let wordQuestActiveLevel=", wordquest_start)
+if wordquest_start < 0 or wordquest_end < 0:
+    fail("Data Word Quest tidak ditemukan.")
+wordquest_source = source[wordquest_start:wordquest_end]
+wordquest_ids = re.findall(r"id:'(wq-0[1-5])'", wordquest_source)
+if len(wordquest_ids) != 5 or len(set(wordquest_ids)) != 5:
+    fail(f"Word Quest harus memiliki lima dunia unik; ditemukan {wordquest_ids}.")
+for feature in ['id="comicGenreFilters"', 'id="comicSearch"', 'id="comicSpotlight"', 'comic-vertical-panel', 'id="comicPrevEpisode"', 'id="comicNextEpisode"']:
+    if feature not in source:
+        fail(f"Fitur Comic Universe tidak ditemukan: {feature}")
+
 # Six destinations live in the bottom bar; four secondary destinations remain in the drawer.
 nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
 expected_nav = {"home", "dashboard", "map", "belajar", "kamus", "profil"}
