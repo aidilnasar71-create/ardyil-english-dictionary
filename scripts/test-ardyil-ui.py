@@ -867,6 +867,11 @@ def main() -> int:
             page.locator('[data-campus-unit="sd-01"]').click()
             if page.locator("#campusPhrase").inner_text() != "Good morning!":
                 raise AssertionError("Learning Campus unit content did not open.")
+            if page.locator("#campusLessonSteps .campus-step").count() != 4:
+                raise AssertionError("Each campus lesson must expose four explicit learning steps.")
+            page.locator("#campusSpeakUnit").click()
+            if not any(call[0] == "speak" and call[2] == "en-US" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Campus example audio did not call the local speech bridge.")
             page.locator('#campusQuizChoices [data-campus-answer="correct"]').click()
             if "1 / 8 unit selesai" not in page.locator("#campusTrackMeta").inner_text():
                 raise AssertionError("Campus progress did not update after a correct answer.")
