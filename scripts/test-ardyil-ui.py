@@ -606,7 +606,16 @@ def main() -> int:
             # Each practical skill has a six-level guide and persists level completion.
             for skill_id in ("listening", "speaking", "reading", "writing"):
                 page.locator(f'#ardyilCefrSkills [data-cefr-skill-path="{skill_id}"]').click()
-                if page.locator(".abook-count").inner_text() != "Halaman 1 / 7":
+                page.wait_for_timeout(150)
+                skill_diagnostic = page.evaluate("""() => ({
+                    readerType: typeof window.ARDYIL_OPEN_BOOK_READER,
+                    modalClass: document.getElementById('modalWrap')?.className,
+                    modalTitle: document.getElementById('modalTitle')?.innerText,
+                    modalBody: document.getElementById('modalBody')?.innerText?.slice(0,900),
+                    bookCount: document.querySelector('.abook-count')?.innerText
+                })""")
+                if skill_diagnostic.get("bookCount") != "Halaman 1 / 7":
+                    print("[CEFR_SKILL_DIAGNOSTIC] " + json.dumps({"skill_id": skill_id, "diagnostic": skill_diagnostic, "page_errors": page_errors}, ensure_ascii=False))
                     raise AssertionError(f"{skill_id} must have an introduction and six CEFR level pages.")
                 page.locator("#ardyilBookNext").click()
                 mark_level = page.locator("#ardyilSkillMarkLevel")
