@@ -22,6 +22,7 @@ on:
   push:
     branches:
       - feature/ardyil-next-foundation
+      - feature/ardyil-56-6-explain-tutor-profile-photo
       - update/ardyil-student-recovery-and-learning-50
       - update/ardyil-50-4-guided-dashboard
       - update/ardyil-50-6-three-dot-student-tools
