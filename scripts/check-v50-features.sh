@@ -112,7 +112,7 @@ for token in required_logic:
 page_ids = re.findall(r'<section class="page(?: active)?" id="(page-[^"]+)"', source)
 expected_pages = {"page-home", "page-dashboard", "page-fitur", "page-map", "page-kamus", "page-belajar", "page-jelajah", "page-studio", "page-game", "page-profil"}
 if set(page_ids) != expected_pages or len(page_ids) != len(expected_pages):
-    fail(f"Sembilan halaman aplikasi tidak lengkap atau memiliki ID ganda: {page_ids}")
+    fail(f"Sepuluh halaman aplikasi tidak lengkap atau memiliki ID ganda: {page_ids}")
 
 # Six destinations live in the bottom bar; four secondary destinations remain in the drawer.
 nav_ids = re.findall(r'<button class="navbtn(?: active)?" data-page="([^"]+)"', source)
@@ -122,7 +122,7 @@ if set(nav_ids) != expected_nav or len(nav_ids) != 6:
 drawer_ids = re.findall(r'<button class="drawer-link"[^>]*data-page="([^"]+)"', source)
 expected_drawer = {"home", "dashboard", "map", "belajar", "kamus", "profil", "jelajah", "studio", "game", "fitur"}
 if set(drawer_ids) != expected_drawer or len(drawer_ids) != 10:
-    fail(f"Drawer harus memiliki sembilan target unik: {drawer_ids}")
+    fail(f"Drawer harus memiliki sepuluh target unik: {drawer_ids}")
 for token in ['id="menuToggle"', 'id="navDrawerBackdrop"', 'id="navDrawer"', 'function openNavDrawer()', "function closeNavDrawer()"]:
     if token not in source:
         fail(f"Navigasi drawer tidak lengkap: {token}")
@@ -258,7 +258,7 @@ if "what do you mean" not in core_questions[9]["q"].lower():
 if "had better" not in core_questions[5]["q"].lower() and "had better" not in core_questions[5]["options"][core_questions[5]["correct"]].lower():
     fail("Soal materi 5 tidak menguji should/had better.")
 
-print("ARDYIL academy OK: 50 materi, 50 soal inti, contoh bilingual, enam menu, dan selector DOM.")
+print("ARDYIL academy OK: 50 materi, 50 soal inti, dashboard terpisah, peta, Word Quest, komik, enam tab utama, dan selector DOM.")
 PY
 
 # Stage 1 premium UI system: verify the visual foundation covers main and dictionary screens.
