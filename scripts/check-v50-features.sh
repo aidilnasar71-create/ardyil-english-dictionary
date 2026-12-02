@@ -473,13 +473,13 @@ source = open(sys.argv[1], encoding="utf-8").read()
 band_start = source.find("const ardyilCefrBands =")
 band_end = source.find("const ardyilCefrSkills", band_start)
 deep_start = source.find("const ARDYIL_CEFR_DEEP = {")
-deep_end = source.find("\\n};\\n\\nfunction ardyilCurriculumEsc", deep_start)
+deep_end = source.find("\n};\n\nfunction ardyilCurriculumEsc", deep_start)
 if min(band_start, band_end, deep_start, deep_end) < 0:
     raise SystemExit("::error::Data CEFR atau peta panduan mendalam tidak ditemukan.")
 band_source = source[band_start:band_end]
 deep_source = source[deep_start:deep_end]
-topic_ids = set(re.findall(r"""["']id["']\\s*:\\s*["']((?:a1|b1|c1)-[^"']+)["']""", band_source))
-deep_ids = set(re.findall(r"""^\\s*["']((?:a1|b1|c1)-[^"']+)["']\\s*:""", deep_source, re.M))
+topic_ids = set(re.findall(r"""["']id["']\s*:\s*["']((?:a1|b1|c1)-[^"']+)["']""", band_source))
+deep_ids = set(re.findall(r"""^\s*["']((?:a1|b1|c1)-[^"']+)["']\s*:""", deep_source, re.M))
 if len(topic_ids) != 34:
     raise SystemExit(f"::error::Peta CEFR harus memiliki 34 topik unik A1-C2; ditemukan {len(topic_ids)}.")
 missing = sorted(topic_ids - deep_ids)
