@@ -416,25 +416,31 @@ def main() -> int:
                 raise AssertionError("The offline dictionary did not return the expected 'miss' entry.")
             passed.append("iframe kamus offline: pencarian bahasa Indonesia 'kangen'")
 
-            # Lesson detail and the per-lesson generated question flow.
+            # Every lesson opens through the six-stage guided learning engine.
             activate_destination(page, "belajar")
             page.locator("#lessonList .lesson-card").first.wait_for()
             lesson_count = page.locator("#lessonList .lesson-card").count()
             if lesson_count != 50:
                 raise AssertionError(f"Expected 50 visible lessons, found {lesson_count}.")
             page.locator("#lessonList .lesson-card").first.click()
-            page.locator("#practiceLesson").click()
-            page.locator("#lessonPracticeChoices [data-practice-choice]").first.wait_for()
-            if "SOAL 1 / 50" not in page.locator("#modalBody").inner_text():
-                raise AssertionError("Per-lesson practice did not start at question 1/50.")
-            page.locator("#lessonPracticeChoices [data-practice-choice]").first.click()
-            if not page.locator("#lessonPracticeNext").is_enabled():
-                raise AssertionError("Answering a lesson checkpoint did not enable Next.")
-            page.locator("#lessonPracticeNext").click()
-            if "SOAL 2 / 50" not in page.locator("#modalBody").inner_text():
-                raise AssertionError("Lesson checkpoint did not advance to question 2.")
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "0":
+                raise AssertionError("A new lesson must begin at the guided orientation.")
+            page.locator("#aiglsStartLesson").click()
+            page.locator("#aiglsNextStep").click()
+            page.locator("#aiglsStartGuidedPractice").click()
+            for _ in range(3):
+                page.locator("[data-aigls-answer]").first.click()
+                page.locator("#aiglsQuestionNext").click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
+                raise AssertionError("Guided practice must lead into the independent checkpoint.")
+            page.locator("[data-aigls-answer]").first.click()
+            if page.locator("#aiglsQuestionNext").is_disabled():
+                raise AssertionError("A checkpoint answer must unlock the next question.")
+            page.locator("#aiglsQuestionNext").click()
+            if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-question") != "1":
+                raise AssertionError("The lesson checkpoint must advance to its second question.")
             page.locator("#modalClose").click()
-            passed.append("50 materi tampil dan checkpoint materi bergerak setelah jawaban")
+            passed.append("50 materi tampil dan setiap pelajaran melewati orientasi, konsep, contoh, praktik terbimbing, dan checkpoint")
 
             # Flashcards, editable sentence patterns, and the offline tutor.
             page.locator('#studyTabs [data-mode="flashcards"]').click()
