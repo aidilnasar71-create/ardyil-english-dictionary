@@ -166,7 +166,32 @@ def main() -> int:
                 "document.getElementById('accountGate').hidden === true",
                 timeout=15000,
             )
-            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            try:
+                page.locator("#modalWrap.open").wait_for(timeout=15000)
+            except Exception:
+                diagnostic = page.evaluate("""() => {
+                    const active = window.activeAccountId;
+                    const accounts = JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}');
+                    const profile = active && accounts[active] ? accounts[active].profile : null;
+                    let savedAssessment = null;
+                    let assessmentError = null;
+                    try { savedAssessment = typeof getSavedPlacementAssessment === 'function' ? getSavedPlacementAssessment() : 'function-unavailable'; }
+                    catch (error) { assessmentError = String(error); }
+                    return {
+                        activeAccountId: active,
+                        profile,
+                        savedAssessment,
+                        assessmentError,
+                        modalClass: document.getElementById('modalWrap')?.className,
+                        modalTitle: document.getElementById('modalTitle')?.innerText,
+                        accountGateHidden: document.getElementById('accountGate')?.hidden,
+                        bodyClasses: document.body.className,
+                        finishStudentGuideSource: typeof finishStudentGuide === 'function' ? String(finishStudentGuide) : 'function-unavailable'
+                    };
+                }""")
+                print("[ARDYIL_GUIDE_DIAGNOSTIC] " + json.dumps(diagnostic, ensure_ascii=False))
+                print("[ARDYIL_PAGE_ERRORS] " + json.dumps(page_errors, ensure_ascii=False))
+                raise
             if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
                 raise AssertionError("The first-time student guide must automatically start the placement assessment.")
             placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
