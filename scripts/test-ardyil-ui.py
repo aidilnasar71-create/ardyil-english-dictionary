@@ -544,14 +544,14 @@ def main() -> int:
                 "() => window.ARDYIL_CURRICULUM_STATS && window.ARDYIL_CURRICULUM_STATS.cefrTopics === 34"
             )
             cefr_inventory = page.evaluate("""() => {
-                const topics = ardyilCefrBands.flatMap(band => band.groups.flatMap(group => group.topics));
-                const deepIds = Object.keys(ARDYIL_CEFR_DEEP);
+                const stats = window.ARDYIL_CURRICULUM_STATS || {};
+                const deepIds = new Set(stats.cefrDeepTopicIds || []);
                 return {
-                    topicCount: topics.length,
-                    deepCount: deepIds.length,
-                    missing: topics.filter(topic => !Object.prototype.hasOwnProperty.call(ARDYIL_CEFR_DEEP, topic.id)).map(topic => topic.id),
-                    skillPaths: ardyilCefrSkillPaths.map(path => ({id:path.id,levels:path.levels.map(level=>level.level)})),
-                    specialtyIds: ardyilCefrSpecialties.map(item=>item.id)
+                    topicCount: (stats.cefrTopicIds || []).length,
+                    deepCount: stats.cefrDeepGuides || 0,
+                    missing: (stats.cefrTopicIds || []).filter(id => !deepIds.has(id)),
+                    skillPaths: stats.skillPathLevels || [],
+                    specialtyIds: stats.specialtyIds || []
                 };
             }""")
             if cefr_inventory["topicCount"] != 34 or cefr_inventory["deepCount"] != 34 or cefr_inventory["missing"]:
