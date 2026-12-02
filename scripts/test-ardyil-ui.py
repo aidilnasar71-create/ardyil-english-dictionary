@@ -277,6 +277,44 @@ def main() -> int:
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
                 raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
+
+            # Textbook reading text must remain visible in each premium palette.
+            for theme in ("ivory", "midnight", "amethyst"):
+                book_readability = page.evaluate("""(theme) => {
+                    document.body.dataset.ardyilTheme = theme;
+                    const node = document.querySelector(".ardyil-book-modal .abook-page > p");
+                    if (!node) return {missing: true, theme};
+                    const parse = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(channel => {
+                        const v = channel / 255;
+                        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                    });
+                    const luminance = (value) => {
+                        const [r, g, b] = parse(value);
+                        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    };
+                    const contrast = (a, b) => {
+                        const x = luminance(a), y = luminance(b);
+                        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+                    };
+                    let background = "rgb(255, 255, 255)";
+                    for (let current = node; current; current = current.parentElement) {
+                        const candidate = getComputedStyle(current).backgroundColor;
+                        if (!candidate.includes("rgba(0, 0, 0, 0)")) {
+                            background = candidate;
+                            break;
+                        }
+                    }
+                    const style = getComputedStyle(node);
+                    return {theme, font: parseFloat(style.fontSize), ratio: contrast(style.color, background), color: style.color, background};
+                }""", theme)
+                if book_readability.get("missing") or book_readability.get("ratio", 0) < 4.5 or book_readability.get("font", 0) < 15:
+                    raise AssertionError(
+                        f"Interactive textbook paragraph must be at least 15px and 4.5:1 contrast in {theme}: "
+                        + json.dumps(book_readability, ensure_ascii=False)
+                    )
+            page.evaluate("document.body.dataset.ardyilTheme = 'ivory'")
+            passed.append("Interactive Textbook readability: paragraph contrast ≥4.5:1 in all three premium themes")
+
             page.locator("#ardyilExplainToggle").click()
             page.locator("#ardyilExplainPanel").wait_for(state="visible")
             page.locator('[data-ardyil-tutor-prompt="simple"]').click()
