@@ -4245,7 +4245,355 @@ document.querySelectorAll('[data-story-open]').forEach(b=>b.addEventListener('cl
 function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;$('accountRecoveryStatus').textContent=active&&active.recoveryHash?'Kode pemulihan sudah aktif.':'Kode pemulihan belum disiapkan.';$('darkToggle').checked=!!state.dark;$('translationToggle').checked=!!state.translation;$('autoVoice').checked=!!state.autoVoice;$('reducedMotionToggle').checked=!!state.reducedMotion;$('effectsToggle').checked=state.effectsEnabled!==false;const effectsVolume=Math.max(0,Math.min(100,Number(state.effectsVolume??80)));$('effectsVolumeSetting').value=String(effectsVolume);$('effectsVolumeValue').textContent=effectsVolume+'%';$('fontScaleSetting').value=state.fontScale||'normal';$('ardyilThemeSetting').value=['midnight','ivory','amethyst'].includes(state.designTheme)?state.designTheme:'ivory';$('learnerTrackPref').value=state.learnerTrack||'sd';applyExperiencePreferences();$('showTranslation').checked=!!state.translation;$('campusTrackSelect').value=state.learnerTrack||'sd';const a=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null,p=a&&a.profile?a.profile:{};$('profileStudentName').textContent=p.displayName||'Belum diisi';$('profileStudentAge').textContent=ageGroupLabel(p.ageGroup);$('profileStudentEducation').textContent=p.education||'Belum diisi';$('profileStudentRole').textContent=p.role||'Belum diisi';$('profileStudentOrigin').textContent=[p.region,p.country].filter(Boolean).join(', ')||'Belum diisi';$('profileStudentGoal').textContent=p.goal||'Belum diisi';$('profileStudentMotivation').textContent=p.motivation||'Belum diisi';$('profileStudentUsername').textContent=activeAccountId||'—';$('profileIdentityGreeting').textContent=p.displayName?'Belajar terus, '+p.displayName+'.':'Keep growing, one word at a time.';drawScene();renderPlacementProfile();renderStats();renderQuizHistory();renderAchievements()}
 function getAchievements(){const done=Array.isArray(state.completed)?state.completed:[],favorites=Array.isArray(state.favorites)?state.favorites:[],storiesDone=Array.isArray(state.storyCompleted)?state.storyCompleted:[],history=Array.isArray(state.quizHistory)?state.quizHistory:[],grammarDone=lessons.filter(l=>l.cat==='Grammar'&&done.includes(l.id)).length,best=history.reduce((max,item)=>Math.max(max,Number(item.percent)||0),0);return [{id:'first',icon:'🌱',title:'Langkah Pertama',desc:'Selesaikan 1 materi',unlocked:done.length>=1},{id:'five',icon:'📘',title:'Pembelajar Tekun',desc:'Selesaikan 5 materi',unlocked:done.length>=5},{id:'grammar',icon:'🧠',title:'Penjelajah Grammar',desc:'Selesaikan 5 materi grammar',unlocked:grammarDone>=5},{id:'words',icon:'⭐',title:'Pengumpul Kosakata',desc:'Simpan 10 kata favorit',unlocked:favorites.length>=10},{id:'stories',icon:'📖',title:'Penjelajah Cerita',desc:'Selesaikan 3 cerita interaktif',unlocked:storiesDone.length>=3},{id:'quiz',icon:'⚡',title:'Bintang Kuis',desc:'Raih nilai minimal 80%',unlocked:best>=80},{id:'half',icon:'🏅',title:'Setengah Perjalanan',desc:'Selesaikan 25 materi',unlocked:done.length>=25},{id:'master',icon:'👑',title:'ARDYIL Master',desc:'Selesaikan seluruh 50 materi',unlocked:done.length>=50}]}
 function renderAchievements(){const root=$('achievementList');if(!root)return;root.innerHTML='';const list=getAchievements();list.forEach(item=>{const card=document.createElement('div');card.className='lesson-card';const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=item.unlocked?item.icon:'🔒';const body=document.createElement('span');body.className='lesson-text';const title=document.createElement('b');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;body.append(title,desc);const status=document.createElement('span');status.className='tag';status.textContent=item.unlocked?'TERBUKA':'BELUM';card.append(icon,body,status);root.appendChild(card);});const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;$('downloadCertificate').disabled=done<50;}
-function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}}</style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main></body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
+function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}}</style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main>
+<!-- ARDYIL 56.6 — CONTEXT TUTOR AND PROFILE MEDIA -->
+<style id="ardyil56MediaTutorStyles">
+ body[data-ardyil-theme] .ardyil-book-modal .abook-lead{color:var(--ink)!important;font-weight:650}
+ .ardyil-book-help-entry{display:grid;gap:7px;margin:16px 0 2px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--accent-soft)}
+ .ardyil-book-help-entry p{margin:0!important;color:var(--muted)!important;font-size:12px!important}
+ .ardyil-book-help-entry .btn{width:100%;min-height:44px}
+ .profile-avatar{position:relative}
+ #profileAvatarImage{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+ .profile-photo-edit{min-height:40px}
+ #ardyilMediaSettings .media-setting-copy{min-width:0;flex:1}
+ #ardyilMediaSettings .media-setting-copy b{display:block;font-size:13px;color:var(--ink)}
+ #ardyilMediaSettings .media-setting-copy small{display:block;color:var(--muted);font-size:11px;line-height:1.6;margin-top:3px}
+ #ardyilMediaSettings .media-setting-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ #ardyilMediaSettings .media-setting-row:last-child{border-bottom:0}
+ #ardyilMediaSettings .media-setting-row .btn{flex:0 0 auto}
+ .ardyil-camera-wrap{display:grid;gap:12px}
+ .ardyil-camera-preview{width:100%;max-height:55dvh;aspect-ratio:4/5;object-fit:cover;border-radius:18px;background:#171427}
+ .ardyil-camera-note{font-size:11px;line-height:1.6;color:var(--muted)}
+ #tutorContextBanner{display:none;margin:10px 0 13px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:13px;background:var(--accent-soft)}
+ #tutorContextBanner.active{display:block}
+ #tutorContextBanner b{display:block;color:var(--ink);font-size:12px}
+ #tutorContextBanner small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin:4px 0 8px}
+ #tutorContextPrompts{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+ #tutorContextPrompts .pill{font-size:10px;min-height:34px}
+ @media(max-width:390px){#ardyilMediaSettings .media-setting-row{align-items:flex-start;flex-wrap:wrap}#ardyilMediaSettings .media-setting-row .btn{width:100%}}
+</style>
+<script id="ardyil56ContextTutorAndProfileMedia">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ let tutorBookContext=null;
+ let profileCameraStream=null;
+ const PHOTO_LIMIT=420000;
+
+ function safeText(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function readHtmlText(html){
+  const holder=document.createElement('div');
+  holder.innerHTML=String(html||'');
+  return (holder.textContent||'').replace(/\s+/g,' ').trim();
+ }
+ function extractBookTerms(html){
+  const holder=document.createElement('div');holder.innerHTML=String(html||'');
+  return Array.from(holder.querySelectorAll('.abook-term')).map(node=>[
+   (node.querySelector('b')?.textContent||'').trim(),
+   (node.querySelector('span')?.textContent||'').trim()
+  ]).filter(row=>row[0]&&row[1]);
+ }
+ function extractBookExamples(html){
+  const holder=document.createElement('div');holder.innerHTML=String(html||'');
+  return Array.from(holder.querySelectorAll('.abook-example')).map(node=>({
+   english:(node.querySelector('strong')?.textContent||'').trim(),
+   indonesian:(node.querySelector('small')?.textContent||'').trim(),
+   note:(node.querySelector('em')?.textContent||'').trim()
+  })).filter(row=>row.english);
+ }
+ function makeBookContext(title,pages){
+  const pageList=Array.isArray(pages)?pages:[];
+  const first=pageList[0]||{},second=pageList[1]||{},third=pageList[2]||{},fourth=pageList[3]||{},fifth=pageList[4]||{};
+  const patternHolder=document.createElement('div');patternHolder.innerHTML=String(third.html||'');
+  return {
+   title:String(title||'Materi ARDYIL').replace(/^Buku materi\s*[·:-]\s*/,'').trim(),
+   pages:pageList.map(page=>({title:String(page.title||''),label:String(page.label||''),text:readHtmlText(page.html)})),
+   goal:readHtmlText(first.html).slice(0,700),
+   terms:extractBookTerms(second.html),
+   pattern:(patternHolder.querySelector('.abook-formula')?.textContent||'').trim(),
+   logic:readHtmlText(third.html).slice(0,1000),
+   examples:extractBookExamples(fourth.html),
+   correction:readHtmlText(fifth.html).slice(0,1000),
+   currentPageIndex:0,
+   currentPageTitle:String(first.title||'Target belajar'),
+   currentPageText:readHtmlText(first.html)
+  };
+ }
+ function contextualTutorReply(query,context){
+  const raw=String(query||'').trim(),q=raw.toLowerCase();
+  const terms=context.terms||[],examples=context.examples||[];
+  const matched=terms.filter(row=>q.includes(row[0].toLowerCase())).slice(0,3);
+  const simple=/belum paham|tidak paham|nggak paham|gak paham|bingung|lebih sederhana|sederhanakan|explain simply|simple explanation|explain in simple/i.test(q);
+  if(simple){
+   const example=examples[0];
+   return 'Baik. Kita pelajari pelan-pelan.\n\nMateri: '+context.title+'.\n\nInti sederhananya: '+(context.goal||context.currentPageText||'Pahami satu konsep terlebih dahulu, lalu lihat contoh.')+'\n\nLangkah belajar:\n1. Kenali istilah atau bagian yang sedang dibahas.\n2. Perhatikan pola utama: '+(context.pattern||'lihat urutan dan fungsi setiap bagian.')+'\n3. Cocokkan dengan satu contoh, jangan langsung menghafal semuanya.'+(example?'\n\nContoh:\n'+example.english+'\nArtinya: '+example.indonesian:'')+'\n\nBagian mana yang masih membingungkan: istilah, rumus, atau contoh?';
+  }
+  if(/contoh|example|kalimat baru/i.test(q)){
+   if(examples.length){
+    return 'Kita lihat contoh dari materi '+context.title+':\n\n'+examples.slice(0,3).map((item,index)=>(index+1)+'. '+item.english+'\n   '+(item.indonesian||'')+(item.note?'\n   Perhatikan: '+item.note:'')).join('\n\n')+'\n\nCoba pilih satu contoh dan jelaskan bagian yang ingin kamu pahami.';
+   }
+   return 'Buat satu kalimat sederhana menggunakan pola: '+(context.pattern||context.goal)+'. Kirim kalimatmu, lalu kita periksa bersama.';
+  }
+  if(/rumus|pola|susunan|urutan|bagaimana|how to|cara memakai|cara menggunakan/i.test(q)){
+   const page=context.pages[2];
+   return 'Pola utama pada materi '+context.title+':\n\n'+(context.pattern||'Gunakan fungsi setiap komponen untuk menentukan susunan kalimat.')+'\n\nCara menerapkannya:\n'+(page?page.text.slice(0,900):context.logic)+'\n\nMulai dari satu contoh. Setelah paham, baru tambah keterangan atau klausa lain.';
+  }
+  if(/mengapa|kenapa|alasan|why|kapan digunakan/i.test(q)){
+   return 'Alasan pola ini digunakan:\n\n'+(context.logic||context.correction||context.goal)+'\n\nIngat: bentuk bahasa dipilih berdasarkan fungsi dan makna kalimat, bukan sekadar menghafal rumus.';
+  }
+  if(/beda|perbedaan|difference|dibandingkan/i.test(q)){
+   if(matched.length>=2)return 'Perbedaannya:\n\n'+matched.map(row=>'• '+row[0]+': '+row[1]).join('\n\n')+'\n\nPerhatikan fungsi masing-masing istilah. Keduanya tidak selalu dapat saling menggantikan.';
+   if(terms.length>=2)return 'Dua istilah utama pada bab ini:\n\n'+terms.slice(0,2).map(row=>'• '+row[0]+': '+row[1]).join('\n\n')+'\n\nPerbedaannya terletak pada fungsi yang dijelaskan oleh setiap istilah.';
+  }
+  if(matched.length){
+   return 'Kita fokus pada istilah “'+matched[0][0]+'”.\n\nArtinya: '+matched[0][1]+'\n\nDalam materi '+context.title+', istilah ini membantu menjelaskan bagaimana konsep bekerja. Contoh dan pola lengkap ada di halaman buku yang sedang kamu baca.';
+  }
+  if(/koreksi|salah|benar|wrong|correct/i.test(q)){
+   return 'Periksa kesalahan dan perbaikannya pada materi ini:\n\n'+(context.correction||'Tentukan bagian yang tidak sesuai dengan pola, lalu perbaiki bagian tersebut saja.')+'\n\nKirim satu contoh kalimatmu agar kita bisa memeriksanya berdasarkan materi yang sama.';
+  }
+  return 'Kita tetap membahas materi “'+context.title+'”.\n\nBagian halaman ini menjelaskan: '+(context.currentPageText||context.goal).slice(0,900)+'\n\nKamu dapat bertanya lebih spesifik, misalnya “apa arti istilah ini?”, “mengapa memakai pola tersebut?”, atau “beri contoh lain”.';
+ }
+ function updateTutorContextBanner(){
+  const chat=$('tutorChat');
+  if(!chat)return;
+  let banner=$('tutorContextBanner');
+  if(!banner){
+   banner=document.createElement('div');banner.id='tutorContextBanner';
+   chat.parentNode.insertBefore(banner,chat);
+  }
+  if(!tutorBookContext){banner.classList.remove('active');banner.innerHTML='';return;}
+  banner.classList.add('active');
+  banner.innerHTML='<b>📘 Konteks belajar: '+safeText(tutorBookContext.title)+'</b><small>ARDYIL akan memusatkan jawaban pada buku materi yang sedang kamu pelajari. Percakapan berjalan offline di perangkat.</small><button class="btn soft" id="clearTutorBookContext" type="button">Lepas konteks materi</button>';
+  $('clearTutorBookContext').addEventListener('click',()=>{
+   tutorBookContext=null;updateTutorContextBanner();
+   if(typeof window.addBubble==='function')window.addBubble('bot','Konteks materi dilepas. Kamu sekarang bisa bertanya tentang topik lain dari perpustakaan offline ARDYIL.');
+  });
+ }
+ function openBookTutor(context){
+  tutorBookContext=context;
+  updateTutorContextBanner();
+  if(typeof window.closeModal==='function')window.closeModal();
+  if(typeof window.go==='function')window.go('belajar','tutor');
+  updateTutorContextBanner();
+  if(typeof window.addBubble==='function')window.addBubble('bot','Kita sedang belajar “'+context.title+'”, khususnya halaman “'+context.currentPageTitle+'”. Tidak apa-apa bila belum paham. Tanyakan bagian yang membingungkan; aku akan menjelaskan dengan bahasa sederhana dan contoh dari bab ini.');
+  const input=$('tutorInput');
+  if(input){input.value='Saya belum paham bagian '+context.currentPageTitle+'. Tolong jelaskan lebih sederhana dan beri contoh.';input.focus();}
+ }
+ const originalReader=window.ardyilOpenBookReader;
+ if(typeof originalReader==='function'){
+  window.ardyilOpenBookReader=function(title,pages,onDone,onPage){
+   const isCoreBook=String(title||'').startsWith('Buku materi');
+   if(!isCoreBook)return originalReader.apply(this,arguments);
+   const context=makeBookContext(title,pages);
+   const enriched=pages.map(page=>({
+    ...page,
+    html:String(page.html||'')+
+     '<section class="ardyil-book-help-entry"><p>Masih bingung dengan bagian ini? Tanyakan langsung kepada tutor ARDYIL. Jawaban akan mengikuti isi bab yang sedang dibuka.</p><button class="btn primary" id="ardyilBookAskTutor" type="button">💬 Saya belum paham · Tanya ARDYIL</button></section>'
+   }));
+   return originalReader.call(this,title,enriched,onDone,function(index){
+    context.currentPageIndex=index;
+    const current=context.pages[index]||context.pages[0]||{};
+    context.currentPageTitle=current.title||'Materi yang sedang dipelajari';
+    context.currentPageText=current.text||'';
+    if(typeof onPage==='function')onPage(index);
+    const ask=$('ardyilBookAskTutor');
+    if(ask)ask.addEventListener('click',()=>openBookTutor(context));
+   });
+  };
+ }
+ const originalTutorReply=window.tutorReply;
+ if(typeof originalTutorReply==='function'){
+  window.tutorReply=function(query){
+   const q=String(query||'').trim().toLowerCase();
+   const greeting=/^(halo|hai|hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(q);
+   const thanks=/(terima kasih|makasih|thanks|thank you)/.test(q);
+   if(tutorBookContext&&!greeting&&!thanks)return contextualTutorReply(query,tutorBookContext);
+   return originalTutorReply.apply(this,arguments);
+  };
+ }
+ if($('study-tutor')){
+  const chat=$('tutorChat');
+  if(chat&&!$('tutorContextBanner')){
+   const banner=document.createElement('div');banner.id='tutorContextBanner';chat.parentNode.insertBefore(banner,chat);
+  }
+  const input=$('tutorInput');
+  if(input&&!$('tutorContextPrompts')){
+   const prompts=document.createElement('div');prompts.id='tutorContextPrompts';
+   prompts.innerHTML='<button class="pill" type="button" data-ardyil-context-prompt="Jelaskan lebih sederhana. Saya masih bingung.">Jelaskan lebih sederhana</button><button class="pill" type="button" data-ardyil-context-prompt="Beri contoh lain.">Beri contoh</button><button class="pill" type="button" data-ardyil-context-prompt="Apa perbedaan istilah pentingnya?">Apa bedanya?</button>';
+   input.parentNode.insertBefore(prompts,input.nextSibling);
+   prompts.querySelectorAll('[data-ardyil-context-prompt]').forEach(button=>button.addEventListener('click',()=>{
+    const ask=$('askTutor');if(input){input.value=button.dataset.ardyilContextPrompt;input.focus();}if(ask)ask.click();
+   }));
+  }
+ }
+ let currentAccountPhoto='';
+ function currentStudentProfile(){
+  return activeAccountId&&accountDb[activeAccountId]
+   ?(accountDb[activeAccountId].profile||(accountDb[activeAccountId].profile={}))
+   :null;
+ }
+ function refreshProfilePhoto(){
+  const image=$('profileAvatarImage')||document.querySelector('#page-profil .profile-avatar img');
+  if(!image)return;
+  image.id='profileAvatarImage';
+  const profile=currentStudentProfile();
+  const source=profile&&typeof profile.photoDataUrl==='string'&&profile.photoDataUrl.startsWith('data:image/')
+   ?profile.photoDataUrl:'ardyil-logo.svg';
+  if(image.getAttribute('src')!==source)image.setAttribute('src',source);
+  image.alt=profile&&profile.photoDataUrl?'Foto profil siswa':'Logo ARDYIL';
+ }
+ function saveStudentPhoto(dataUrl){
+  const profile=currentStudentProfile();
+  if(!profile){toast('Masuk ke akun siswa sebelum mengubah foto profil.');return;}
+  if(typeof dataUrl!=='string'||!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(dataUrl)||dataUrl.length>PHOTO_LIMIT){
+   toast('Foto tidak valid atau ukurannya terlalu besar. Pilih foto lain.');return;
+  }
+  profile.photoDataUrl=dataUrl;
+  persistAccounts();
+  refreshProfilePhoto();
+  renderProfile();
+  toast('Foto profil berhasil disimpan pada akun ini.');
+ }
+ function removeStudentPhoto(){
+  const profile=currentStudentProfile();
+  if(!profile)return;
+  delete profile.photoDataUrl;
+  persistAccounts();refreshProfilePhoto();renderProfile();closeModal();
+  toast('Foto profil dihapus. Logo ARDYIL digunakan kembali.');
+ }
+ function stopProfileCamera(){
+  if(profileCameraStream){
+   profileCameraStream.getTracks().forEach(track=>{try{track.stop();}catch(e){}});
+   profileCameraStream=null;
+  }
+  const video=$('ardyilProfileCameraVideo');
+  if(video){try{video.pause();video.srcObject=null;}catch(e){}}
+ }
+ window.ardyilStopCameraCapture=stopProfileCamera;
+ function openProfilePhotoMenu(){
+  openModal('Foto profil siswa',
+   '<div class="surface"><p class="muted" style="font-size:12px">Foto hanya disimpan pada profil akun ARDYIL di perangkat ini. Pilih kamera atau satu foto dari galeri.</p><div class="actions"><button class="btn primary" id="ardyilChooseCamera" type="button">📷 Ambil dengan kamera</button><button class="btn soft" id="ardyilChooseGallery" type="button">🖼️ Pilih dari galeri</button><button class="btn ghost" id="ardyilRemovePhoto" type="button">Hapus foto profil</button></div></div>');
+  $('ardyilChooseCamera').addEventListener('click',openProfileCamera);
+  $('ardyilChooseGallery').addEventListener('click',chooseProfilePhoto);
+  $('ardyilRemovePhoto').addEventListener('click',removeStudentPhoto);
+ }
+ async function openProfileCamera(){
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){
+   toast('Kamera tidak tersedia pada WebView ini. Coba pilih foto dari galeri.');return;
+  }
+  openModal('Ambil foto profil',
+   '<div class="ardyil-camera-wrap"><video id="ardyilProfileCameraVideo" class="ardyil-camera-preview" autoplay muted playsinline></video><p class="ardyil-camera-note">Kamera hanya aktif selama layar ini terbuka. Foto akan dipotong menjadi persegi dan disimpan pada profil akun siswa.</p><div class="actions"><button class="btn primary" id="ardyilCaptureProfilePhoto" type="button" disabled>Ambil foto</button><button class="btn ghost" id="ardyilCancelProfileCamera" type="button">Batal</button></div></div>');
+  $('ardyilCancelProfileCamera').addEventListener('click',closeModal);
+  try{
+   profileCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:960},height:{ideal:960}}});
+   const video=$('ardyilProfileCameraVideo');
+   if(!video){stopProfileCamera();return;}
+   video.srcObject=profileCameraStream;
+   await video.play();
+   $('ardyilCaptureProfilePhoto').disabled=false;
+   $('ardyilCaptureProfilePhoto').addEventListener('click',()=>{
+    if(!video.videoWidth||!video.videoHeight){toast('Kamera belum siap. Coba lagi.');return;}
+    const side=Math.min(video.videoWidth,video.videoHeight),sx=Math.floor((video.videoWidth-side)/2),sy=Math.floor((video.videoHeight-side)/2);
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+    const context=canvas.getContext('2d');
+    context.drawImage(video,sx,sy,side,side,0,0,512,512);
+    const image=canvas.toDataURL('image/jpeg',0.82);
+    stopProfileCamera();closeModal();saveStudentPhoto(image);
+   });
+  }catch(error){
+   stopProfileCamera();closeModal();
+   toast('Kamera belum dapat dibuka. Periksa izin Kamera di Setelan Android, lalu coba lagi.');
+  }
+ }
+ function chooseProfilePhoto(){
+  if(window.ArdyilNative&&typeof window.ArdyilNative.pickProfilePhoto==='function'){
+   window.ArdyilNative.pickProfilePhoto();return;
+  }
+  const input=$('ardyilProfilePhotoFile');if(input)input.click();
+ }
+ function compressBrowserPhoto(file){
+  if(!file||!/^image\//i.test(file.type)){toast('Pilih file foto berformat gambar.');return;}
+  if(file.size>20*1024*1024){toast('Ukuran foto sumber terlalu besar. Pilih foto di bawah 20 MB.');return;}
+  const url=URL.createObjectURL(file),image=new Image();
+  image.onload=()=>{
+   const side=Math.min(image.naturalWidth,image.naturalHeight),canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+   const context=canvas.getContext('2d');context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,512,512);
+   const result=canvas.toDataURL('image/jpeg',0.82);URL.revokeObjectURL(url);saveStudentPhoto(result);
+  };
+  image.onerror=()=>{URL.revokeObjectURL(url);toast('Foto tidak dapat dibaca. Coba format JPG atau PNG.');};
+  image.src=url;
+ }
+ function ensureProfileMediaUI(){
+  const page=$('page-profil');
+  if(!page)return;
+  const image=page.querySelector('.profile-avatar img');
+  if(image)image.id='profileAvatarImage';
+  const actions=page.querySelector('.account-profile-actions');
+  if(actions&&!$('editProfilePhoto')){
+   const button=document.createElement('button');button.className='btn soft profile-photo-edit';button.id='editProfilePhoto';button.type='button';button.textContent='Ganti foto profil';
+   actions.insertBefore(button,actions.firstChild);button.addEventListener('click',openProfilePhotoMenu);
+  }
+  const profileCard=page.querySelector('.account-profile-card');
+  if(profileCard&&!$('ardyilMediaSettings')){
+   const panel=document.createElement('div');panel.className='surface';panel.id='ardyilMediaSettings';
+   panel.innerHTML='<h3>📷 Foto & izin perangkat</h3><p class="muted" style="font-size:11px;line-height:1.65">ARDYIL meminta izin saat fitur digunakan, bukan sekaligus. Galeri memakai pemilih foto Android sehingga aplikasi hanya menerima foto yang kamu pilih; tidak meminta akses seluruh penyimpanan.</p><div class="media-setting-row"><div class="media-setting-copy"><b>Kamera</b><small>Ambil foto profil langsung. Izin kamera diminta saat tombol digunakan.</small></div><button class="btn soft" id="profileCameraAction" type="button">Buka kamera</button></div><div class="media-setting-row"><div class="media-setting-copy"><b>Galeri foto</b><small>Pilih satu foto dari perangkat. Tidak memerlukan izin penyimpanan luas.</small></div><button class="btn soft" id="profileGalleryAction" type="button">Pilih foto</button></div><div class="media-setting-row"><div class="media-setting-copy"><b>Lokasi perkiraan · opsional</b><small>Gunakan satu kali untuk mengisi kota/daerah pada profil. Tidak ada pelacakan latar belakang dan koordinat tidak disimpan.</small><small id="profileLocationStatus">Belum digunakan.</small></div><button class="btn soft" id="profileLocationAction" type="button">Isi daerah</button></div><input id="ardyilProfilePhotoFile" type="file" accept="image/*" hidden>';
+   profileCard.insertAdjacentElement('afterend',panel);
+   $('profileCameraAction').addEventListener('click',openProfileCamera);
+   $('profileGalleryAction').addEventListener('click',chooseProfilePhoto);
+   $('profileLocationAction').addEventListener('click',()=>{
+    openModal('Lokasi perkiraan · pilihanmu',
+     '<div class="surface"><p style="font-size:13px;line-height:1.7">ARDYIL hanya akan meminta lokasi perkiraan satu kali untuk mengisi kolom daerah asal pada profil. Lokasi tidak dilacak saat aplikasi ditutup, tidak dikirim ke server, dan koordinat tidak disimpan. Kamu juga boleh mengisi daerah secara manual.</p><div class="actions"><button class="btn primary" id="confirmApproxLocation" type="button">Setuju · Gunakan lokasi sekali</button><button class="btn ghost" id="cancelApproxLocation" type="button">Batal</button></div></div>');
+    $('confirmApproxLocation').addEventListener('click',()=>{
+     closeModal();
+     if(window.ArdyilNative&&typeof window.ArdyilNative.requestApproximateLocation==='function'){
+      toast('Meminta izin lokasi perkiraan Android...');window.ArdyilNative.requestApproximateLocation();
+     }else if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(position=>{
+       toast('Koordinat tersedia di browser, tetapi nama kota tidak dapat ditentukan secara offline. Isi daerah secara manual.');
+      },()=>toast('Lokasi tidak tersedia atau izinnya ditolak.'),{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+     }else toast('Layanan lokasi tidak tersedia pada perangkat ini.');
+    });
+    $('cancelApproxLocation').addEventListener('click',closeModal);
+   });
+   $('ardyilProfilePhotoFile').addEventListener('change',event=>{
+    const file=event.target.files&&event.target.files[0];if(file)compressBrowserPhoto(file);event.target.value='';
+   });
+  }
+  const state=$('profileLocationStatus');
+  const profile=currentStudentProfile();
+  if(state&&profile){
+   state.textContent=profile.region?'Daerah profil: '+profile.region+(profile.country?', '+profile.country:''):'Belum digunakan.';
+  }
+  refreshProfilePhoto();
+ }
+ const originalRenderProfile=window.renderProfile;
+ if(typeof originalRenderProfile==='function'){
+  window.renderProfile=function(){const result=originalRenderProfile.apply(this,arguments);ensureProfileMediaUI();return result;};
+ }
+ const originalCloseModal=window.closeModal;
+ if(typeof originalCloseModal==='function'){
+  window.closeModal=function(){stopProfileCamera();return originalCloseModal.apply(this,arguments);};
+ }
+ window.ardyilNativeProfilePhotoResult=function(dataUrl){saveStudentPhoto(dataUrl);};
+ window.ardyilNativeProfilePhotoError=function(message){toast(message||'Foto tidak dapat dibuka.');};
+ window.ardyilNativeApproximateLocationResult=function(payload){
+  try{
+   const value=typeof payload==='string'?JSON.parse(payload):payload;
+   const region=String(value&&value.region||'').trim(),country=String(value&&value.country||'').trim();
+   const profile=currentStudentProfile();
+   if(!profile||!region){toast('Nama kota/daerah tidak ditemukan. Kamu bisa mengisinya secara manual.');return;}
+   profile.region=region;if(country)profile.country=country;
+   persistAccounts();renderProfile();
+   toast('Daerah profil diperbarui: '+region+(country?', '+country:'')+'.');
+  }catch(error){toast('Hasil lokasi tidak dapat dibaca. Isi daerah secara manual.');}
+ };
+ window.ardyilNativeApproximateLocationError=function(message){toast(message||'Lokasi perkiraan tidak tersedia. Isi daerah secara manual.');};
+ ensureProfileMediaUI();
+ updateTutorContextBanner();
+})();
+</script>
+
+</body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
  const root=$('quizHistoryList');
  if(!root)return;
