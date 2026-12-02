@@ -1095,6 +1095,7 @@ def main() -> int:
             )
             if page.evaluate("localStorage.getItem('ardyil_last_page_51_9')") is not None:
                 raise AssertionError("Returning Home must clear the saved resume destination.")
+            # A second restore cycle must work after the first startup restore guard has been exercised.
             page.evaluate("""() => {
                 localStorage.setItem('ardyil_last_page_51_9', 'belajar');
                 window.ARDYIL_RESTORE_LAST_PAGE();
