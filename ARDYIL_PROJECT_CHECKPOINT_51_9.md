@@ -25,4 +25,12 @@ Akun siswa lokal dan isolasi progres per akun, kamus offline, WebView offline, n
 - Uji update di Infinix Smart 8 Android 13 tanpa menghapus aplikasi lama sebelum backup dan kecocokan signature terkonfirmasi.
 - Uji seluruh alur audio, navigasi sistem, akun, backup/restore, dan mode offline.
 
+
+## Status aktual setelah merge
+- PR #9 berhasil digabung ke `main` pada commit `1dd24bf1e0762d0daf144ba788f6e9ac15fc572f`.
+- Source validation dan browser interaction tests lulus pada GitHub Actions run `46870126513` (job selesai dengan status `success`).
+- Browser test melaporkan tidak ada JavaScript exception pada skenario yang diuji; pengujian native Android dan perangkat fisik tidak termasuk di dalamnya.
+- Workflow release kini dikonfigurasi sebagai `Build and sign ARDYIL 51.9 Private APK` dan menargetkan artefak `ARDYIL-51.9-Private.apk`.
+- Status artefak APK release 51.9 belum terverifikasi dari sesi ini. Jangan menandainya siap unduh sebelum artefak bertanda tangan ditemukan, diunduh, dan diperiksa.
+
 Jangan mengklaim APK siap instalasi sebelum artifact bertanda tangan benar-benar tersedia dan lolos pemeriksaan.
