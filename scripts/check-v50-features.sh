@@ -96,6 +96,8 @@ require_text "$HTML" 'id="splashNext"'
 require_text "$HTML" 'data-intro-interactive="true"'
 require_text "$HTML" 'id="splashSentenceFeedback"'
 require_text "$HTML" 'id="splashSentenceHint"'
+require_text "$HTML" '.intro-word{animation:none!important;transition:none!important}'
+require_text "$HTML" 'body.effects-off .intro-word{animation:none!important;transition:none!important}'
 require_text "$HTML" "ardyil_cinematic_intro_seen_v1"
 require_text "$HTML" 'id="splashReturning"'
 require_text "$HTML" 'id="splashProgressBar"'
