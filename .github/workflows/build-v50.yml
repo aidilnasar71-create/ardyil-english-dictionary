@@ -98,6 +98,17 @@ jobs:
             exit 1
           fi
           echo "Verified no MP4/M4V assets will be packaged."
+      - name: Run offline browser interaction and theme contrast tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ardyil-ui-venv"
+          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" -m pip install --upgrade pip playwright
+          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" -m playwright install --with-deps chromium
+          ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
+          test -s "$ASSET_DIR/index.html"
+          test -s "$ASSET_DIR/kamus.html"
+          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Package unsigned private APK
