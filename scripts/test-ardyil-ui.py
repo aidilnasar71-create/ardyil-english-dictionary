@@ -193,9 +193,26 @@ def main() -> int:
 
 
             # Four bottom tabs and two secondary drawer destinations must all work.
-            for name in ("home", "map", "kamus", "belajar", "jelajah", "studio", "profil"):
+            for name in ("home", "map", "kamus", "belajar", "jelajah", "studio", "game", "profil"):
                 activate_destination(page, name)
-            passed.append("empat tab utama, dua menu drawer, dan status halaman aktif")
+            if page.locator("#page-home .home-action-grid .home-action").count() != 4:
+                raise AssertionError("Beranda must expose exactly four primary shortcuts.")
+            passed.append("empat akses utama pada Beranda dan navigasi halaman tambahan")
+
+            # Word Quest: compose a word from the letter wheel and verify saved progress.
+            activate_destination(page, "game")
+            page.locator("#wordQuestLevelSelect").select_option("wq-01")
+            for letter in "APPLE":
+                page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
+            if page.locator("#wordQuestCurrent").inner_text() != "APPLE":
+                raise AssertionError("Word Quest letter wheel did not compose the selected answer.")
+            page.locator("#wordQuestCheck").click()
+            if page.locator("#wordQuestSolvedCount").inner_text() != "1 / 5":
+                raise AssertionError("Word Quest did not reveal the solved crossword word.")
+            game_state = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.state")
+            if "wq-01:APPLE" not in game_state.get("wordQuestFound", []):
+                raise AssertionError("Word Quest progress was not saved to the active account.")
+            passed.append("Word Quest: huruf pilihan, susun kata, kotak teka silang dan progres akun")
 
             # Exercise the packaged offline dictionary, not just the outer iframe.
             # The main page defers this iframe until the Kamus destination is opened.
@@ -399,6 +416,12 @@ def main() -> int:
 
             # Comic Universe has eight series with eight episodes and four bilingual panels.
             activate_destination(page, "studio")
+            page.locator('[data-comic-genre="Misteri"]').click()
+            if page.locator("#comicSeriesGrid [data-comic-series]").count() != 1:
+                raise AssertionError("Comic genre filter did not isolate the mystery series.")
+            if "The Missing Notebook" not in page.locator("#comicSeriesGrid").inner_text():
+                raise AssertionError("The mystery genre filter returned the wrong series.")
+            page.locator('[data-comic-genre="Semua"]').click()
             if page.locator("#comicSeriesGrid [data-comic-series]").count() != 8:
                 raise AssertionError("Comic Universe must contain eight series.")
             page.locator('[data-comic-series="sd"]').click()
@@ -407,6 +430,8 @@ def main() -> int:
             page.locator('[data-comic-episode="0"]').click()
             if page.locator("#comicPanelList .comic-panel").count() != 4:
                 raise AssertionError("Each comic episode must render four bilingual panels.")
+            if page.locator("#comicPanelList .comic-avatar").count() != 4:
+                raise AssertionError("Vertical comic reader must render speaker scene badges.")
             page.locator("#comicShareEpisode").click()
             if "shareText" not in page.evaluate("() => window.__ardyilNativeCalls.map(call => call[0])"):
                 raise AssertionError("Comic share action did not call the native bridge.")
@@ -659,8 +684,8 @@ def main() -> int:
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 9:
-                raise AssertionError("Side drawer must expose all nine destinations.")
+            if drawer_links.count() != 10:
+                raise AssertionError("Side drawer must expose all ten destinations.")
             for index in range(drawer_links.count()):
                 box = drawer_links.nth(index).bounding_box()
                 if not box or box["width"] < 160 or box["height"] < 40:
@@ -670,7 +695,7 @@ def main() -> int:
 
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "enam tab utama dan sembilan tujuan drawer memiliki area sentuh memadai"
+                "enam tab utama dan sepuluh tujuan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
