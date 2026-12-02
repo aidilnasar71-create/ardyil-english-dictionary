@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import json
+import os
 import re
 import sys
 p=Path(sys.argv[1]);s=p.read_text(encoding="utf-8")
@@ -198,11 +199,18 @@ if dictionary_stage2_marker not in s:
         value = re.sub(r"[^a-z0-9]+", " ", value)
         return " ".join(value.split())
 
-    known_english = {
-        norm_entry(item.get("en"))
-        for item in dictionary_entries
-        if isinstance(item, dict)
-    }
+    deduplicated_entries = []
+    unique_keys = set()
+    for item in dictionary_entries:
+        if not isinstance(item, dict):
+            continue
+        key = norm_entry(item.get("en"))
+        if not key or key in unique_keys:
+            continue
+        unique_keys.add(key)
+        deduplicated_entries.append(item)
+    dictionary_entries = deduplicated_entries
+    known_english = set(unique_keys)
     next_page = max(
         [int(item.get("page", 0) or 0) for item in dictionary_entries if isinstance(item, dict)]
         + [0]
@@ -224,7 +232,7 @@ if dictionary_stage2_marker not in s:
     # Entries include the supplied base dictionary, transparent inflections,
     # and compositional vocabulary phrases; these are not presented as 10,000
     # unrelated root lemmas.
-    dictionary_target = 10000
+    dictionary_target = int(os.environ.get("ARDYIL_DICTIONARY_TARGET", "10000"))
     dictionary_10k_marker = "<!-- ARDYIL WORD BANK 10K -->"
 
     def add_dictionary_entry(en, meaning, category, source):
