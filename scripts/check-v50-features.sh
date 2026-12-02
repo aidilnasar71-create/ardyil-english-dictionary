@@ -47,9 +47,9 @@ require_text "$NATIVE" 'textToSpeech.setPitch(1.0f);'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 5606'
-require_text "$VERSION_PREPARER" 'versionName -> 56.5'
-require_text "$VERSION_PREPARER" 'versionCode 5606, versionName 56.5.'
+require_text "$VERSION_PREPARER" 'versionCode -> 5607'
+require_text "$VERSION_PREPARER" 'versionName -> 56.6'
+require_text "$VERSION_PREPARER" 'versionCode 5607, versionName 56.6.'
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'id="wordQuestLevelSelect"'
@@ -144,8 +144,8 @@ require_text "$HTML" "function persistStage()"
 require_text "$HTML" 'id="learningIntelligencePanel"'
 require_text "$HTML" 'function getLearningIntelligenceSnapshot(recordsOverride)'
 require_text "$HTML" 'function renderLearningIntelligence()'
-require_text "$HTML" 'ARDYIL 56.5 · ADAPTIVE LEARNING INTELLIGENCE'
-require_text "$HTML" 'ARDYIL 56.5 — COMPLETE MULTI-PAGE CURRICULUM'
+require_text "$HTML" 'ARDYIL 56.6 · ADAPTIVE LEARNING INTELLIGENCE'
+require_text "$HTML" 'ARDYIL 56.6 — COMPLETE MULTI-PAGE CURRICULUM'
 require_text "$HTML" 'const ARDYIL_LESSON_DEEP = {'
 require_text "$HTML" 'function ardyilCoreBookPages(lesson,guide)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
@@ -163,7 +163,7 @@ require_text "$HTML" 'function openArdyilSpecialty(id)'
 require_text "$HTML" 'function ardyilCefrPages(band,topic,deep)'
 require_text "$HTML" "window.ARDYIL_CURRICULUM_STATS={" 
 require_text "$HTML" "cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP)"
-require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='56.5'"
+require_text "$HTML" "window.ARDYIL_CURRICULUM_VERSION='56.6'"
 require_text "$HTML" 'id="splashWelcomeLine"'
 require_text "$HTML" 'id="ardyilBackAction"'
 require_text "$HTML" 'id="ardyilHomeAction"'
@@ -267,7 +267,7 @@ if source.count('<details class="drawer-group" open data-default-open="true">') 
     fail("Grup Mulai & Belajar serta Dashboard & Profil harus terbuka secara default.")
 for token in ['id="drawerJourneyCard"', 'id="drawerContinueLearning"', "function renderDrawerJourney()", "guidedTourVersion=3", 'id="effectsVolumeSetting"', 'id="effectsVolumeValue"', 'id="soundTestButton"', 'function runDrawerAction(action)', 'function openLearningHistorySummary()']:
     if token not in source:
-        fail(f"Alur menu dan panduan 56.5 tidak ditemukan: {token}")
+        fail(f"Alur menu dan panduan 56.6 tidak ditemukan: {token}")
 if 'homeProgressMeta' not in source or 'homeCompletedMeta' not in source or 'JALUR BERURUTAN' not in source:
     fail("Ringkasan progres harus membedakan jalur berurutan dan jumlah materi selesai total.")
 if '<nav class="bottomnav"' in source or re.search(r'<button class="navbtn', source):
@@ -281,7 +281,7 @@ expected_drawer_actions = {"daily", "achievements", "history", "guide", "sound",
 if set(drawer_actions) != expected_drawer_actions or len(drawer_actions) != 10:
     fail(f"Drawer harus memiliki sepuluh akses cepat personal: {drawer_actions}")
 if "effectsVolume:80" not in source or "guidedTourVersion=3" not in source:
-    fail("Preferensi volume atau panduan navigasi versi 56.5 tidak ditemukan.")
+    fail("Preferensi volume atau panduan navigasi versi 56.6 tidak ditemukan.")
 tool_ids = re.findall(r'<button class="drawer-link"[^>]*data-tool="([^"]+)"', source)
 expected_tools = {"review", "dialog", "listening", "writing", "skill"}
 if set(tool_ids) != expected_tools or len(tool_ids) != 5:
@@ -524,7 +524,7 @@ require_text "$HTML" 'body[data-ardyil-theme] #menuToggle{width:44px;min-width:4
 require_text "$HTML" 'data-ardyil-theme="ivory"'
 require_text "$HTML" "designTheme:'ivory'"
 require_text "$HTML" 'ardyil52-signature-styles'
-require_text "$HTML" 'ARDYIL SIGNATURE DESIGN SYSTEM 56.5'
+require_text "$HTML" 'ARDYIL SIGNATURE DESIGN SYSTEM 56.6'
 require_text "$HTML" 'font-family:var(--ardyil-display)'
 require_text "$HTML" 'id="learnerTrackPref"'
 require_text "$PATCHER" "window.ArdyilNative.speak"
@@ -545,6 +545,17 @@ require_text "$NATIVE" 'MediaRecorder.AudioSource.MIC'
 require_text "$NATIVE" 'TextToSpeech.QUEUE_FLUSH'
 require_text "$NATIVE" 'Intent.ACTION_CREATE_DOCUMENT'
 require_text "$MANIFEST" 'android.permission.RECORD_AUDIO'
+require_text "$MANIFEST" 'android.permission.CAMERA'
+require_text "$MANIFEST" 'android.permission.ACCESS_COARSE_LOCATION'
+require_text "$NATIVE" 'PermissionRequest.RESOURCE_VIDEO_CAPTURE'
+require_text "$NATIVE" 'Intent.ACTION_OPEN_DOCUMENT'
+require_text "$NATIVE" 'requestApproximateLocation'
+require_text "$NATIVE" 'processProfilePhoto'
+require_text "$HTML" 'ARDYIL 56.6 — CONTEXT TUTOR AND PROFILE MEDIA'
+require_text "$HTML" 'id="ardyilMediaSettings"'
+require_text "$HTML" 'id="ardyilBookAskTutor"'
+require_text "$HTML" 'window.ardyilNativeProfilePhotoResult='
+require_text "$HTML" 'window.ardyilNativeApproximateLocationResult='
 
 # Every CEFR syllabus topic must have a topic-specific deep guide.
 python3 - "$HTML" <<'PY'
@@ -589,7 +600,7 @@ for specialty in ["business", "toefl", "ielts", "toeic"]:
 print("CEFR curriculum OK: 34/34 deep topics, 4 skill paths x 6 levels, and 4 specialist programs.")
 PY
 
-# Stage 56.5: ensure every comic universe has its own bilingual story and supporting cast.
+# Stage 56.6: ensure every comic universe has its own bilingual story and supporting cast.
 python3 - "$HTML" <<'PY'
 import re
 import sys
@@ -616,7 +627,7 @@ if set(story_ids) != set(cast_ids):
 for token in ["characters:sceneCast('NARRATOR')", "characters:sceneCast(talk[0])", "characters:sceneCast(talk[3])", "Array.isArray(panel.characters)", "data-comic-character="]:
     if token not in source:
         raise SystemExit("::error::Pemetaan pembicara ke ilustrasi komik tidak lengkap: " + token)
-print("Comic Universe 56.5 OK: 20 alur unik, 20 roster pendukung, and character-to-dialogue mapping.")
+print("Comic Universe 56.6 OK: 20 alur unik, 20 roster pendukung, and character-to-dialogue mapping.")
 PY
 
 # Parse, but do not execute, the app's inline JavaScript.
