@@ -226,3 +226,17 @@
 - Build tetap APK privat, bukan AAB. VersionName 50.3 / versionCode 5004. Keystore release yang sama dipertahankan agar dapat dipasang sebagai pembaruan jika aplikasi yang terpasang memakai package ID dan signature yang sama.
 - Tidak ada file kosong atau data palsu yang ditambahkan untuk memaksakan ukuran 120 MB. Build 50.2 sengaja video-free; APK 50.3 tetap mengemas UI dan suara sintetis tanpa MP4.
 - Pengujian fisik pada Infinix Smart 8 belum dilakukan; ukuran akhir dan kompatibilitas update harus diverifikasi dari file build serta pemasangan langsung di perangkat.
+
+
+## Tahap 7 — Dashboard mandiri, pembelajaran terpandu, Tutor Offline Plus (2 Desember 2026)
+
+- Dashboard analitik dipindahkan dari Beranda ke halaman mandiri dan menjadi tujuan navigasi utama.
+- Halaman Fitur Terbaru ditambahkan sebagai pusat catatan fitur aktif dan rekomendasi roadmap. Rekomendasi yang belum aktif diberi status yang jelas.
+- Detail materi diubah menjadi tiga langkah: pahami konsep, dengarkan/tirukan contoh bilingual, lalu cek pemahaman. Checkpoint lengkap tetap tersedia terpisah dan progres tetap melekat pada akun.
+- Terjemahan hasil Sentence Pattern Workshop diperbaiki. Bagian akhir yang dikenal diterjemahkan ke bahasa Indonesia; frasa yang belum memiliki padanan lokal diberi pemberitahuan, bukan disalin sebagai bahasa Inggris.
+- Bank flashcard diperluas dari 24 menjadi 48 kosakata dengan contoh bilingual.
+- Tutor Offline Plus diperluas dengan pencarian materi di 50 pelajaran, topik grammar tambahan, terjemahan kosakata umum, pemeriksaan beberapa kesalahan yang sering muncul, dan percakapan sederhana dalam sesi aplikasi. Tutor tetap berbasis sumber lokal; bukan AI generatif dan tidak menjawab semua pengetahuan umum.
+- Tampilan modal materi/kuis dan pilihan jawaban diperluas agar lebih mudah dibaca pada layar ponsel. Umpan balik suara ditambah untuk jawaban benar/salah, perpindahan langkah, kartu kosakata, serta balasan tutor.
+- VersionName dinaikkan ke 50.4 dan versionCode ke 5005 untuk jalur pembaruan Android.
+- Validasi browser wajib memeriksa halaman dashboard terpisah, halaman fitur terbaru, terjemahan pola kalimat yang berubah, alur materi terpandu, 48 flashcard, serta pencarian tutor offline.
+- Mikrofon, Text-to-Speech, volume efek suara, performa, dan pemasangan update tetap perlu dicoba langsung pada perangkat Android.

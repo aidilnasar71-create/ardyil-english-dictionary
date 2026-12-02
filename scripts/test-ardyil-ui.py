@@ -23,7 +23,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def activate_destination(page, name: str) -> None:
-    primary = {"home", "map", "belajar", "kamus", "profil"}
+    primary = {"home", "dashboard", "map", "belajar", "kamus", "profil"}
     if name in primary:
         page.locator(f'.navbtn[data-page="{name}"]').click()
         active_selector = f'.navbtn[data-page="{name}"]'
@@ -159,6 +159,18 @@ def main() -> int:
             if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
                 raise AssertionError("Placement result was not stored in the active account state.")
             passed.append("tes penempatan 12 soal, perkiraan level, rekomendasi materi, dan penyimpanan akun")
+            if page.locator("#page-home #dashboardAnalytics").count() != 0:
+                raise AssertionError("Dashboard analytics must not remain embedded in Beranda.")
+            activate_destination(page, "dashboard")
+            if page.locator("#page-dashboard #dashboardAnalytics").count() != 1:
+                raise AssertionError("The standalone dashboard analytics page is missing.")
+            activate_destination(page, "fitur")
+            if page.locator("#page-fitur [data-roadmap-item]").count() < 5:
+                raise AssertionError("The feature recommendation roadmap is incomplete.")
+            if "BELUM AKTIF" not in page.locator("#page-fitur").inner_text():
+                raise AssertionError("Planned features must be clearly distinguished from active features.")
+            activate_destination(page, "home")
+            passed.append("dashboard mandiri dan pusat fitur terbaru dengan status roadmap yang jelas")
 
             # The new map contains five worlds and 50 sequential lesson nodes.
             page.locator('.navbtn[data-page="map"]').click()
@@ -167,6 +179,11 @@ def main() -> int:
             if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
                 raise AssertionError("The learning map must contain exactly 50 lesson nodes.")
             page.locator('[data-journey-lesson="l1"]').click()
+            if "LANGKAH 1 / 3" not in page.locator("#modalBody").inner_text():
+                raise AssertionError("Lesson detail did not begin with the guided learning step.")
+            page.locator("#guidedNext").click()
+            page.locator("#guidedNext").click()
+            page.locator("#guidedChoices [data-guided-choice]").first.click()
             page.locator("#completeLesson").click()
             if "locked" in (page.locator('[data-journey-lesson="l2"]').get_attribute("class") or ""):
                 raise AssertionError("Completing the first lesson did not unlock the second map node.")
@@ -222,13 +239,28 @@ def main() -> int:
             page.locator("#nextFlash").click()
             page.locator('#studyTabs [data-mode="patterns"]').click()
             page.locator("#patternEnding").fill("learn English")
-            if "learn English" not in page.locator("#patternResult").inner_text():
-                raise AssertionError("Sentence pattern did not update from the ending input.")
+            if page.locator("#patternResult").inner_text() != "I want to learn English.":
+                raise AssertionError("Sentence pattern English output did not update.")
+            if page.locator("#patternResultId").inner_text() != "Saya ingin belajar bahasa Inggris.":
+                raise AssertionError("Sentence pattern Indonesian translation did not update.")
+            page.locator("#patternEnding").fill("read a book")
+            if page.locator("#patternResultId").inner_text() != "Saya ingin membaca buku.":
+                raise AssertionError("Sentence pattern failed to translate another changed ending.")
             page.locator('#studyTabs [data-mode="tutor"]').click()
+            if " / 48" not in page.locator("#flashCount").inner_text():
+                raise AssertionError("The expanded flashcard bank did not load 48 entries.")
             page.locator('[data-ask="Jelaskan simple present."]').click()
             if "SIMPLE PRESENT" not in page.locator("#tutorChat").inner_text():
                 raise AssertionError("Offline tutor did not return the Simple Present guide.")
-            passed.append("flashcard, pembentuk pola kalimat, dan tutor offline")
+            page.locator("#tutorInput").fill("Jelaskan present continuous.")
+            page.locator("#askTutor").click()
+            if "PRESENT CONTINUOUS" not in page.locator("#tutorChat").inner_text():
+                raise AssertionError("Offline tutor did not retrieve the Present Continuous guide.")
+            page.locator("#tutorInput").fill("Apa arti opportunity?")
+            page.locator("#askTutor").click()
+            if "kesempatan" not in page.locator("#tutorChat").inner_text().lower():
+                raise AssertionError("Offline tutor dictionary lookup did not return the local meaning.")
+            passed.append("flashcard 48 kosakata, pola bilingual, dan Tutor Offline Plus")
 
             # Complete a short general quiz and verify it is recorded in the profile.
             page.locator('#studyTabs [data-mode="quiz"]').click()
@@ -613,8 +645,8 @@ def main() -> int:
                     raise AssertionError(
                         f"Bottom navigation extends below the viewport at {width}x{height}."
                     )
-                if len(nav_geometry["buttons"]) != 5:
-                    raise AssertionError("Bottom navigation must expose exactly five primary tabs.")
+                if len(nav_geometry["buttons"]) != 6:
+                    raise AssertionError("Bottom navigation must expose exactly six primary tabs.")
                 for index, button in enumerate(nav_geometry["buttons"]):
                     if button["width"] < 40 or button["height"] < 40:
                         raise AssertionError(
@@ -627,8 +659,8 @@ def main() -> int:
             page.locator("#menuToggle").click()
             page.locator("#navDrawerBackdrop.open").wait_for()
             drawer_links = page.locator(".nav-drawer .drawer-link")
-            if drawer_links.count() != 7:
-                raise AssertionError("Side drawer must expose all seven destinations.")
+            if drawer_links.count() != 9:
+                raise AssertionError("Side drawer must expose all nine destinations.")
             for index in range(drawer_links.count()):
                 box = drawer_links.nth(index).bounding_box()
                 if not box or box["width"] < 160 or box["height"] < 40:
@@ -638,7 +670,7 @@ def main() -> int:
 
             passed.append(
                 "layout portrait 360x800 dan 412x915 serta landscape 915x412; "
-                "lima tab utama dan tujuh tujuan drawer memiliki area sentuh memadai"
+                "enam tab utama dan sembilan tujuan drawer memiliki area sentuh memadai"
             )
 
             if page_errors:
