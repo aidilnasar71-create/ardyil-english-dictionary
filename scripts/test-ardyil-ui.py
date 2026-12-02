@@ -294,10 +294,24 @@ def main() -> int:
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
             page.locator("#wordQuestLevelSelect").select_option("wq-01")
+            page.locator("#wordQuestClues .wordquest-clue").first.click()
+            clue_text = page.locator("#wordQuestActiveClue").inner_text()
+            if "Mendatar" not in clue_text or "5 huruf" not in clue_text:
+                raise AssertionError("Word Quest did not display selected clue direction and answer length.")
             for letter in "APPLE":
                 page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
             if page.locator("#wordQuestCurrent").inner_text() != "APPLE":
                 raise AssertionError("Word Quest letter wheel did not compose the selected answer.")
+            if page.locator("#wordQuestSelection [data-remove-position]").count() != 5:
+                raise AssertionError("Word Quest did not show all selected letters as removable chips.")
+            if page.locator("#wordQuestGuessProgress").inner_text() != "5/5":
+                raise AssertionError("Word Quest did not show answer-slot progress.")
+            page.locator('#wordQuestSelection [data-remove-position="4"]').click()
+            if page.locator("#wordQuestCurrent").inner_text() != "APPL" or page.locator("#wordQuestGuessProgress").inner_text() != "4/5":
+                raise AssertionError("Removing a selected Word Quest letter did not update the answer.")
+            page.locator('#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="E"]').first.click()
+            if page.locator("#wordQuestCurrent").inner_text() != "APPLE":
+                raise AssertionError("Word Quest did not let the student reselect a removed letter.")
             page.locator("#wordQuestCheck").click()
             if page.locator("#wordQuestSolvedCount").inner_text() != "1 / 5":
                 raise AssertionError("Word Quest did not reveal the solved crossword word.")
