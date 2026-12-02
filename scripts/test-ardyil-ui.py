@@ -134,7 +134,32 @@ def main() -> int:
             page.locator("#registerConfidence").select_option(label="Masih sering ragu")
             page.locator("#registerConsent").check()
             page.locator('.reg-wizard-step[data-reg-step="2"] button[type="submit"]').click()
-            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            try:
+                page.locator("#modalWrap.open").wait_for(timeout=15000)
+            except Exception:
+                diagnostic = page.evaluate("""() => {
+                    const form = document.getElementById('registerForm');
+                    const invalid = form ? Array.from(form.querySelectorAll(':invalid')).map(el => ({
+                        id: el.id || el.name || el.tagName,
+                        value: el.type === 'checkbox' ? el.checked : el.value,
+                        required: el.required,
+                        disabled: el.disabled,
+                        message: el.validationMessage
+                    })) : [];
+                    return {
+                        currentStep: window.registrationWizardCurrent,
+                        modalClass: document.getElementById('modalWrap')?.className,
+                        modalTitle: document.getElementById('modalTitle')?.innerText,
+                        accountMessage: document.querySelector('#registerForm .account-message')?.innerText || document.querySelector('.account-message')?.innerText,
+                        formValid: form ? form.checkValidity() : null,
+                        invalid,
+                        cryptoSubtle: Boolean(window.crypto && window.crypto.subtle),
+                        accountKeys: Object.keys(JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}'))
+                    };
+                }""")
+                print("[ARDYIL_REGISTRATION_DIAGNOSTIC] " + json.dumps(diagnostic, ensure_ascii=False))
+                print("[ARDYIL_PAGE_ERRORS] " + json.dumps(page_errors, ensure_ascii=False))
+                raise
             page.locator("#closeRecoveryCode").click()
             page.locator("#aiglsGuideSkip").click()
             page.wait_for_function(
