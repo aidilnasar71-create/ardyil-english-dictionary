@@ -779,6 +779,73 @@ def main() -> int:
                 raise AssertionError("Word Quest progress was not saved to the active account.")
             passed.append("Word Quest: huruf pilihan, susun kata, kotak teka silang dan progres akun")
 
+            # Theme QA: check actual text contrast and font sizes in all premium palettes.
+            for theme in ("ivory", "midnight", "amethyst"):
+                readability = page.evaluate("""(theme) => {
+                    document.body.dataset.ardyilTheme = theme;
+                    const parse = (value) => {
+                        const parts = value.match(/[\\d.]+/g).map(Number);
+                        return parts.slice(0, 3).map(channel => {
+                            const v = channel / 255;
+                            return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                        });
+                    };
+                    const luminance = (rgb) => {
+                        const [r, g, b] = parse(rgb);
+                        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    };
+                    const ratio = (foreground, background) => {
+                        const a = luminance(foreground), b = luminance(background);
+                        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                    };
+                    const effectiveBackground = (node) => {
+                        for (let current = node; current; current = current.parentElement) {
+                            const color = getComputedStyle(current).backgroundColor;
+                            const values = color.match(/[\\d.]+/g);
+                            if (values && (values.length < 4 || Number(values[3]) > 0)) return color;
+                        }
+                        return getComputedStyle(document.body).backgroundColor;
+                    };
+                    const selectors = [
+                        "#wordQuestActiveClue",
+                        "#wordQuestActiveClue b",
+                        "#wordQuestClues .wordquest-clue.active small",
+                        "#wordQuestWorldMap .wordquest-world-card-copy small",
+                        "#wordQuestWorldMap .wordquest-world-state",
+                        "#wordQuestWorldMap .wordquest-world-map-heading span",
+                        "#wordQuestSolvedCount",
+                        "#wordQuestWorldMap .wordquest-world-map-heading small"
+                    ];
+                    const results = selectors.map(selector => {
+                        const node = document.querySelector(selector);
+                        if (!node) return {selector, missing: true};
+                        const style = getComputedStyle(node);
+                        return {
+                            selector,
+                            font: parseFloat(style.fontSize),
+                            contrast: ratio(style.color, effectiveBackground(node)),
+                            color: style.color,
+                            background: effectiveBackground(node)
+                        };
+                    });
+                    return {theme, results};
+                }""", theme)
+                missing = [item["selector"] for item in readability["results"] if item.get("missing")]
+                failures = [
+                    item for item in readability["results"]
+                    if item.get("missing") or item.get("contrast", 0) < 4.5
+                ]
+                if failures:
+                    raise AssertionError(
+                        f"Word Quest contrast must meet 4.5:1 in {theme}: {json.dumps(failures, ensure_ascii=False)}"
+                    )
+                font_sizes = {item["selector"]: item["font"] for item in readability["results"]}
+                if font_sizes["#wordQuestActiveClue"] < 13 or font_sizes["#wordQuestWorldMap .wordquest-world-map-heading small"] < 11:
+                    raise AssertionError(f"Word Quest reading text is too small in {theme}: {font_sizes}")
+            page.evaluate("document.body.dataset.ardyilTheme = 'ivory'")
+            passed.append("Word Quest readability: WCAG AA contrast ≥4.5:1 in Ivory, Midnight, and Amethyst")
+
+
             # Exercise the packaged offline dictionary, not just the outer iframe.
             # The main page defers this iframe until the Kamus destination is opened.
             activate_destination(page, "kamus")
