@@ -3703,37 +3703,72 @@ function hintWordQuest(){const level=wordQuestCurrentLevel(),solved=wordQuestSol
 $('wordQuestLevelSelect').addEventListener('change',event=>{wordQuestActiveLevel=event.target.value;wordQuestSelectedTiles=[];wordQuestWheelOrder=[];wordQuestActiveClue=0;renderWordQuest();wordQuestScrollTo('wordQuestBoardCard');});
 $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestClear').addEventListener('click',clearWordQuestAnswer);$('wordQuestHint').addEventListener('click',hintWordQuest);$('wordQuestShuffle').addEventListener('click',shuffleWordQuestLetters);
 (function bindWordQuestSwipe(){
- const wheel=$('wordQuestLetters');if(!wheel||wheel.dataset.swipeBound==='true')return;wheel.dataset.swipeBound='true';
- wheel.addEventListener('click',event=>{const button=event.target.closest('.wordquest-letter');if(button&&!button.disabled)wordQuestSelectLetter(Number(button.dataset.letterIndex));});
+ const wheel=$('wordQuestLetters');
+ if(!wheel||wheel.dataset.swipeBound==='true')return;
+ wheel.dataset.swipeBound='true';
+ wheel.addEventListener('click',event=>{
+  const button=event.target.closest('.wordquest-letter');
+  if(button&&!button.disabled)wordQuestSelectLetter(Number(button.dataset.letterIndex));
+ });
  let active=false,startIndex=-1,hasMoved=false,pointerId=null;
- function begin(event){
-  const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
-  if(!button||!wheel.contains(button)||button.disabled||active)return;
-  active=true;startIndex=Number(button.dataset.letterIndex);hasMoved=false;
-  pointerId=typeof event.pointerId==='number'?event.pointerId:null;
-  wheel.dataset.swipeStarts=String((Number(wheel.dataset.swipeStarts)||0)+1);
- }
  function letterAt(x,y){
-  const target=document.elementFromPoint(x,y),hit=target&&target.closest?target.closest('#wordQuestLetters .wordquest-letter'):null;
-  if(hit&&!hit.disabled&&wheel.contains(hit))return Number(hit.dataset.letterIndex);
+  wheel.dataset.swipeLastPoint=Math.round(x)+','+Math.round(y);
+  /* Use geometry first: browsers may keep elementFromPoint on the original
+     pointer target during implicit pointer capture while a mouse is dragging. */
   for(const button of wheel.querySelectorAll('.wordquest-letter:not([disabled])')){
    const rect=button.getBoundingClientRect();
-   if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom)return Number(button.dataset.letterIndex);
+   if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
+    const index=Number(button.dataset.letterIndex);
+    wheel.dataset.swipeRectIndex=String(index);
+    return index;
+   }
   }
-  return -1;
+  const target=document.elementFromPoint(x,y);
+  const hit=target&&target.closest?target.closest('#wordQuestLetters .wordquest-letter'):null;
+  const index=hit&&!hit.disabled&&wheel.contains(hit)?Number(hit.dataset.letterIndex):-1;
+  wheel.dataset.swipeRectIndex='none';
+  wheel.dataset.swipeElementIndex=String(index);
+  return index;
+ }
+ function begin(event){
+  if(event.isPrimary===false||active)return;
+  const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
+  if(!button||!wheel.contains(button)||button.disabled)return;
+  active=true;
+  startIndex=Number(button.dataset.letterIndex);
+  hasMoved=false;
+  pointerId=typeof event.pointerId==='number'?event.pointerId:null;
+  wheel.dataset.swipeStarts=String((Number(wheel.dataset.swipeStarts)||0)+1);
+  wheel.dataset.swipeStartIndex=String(startIndex);
  }
  function add(index){
+  wheel.dataset.swipeCandidateIndex=String(index);
+  if(index===startIndex&&!hasMoved){wheel.dataset.swipeBlocked='same-start';return false;}
+  if(wordQuestSelectedTiles.includes(index)){wheel.dataset.swipeBlocked='already-selected';return false;}
   if(!hasMoved){
-   if(index===startIndex||!wordQuestAppendLetter(startIndex))return false;
+   if(!wordQuestAppendLetter(startIndex)){wheel.dataset.swipeBlocked='start-append-failed';return false;}
    hasMoved=true;
   }
-  if(!wordQuestAppendLetter(index))return false;
+  if(!wordQuestAppendLetter(index)){wheel.dataset.swipeBlocked='target-append-failed';return false;}
+  wheel.dataset.swipeBlocked='none';
   wheel.dataset.swipeConnections=String((Number(wheel.dataset.swipeConnections)||0)+1);
-  renderWordQuest();return true;
+  renderWordQuest();
+  return true;
+ }
+ function matchesPointer(event){
+  return !(pointerId!==null&&typeof event.pointerId==='number'&&event.pointerId!==pointerId);
+ }
+ function move(event){
+  if(!active||!matchesPointer(event))return;
+  wheel.dataset.swipeEventCount=String((Number(wheel.dataset.swipeEventCount)||0)+1);
+  const index=letterAt(event.clientX,event.clientY);
+  wheel.dataset.swipeLastIndex=String(index);
+  if(index<0)return;
+  wheel.dataset.swipeMoves=String((Number(wheel.dataset.swipeMoves)||0)+1);
+  add(index);
  }
  function over(event){
-  if(!active)return;
-  if(pointerId!==null&&typeof event.pointerId==='number'&&event.pointerId!==pointerId)return;
+  if(!active||!matchesPointer(event))return;
   const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
   if(!button||!wheel.contains(button)||button.disabled)return;
   const index=Number(button.dataset.letterIndex);
@@ -3741,30 +3776,26 @@ $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestC
   wheel.dataset.swipeOvers=String((Number(wheel.dataset.swipeOvers)||0)+1);
   add(index);
  }
- function move(event){
-  if(!active)return;
-  if(pointerId!==null&&typeof event.pointerId==='number'&&event.pointerId!==pointerId)return;
-  wheel.dataset.swipeEventCount=String((Number(wheel.dataset.swipeEventCount)||0)+1);
-  const index=letterAt(event.clientX,event.clientY);
-  if(index<0||wordQuestSelectedTiles.includes(index))return;
-  wheel.dataset.swipeMoves=String((Number(wheel.dataset.swipeMoves)||0)+1);
-  add(index);
- }
  function finish(event){
-  if(!active)return;
-  if(pointerId!==null&&typeof event.pointerId==='number'&&event.pointerId!==pointerId)return;
+  if(!active||!matchesPointer(event))return;
   const index=letterAt(event.clientX,event.clientY);
-  if(!hasMoved&&index>=0&&index!==startIndex&&!wordQuestSelectedTiles.includes(index))add(index);
-  const completedGesture=hasMoved;active=false;startIndex=-1;hasMoved=false;pointerId=null;
+  if(!hasMoved&&index>=0)add(index);
+  const completedGesture=hasMoved;
+  active=false;startIndex=-1;hasMoved=false;pointerId=null;
   if(completedGesture){
-   const level=wordQuestCurrentLevel(),clue=level.words[wordQuestActiveClue]||level.words.find(item=>!wordQuestSolved(level.id).includes(item.word));
+   const level=wordQuestCurrentLevel();
+   const clue=level.words[wordQuestActiveClue]||level.words.find(item=>!wordQuestSolved(level.id).includes(item.word));
    if(clue&&wordQuestSelectedTiles.length===clue.word.length)checkWordQuestAnswer();
   }
  }
- window.addEventListener('pointerdown',begin,true);window.addEventListener('mousedown',begin,true);
- window.addEventListener('pointerover',over,true);window.addEventListener('mouseover',over,true);
- window.addEventListener('pointermove',move,true);window.addEventListener('mousemove',move,true);
- window.addEventListener('pointerup',finish,true);window.addEventListener('mouseup',finish,true);
+ window.addEventListener('pointerdown',begin,true);
+ window.addEventListener('mousedown',begin,true);
+ window.addEventListener('pointerover',over,true);
+ window.addEventListener('mouseover',over,true);
+ window.addEventListener('pointermove',move,true);
+ window.addEventListener('mousemove',move,true);
+ window.addEventListener('pointerup',finish,true);
+ window.addEventListener('mouseup',finish,true);
  window.addEventListener('pointercancel',finish,true);
 })();
 $('wordQuestDailyStart').addEventListener('click',()=>{const challenge=wordQuestDailyChallenge();if(!challenge.entry){toast('Semua kata yang terbuka telah selesai.');return;}wordQuestActiveLevel=challenge.entry.level.id;wordQuestActiveClue=challenge.entry.index;wordQuestSelectedTiles=[];wordQuestWheelOrder=[];renderWordQuest();$('wordQuestFeedback').textContent='Tantangan harian: susun '+challenge.entry.word.word.length+' huruf untuk menemukan kata ini.';wordQuestScrollTo('wordQuestPlayCard');});
