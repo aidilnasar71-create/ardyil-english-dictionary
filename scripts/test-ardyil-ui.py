@@ -983,10 +983,10 @@ def main() -> int:
             character_counts = page.locator("#comicPanelList svg.comic-scene-illustration").evaluate_all("(items) => items.map(svg => svg.querySelectorAll('[data-comic-character]').length)")
             if any(count != 3 for count in character_counts):
                 raise AssertionError("Every illustrated story panel must show three distinct characters.")
+            illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             speaking_counts = illustrations.evaluate_all("(items) => items.map(svg => svg.querySelectorAll('[data-comic-speaking=\"true\"]').length)")
             if sum(speaking_counts) != 20:
                 raise AssertionError("Twenty dialogue/vocabulary panels must identify their active speaker for animation.")
-            illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             if illustrations.count() != 30:
                 raise AssertionError("The vertical reader must render thirty illustrated scenes.")
             shape_counts = illustrations.evaluate_all("(items) => items.map(svg => svg.querySelectorAll('path,circle,ellipse,rect').length)")
