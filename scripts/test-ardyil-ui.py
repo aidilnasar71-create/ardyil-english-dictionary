@@ -533,7 +533,7 @@ def main() -> int:
             if not page.locator("#wordQuestWorldMap [data-world='wq-02']").is_disabled():
                 raise AssertionError("A later Word Quest world must stay locked until the previous world is complete.")
             page.wait_for_function("(before) => window.scrollY > before + 100", arg=world_scroll_before, timeout=5000)
-            board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
+            board_rect = page.locator(".wordquest-board-card").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest world did not navigate directly to its crossword board.")
             clue_scroll_before = page.evaluate("window.scrollY")
