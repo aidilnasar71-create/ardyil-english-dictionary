@@ -280,7 +280,7 @@ def main() -> int:
             page.locator("#ardyilDailyReminderToggle").check()
             page.locator("#ardyilReminderTime").fill("19:30")
             page.locator("#ardyilReminderSave").click()
-            reminder_call = page.evaluate("""() => window.__ardyilNativeCalls.findLast(call => call[0] === "setDailyReminder")""")
+            reminder_call = page.evaluate("""() => [...window.__ardyilNativeCalls].reverse().find(call => call[0] === "setDailyReminder")""")
             if not reminder_call or reminder_call[1:] != [True, 19, 30]:
                 raise AssertionError(f"Daily reminder did not reach the Android bridge: {reminder_call}")
             if "aktif" not in page.locator("#ardyilReminderStatus").inner_text().lower():
