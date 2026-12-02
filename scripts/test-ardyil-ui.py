@@ -253,6 +253,14 @@ def main() -> int:
                 raise
             if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
                 raise AssertionError("The first-time student guide must automatically start the placement assessment.")
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            for answer_index in placement_answers:
+                page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
+                page.locator("#placementNext").click()
+            page.locator("#savePlacementResult").click()
+            page.locator("#modalWrap.open").wait_for(timeout=15000)
+            if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
+                raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
             page.locator("#ardyilExplainToggle").click()
             page.locator("#ardyilExplainPanel").wait_for(state="visible")
             page.locator('[data-ardyil-tutor-prompt="simple"]').click()
@@ -268,14 +276,6 @@ def main() -> int:
             if page.locator("#ardyilTutorMessages .ardyil-tutor-message.tutor").count() < 1:
                 raise AssertionError("Contextual tutor did not provide a sentence breakdown.")
             passed.append("context-aware offline tutor: simpler explanation, follow-up chat, examples, and sentence breakdown inside the textbook")
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
-            for answer_index in placement_answers:
-                page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
-                page.locator("#placementNext").click()
-            page.locator("#savePlacementResult").click()
-            page.locator("#modalWrap.open").wait_for(timeout=15000)
-            if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
-                raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
             for _ in range(7):
                 page.locator("#ardyilBookNext").click()
             page.locator("#ardyilStartTutorFromBook").wait_for(timeout=10000)
@@ -402,6 +402,11 @@ def main() -> int:
             page.locator("#openAndroidPermissionSettings").click()
             if not any(call[0] == "openAppPermissionSettings" for call in page.evaluate("() => window.__ardyilNativeCalls")):
                 raise AssertionError("Profile permission settings did not call the native Android settings bridge.")
+            page.locator("#editStudentProfile").click()
+            page.locator("#autoDetectStudentRegion").click()
+            if not any(call[0] == "getProfileLocation" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("Optional region autofill did not request one-time Android location access.")
+            page.locator("#modalClose").click()
             page.locator("#profilePhotoChooseGallery").click()
             if not any(call[0] == "openProfileGallery" for call in page.evaluate("() => window.__ardyilNativeCalls")):
                 raise AssertionError("Profile gallery did not call the Android photo picker.")
