@@ -5673,6 +5673,10 @@ body.darkmode #page-studio .comic-cast-chip small{color:#c6bbd0}
 @media(max-width:370px){#ardyilQuickAccess button{font-size:8px;gap:3px}#ardyilQuickAccess button span{font-size:12px}#page-studio .comic-character-roster{gap:5px}#page-studio .comic-cast-chip{padding:7px;gap:6px}}
 @media(prefers-reduced-motion:reduce){#page-game .wordquest-world-card{transition:none}#page-studio .comic-scene-illustration [data-comic-character][data-comic-speaking="true"]{animation:none;filter:none}}
 body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character][data-comic-speaking="true"]{animation:none;filter:none}
+
+/* Keep the quick-navigation strip aligned with the app's responsive side padding. */
+@media(max-width:600px){#ardyilQuickAccess{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}
+@media(min-width:601px){#ardyilQuickAccess{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}}
 </style>
 </body>
 </html>
