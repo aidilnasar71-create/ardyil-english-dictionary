@@ -523,7 +523,11 @@ def main() -> int:
 
             # Word Quest: compose a word from the letter wheel and verify saved progress.
             activate_destination(page, "game")
-            page.locator("#wordQuestLevelSelect").select_option("wq-01")
+            page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
+            if page.locator("#wordQuestWorldMap .wordquest-world-card").count() != 5:
+                raise AssertionError("Word Quest must show all five illustrated worlds.")
+            if not page.locator("#wordQuestWorldMap [data-world='wq-02']").is_disabled():
+                raise AssertionError("A later Word Quest world must stay locked until the previous world is complete.")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
             clue_text = page.locator("#wordQuestActiveClue").inner_text()
             active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
@@ -914,6 +918,11 @@ def main() -> int:
                 raise AssertionError("Each Webtoon panel must overlay the English dialogue in a speech bubble.")
             if page.locator("#comicPanelList .comic-webtoon-translation").count() != 30:
                 raise AssertionError("Each Webtoon panel must include its Indonesian translation strip.")
+            if page.locator("#comicPanelList .comic-webtoon-example").count() != 10:
+                raise AssertionError("Each vocabulary panel must show its English and Indonesian example.")
+            character_counts = page.locator("#comicPanelList svg.comic-scene-illustration").evaluate_all("(items) => items.map(svg => svg.querySelectorAll('[data-comic-character]').length)")
+            if any(count != 3 for count in character_counts):
+                raise AssertionError("Every illustrated story panel must show three distinct characters.")
             illustrations = page.locator("#comicPanelList svg.comic-scene-illustration")
             if illustrations.count() != 30:
                 raise AssertionError("The vertical reader must render thirty illustrated scenes.")
