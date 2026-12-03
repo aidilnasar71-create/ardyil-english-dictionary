@@ -238,7 +238,10 @@ def main() -> int:
     if 'id="ardyil-duolingo-integration-js"' not in html:
         if "</body>" not in html:
             raise SystemExit("Tag </body> tidak ditemukan.")
-        html = html.replace("</body>", SCRIPT + "\n</body>", 1)
+        body_close = html.rfind("</body>")
+        if body_close < 0:
+            raise SystemExit("Penutup body HTML tidak ditemukan.")
+        html = html[:body_close] + SCRIPT + "\n" + html[body_close:]
     required = [
         'id="ardyilBottomNav"', 'data-page="map"', 'data-page="belajar"',
         'data-page="leaderboard"', 'data-page="jelajah"', 'data-page="profil"',
