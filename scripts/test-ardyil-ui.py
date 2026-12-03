@@ -733,6 +733,27 @@ def main() -> int:
             active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
             if "mendatar" not in clue_text.lower() or "5 huruf" not in clue_text.lower():
                 raise AssertionError("Word Quest did not display selected clue direction and answer length.")
+            # Swipe across the original ARDYIL letter ring; button clicks remain available as an accessible alternative.
+            wheel_first = page.locator("#wordQuestLetters .wordquest-letter").nth(0).bounding_box()
+            wheel_second = page.locator("#wordQuestLetters .wordquest-letter").nth(1).bounding_box()
+            page.mouse.move(wheel_first["x"] + wheel_first["width"] / 2, wheel_first["y"] + wheel_first["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(wheel_second["x"] + wheel_second["width"] / 2, wheel_second["y"] + wheel_second["height"] / 2, steps=6)
+            page.mouse.up()
+            if page.locator("#wordQuestSelection [data-remove-position]").count() < 2:
+                raise AssertionError("Word Quest letter ring did not compose letters from a swipe gesture.")
+            page.locator("#wordQuestClear").click()
+
+            # A valid word for another clue must not solve the currently selected clue.
+            for letter in "PEACH":
+                page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
+            page.locator("#wordQuestCheck").click()
+            if page.locator("#wordQuestSolvedCount").inner_text() != "0 / 5":
+                raise AssertionError("Word Quest accepted a correct word belonging to a different active clue.")
+            if "petunjuk lain" not in page.locator("#wordQuestFeedback").inner_text().lower():
+                raise AssertionError("Word Quest did not explain that the answer belongs to another clue.")
+            page.locator("#wordQuestClear").click()
+
             for letter in "APPLE":
                 page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
             if page.locator("#wordQuestCurrent").inner_text() != "APPLE":
