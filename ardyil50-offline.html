@@ -3624,7 +3624,9 @@ function wordQuestMaxLetterCounts(level){
  const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
 }
 function wordQuestWheelLetters(level){
- const target=level||wordQuestCurrentLevel(),counts=wordQuestMaxLetterCounts(target),base=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort();
+ const target=level||wordQuestCurrentLevel(),counts=wordQuestMaxLetterCounts(target),base=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter));
+ for(const filler of 'ETAOINSHRDLU'){if(base.length>=10)break;if(!base.includes(filler))base.push(filler);}
+ base.sort();
  const signature=value=>value.slice().sort().join('');
  if(wordQuestWheelOrder.length!==base.length||signature(wordQuestWheelOrder)!==signature(base))wordQuestWheelOrder=base.slice();
  return wordQuestWheelOrder;
