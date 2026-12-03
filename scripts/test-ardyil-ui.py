@@ -131,7 +131,15 @@ def main() -> int:
                    takeProfilePhoto: () => window.__ardyilNativeCalls.push(["takeProfilePhoto"]),
                    getProfileLocation: () => window.__ardyilNativeCalls.push(["getProfileLocation"]),
                    getDevicePermissionStatus: () => window.ardyilDevicePermissionStatusResult(JSON.stringify({microphone:true,camera:true,notifications:true,location:false})),
-                   openAppPermissionSettings: () => window.__ardyilNativeCalls.push(["openAppPermissionSettings"])
+                   openAppPermissionSettings: () => window.__ardyilNativeCalls.push(["openAppPermissionSettings"]),
+                  pickReminderSound: () => {
+                    window.__ardyilNativeCalls.push(["pickReminderSound"]);
+                    window.ardyilReminderSoundResult("Nada Uji");
+                  },
+                  addCalendarEvent: (...args) => {
+                    window.__ardyilNativeCalls.push(["addCalendarEvent", ...args]);
+                    window.ardyilCalendarEventResult("saved");
+                  }
                 };
                 HTMLMediaElement.prototype.play = function () {
                   return Promise.resolve();
@@ -279,7 +287,7 @@ def main() -> int:
                 raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
 
             # Textbook reading text must remain visible in each premium palette.
-            for theme in ("ivory", "midnight", "amethyst"):
+            for theme in ("ivory", "midnight", "amethyst", "forest", "ocean", "rose", "royal", "sunset"):
                 book_readability = page.evaluate("""(theme) => {
                     document.body.dataset.ardyilTheme = theme;
                     const node = document.querySelector(".ardyil-book-modal .abook-page > p");
@@ -447,6 +455,20 @@ def main() -> int:
             page.locator("#notificationDisable").click()
             if not any(call[0] == "cancelDailyNotification" for call in page.evaluate("() => window.__ardyilNativeCalls")):
                 raise AssertionError("Disabling reminders did not cancel the Android alarm.")
+            page.locator("#notificationPickSound").click()
+            if not any(call[0] == "pickReminderSound" for call in page.evaluate("() => window.__ardyilNativeCalls")):
+                raise AssertionError("The reminder sound picker did not call the Android ringtone bridge.")
+            if page.locator("#notificationSoundStatus").inner_text() != "Nada Uji":
+                raise AssertionError("The selected Android ringtone label was not shown in the notification settings.")
+            page.locator("#ardyilCalendarDate").fill("2027-01-01")
+            page.locator("#ardyilCalendarTime").fill("09:30")
+            page.locator("#notificationAddCalendar").click()
+            calendar_calls = page.evaluate("() => window.__ardyilNativeCalls")
+            calendar_call = next((call for call in calendar_calls if call[0] == "addCalendarEvent"), None)
+            if not calendar_call or calendar_call[1:3] != ["Jadwal belajar ARDYIL", "Sesi belajar bahasa Inggris yang dijadwalkan melalui ARDYIL."]:
+                raise AssertionError("The calendar event details were not passed to Android.")
+            if page.locator("#ardyilCalendarStatus").inner_text() != "Agenda berhasil disimpan melalui aplikasi Kalender Android.":
+                raise AssertionError("The calendar save result was not reflected in the notification UI.")
             page.locator("#modalClose").click()
             passed.append("account-scoped notification inbox, Android permission request, daily reminder scheduling, and cancellation")
 
@@ -500,6 +522,15 @@ def main() -> int:
             page.locator("#profilePhotoTakeCamera").click()
             if not any(call[0] == "takeProfilePhoto" for call in page.evaluate("() => window.__ardyilNativeCalls")):
                 raise AssertionError("Profile camera action did not call the native camera bridge.")
+            if page.locator("#profileFrameGrid .profile-frame-card").count() != 20:
+                raise AssertionError("The student profile must render exactly twenty premium frames.")
+            if page.locator("#profileFrameGrid .profile-frame-card:disabled").count() < 1:
+                raise AssertionError("Unachieved profile frame rewards must remain locked.")
+            page.locator("#profileFrameGrid [data-frame='frame-01']").click()
+            account_after_frame = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile")
+            if account_after_frame.get("avatarFrameId") != "frame-01" or "frame-01" not in account_after_frame.get("frameRewardClaims", []):
+                raise AssertionError("The selected profile frame was not saved to the current student account.")
+            passed.append("20 bingkai profil premium, kunci hadiah berdasarkan progres, dan klaim bingkai per akun")
             passed.append("profile photo persistence, gallery/camera bridge, and on-demand Android permission centre")
             if page.locator("#page-home #dashboardAnalytics").count() != 0:
                 raise AssertionError("Dashboard analytics must not remain embedded in Beranda.")
@@ -762,10 +793,10 @@ def main() -> int:
             world_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
             world_cards = page.locator("#wordQuestWorldMap .wordquest-world-card")
-            if world_cards.count() != 5:
-                raise AssertionError("Word Quest must show all five illustrated worlds.")
-            if page.locator("#wordQuestWorldMap .wordquest-world-art svg").count() != 5:
-                raise AssertionError("Every Word Quest world should have its own offline landscape illustration.")
+            if world_cards.count() != 201:
+                raise AssertionError(f"Word Quest must show 201 offline levels; found {world_cards.count()}.")
+            if page.locator("#wordQuestWorldMap .wordquest-world-art svg").count() != 201:
+                raise AssertionError("Every Word Quest level should have its own offline landscape illustration.")
             if not page.locator("#wordQuestWorldMap [data-world='wq-02']").is_disabled():
                 raise AssertionError("A later Word Quest world must stay locked until the previous world is complete.")
             page.wait_for_function("(before) => window.scrollY > before + 100", arg=world_scroll_before, timeout=5000)
@@ -817,7 +848,7 @@ def main() -> int:
                 renderWordQuest();
                 return layouts;
             }""")
-            if len(wheel_layouts) != 5 or any(
+            if len(wheel_layouts) != 201 or any(
                 item["letters"] < 10 or item["minimumGap"] < -0.5
                 for item in wheel_layouts
             ):
@@ -825,7 +856,7 @@ def main() -> int:
                     "Word Quest letter wheels must not overlap in any of the five worlds: "
                     + json.dumps(wheel_layouts, ensure_ascii=False)
                 )
-            passed.append("Word Quest adaptive circular wheel: five worlds, no overlapping touch targets")
+            passed.append("Word Quest adaptive circular wheel: 201 levels, no overlapping touch targets")
 
             clue_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
@@ -1284,8 +1315,29 @@ def main() -> int:
                 raise AssertionError("The professional campus track does not expose eight units.")
             passed.append("Learning Campus: lima jalur, delapan unit per jalur, kuis mini, progres dan berbagi")
 
-            # Comic Universe: 20 series, 10 episodes per series, and 30 bilingual illustrated pages.
+            # Novel, interactive stories, and comics each have a separate full-page destination.
             activate_destination(page, "studio")
+            for destination in ("novel", "cerita", "komik"):
+                if page.locator(f'[data-open-space="{destination}"]').count() != 1:
+                    raise AssertionError(f"Studio launch card for {destination} is missing.")
+            page.locator('[data-open-space="novel"]').click()
+            page.wait_for_function("document.getElementById('page-novel').classList.contains('active')")
+            if not page.locator("#ardyilNovelMount #playNovel").is_visible():
+                raise AssertionError("Novel Reader did not move into its own page.")
+            activate_destination(page, "studio")
+            page.locator('[data-open-space="cerita"]').click()
+            page.wait_for_function("document.getElementById('page-cerita').classList.contains('active')")
+            if not page.locator("#ardyilStoryQuestMount #storySelect").is_visible() or not page.locator("#ardyilPronunciationMount #pronunciationLab").is_visible():
+                raise AssertionError("Story Studio did not receive its story and pronunciation modules.")
+            activate_destination(page, "studio")
+            page.locator('[data-open-space="komik"]').click()
+            page.wait_for_function("document.getElementById('page-komik').classList.contains('active')")
+            if not page.locator("#ardyilComicMount #comicSeriesGrid").is_visible():
+                raise AssertionError("Comic Universe did not move into its own page.")
+            passed.append("Novel Reader, Story Studio, and Comic Universe have separate destinations.")
+
+            # Comic Universe: 20 series, 10 episodes per series, and 30 bilingual illustrated pages.
+            activate_destination(page, "komik")
             page.locator('[data-comic-genre="Misteri"]').click()
             if page.locator("#comicSeriesGrid [data-comic-series]").count() != 1:
                 raise AssertionError("Comic genre filter did not isolate the mystery series.")
