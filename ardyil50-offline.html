@@ -3587,7 +3587,6 @@ function wordQuestBindSwipeInput(wheel){
  if(!wheel||wheel.dataset.swipeBound==='true')return;
  wheel.dataset.swipeBound='true';
  let pointerId=null,startX=0,startY=0,lastIndex=-1,dragged=false;
- const debug=window.__ardyilSwipeDebug||(window.__ardyilSwipeDebug={down:0,move:0,up:0,accepted:0,ignored:0,lastTarget:"",lastHovered:"",lastIndex:-1});
  const nearestLetterIndex=(x,y)=>{
   const buttons=[...wheel.querySelectorAll('.wordquest-letter:not(:disabled)')];
   let nearest=-1,best=Infinity;
@@ -3603,28 +3602,24 @@ function wordQuestBindSwipeInput(wheel){
   const level=wordQuestCurrentLevel(),clue=level.words[wordQuestActiveClue];
   if(!Number.isInteger(index)||index<0||index>=wordQuestWheelLetters.length||!clue)return false;
   if(wordQuestSolved(level.id).includes(clue.word)||wordQuestSelectedTiles.length>=clue.word.length||wordQuestSelectedTiles.includes(index))return false;
-  wordQuestSelectedTiles.push(index);debug.accepted++;debug.lastIndex=index;
+  wordQuestSelectedTiles.push(index);
   return true;
  };
  const begin=event=>{
-  debug.down++;debug.lastTarget=String(event.target&&event.target.className||event.target&&event.target.tagName||'');
   if(!wheel.contains(event.target))return;
   const index=nearestLetterIndex(event.clientX,event.clientY);
-  if(index<0){debug.ignored++;return;}
   if(event.button!==undefined&&event.button!==0)return;
   pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;lastIndex=index;dragged=false;
  };
  const move=event=>{
-  debug.move++;if(pointerId!==event.pointerId)return;
   if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;addSwipeIndex(lastIndex);}
   if(!dragged)return;
   const index=nearestLetterIndex(event.clientX,event.clientY);
-  debug.lastHovered=String(index);
   if(index>=0&&index!==lastIndex){lastIndex=index;addSwipeIndex(index);}
  };
  const finish=event=>{
   if(pointerId!==event.pointerId)return;
-  debug.up++;const shouldRender=dragged;pointerId=null;lastIndex=-1;dragged=false;
+  const shouldRender=dragged;pointerId=null;lastIndex=-1;dragged=false;
   if(shouldRender)renderWordQuest();
  };
  document.addEventListener('pointerdown',begin,true);
