@@ -3579,29 +3579,39 @@ function wordQuestBindSwipeInput(wheel){
  wheel.dataset.swipeBound='true';
  let pointerId=null,startX=0,startY=0,lastIndex=-1,dragged=false;
  const debug=window.__ardyilSwipeDebug||(window.__ardyilSwipeDebug={down:0,move:0,up:0,accepted:0,ignored:0,lastTarget:"",lastHovered:"",lastIndex:-1});
+ const nearestLetterIndex=(x,y)=>{
+  const buttons=[...wheel.querySelectorAll('.wordquest-letter:not(:disabled)')];
+  let nearest=-1,best=Infinity;
+  buttons.forEach(button=>{
+   const rect=button.getBoundingClientRect();
+   const dx=Math.max(rect.left-x,0,x-rect.right),dy=Math.max(rect.top-y,0,y-rect.bottom);
+   const distance=Math.hypot(dx,dy);
+   if(distance<best){best=distance;nearest=Number(button.dataset.letterIndex);}
+  });
+  return best<=42?nearest:-1;
+ };
  const addSwipeIndex=index=>{
   const level=wordQuestCurrentLevel(),clue=level.words[wordQuestActiveClue];
   if(!Number.isInteger(index)||index<0||index>=wordQuestWheelLetters.length||!clue)return false;
   if(wordQuestSolved(level.id).includes(clue.word)||wordQuestSelectedTiles.length>=clue.word.length||wordQuestSelectedTiles.includes(index))return false;
-  wordQuestSelectedTiles.push(index);
+  wordQuestSelectedTiles.push(index);debug.accepted++;debug.lastIndex=index;
   return true;
  };
  const begin=event=>{
   debug.down++;debug.lastTarget=String(event.target&&event.target.className||event.target&&event.target.tagName||'');
-  const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
-  if(!button||!wheel.contains(button)||button.disabled||(event.button!==undefined&&event.button!==0)){debug.ignored++;return;}
-  pointerId=event.pointerId;debug.lastIndex=Number(button.dataset.letterIndex);startX=event.clientX;startY=event.clientY;lastIndex=Number(button.dataset.letterIndex);dragged=false;
+  if(!wheel.contains(event.target))return;
+  const index=nearestLetterIndex(event.clientX,event.clientY);
+  if(index<0){debug.ignored++;return;}
+  if(event.button!==undefined&&event.button!==0)return;
+  pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;lastIndex=index;dragged=false;
  };
  const move=event=>{
-  debug.move++;if(pointerId!==event.pointerId){debug.ignored++;return;}
+  debug.move++;if(pointerId!==event.pointerId)return;
   if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;addSwipeIndex(lastIndex);}
   if(!dragged)return;
-  const node=document.elementFromPoint(event.clientX,event.clientY);
-  const button=node&&node.closest?node.closest('#wordQuestLetters .wordquest-letter'):null;
-  debug.lastHovered=String(button&&button.dataset.letterIndex||node&&node.className||'');
-  if(!button||button.disabled||!wheel.contains(button)){debug.ignored++;return;}
-  const index=Number(button.dataset.letterIndex);
-  if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;const added=addSwipeIndex(index);if(added)debug.accepted++;}
+  const index=nearestLetterIndex(event.clientX,event.clientY);
+  debug.lastHovered=String(index);
+  if(index>=0&&index!==lastIndex){lastIndex=index;addSwipeIndex(index);}
  };
  const finish=event=>{
   if(pointerId!==event.pointerId)return;
@@ -3612,11 +3622,7 @@ function wordQuestBindSwipeInput(wheel){
  document.addEventListener('pointermove',move,true);
  document.addEventListener('pointerup',finish,true);
  document.addEventListener('pointercancel',finish,true);
-}function wordQuestSolved(levelId){return (Array.isArray(state.wordQuestFound)?state.wordQuestFound:[]).filter(key=>key.startsWith(levelId+':')).map(key=>key.split(':')[1]);}
-function wordQuestMaxLetterCounts(level){
- const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
-}
-function wordQuestCurrentLevel(){return wordQuestLevels.find(item=>item.id===wordQuestActiveLevel)||wordQuestLevels[0];}
+}function wordQuestCurrentLevel(){return wordQuestLevels.find(item=>item.id===wordQuestActiveLevel)||wordQuestLevels[0];}
 function wordQuestDailyChallenge(){
  const day=typeof todayKey==='function'?todayKey():new Date().toISOString().slice(0,10);
  const completed=new Set(Array.isArray(state.wordQuestCompleted)?state.wordQuestCompleted:[]);
