@@ -3578,6 +3578,13 @@ function wordQuestBindSwipeInput(wheel){
  if(!wheel||wheel.dataset.swipeBound==='true')return;
  wheel.dataset.swipeBound='true';
  let pointerId=null,startX=0,startY=0,lastIndex=-1,dragged=false;
+ const addSwipeIndex=index=>{
+  const level=wordQuestCurrentLevel(),clue=level.words[wordQuestActiveClue];
+  if(!Number.isInteger(index)||index<0||index>=wordQuestWheelLetters.length||!clue)return false;
+  if(wordQuestSolved(level.id).includes(clue.word)||wordQuestSelectedTiles.length>=clue.word.length||wordQuestSelectedTiles.includes(index))return false;
+  wordQuestSelectedTiles.push(index);
+  return true;
+ };
  wheel.addEventListener('pointerdown',event=>{
   const button=event.target.closest('.wordquest-letter');
   if(!button||button.disabled||(event.button!==undefined&&event.button!==0))return;
@@ -3586,15 +3593,19 @@ function wordQuestBindSwipeInput(wheel){
  });
  wheel.addEventListener('pointermove',event=>{
   if(pointerId!==event.pointerId)return;
-  if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;wordQuestSelectWheelIndex(lastIndex);}
+  if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;addSwipeIndex(lastIndex);}
   if(!dragged)return;
   const node=document.elementFromPoint(event.clientX,event.clientY);
   const button=node&&node.closest?node.closest('#wordQuestLetters .wordquest-letter'):null;
   if(!button||button.disabled)return;
   const index=Number(button.dataset.letterIndex);
-  if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;wordQuestSelectWheelIndex(index);}
+  if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;addSwipeIndex(index);}
  });
- const finish=event=>{if(pointerId!==event.pointerId)return;pointerId=null;lastIndex=-1;dragged=false;};
+ const finish=event=>{
+  if(pointerId!==event.pointerId)return;
+  const shouldRender=dragged;pointerId=null;lastIndex=-1;dragged=false;
+  if(shouldRender)renderWordQuest();
+ };
  wheel.addEventListener('pointerup',finish);
  wheel.addEventListener('pointercancel',finish);
  wheel.addEventListener('lostpointercapture',finish);
