@@ -1327,8 +1327,8 @@ body{background:radial-gradient(ellipse at 0 0,#fffaf0 0,transparent 34%),radial
 #page-game .wordquest-selection{min-height:42px}
 #page-game .wordquest-selected-chip{width:35px;height:38px;font-size:17px;color:#30243d}
 #page-game .wordquest-empty-slot{width:35px;height:38px;font-size:16px;color:#81758a;background:#fffefa;border-color:#c9bda7}
-#page-game .wordquest-letter-wheel{width:min(100%,300px);height:210px;margin:16px auto;border:1px solid #d3c49d;border-radius:50%;background:radial-gradient(ellipse at center,#fffdf7 0%,#f2ead6 70%,#e9dfc8 100%);box-shadow:inset 0 0 0 7px rgba(255,255,255,.5),0 8px 20px rgba(53,42,61,.10);touch-action:none;user-select:none;-webkit-user-select:none}
-#page-game .wordquest-letter{width:45px;height:45px;border:2px solid #ab8b4d;border-radius:50%;background:linear-gradient(145deg,#fffdf3,#ead7a9);color:#2e243d;font-size:17px;box-shadow:0 4px 0 #bba573;touch-action:none}
+#page-game .wordquest-letter-wheel{width:min(100%,340px);height:270px;margin:16px auto;border:1px solid #d3c49d;border-radius:50%;background:radial-gradient(ellipse at center,#fffdf7 0%,#f2ead6 70%,#e9dfc8 100%);box-shadow:inset 0 0 0 7px rgba(255,255,255,.5),0 8px 20px rgba(53,42,61,.10);touch-action:none;user-select:none;-webkit-user-select:none}
+#page-game .wordquest-letter{width:42px;height:42px;border:2px solid #ab8b4d;border-radius:50%;background:linear-gradient(145deg,#fffdf3,#ead7a9);color:#2e243d;font-size:17px;box-shadow:0 4px 0 #bba573;touch-action:none}
 #page-game .wordquest-letter.selected{background:linear-gradient(145deg,#7560a8,#4a3a73);border-color:#4a3a73;color:#fff;opacity:1}
 #page-game .wordquest-actions .btn{min-height:42px;font-size:12px;font-weight:850}
 #page-game .wordquest-feedback{font-size:12px;line-height:1.55;color:#51485d}
@@ -1373,8 +1373,8 @@ body.darkmode #page-game .wordquest-feedback,body.darkmode #page-game .wordquest
 @media(max-width:430px){
  #page-game .wordquest-world-map{grid-auto-columns:minmax(158px,58vw)}
  #page-game .wordquest-world-art{height:96px}
- #page-game .wordquest-letter-wheel{width:min(100%,280px);height:210px}
- #page-game .wordquest-letter{width:41px;height:41px;font-size:16px}
+ #page-game .wordquest-letter-wheel{width:min(100%,310px);height:260px}
+ #page-game .wordquest-letter{width:40px;height:40px;font-size:16px}
  #page-game .wordquest-board-heading h3{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){#page-game .wordquest-letter{transition:none}}
@@ -3706,7 +3706,7 @@ function renderWordQuest(){
  const clues=$('wordQuestClues');clues.innerHTML='';
  level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.dataset.clueIndex=String(index);button.setAttribute('aria-pressed',wordQuestActiveClue===index?'true':'false');button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';wordQuestScrollTo('wordQuestPlayCard');});clues.append(button);});
  wordQuestPrepareWheel(level);const letters=wordQuestWheelLetters,wheel=$('wordQuestLetters'),activeClue=level.words[wordQuestActiveClue]||level.words.find((item)=>!solved.includes(item.word));
- wordQuestBindSwipeInput(wheel);wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,300px)';wheel.style.height='210px';wheel.style.touchAction='none';
+ wordQuestBindSwipeInput(wheel);wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,340px)';wheel.style.height='270px';wheel.style.touchAction='none';
  const guess=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
  $('wordQuestCurrent').textContent=guess||'—';
  $('wordQuestGuessProgress').textContent=wordQuestSelectedTiles.length+'/'+(activeClue?activeClue.word.length:0);
@@ -3717,7 +3717,7 @@ function renderWordQuest(){
  });
  const slots=Math.max(0,Math.min(12,(activeClue?activeClue.word.length:5)-wordQuestSelectedTiles.length));
  for(let index=0;index<slots;index++){const slot=document.createElement('span');slot.className='wordquest-empty-slot';slot.setAttribute('aria-hidden','true');slot.textContent='·';selection.append(slot);}
- letters.forEach((letter,index)=>{const selected=wordQuestSelectedTiles.includes(index),button=document.createElement('button');button.type='button';button.className='wordquest-letter'+(selected?' selected':'');button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=selected;button.setAttribute('aria-pressed',selected?'true':'false');button.setAttribute('aria-label','Huruf '+letter+(selected?' sudah dipilih':' pilih huruf'));const angle=(Math.PI*2*index/letters.length)-Math.PI/2;button.style.position='absolute';button.style.left=(50+36*Math.cos(angle))+'%';button.style.top=(50+35*Math.sin(angle))+'%';button.style.transform='translate(-50%,-50%)';button.addEventListener('click',()=>wordQuestSelectWheelIndex(index));wheel.append(button);});
+ letters.forEach((letter,index)=>{const selected=wordQuestSelectedTiles.includes(index),button=document.createElement('button');button.type='button';button.className='wordquest-letter'+(selected?' selected':'');button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=selected;button.setAttribute('aria-pressed',selected?'true':'false');button.setAttribute('aria-label','Huruf '+letter+(selected?' sudah dipilih':' pilih huruf'));const angle=(Math.PI*2*index/letters.length)-Math.PI/2;button.style.position='absolute';button.style.left=(50+40*Math.cos(angle))+'%';button.style.top=(50+39*Math.sin(angle))+'%';button.style.transform='translate(-50%,-50%)';button.addEventListener('click',()=>wordQuestSelectWheelIndex(index));wheel.append(button);});
  if(solved.length===level.words.length){const nextIndex=wordQuestLevels.findIndex(item=>item.id===level.id)+1;$('wordQuestFeedback').textContent=nextIndex<wordQuestLevels.length?'Dunia selesai. Pilih dunia berikutnya untuk melanjutkan.':'Semua dunia Word Quest telah diselesaikan.';}
 }
 function checkWordQuestAnswer(){
