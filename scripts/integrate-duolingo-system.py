@@ -8,6 +8,10 @@ STYLE = r"""
 /* ARDYIL 56.9 — five-tab navigation and weekly learning leaderboard */
 #ardyilQuickAccess{display:none!important}
 #home-quick-launch [data-ardyil-launch="dashboard"]{display:none!important}
+/* Keep the legacy Back/Home dock above the new tab bar and reserve a safe scroll area. */
+html{scroll-padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+.app{padding-bottom:calc(190px + var(--safe,0px))!important}
+#ardyilNavDock{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 .bottomnav.ardyil-bottomnav{
   display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
   position:fixed;left:50%;right:auto;bottom:calc(8px + var(--safe,0px));
