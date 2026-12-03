@@ -3590,7 +3590,7 @@ function wordQuestBuildStages(count){
   let chosen=null;
   for(let attempt=0;attempt<anchorEntries.length&&!chosen;attempt++){
    const anchor=anchorEntries[(stageIndex*7+attempt*3)%anchorEntries.length];
-   const countPositions=Math.min(5,anchor.word.length);
+   const countPositions=Math.min(3,anchor.word.length);
    const positions=Array.from({length:countPositions},(_,i)=>Math.round(i*(anchor.word.length-1)/(countPositions-1)));
    const used=new Set([anchor.word]),vertical=[];
    let valid=true;
