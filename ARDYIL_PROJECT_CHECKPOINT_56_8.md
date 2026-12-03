@@ -20,3 +20,14 @@ Android version code: 5610
 - Android release workflow updated to produce ARDYIL-56.8-Private.apk and retain the current signing secrets.
 - Build completion and artifact availability must be recorded only from the actual workflow run.
 - Touch behavior, permissions, notifications, audio, and update installation remain subject to testing on the Infinix Smart 8.
+
+## Final CI result — 3 December 2026
+
+- Latest build commit: `5dee3bd416eca687a7ce792872fd5d4115ce6393`.
+- GitHub Actions run `47032752935`: build job PASS; signing job PASS.
+- 10-zone / 200-level browser tests, including Word Quest drag interaction and theme contrast, PASS.
+- Signed artifact ID: `15684236793` (`ARDYIL-56.8-Private-APK`).
+- APK bytes: 2,254,159. APK SHA-256: `f3f02dbd707578ea6bff820236e2b28e8016b17717043c58a1f48146f73cdfee`.
+- Certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`; v1/v2/v3 signature verification passed.
+- Version name 56.8; versionCode 5610.
+- Physical-device installation and update preservation still need confirmation.
