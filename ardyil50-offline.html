@@ -3561,6 +3561,10 @@ const wordQuestLevels=[
 ];
 let wordQuestActiveLevel='wq-01',wordQuestSelectedTiles=[],wordQuestActiveClue=0;
 let wordQuestWheelLetters=[],wordQuestWheelLevelId='';
+function wordQuestSolved(levelId){return (Array.isArray(state.wordQuestFound)?state.wordQuestFound:[]).filter(key=>key.startsWith(levelId+':')).map(key=>key.split(':')[1]);}
+function wordQuestMaxLetterCounts(level){
+ const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
+}
 function wordQuestPrepareWheel(level){
  if(wordQuestWheelLevelId===level.id&&wordQuestWheelLetters.length)return;
  const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter));
