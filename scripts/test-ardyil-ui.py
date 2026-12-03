@@ -734,11 +734,10 @@ def main() -> int:
             if "mendatar" not in clue_text.lower() or "5 huruf" not in clue_text.lower():
                 raise AssertionError("Word Quest did not display selected clue direction and answer length.")
             # Swipe across the original ARDYIL letter ring; button clicks remain available as an accessible alternative.
-            wheel_first = page.locator("#wordQuestLetters .wordquest-letter").nth(0).bounding_box()
-            wheel_second = page.locator("#wordQuestLetters .wordquest-letter").nth(1).bounding_box()
-            page.mouse.move(wheel_first["x"] + wheel_first["width"] / 2, wheel_first["y"] + wheel_first["height"] / 2)
+            wheel_letters = page.locator("#wordQuestLetters .wordquest-letter")
+            wheel_letters.nth(0).hover()
             page.mouse.down()
-            page.mouse.move(wheel_second["x"] + wheel_second["width"] / 2, wheel_second["y"] + wheel_second["height"] / 2, steps=6)
+            wheel_letters.nth(1).hover()
             page.mouse.up()
             swipe_debug = page.evaluate("() => window.__ardyilSwipeDebug || null")
             if page.locator("#wordQuestSelection [data-remove-position]").count() < 2:
