@@ -1209,8 +1209,10 @@ def main() -> int:
             page.locator("#modalClose").click()
             passed.append("Jelajah: kartu wilayah dan detail misi")
 
-            # Verify all five story cards open their matching three-scene story.
+            # Verify all five story cards open from the separate Story Studio page.
             activate_destination(page, "studio")
+            page.locator('[data-open-space="cerita"]').click()
+            page.wait_for_function("document.getElementById('page-cerita').classList.contains('active')")
             story_cards = page.locator("[data-story-open]")
             if story_cards.count() != 5:
                 raise AssertionError(f"Expected five interactive story cards, found {story_cards.count()}.")
@@ -1337,7 +1339,7 @@ def main() -> int:
             passed.append("Novel Reader, Story Studio, and Comic Universe have separate destinations.")
 
             # Comic Universe: 20 series, 10 episodes per series, and 30 bilingual illustrated pages.
-            activate_destination(page, "komik")
+            # The previous separate-destination check leaves the Comic page open.
             page.locator('[data-comic-genre="Misteri"]').click()
             if page.locator("#comicSeriesGrid [data-comic-series]").count() != 1:
                 raise AssertionError("Comic genre filter did not isolate the mystery series.")
