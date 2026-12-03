@@ -3585,32 +3585,31 @@ function wordQuestBindSwipeInput(wheel){
   wordQuestSelectedTiles.push(index);
   return true;
  };
- wheel.addEventListener('pointerdown',event=>{
-  const button=event.target.closest('.wordquest-letter');
-  if(!button||button.disabled||(event.button!==undefined&&event.button!==0))return;
+ const begin=event=>{
+  const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
+  if(!button||!wheel.contains(button)||button.disabled||(event.button!==undefined&&event.button!==0))return;
   pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;lastIndex=Number(button.dataset.letterIndex);dragged=false;
-  try{wheel.setPointerCapture(event.pointerId);}catch(_){}
- });
- wheel.addEventListener('pointermove',event=>{
+ };
+ const move=event=>{
   if(pointerId!==event.pointerId)return;
   if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;addSwipeIndex(lastIndex);}
   if(!dragged)return;
   const node=document.elementFromPoint(event.clientX,event.clientY);
   const button=node&&node.closest?node.closest('#wordQuestLetters .wordquest-letter'):null;
-  if(!button||button.disabled)return;
+  if(!button||button.disabled||!wheel.contains(button))return;
   const index=Number(button.dataset.letterIndex);
   if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;addSwipeIndex(index);}
- });
+ };
  const finish=event=>{
   if(pointerId!==event.pointerId)return;
   const shouldRender=dragged;pointerId=null;lastIndex=-1;dragged=false;
   if(shouldRender)renderWordQuest();
  };
- wheel.addEventListener('pointerup',finish);
- wheel.addEventListener('pointercancel',finish);
- wheel.addEventListener('lostpointercapture',finish);
-}
-function wordQuestSolved(levelId){return (Array.isArray(state.wordQuestFound)?state.wordQuestFound:[]).filter(key=>key.startsWith(levelId+':')).map(key=>key.split(':')[1]);}
+ document.addEventListener('pointerdown',begin,true);
+ document.addEventListener('pointermove',move,true);
+ document.addEventListener('pointerup',finish,true);
+ document.addEventListener('pointercancel',finish,true);
+}function wordQuestSolved(levelId){return (Array.isArray(state.wordQuestFound)?state.wordQuestFound:[]).filter(key=>key.startsWith(levelId+':')).map(key=>key.split(':')[1]);}
 function wordQuestMaxLetterCounts(level){
  const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
 }
