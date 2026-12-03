@@ -1,4 +1,4 @@
-<!-- ARDYIL 56.6 signed-release pipeline trigger: include contextual tutor and privacy-aware profile media in this build. -->
+<!-- ARDYIL 56.7 release: Word Quest swipe gameplay, clue-bound validation, and high-contrast game UI. -->
 <!-- ARDYIL 56.6: force the first post-update cinematic intro to begin at scene one (intro marker v3). -->
 <!doctype html>
 <html lang="id">
@@ -1274,7 +1274,112 @@ body{background:radial-gradient(ellipse at 0 0,#fffaf0 0,transparent 34%),radial
 .campus-step b{display:block;font-size:11px;color:#3a2d45}.campus-step p{margin:3px 0 0;color:#7e7381;font-size:10px;line-height:1.55}
 .darkmode .campus-step{background:#302b45;border-color:#4c455e}.darkmode .campus-step b{color:#f5edf7}.darkmode .campus-step p{color:#c6bbd1}
 </style>
-<style id="ardyil-56-1-polish">#page-game .wordquest-world-map-shell{margin:13px 0 16px;padding:14px;border:1px solid var(--line);border-radius:21px;background:var(--paper);box-shadow:var(--shadow)}#page-game .wordquest-world-map-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}#page-game .wordquest-world-map-heading span{display:block;color:var(--accent);font-size:8px;font-weight:950;letter-spacing:.14em}#page-game .wordquest-world-map-heading h3{margin:5px 0 3px;color:var(--ink);font:700 18px/1.2 Georgia,serif}#page-game .wordquest-world-map-heading small{display:block;max-width:520px;color:var(--muted);font-size:10px;line-height:1.5}#page-game .wordquest-world-map-heading>strong{padding:7px 9px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--accent);font-size:9px;white-space:nowrap}#page-game .wordquest-world-map{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,44vw);gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}#page-game .wordquest-world-card{display:flex;flex-direction:column;min-width:0;padding:7px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);text-align:left;scroll-snap-align:start;box-shadow:0 3px 10px rgba(30,24,42,.045)}#page-game .wordquest-world-card.active{border:2px solid var(--accent);padding:6px;box-shadow:0 0 0 3px var(--accent-soft)}#page-game .wordquest-world-card:disabled{opacity:.52;filter:saturate(.55)}#page-game .wordquest-world-art{display:block;width:100%;height:91px;overflow:hidden;border-radius:11px;background:var(--accent-soft)}#page-game .wordquest-world-art svg{display:block;width:100%;height:100%}#page-game .wordquest-world-card-copy{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin:8px 2px 3px}#page-game .wordquest-world-card-copy b{display:block;color:var(--ink);font-size:10px;line-height:1.3}#page-game .wordquest-world-card-copy small{display:block;margin-top:3px;color:var(--muted);font-size:8px;line-height:1.3}#page-game .wordquest-world-state{padding:4px 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:7px;font-weight:950}#page-game .wordquest-world-progress{height:4px;margin:5px 2px 2px;overflow:hidden;border-radius:99px;background:var(--line)}#page-game .wordquest-world-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#67c7a5,#d9b76b)}#page-game .wordquest-world-access{margin-top:7px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}#page-game .wordquest-world-access summary{font-size:9px;font-weight:800;cursor:pointer}#page-game .wordquest-world-access label{display:block;margin:9px 0 4px;font-size:9px}#page-game .wordquest-world-access select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);padding:8px 10px}#page-game .wordquest-board-card,#page-game .wordquest-play-card{scroll-margin-top:105px;scroll-margin-bottom:120px}#page-game .wordquest-clue{min-height:62px}#page-game .wordquest-active-clue{color:var(--ink)}#page-game .wordquest-letter{color:#3d3047}#page-game .wordquest-feedback{color:var(--muted)}body.darkmode #page-game .wordquest-world-map-shell{background:#201d30;border-color:#484057}body.darkmode #page-game .wordquest-world-map-heading h3,body.darkmode #page-game .wordquest-world-card-copy b{color:#f1e9dc}body.darkmode #page-game .wordquest-world-map-heading small,body.darkmode #page-game .wordquest-world-card-copy small,body.darkmode #page-game .wordquest-world-access summary{color:#bcb3c3}body.darkmode #page-game .wordquest-world-card{background:#2b273d;border-color:#4d455e}body.darkmode #page-game .wordquest-world-card.active{border-color:#dfc182;box-shadow:0 0 0 3px #dfc18222}body.darkmode #page-game .wordquest-world-state{background:#40374c;color:#f1dba9}#page-studio .comic-webtoon-example{display:grid;gap:3px;margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}#page-studio .comic-webtoon-example b{color:var(--accent);font-size:8px;letter-spacing:.12em}#page-studio .comic-webtoon-example span{color:var(--ink);font-size:11px;font-weight:750;line-height:1.45}#page-studio .comic-webtoon-example small{color:var(--muted);font-size:10px;line-height:1.5}#page-studio .comic-scene-illustration [data-comic-character]{transform-box:fill-box;transform-origin:center bottom;animation:ardyilComicIdle 2.8s ease-in-out infinite}#page-studio .comic-scene-illustration [data-comic-character="2"]{animation-delay:.35s}#page-studio .comic-scene-illustration [data-comic-character="3"]{animation-delay:.7s}@keyframes ardyilComicIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]{animation:none}@media(min-width:700px){#page-game .wordquest-world-map{grid-auto-columns:180px}#page-game .wordquest-world-art{height:105px}}</style></head>
+<style id="ardyil-56-1-polish">#page-game .wordquest-world-map-shell{margin:13px 0 16px;padding:14px;border:1px solid var(--line);border-radius:21px;background:var(--paper);box-shadow:var(--shadow)}#page-game .wordquest-world-map-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}#page-game .wordquest-world-map-heading span{display:block;color:var(--accent);font-size:8px;font-weight:950;letter-spacing:.14em}#page-game .wordquest-world-map-heading h3{margin:5px 0 3px;color:var(--ink);font:700 18px/1.2 Georgia,serif}#page-game .wordquest-world-map-heading small{display:block;max-width:520px;color:var(--muted);font-size:10px;line-height:1.5}#page-game .wordquest-world-map-heading>strong{padding:7px 9px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--accent);font-size:9px;white-space:nowrap}#page-game .wordquest-world-map{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,44vw);gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}#page-game .wordquest-world-card{display:flex;flex-direction:column;min-width:0;padding:7px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);text-align:left;scroll-snap-align:start;box-shadow:0 3px 10px rgba(30,24,42,.045)}#page-game .wordquest-world-card.active{border:2px solid var(--accent);padding:6px;box-shadow:0 0 0 3px var(--accent-soft)}#page-game .wordquest-world-card:disabled{opacity:.52;filter:saturate(.55)}#page-game .wordquest-world-art{display:block;width:100%;height:91px;overflow:hidden;border-radius:11px;background:var(--accent-soft)}#page-game .wordquest-world-art svg{display:block;width:100%;height:100%}#page-game .wordquest-world-card-copy{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin:8px 2px 3px}#page-game .wordquest-world-card-copy b{display:block;color:var(--ink);font-size:10px;line-height:1.3}#page-game .wordquest-world-card-copy small{display:block;margin-top:3px;color:var(--muted);font-size:8px;line-height:1.3}#page-game .wordquest-world-state{padding:4px 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:7px;font-weight:950}#page-game .wordquest-world-progress{height:4px;margin:5px 2px 2px;overflow:hidden;border-radius:99px;background:var(--line)}#page-game .wordquest-world-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#67c7a5,#d9b76b)}#page-game .wordquest-world-access{margin-top:7px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}#page-game .wordquest-world-access summary{font-size:9px;font-weight:800;cursor:pointer}#page-game .wordquest-world-access label{display:block;margin:9px 0 4px;font-size:9px}#page-game .wordquest-world-access select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);padding:8px 10px}#page-game .wordquest-board-card,#page-game .wordquest-play-card{scroll-margin-top:105px;scroll-margin-bottom:120px}#page-game .wordquest-clue{min-height:62px}#page-game .wordquest-active-clue{color:var(--ink)}#page-game .wordquest-letter{color:#3d3047}#page-game .wordquest-feedback{color:var(--muted)}body.darkmode #page-game .wordquest-world-map-shell{background:#201d30;border-color:#484057}body.darkmode #page-game .wordquest-world-map-heading h3,body.darkmode #page-game .wordquest-world-card-copy b{color:#f1e9dc}body.darkmode #page-game .wordquest-world-map-heading small,body.darkmode #page-game .wordquest-world-card-copy small,body.darkmode #page-game .wordquest-world-access summary{color:#bcb3c3}body.darkmode #page-game .wordquest-world-card{background:#2b273d;border-color:#4d455e}body.darkmode #page-game .wordquest-world-card.active{border-color:#dfc182;box-shadow:0 0 0 3px #dfc18222}body.darkmode #page-game .wordquest-world-state{background:#40374c;color:#f1dba9}#page-studio .comic-webtoon-example{display:grid;gap:3px;margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}#page-studio .comic-webtoon-example b{color:var(--accent);font-size:8px;letter-spacing:.12em}#page-studio .comic-webtoon-example span{color:var(--ink);font-size:11px;font-weight:750;line-height:1.45}#page-studio .comic-webtoon-example small{color:var(--muted);font-size:10px;line-height:1.5}#page-studio .comic-scene-illustration [data-comic-character]{transform-box:fill-box;transform-origin:center bottom;animation:ardyilComicIdle 2.8s ease-in-out infinite}#page-studio .comic-scene-illustration [data-comic-character="2"]{animation-delay:.35s}#page-studio .comic-scene-illustration [data-comic-character="3"]{animation-delay:.7s}@keyframes ardyilComicIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]{animation:none}@media(min-width:700px){#page-game .wordquest-world-map{grid-auto-columns:180px}#page-game .wordquest-world-art{height:105px}}</style><style id="ardyil-56-7-wordquest-polish">
+/* ARDYIL 56.7 — original W.O.W-style world/crossword/letter-wheel flow with accessible contrast */
+#page-game .wordquest-hero{border:1px solid #cbb987;background:linear-gradient(128deg,#211a36 0%,#44345f 56%,#176c68 100%);box-shadow:0 12px 26px rgba(36,27,53,.17)}
+#page-game .wordquest-hero-copy>span{font-size:10px;letter-spacing:.16em;color:#f5dda2}
+#page-game .wordquest-hero h2{font-size:clamp(22px,5vw,27px);line-height:1.18}
+#page-game .wordquest-hero p{font-size:13px;line-height:1.6;color:#f0eaf5}
+#page-game .wordquest-daily{border-color:#d4c394;background:linear-gradient(125deg,#fffaf0,#f2edff);box-shadow:0 6px 0 #e9e1d1}
+#page-game .wordquest-daily span{font-size:10px;color:#785b22}
+#page-game .wordquest-daily b{font-size:17px;color:#28213a}
+#page-game .wordquest-daily p{font-size:12px;color:#5f586f;line-height:1.5}
+#page-game .wordquest-daily button{font-size:12px;font-weight:850}
+#page-game .wordquest-world-map-shell{border-color:#d8ceb8;background:linear-gradient(145deg,#fffdf8,#f4f0e8)}
+#page-game .wordquest-world-map-heading span{font-size:10px;color:#82642f}
+#page-game .wordquest-world-map-heading h3{font-size:21px;color:#2d253c}
+#page-game .wordquest-world-map-heading small{font-size:12px;color:#5e5769}
+#page-game .wordquest-world-map-heading>strong{font-size:10px;color:#6d5122;background:#fff8e7;border-color:#d8c79e}
+#page-game .wordquest-world-map{gap:11px;grid-auto-columns:minmax(164px,46vw)}
+#page-game .wordquest-world-card{border-color:#d7cdb9;background:#fffdf8;box-shadow:0 5px 14px rgba(53,42,61,.08)}
+#page-game .wordquest-world-card.active{border-color:#9c7a39;box-shadow:0 0 0 3px rgba(184,148,73,.18),0 7px 18px rgba(53,42,61,.10)}
+#page-game .wordquest-world-card:focus-visible{outline:3px solid #8567cd;outline-offset:3px}
+#page-game .wordquest-world-art{height:104px}
+#page-game .wordquest-world-card-copy b{font-size:13px;line-height:1.35;color:#30273c}
+#page-game .wordquest-world-card-copy small{font-size:11px;line-height:1.4;color:#5d566a}
+#page-game .wordquest-world-state{font-size:9px;padding:5px 7px;background:#f3ead4;color:#654b1e}
+#page-game .wordquest-world-progress{height:6px;background:#e7dfcf}
+#page-game .wordquest-world-progress i{background:linear-gradient(90deg,#238c78,#c69b4b)}
+#page-game .wordquest-world-access summary{font-size:11px;color:#51485e}
+#page-game .wordquest-world-access label{font-size:11px}
+#page-game .wordquest-stats>div{border-color:#d9ceb8;background:linear-gradient(145deg,#fffefa,#f1ecdf)}
+#page-game .wordquest-stats b{font-size:17px;color:#30253b}
+#page-game .wordquest-stats small{font-size:10px;color:#62556b;letter-spacing:.08em}
+#page-game .wordquest-board-card,#page-game .wordquest-play-card{border-color:#d8cdb6;background:linear-gradient(145deg,#fffefa,#f6f1e7);box-shadow:0 6px 0 #e7dfd0}
+#page-game .wordquest-board-heading h3{font-size:21px;color:#2d253c}
+#page-game .wordquest-board-heading>span{font-size:11px;line-height:1.5;color:#5d5668}
+#page-game .wordquest-grid{gap:4px}
+#page-game .wordquest-cell.filled{background:#d9cfbd;border-color:#b9a989}
+#page-game .wordquest-cell.revealed{font-size:18px;color:#2c233a;background:linear-gradient(145deg,#fff0c0,#e7c875);border-color:#ad8942}
+#page-game .wordquest-clues-heading b{font-size:18px;color:#30263e}
+#page-game .wordquest-clues-heading small{font-size:11px;color:#5d5668}
+#page-game .wordquest-clue{min-height:66px;padding:11px;border-color:#ded4c2;background:#fffefa;color:#30263e}
+#page-game .wordquest-clue b{font-size:12px;color:#30263e}
+#page-game .wordquest-clue small{font-size:11px;line-height:1.5;color:#5b5365}
+#page-game .wordquest-clue.active{border:2px solid #9b7b40;background:#fff8e7;padding:10px}
+#page-game .wordquest-clue.solved{background:#e9f6ee;border-color:#88bea0;color:#225e43}
+#page-game .wordquest-clue-number{width:32px;height:32px;flex-basis:32px;font-size:10px;background:#efe4cb;color:#614a23}
+#page-game .wordquest-answer-head span{font-size:10px;color:#735421}
+#page-game .wordquest-answer-head b{font-size:24px;color:#30243d;letter-spacing:.12em}
+#page-game .wordquest-guess-progress{font-size:11px;font-weight:850;color:#654b1e;background:#fff5dc;border-color:#d9c18d}
+#page-game .wordquest-active-clue{font-size:13px;line-height:1.55;color:#4e4357;background:#fff9ec;border-color:#dfd0ac}
+#page-game .wordquest-active-clue b{font-size:10px;color:#765720}
+#page-game .wordquest-selection{min-height:42px}
+#page-game .wordquest-selected-chip{width:35px;height:38px;font-size:17px;color:#30243d}
+#page-game .wordquest-empty-slot{width:35px;height:38px;font-size:16px;color:#81758a;background:#fffefa;border-color:#c9bda7}
+#page-game .wordquest-letter-wheel{width:min(100%,300px);height:210px;margin:16px auto;border:1px solid #d3c49d;border-radius:50%;background:radial-gradient(ellipse at center,#fffdf7 0%,#f2ead6 70%,#e9dfc8 100%);box-shadow:inset 0 0 0 7px rgba(255,255,255,.5),0 8px 20px rgba(53,42,61,.10);touch-action:none;user-select:none;-webkit-user-select:none}
+#page-game .wordquest-letter{width:45px;height:45px;border:2px solid #ab8b4d;border-radius:50%;background:linear-gradient(145deg,#fffdf3,#ead7a9);color:#2e243d;font-size:17px;box-shadow:0 4px 0 #bba573;touch-action:none}
+#page-game .wordquest-letter.selected{background:linear-gradient(145deg,#7560a8,#4a3a73);border-color:#4a3a73;color:#fff;opacity:1}
+#page-game .wordquest-actions .btn{min-height:42px;font-size:12px;font-weight:850}
+#page-game .wordquest-feedback{font-size:12px;line-height:1.55;color:#51485d}
+#page-game .wordquest-footer-note{font-size:11px;line-height:1.6;color:#5d5668}
+body.darkmode #page-game .wordquest-daily{border-color:#625271;background:linear-gradient(125deg,#2b263b,#302b48);box-shadow:0 6px 0 #211c30}
+body.darkmode #page-game .wordquest-daily span,body.darkmode #page-game .wordquest-daily b,body.darkmode #page-game .wordquest-daily p{color:#f5edda}
+body.darkmode #page-game .wordquest-world-map-shell{border-color:#51465f;background:linear-gradient(145deg,#242035,#2b263c)}
+body.darkmode #page-game .wordquest-world-map-heading span{color:#e0c184}
+body.darkmode #page-game .wordquest-world-map-heading h3{color:#fff4e2}
+body.darkmode #page-game .wordquest-world-map-heading small{color:#d3c9dd}
+body.darkmode #page-game .wordquest-world-map-heading>strong{background:#3b3149;border-color:#75644a;color:#f2d99e}
+body.darkmode #page-game .wordquest-world-card{background:#302a43;border-color:#5b506a}
+body.darkmode #page-game .wordquest-world-card.active{border-color:#e2c17d;box-shadow:0 0 0 3px rgba(226,193,125,.2)}
+body.darkmode #page-game .wordquest-world-card-copy b{color:#fff4e6}
+body.darkmode #page-game .wordquest-world-card-copy small{color:#d6ccdf}
+body.darkmode #page-game .wordquest-world-state{background:#493b52;color:#f5dca0}
+body.darkmode #page-game .wordquest-world-access summary,body.darkmode #page-game .wordquest-world-access label{color:#d4cada}
+body.darkmode #page-game .wordquest-stats>div{border-color:#554a63;background:#29243a}
+body.darkmode #page-game .wordquest-stats b{color:#fff1d5}
+body.darkmode #page-game .wordquest-stats small{color:#d4c8df}
+body.darkmode #page-game .wordquest-board-card,body.darkmode #page-game .wordquest-play-card{border-color:#51465f;background:linear-gradient(145deg,#262136,#302a43);box-shadow:0 6px 0 #1e1a2d}
+body.darkmode #page-game .wordquest-board-heading h3,body.darkmode #page-game .wordquest-clues-heading b,body.darkmode #page-game .wordquest-answer-head b{color:#fff2df}
+body.darkmode #page-game .wordquest-board-heading>span,body.darkmode #page-game .wordquest-clues-heading small{color:#d3c8dd}
+body.darkmode #page-game .wordquest-cell.filled{background:#6d5c79;border-color:#9581a1}
+body.darkmode #page-game .wordquest-cell.revealed{background:linear-gradient(145deg,#f6d98e,#c69c52);color:#261c31;border-color:#f0d18a}
+body.darkmode #page-game .wordquest-clue{background:#332d47;border-color:#5c506b;color:#fff0df}
+body.darkmode #page-game .wordquest-clue b{color:#fff0df}
+body.darkmode #page-game .wordquest-clue small{color:#d5cadd}
+body.darkmode #page-game .wordquest-clue.active{background:#443854;border-color:#e1be78}
+body.darkmode #page-game .wordquest-clue.solved{background:#1d4038;border-color:#4f967e;color:#d4f4e5}
+body.darkmode #page-game .wordquest-clue-number{background:#4c3e57;color:#f2d99e}
+body.darkmode #page-game .wordquest-answer-head span{color:#e4ca91}
+body.darkmode #page-game .wordquest-guess-progress{background:#45394f;border-color:#78674e;color:#f6dfa5}
+body.darkmode #page-game .wordquest-active-clue{background:#352e45;border-color:#675773;color:#f0e8f2}
+body.darkmode #page-game .wordquest-active-clue b{color:#edcf91}
+body.darkmode #page-game .wordquest-letter-wheel{border-color:#706181;background:radial-gradient(ellipse at center,#393148 0%,#2a243a 74%,#211c30 100%);box-shadow:inset 0 0 0 7px rgba(255,255,255,.035),0 8px 20px rgba(0,0,0,.18)}
+body.darkmode #page-game .wordquest-letter{background:linear-gradient(145deg,#f7e8c5,#d8ba7b);color:#281f35;border-color:#b3935a}
+body.darkmode #page-game .wordquest-letter.selected{background:linear-gradient(145deg,#927fc4,#59477f);border-color:#b7a0e0;color:#fff}
+body.darkmode #page-game .wordquest-selected-chip{background:linear-gradient(145deg,#e9d39f,#c4a768);color:#2d233c}
+body.darkmode #page-game .wordquest-empty-slot{background:#302941;border-color:#756581;color:#d4c6dc}
+body.darkmode #page-game .wordquest-feedback,body.darkmode #page-game .wordquest-footer-note{color:#d5cada}
+@media(max-width:430px){
+ #page-game .wordquest-world-map{grid-auto-columns:minmax(158px,58vw)}
+ #page-game .wordquest-world-art{height:96px}
+ #page-game .wordquest-letter-wheel{width:min(100%,280px);height:210px}
+ #page-game .wordquest-letter{width:41px;height:41px;font-size:16px}
+ #page-game .wordquest-board-heading h3{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){#page-game .wordquest-letter{transition:none}}
+</style>
+</head>
 <style>
 
 body[data-ardyil-theme] #page-studio .comic-card{overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;min-height:0;padding:10px}
@@ -1358,7 +1463,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 <div class="app">
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 56.6</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 56.7</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn notification-bell" id="notificationBell" type="button" aria-label="Buka pusat notifikasi" title="Notifikasi">🔔<span class="notification-badge" id="notificationBadge" hidden>0</span></button><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 <nav id="ardyilQuickAccess" class="ardyil-quick-access" aria-label="Navigasi cepat ARDYIL">
@@ -1422,7 +1527,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
    <button class="drawer-link" type="button" data-drawer-action="sound" data-keywords="suara audio efek volume bunyi tombol sound"><span class="drawer-icon">🔊</span><span><b>Suara & Volume</b><small>Atur dan uji efek suara aplikasi</small></span><i>›</i></button>
    <button class="drawer-link" type="button" data-drawer-action="accessibility" data-keywords="aksesibilitas tampilan ukuran teks gerakan animasi"><span class="drawer-icon">⚙</span><span><b>Tampilan & Aksesibilitas</b><small>Ukuran teks dan kenyamanan tampilan</small></span><i>›</i></button>
   </details>
-  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 56.6</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
+  <div class="drawer-note"><b>ARDYIL OFFLINE EDITION · 56.7</b><span>Materi utama dan panduan belajar tersedia langsung di perangkat.</span></div>
  </aside>
 </div>
 <main>
@@ -1537,7 +1642,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 </section>
 <section class="page" id="page-fitur">
  <div class="page-heading"><span class="eyebrow">ARDYIL LEARNING TOOLS</span><h1 class="page-title">Fitur Belajar</h1><p class="page-intro">Pilih alat sesuai kebutuhan belajarmu. Setiap alat membuka ruang latihan tersendiri dan menyimpan hasil pada profil siswa di perangkat ini.</p></div>
- <div class="surface release-intro"><span class="tag">ARDYIL 56.6 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
+ <div class="surface release-intro"><span class="tag">ARDYIL 56.7 · GUIDED LEARNING SYSTEM</span><h3>Belajar berdasarkan kebutuhan, bukan sekadar membuka menu.</h3><p class="muted">Gunakan review untuk mengingat kosakata, dialog untuk berlatih merespons, listening untuk melatih pemahaman, writing untuk memeriksa struktur dasar, dan skill map untuk melihat progres materi.</p></div>
  <h2 class="release-section-title">Alat belajar personal</h2><div class="release-grid">
   <article class="release-card" data-tool-card="review"><span class="release-icon">🧠</span><div><b>Review adaptif terjadwal</b><p>Jadwal pengulangan berubah berdasarkan penilaian ingatanmu pada setiap kata.</p><span class="tag">AKTIF · JADWAL PER AKUN</span><button class="btn soft" type="button" data-tool="review">Buka review →</button><button class="btn soft" type="button" id="openMistakeReviewFeature">Kesalahan saya →</button></div></article>
   <article class="release-card" data-tool-card="dialog"><span class="release-icon">🎭</span><div><b>Dialog bercabang</b><p>Latihan percakapan sekolah, meminta arah, dan rapat kerja dengan pilihan respons serta umpan balik.</p><span class="tag">AKTIF · 3 SKENARIO OFFLINE</span><button class="btn soft" type="button" data-tool="dialog">Mulai dialog →</button></div></article>
@@ -2026,7 +2131,7 @@ function renderLearningIntelligence(){
  const weakestLabel=report.weakestCategory?report.weakestCategory.category+' · '+report.weakestCategory.average+'%':'Belum ada data';
  const strongestLabel=report.strongestCategory?report.strongestCategory.category+' · '+report.strongestCategory.average+'%':'Belum ada data';
  const advice=low?'Nilai terbaru terendah ada pada '+report.weakestLesson.title+' ('+report.weakestLesson.percent+'%). Ulangi konsep dan coba checkpoint kembali.':target?'Belum ada nilai di bawah ambang penguasaan pada riwayat materi. Lanjutkan langkah berikutnya yang terbuka.':'Gunakan peta belajar untuk mengulang atau memilih pengayaan setelah materi inti selesai.';
- root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 56.6 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
+ root.innerHTML='<div class="intel-head"><div><span class="intel-kicker">ARDYIL 56.7 · ADAPTIVE LEARNING INTELLIGENCE</span><h3>Rencana latihan yang menyesuaikan progres</h3><p class="intel-copy">'+escapeAccountText(intro)+' '+escapeAccountText(advice)+'</p></div><span class="intel-status" id="learningIntelligenceStatus">'+status+'</span></div><div class="intel-stats"><div class="intel-stat"><small>AREA PERLU DIPERKUAT</small><b>'+escapeAccountText(weakestLabel)+'</b><em>Rata-rata nilai materi yang sudah dicoba</em></div><div class="intel-stat"><small>AREA PALING KUAT</small><b>'+escapeAccountText(strongestLabel)+'</b><em>Perbandingan hanya dari materi yang memiliki nilai</em></div></div><div class="intel-foot"><small>Analisis lokal · '+report.testedLessonCount+' materi dinilai · progres tetap di akun perangkat</small><button class="intel-action" id="learningIntelligenceAction" type="button">'+(target?'Mulai latihan disarankan →':'Buka peta belajar →')+'</button></div>';
  const action=$('learningIntelligenceAction');
  if(action)action.addEventListener('click',()=>{if(target){go('belajar');openLesson(target.id);}else go('map');});
 }
@@ -3455,6 +3560,45 @@ const wordQuestLevels=[
 ]}
 ];
 let wordQuestActiveLevel='wq-01',wordQuestSelectedTiles=[],wordQuestActiveClue=0;
+let wordQuestWheelLetters=[],wordQuestWheelLevelId='';
+function wordQuestPrepareWheel(level){
+ if(wordQuestWheelLevelId===level.id&&wordQuestWheelLetters.length)return;
+ const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter));
+ for(let i=letters.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[letters[i],letters[j]]=[letters[j],letters[i]];}
+ wordQuestWheelLetters=letters;wordQuestWheelLevelId=level.id;wordQuestSelectedTiles=[];
+}
+function wordQuestSelectWheelIndex(index){
+ const level=wordQuestCurrentLevel();wordQuestPrepareWheel(level);
+ const clue=level.words[wordQuestActiveClue];
+ if(!Number.isInteger(index)||index<0||index>=wordQuestWheelLetters.length||!clue||wordQuestSolved(level.id).includes(clue.word))return false;
+ if(wordQuestSelectedTiles.length>=clue.word.length||wordQuestSelectedTiles.includes(index))return false;
+ wordQuestSelectedTiles.push(index);renderWordQuest();return true;
+}
+function wordQuestBindSwipeInput(wheel){
+ if(!wheel||wheel.dataset.swipeBound==='true')return;
+ wheel.dataset.swipeBound='true';
+ let pointerId=null,startX=0,startY=0,lastIndex=-1,dragged=false;
+ wheel.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('.wordquest-letter');
+  if(!button||button.disabled||(event.button!==undefined&&event.button!==0))return;
+  pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;lastIndex=Number(button.dataset.letterIndex);dragged=false;
+  try{wheel.setPointerCapture(event.pointerId);}catch(_){}
+ });
+ wheel.addEventListener('pointermove',event=>{
+  if(pointerId!==event.pointerId)return;
+  if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;wordQuestSelectWheelIndex(lastIndex);}
+  if(!dragged)return;
+  const node=document.elementFromPoint(event.clientX,event.clientY);
+  const button=node&&node.closest?node.closest('#wordQuestLetters .wordquest-letter'):null;
+  if(!button||button.disabled)return;
+  const index=Number(button.dataset.letterIndex);
+  if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;wordQuestSelectWheelIndex(index);}
+ });
+ const finish=event=>{if(pointerId!==event.pointerId)return;pointerId=null;lastIndex=-1;dragged=false;};
+ wheel.addEventListener('pointerup',finish);
+ wheel.addEventListener('pointercancel',finish);
+ wheel.addEventListener('lostpointercapture',finish);
+}
 function wordQuestSolved(levelId){return (Array.isArray(state.wordQuestFound)?state.wordQuestFound:[]).filter(key=>key.startsWith(levelId+':')).map(key=>key.split(':')[1]);}
 function wordQuestMaxLetterCounts(level){
  const counts={};level.words.forEach(item=>{const one={};for(const letter of item.word)one[letter]=(one[letter]||0)+1;Object.entries(one).forEach(([letter,count])=>counts[letter]=Math.max(counts[letter]||0,count));});return counts;
@@ -3502,9 +3646,9 @@ function renderWordQuestWorldMap(){
  wordQuestLevels.forEach((level,index)=>{
   const solved=wordQuestSolved(level.id).length,done=completed.has(level.id)||solved===level.words.length;
   if(done)completeCount++;
-  const unlocked=index===0||completed.has(wordQuestLevels[index-1].id),active=level.id===wordQuestActiveLevel;
+  const previous=wordQuestLevels[index-1],previousDone=!previous||completed.has(previous.id)||wordQuestSolved(previous.id).length===previous.words.length,unlocked=index===0||previousDone,active=level.id===wordQuestActiveLevel;
   const card=document.createElement('button');card.type='button';card.className='wordquest-world-card'+(active?' active':'');
-  card.dataset.world=level.id;card.disabled=!unlocked;
+  card.dataset.world=level.id;card.disabled=!unlocked;card.setAttribute('aria-pressed',active?'true':'false');
   card.setAttribute('aria-label',(unlocked?'Buka ':'Terkunci ')+level.title+', '+solved+' dari '+level.words.length+' kata ditemukan');
   const art=document.createElement('span');art.className='wordquest-world-art';art.innerHTML=wordQuestWorldArt(level,index);
   const copy=document.createElement('span');copy.className='wordquest-world-card-copy';
@@ -3531,15 +3675,15 @@ function renderWordQuest(){
  const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);renderWordQuestDaily();renderWordQuestWorldMap();
  $('wordQuestBoardTitle').textContent=level.title;$('wordQuestBoardHint').textContent=level.theme+' · susun huruf untuk mengisi kotak.';$('wordQuestLevelSelect').value=level.id;
  $('wordQuestSolvedCount').textContent=solved.length+' / '+level.words.length;$('wordQuestLevelStatus').textContent=solved.length===level.words.length?'SELESAI':(solved.length?'BERJALAN':'BELUM SELESAI');$('wordQuestBest').textContent=String(state.wordQuestBest||0);
- [...$('wordQuestLevelSelect').options].forEach((option,index)=>{option.disabled=index>0&&!(state.wordQuestCompleted||[]).includes(wordQuestLevels[index-1].id);});
+ [...$('wordQuestLevelSelect').options].forEach((option,index)=>{option.disabled=index>0&&!((state.wordQuestCompleted||[]).includes(wordQuestLevels[index-1].id)||wordQuestSolved(wordQuestLevels[index-1].id).length===wordQuestLevels[index-1].words.length);});
  const cells=new Map();let maxRow=0,maxCol=0,minRow=Infinity,minCol=Infinity;
  level.words.forEach((item,index)=>{const dr=item.dir==='down'?1:0,dc=item.dir==='across'?1:0;for(let k=0;k<item.word.length;k++){const row=item.row+dr*k,col=item.col+dc*k,key=row+':'+col;minRow=Math.min(minRow,row);minCol=Math.min(minCol,col);maxRow=Math.max(maxRow,row);maxCol=Math.max(maxCol,col);const cell=cells.get(key)||{row,col,letters:[],wordIndices:[]};cell.letters.push(item.word[k]);cell.wordIndices.push(index);cells.set(key,cell);}});
  const colCount=maxCol-minCol+1,grid=$('wordQuestGrid');grid.style.gridTemplateColumns='repeat('+colCount+',minmax(0,1fr))';grid.innerHTML='';
  for(let row=minRow;row<=maxRow;row++){for(let col=minCol;col<=maxCol;col++){const cell=cells.get(row+':'+col),node=document.createElement('div');node.className='wordquest-cell'+(cell?' filled':'');if(cell){const visible=cell.wordIndices.some(wordIndex=>solved.includes(level.words[wordIndex].word));node.textContent=visible?[...new Set(cell.letters)][0]:'';if(cell.wordIndices.includes(wordQuestActiveClue))node.classList.add('active-cell');if(visible)node.classList.add('revealed');}grid.append(node);}}
  const clues=$('wordQuestClues');clues.innerHTML='';
- level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';wordQuestScrollTo('wordQuestPlayCard');});clues.append(button);});
- const counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),wheel=$('wordQuestLetters'),activeClue=level.words[wordQuestActiveClue]||level.words.find((item)=>!solved.includes(item.word));
- wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,300px)';wheel.style.height='210px';
+ level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.dataset.clueIndex=String(index);button.setAttribute('aria-pressed',wordQuestActiveClue===index?'true':'false');button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';wordQuestScrollTo('wordQuestPlayCard');});clues.append(button);});
+ wordQuestPrepareWheel(level);const letters=wordQuestWheelLetters,wheel=$('wordQuestLetters'),activeClue=level.words[wordQuestActiveClue]||level.words.find((item)=>!solved.includes(item.word));
+ wordQuestBindSwipeInput(wheel);wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,300px)';wheel.style.height='210px';wheel.style.touchAction='none';
  const guess=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
  $('wordQuestCurrent').textContent=guess||'—';
  $('wordQuestGuessProgress').textContent=wordQuestSelectedTiles.length+'/'+(activeClue?activeClue.word.length:0);
@@ -3550,20 +3694,27 @@ function renderWordQuest(){
  });
  const slots=Math.max(0,Math.min(12,(activeClue?activeClue.word.length:5)-wordQuestSelectedTiles.length));
  for(let index=0;index<slots;index++){const slot=document.createElement('span');slot.className='wordquest-empty-slot';slot.setAttribute('aria-hidden','true');slot.textContent='·';selection.append(slot);}
- letters.forEach((letter,index)=>{const selected=wordQuestSelectedTiles.includes(index),button=document.createElement('button');button.type='button';button.className='wordquest-letter'+(selected?' selected':'');button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=selected;button.setAttribute('aria-pressed',selected?'true':'false');button.setAttribute('aria-label','Huruf '+letter+(selected?' sudah dipilih':' pilih huruf'));const angle=(Math.PI*2*index/letters.length)-Math.PI/2;button.style.position='absolute';button.style.left=(50+36*Math.cos(angle))+'%';button.style.top=(50+35*Math.sin(angle))+'%';button.style.transform='translate(-50%,-50%)';button.addEventListener('click',()=>{const answerLimit=activeClue?activeClue.word.length:12;if(wordQuestSelectedTiles.length<answerLimit&&!wordQuestSelectedTiles.includes(index)){wordQuestSelectedTiles.push(index);renderWordQuest();}});wheel.append(button);});
+ letters.forEach((letter,index)=>{const selected=wordQuestSelectedTiles.includes(index),button=document.createElement('button');button.type='button';button.className='wordquest-letter'+(selected?' selected':'');button.textContent=letter;button.dataset.letter=letter;button.dataset.letterIndex=String(index);button.disabled=selected;button.setAttribute('aria-pressed',selected?'true':'false');button.setAttribute('aria-label','Huruf '+letter+(selected?' sudah dipilih':' pilih huruf'));const angle=(Math.PI*2*index/letters.length)-Math.PI/2;button.style.position='absolute';button.style.left=(50+36*Math.cos(angle))+'%';button.style.top=(50+35*Math.sin(angle))+'%';button.style.transform='translate(-50%,-50%)';button.addEventListener('click',()=>wordQuestSelectWheelIndex(index));wheel.append(button);});
  if(solved.length===level.words.length){const nextIndex=wordQuestLevels.findIndex(item=>item.id===level.id)+1;$('wordQuestFeedback').textContent=nextIndex<wordQuestLevels.length?'Dunia selesai. Pilih dunia berikutnya untuk melanjutkan.':'Semua dunia Word Quest telah diselesaikan.';}
 }
 function checkWordQuestAnswer(){
- const level=wordQuestCurrentLevel(),solved=wordQuestSolved(level.id),counts=wordQuestMaxLetterCounts(level),letters=Object.keys(counts).flatMap(letter=>Array(counts[letter]).fill(letter)).sort(),answer=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
+ const level=wordQuestCurrentLevel(),solved=wordQuestSolved(level.id),letters=wordQuestWheelLevelId===level.id?wordQuestWheelLetters:[],answer=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
+ const activeClue=level.words[wordQuestActiveClue];
+ if(!activeClue){$('wordQuestFeedback').textContent='Pilih petunjuk kata terlebih dahulu.';return;}
+ if(solved.includes(activeClue.word)){$('wordQuestFeedback').textContent='Kata pada petunjuk ini sudah ditemukan. Pilih petunjuk berikutnya.';return;}
  if(!answer){$('wordQuestFeedback').textContent='Pilih huruf terlebih dahulu.';return;}
- const match=level.words.find(item=>item.word===answer&&!solved.includes(item.word));
- if(!match){$('wordQuestFeedback').textContent='Belum cocok. Coba susun kembali huruf dan periksa petunjuknya.';return;}
+ if(answer!==activeClue.word){
+  const belongsToOther=level.words.some(item=>item.word===answer&&!solved.includes(item.word));
+  $('wordQuestFeedback').textContent=belongsToOther?'Kata ini cocok dengan petunjuk lain. Pilih petunjuk yang sesuai, lalu coba lagi.':'Belum cocok dengan petunjuk aktif. Susun ulang huruf dan periksa arah serta jumlah huruf.';
+  return;
+ }
+ const match=activeClue;
  const dailyChallenge=wordQuestDailyChallenge(),isDailyTarget=!!(dailyChallenge.entry&&dailyChallenge.entry.level.id===level.id&&dailyChallenge.entry.word.word===match.word&&state.wordQuestDailyClaimedDate!==dailyChallenge.day);
  state.wordQuestFound=[...(state.wordQuestFound||[]),level.id+':'+match.word];state.wordQuestBest=Math.max(Number(state.wordQuestBest)||0,wordQuestLevels.reduce((total,item)=>total+wordQuestSolved(item.id).length,0));save();award(8,1);
  if(isDailyTarget){state.wordQuestDailyClaimedDate=dailyChallenge.day;save();award(12,2);}
  wordQuestSelectedTiles=[];const nextSolved=wordQuestSolved(level.id);const nextClue=level.words.findIndex(item=>!nextSolved.includes(item.word));wordQuestActiveClue=nextClue>=0?nextClue:level.words.indexOf(match);
  if(nextSolved.length===level.words.length&&!(state.wordQuestCompleted||[]).includes(level.id)){state.wordQuestCompleted=[...(state.wordQuestCompleted||[]),level.id];save();award(20,5);$('wordQuestFeedback').textContent='Hebat. Semua kata di '+level.title+' berhasil dibuka!';}
- else $('wordQuestFeedback').textContent=match.word+' = '+match.meaning+'. Jawaban benar, lanjutkan ke kata berikutnya.';
+ else $('wordQuestFeedback').textContent=match.word+' = '+match.meaning+'. Jawaban pada petunjuk yang dipilih benar, lanjutkan ke kata berikutnya.';
  renderWordQuest();
 }
 function clearWordQuestAnswer(){wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Susun ulang hurufmu.';}
@@ -5169,7 +5320,7 @@ drawPlacementResult=function(){
 };
 
 
-/* ARDYIL 56.6 — COMPLETE MULTI-PAGE CURRICULUM */
+/* ARDYIL 56.7 — COMPLETE MULTI-PAGE CURRICULUM */
 (function(){
 'use strict';
 if(document.getElementById('ardyilCurriculumStyles'))return;
@@ -5529,7 +5680,7 @@ window.ARDYIL_OPEN_CEFR_WORKBOOK=openArdyilCefrTopic;
 window.ardyilTutorPanelMarkup=ardyilTutorPanelMarkup;
 window.ardyilTutorBindPanel=ardyilBindTutorPanel;
 window.ardyilTutorBuildReply=ardyilTutorBuildReply;
-window.ARDYIL_CURRICULUM_VERSION='56.6';
+window.ARDYIL_CURRICULUM_VERSION='56.7';
 window.ARDYIL_CURRICULUM_STATS={coreChapters:lessons.length,deepGuides:Object.keys(ARDYIL_LESSON_DEEP).length,cefrBands:ardyilCefrBands.length,cefrTopics:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).length,cefrTopicIds:ardyilCefrBands.flatMap(b=>b.groups.flatMap(g=>g.topics)).map(t=>t.id),cefrDeepGuides:Object.keys(ARDYIL_CEFR_DEEP).length,cefrDeepTopicIds:Object.keys(ARDYIL_CEFR_DEEP),skillPaths:ardyilCefrSkillPaths.length,skillPathLevels:ardyilCefrSkillPaths.map(p=>({id:p.id,levels:p.levels.map(l=>l.level)})),specialtyPrograms:ardyilCefrSpecialties.length,specialtyIds:ardyilCefrSpecialties.map(p=>p.id)};
 })();
 
