@@ -3578,6 +3578,7 @@ function wordQuestBindSwipeInput(wheel){
  if(!wheel||wheel.dataset.swipeBound==='true')return;
  wheel.dataset.swipeBound='true';
  let pointerId=null,startX=0,startY=0,lastIndex=-1,dragged=false;
+ const debug=window.__ardyilSwipeDebug||(window.__ardyilSwipeDebug={down:0,move:0,up:0,accepted:0,ignored:0,lastTarget:"",lastHovered:"",lastIndex:-1});
  const addSwipeIndex=index=>{
   const level=wordQuestCurrentLevel(),clue=level.words[wordQuestActiveClue];
   if(!Number.isInteger(index)||index<0||index>=wordQuestWheelLetters.length||!clue)return false;
@@ -3586,23 +3587,25 @@ function wordQuestBindSwipeInput(wheel){
   return true;
  };
  const begin=event=>{
+  debug.down++;debug.lastTarget=String(event.target&&event.target.className||event.target&&event.target.tagName||'');
   const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
-  if(!button||!wheel.contains(button)||button.disabled||(event.button!==undefined&&event.button!==0))return;
-  pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;lastIndex=Number(button.dataset.letterIndex);dragged=false;
+  if(!button||!wheel.contains(button)||button.disabled||(event.button!==undefined&&event.button!==0)){debug.ignored++;return;}
+  pointerId=event.pointerId;debug.lastIndex=Number(button.dataset.letterIndex);startX=event.clientX;startY=event.clientY;lastIndex=Number(button.dataset.letterIndex);dragged=false;
  };
  const move=event=>{
-  if(pointerId!==event.pointerId)return;
+  debug.move++;if(pointerId!==event.pointerId){debug.ignored++;return;}
   if(!dragged&&Math.hypot(event.clientX-startX,event.clientY-startY)>8){dragged=true;addSwipeIndex(lastIndex);}
   if(!dragged)return;
   const node=document.elementFromPoint(event.clientX,event.clientY);
   const button=node&&node.closest?node.closest('#wordQuestLetters .wordquest-letter'):null;
-  if(!button||button.disabled||!wheel.contains(button))return;
+  debug.lastHovered=String(button&&button.dataset.letterIndex||node&&node.className||'');
+  if(!button||button.disabled||!wheel.contains(button)){debug.ignored++;return;}
   const index=Number(button.dataset.letterIndex);
-  if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;addSwipeIndex(index);}
+  if(Number.isInteger(index)&&index!==lastIndex){lastIndex=index;const added=addSwipeIndex(index);if(added)debug.accepted++;}
  };
  const finish=event=>{
   if(pointerId!==event.pointerId)return;
-  const shouldRender=dragged;pointerId=null;lastIndex=-1;dragged=false;
+  debug.up++;const shouldRender=dragged;pointerId=null;lastIndex=-1;dragged=false;
   if(shouldRender)renderWordQuest();
  };
  document.addEventListener('pointerdown',begin,true);
