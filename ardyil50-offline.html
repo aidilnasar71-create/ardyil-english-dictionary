@@ -4686,89 +4686,8 @@ document.querySelectorAll('[data-story-open]').forEach(b=>b.addEventListener('cl
 function renderProfile(){const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;$('accountRecoveryStatus').textContent=active&&active.recoveryHash?'Kode pemulihan sudah aktif.':'Kode pemulihan belum disiapkan.';$('darkToggle').checked=!!state.dark;$('translationToggle').checked=!!state.translation;$('autoVoice').checked=!!state.autoVoice;$('reducedMotionToggle').checked=!!state.reducedMotion;$('effectsToggle').checked=state.effectsEnabled!==false;const effectsVolume=Math.max(0,Math.min(100,Number(state.effectsVolume??80)));$('effectsVolumeSetting').value=String(effectsVolume);$('effectsVolumeValue').textContent=effectsVolume+'%';$('fontScaleSetting').value=state.fontScale||'normal';$('ardyilThemeSetting').value=['midnight','ivory','amethyst','forest','ocean','rose','royal','sunset'].includes(state.designTheme)?state.designTheme:'ivory';$('learnerTrackPref').value=state.learnerTrack||'sd';applyExperiencePreferences();$('showTranslation').checked=!!state.translation;$('campusTrackSelect').value=state.learnerTrack||'sd';const a=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null,p=a&&a.profile?a.profile:{};$('profileStudentName').textContent=p.displayName||'Belum diisi';$('profileStudentAge').textContent=ageGroupLabel(p.ageGroup);$('profileStudentEducation').textContent=p.education||'Belum diisi';$('profileStudentRole').textContent=p.role||'Belum diisi';$('profileStudentOrigin').textContent=[p.region,p.country].filter(Boolean).join(', ')||'Belum diisi';$('profileStudentGoal').textContent=p.goal||'Belum diisi';$('profileStudentMotivation').textContent=p.motivation||'Belum diisi';$('profileStudentUsername').textContent=activeAccountId||'—';$('profileIdentityGreeting').textContent=p.displayName?'Belajar terus, '+p.displayName+'.':'Keep growing, one word at a time.';const avatar=$('profileAvatarImage');if(avatar)avatar.src=(p.avatarData&&String(p.avatarData).startsWith('data:image/'))?p.avatarData:'ardyil-logo.svg';renderDevicePermissionStatus();drawScene();renderPlacementProfile();renderStats();renderQuizHistory();renderAchievements()}
 function getAchievements(){const done=Array.isArray(state.completed)?state.completed:[],favorites=Array.isArray(state.favorites)?state.favorites:[],storiesDone=Array.isArray(state.storyCompleted)?state.storyCompleted:[],history=Array.isArray(state.quizHistory)?state.quizHistory:[],grammarDone=lessons.filter(l=>l.cat==='Grammar'&&done.includes(l.id)).length,best=history.reduce((max,item)=>Math.max(max,Number(item.percent)||0),0);return [{id:'first',icon:'🌱',title:'Langkah Pertama',desc:'Selesaikan 1 materi',unlocked:done.length>=1},{id:'five',icon:'📘',title:'Pembelajar Tekun',desc:'Selesaikan 5 materi',unlocked:done.length>=5},{id:'grammar',icon:'🧠',title:'Penjelajah Grammar',desc:'Selesaikan 5 materi grammar',unlocked:grammarDone>=5},{id:'words',icon:'⭐',title:'Pengumpul Kosakata',desc:'Simpan 10 kata favorit',unlocked:favorites.length>=10},{id:'stories',icon:'📖',title:'Penjelajah Cerita',desc:'Selesaikan 3 cerita interaktif',unlocked:storiesDone.length>=3},{id:'quiz',icon:'⚡',title:'Bintang Kuis',desc:'Raih nilai minimal 80%',unlocked:best>=80},{id:'half',icon:'🏅',title:'Setengah Perjalanan',desc:'Selesaikan 25 materi',unlocked:done.length>=25},{id:'master',icon:'👑',title:'ARDYIL Master',desc:'Selesaikan seluruh 50 materi',unlocked:done.length>=50}]}
 function renderAchievements(){const root=$('achievementList');if(!root)return;root.innerHTML='';const list=getAchievements();list.forEach(item=>{const card=document.createElement('div');card.className='lesson-card';const icon=document.createElement('span');icon.className='lesson-icon';icon.textContent=item.unlocked?item.icon:'🔒';const body=document.createElement('span');body.className='lesson-text';const title=document.createElement('b');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;body.append(title,desc);const status=document.createElement('span');status.className='tag';status.textContent=item.unlocked?'TERBUKA':'BELUM';card.append(icon,body,status);root.appendChild(card);});const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;$('downloadCertificate').disabled=done<50;}
-function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}}</style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main><script>
-(function initArdyil56Spaces(){
- const byId=id=>document.getElementById(id);
- const move=(node,target)=>{if(node&&target)target.appendChild(node);};
- const storyRoot=byId('page-cerita'),comicRoot=byId('page-komik'),novelRoot=byId('page-novel');
- if(!storyRoot||!comicRoot||!novelRoot)return;
- const storyMount=byId('ardyilStoryQuestMount'),voiceMount=byId('ardyilPronunciationMount'),shortMount=byId('ardyilShortStoriesMount');
- const comicMount=byId('ardyilComicMount'),novelMount=byId('ardyilNovelMount');
- const comic=byId('comicSeriesGrid')?.closest('.comic-universe');
- move(comic,comicMount);
- const story=byId('storySelect')?.closest('.surface');
- move(story,storyMount);
- move(byId('pronunciationLab'),voiceMount);
- const stories=byId('offlineStoryGrid')?.closest('.surface');
- move(stories,shortMount);
- move(byId('playNovel'),novelMount);
- const novelModule=byId('playNovel');if(novelModule)novelModule.hidden=false;
- document.querySelectorAll('[data-open-space]').forEach(button=>button.addEventListener('click',()=>{
-  const page=button.dataset.openSpace==='cerita'?'cerita':button.dataset.openSpace==='komik'?'komik':'novel';
-  if(typeof go==='function')go(page);
- }));
- const quickComic=document.querySelector('#ardyilQuickAccess [data-go="studio"]');
- if(quickComic){quickComic.setAttribute('aria-label','Buka ruang Studio');const label=[...quickComic.childNodes].filter(node=>node.nodeType===3).pop();if(label)label.textContent=' Studio';}
-})();
-</script>
-<script>
-function renderProfileFrames(){
- const grid=document.getElementById('profileFrameGrid');if(!grid)return;
- const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;
- const profile=active?(active.profile||(active.profile={})):{};
- const metrics={
-  quizzes:Array.isArray(state.quizHistory)?state.quizHistory.length:0,
-  lessons:Array.isArray(state.completed)?state.completed.length:0,
-  wordQuest:Array.isArray(state.wordQuestFound)?state.wordQuestFound.length:0,
-  comics:Array.isArray(state.comicCompleted)?state.comicCompleted.length:0,
-  stories:Array.isArray(state.storyCompleted)?state.storyCompleted.length:0,
-  novels:Array.isArray(state.novelCompleted)?state.novelCompleted.length:0,
-  xp:Math.max(0,Number(state.xp)||0)
- };
- const frames=[
-  ['frame-01','Ivory Laurel','Awal perjalanan','starter',0],['frame-02','Bronze Scholar','Selesaikan 1 kuis','quizzes',1],['frame-03','Silver Reader','Selesaikan 3 kuis','quizzes',3],['frame-04','Golden Learner','Selesaikan 5 kuis','quizzes',5],['frame-05','Amethyst Mind','Selesaikan 10 kuis','quizzes',10],
-  ['frame-06','Forest Crest','Selesaikan 15 kuis','quizzes',15],['frame-07','Ocean Crest','Selesaikan 20 kuis','quizzes',20],['frame-08','Rose Scholar','Selesaikan 5 materi','lessons',5],['frame-09','Royal Scholar','Selesaikan 10 materi','lessons',10],['frame-10','Sunset Scholar','Selesaikan 20 materi','lessons',20],
-  ['frame-11','Word Quest Bronze','Temukan 10 kata game','wordQuest',10],['frame-12','Word Quest Gold','Temukan 30 kata game','wordQuest',30],['frame-13','Comic Explorer','Selesaikan 1 episode komik','comics',1],['frame-14','Comic Curator','Selesaikan 5 episode komik','comics',5],['frame-15','Story Voyager','Selesaikan 1 cerita','stories',1],
-  ['frame-16','Novel Reader','Selesaikan 3 bab novel','novels',3],['frame-17','XP Milestone I','Raih 1.000 XP','xp',1000],['frame-18','XP Milestone II','Raih 2.500 XP','xp',2500],['frame-19','XP Milestone III','Raih 5.000 XP','xp',5000],['frame-20','ARDYIL Legend','Raih 10.000 XP','xp',10000]
- ];
- const unlocked=frame=>frame[3]==='starter'||metrics[frame[3]]>=frame[4];
- const unlockedCount=frames.filter(unlocked).length;
- const count=document.getElementById('profileFrameUnlockCount');if(count)count.textContent=unlockedCount+' / 20 terbuka';
- const avatar=document.querySelector('.profile-avatar');
- const selected=frames.some(frame=>frame[0]===profile.avatarFrameId&&unlocked(frame))?profile.avatarFrameId:'frame-01';
- profile.avatarFrameId=selected;if(avatar)avatar.dataset.frame=selected;
- grid.innerHTML='';
- frames.forEach(frame=>{
-  const open=unlocked(frame),isSelected=selected===frame[0],button=document.createElement('button');
-  button.type='button';button.className='profile-frame-card'+(isSelected?' selected':'');button.dataset.frame=frame[0];button.disabled=!open;
-  button.setAttribute('aria-label',frame[1]+(open?', bingkai terbuka':', terkunci: '+frame[2]));
-  const swatch=document.createElement('span');swatch.className='profile-frame-swatch';swatch.setAttribute('aria-hidden','true');
-  const copy=document.createElement('span');copy.className='profile-frame-copy';
-  const title=document.createElement('b');title.textContent=frame[1];
-  const detail=document.createElement('small');detail.textContent=!open?'Terkunci · '+frame[2]:isSelected?'Sedang digunakan':'Terbuka · '+frame[2];
-  copy.append(title,detail);button.append(swatch,copy);
-  if(open)button.addEventListener('click',()=>{
-   const current=accountDb[activeAccountId];if(!current){toast('Masuk ke akun siswa terlebih dahulu.');return;}
-   const p=current.profile||(current.profile={});p.avatarFrameId=frame[0];
-   const claims=Array.isArray(p.frameRewardClaims)?p.frameRewardClaims:[];
-   const firstClaim=!claims.includes(frame[0]);if(firstClaim)p.frameRewardClaims=[...claims,frame[0]];
-   persistAccounts();const image=document.getElementById('profileAvatarImage');
-   if(image&&image.parentElement)image.parentElement.dataset.frame=frame[0];
-   renderProfileFrames();if(firstClaim)award(5,1);
-   toast(firstClaim?'Bingkai '+frame[1]+' diklaim · +5 XP · +1 koin.':'Bingkai '+frame[1]+' digunakan.');
-  });
-  grid.append(button);
- });
-}
-(function wrapArdyilProfileFrames(){
- if(typeof window.renderProfile==='function'&&!window.renderProfile.__ardyilFrameWrapped){
-  const base=window.renderProfile;
-  const wrapped=function(){base.apply(this,arguments);renderProfileFrames();};
-  wrapped.__ardyilFrameWrapped=true;window.renderProfile=wrapped;
- }
- if(typeof renderProfileFrames==='function')renderProfileFrames();
-})();
-</script>
+function downloadCompletionCertificate(){const done=(state.completed||[]).filter(id=>lessons.some(l=>l.id===id)).length;if(done<50){toast('Selesaikan semua 50 materi untuk membuka sertifikat.');return;}const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{},name=String(profile.displayName||'Siswa ARDYIL').trim(),date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});openModal('Konfirmasi nama sertifikat','<div class="surface" style="text-align:center;padding:20px"><div style="font-size:42px">🏆</div><p class="muted" style="font-size:11px">NAMA PADA SERTIFIKAT</p><h2 style="font-family:Georgia,serif">'+escapeAccountText(name)+'</h2><p class="muted" style="font-size:12px">Pastikan nama sudah benar sesuai profil siswa. Sertifikat ini mencatat penyelesaian 50 materi ARDYIL.</p><button class="btn primary" id="confirmCertificateDownload">Nama benar · Unduh sertifikat</button><button class="btn ghost" id="cancelCertificateDownload">Kembali</button></div>');$('confirmCertificateDownload').addEventListener('click',()=>{const safeName=escapeAccountText(name),safeUser=escapeAccountText(activeAccountId||''),certificate='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sertifikat ARDYIL</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f3f0fa;color:#20243b;font-family:Georgia,serif}.certificate{max-width:1000px;min-height:690px;margin:auto;padding:52px;border:10px double #b99a57;background:linear-gradient(135deg,#fffdf6,#f5f0df);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.brand{font:800 18px Arial;letter-spacing:.28em;color:#53428b}.eyebrow{font:700 12px Arial;letter-spacing:.24em;color:#9b7d39;margin-top:30px}.title{font-size:44px;color:#28304f;margin:18px 0}.name{font-size:40px;color:#5c438a;border-bottom:2px solid #c5a866;padding:12px 32px;margin:18px 0}.copy{font:16px/1.8 Arial;max-width:680px}.meta{font:12px Arial;color:#6f6b68;margin-top:32px}.seal{width:88px;height:88px;border:3px solid #b99a57;border-radius:50%;display:grid;place-items:center;color:#9a7831;font:700 13px Arial;line-height:1.2;margin-top:24px}@media print{body{padding:0;background:white}.certificate{min-height:96vh;max-width:none;border:10px double #b99a57;page-break-inside:avoid}}@media(max-width:600px){body{padding:10px}.certificate{padding:24px;min-height:620px}.title{font-size:32px}.name{font-size:28px}}</style></head><body><main class="certificate"><div class="brand">ARDYIL ENGLISH ACADEMY</div><div class="eyebrow">CERTIFICATE OF COMPLETION</div><h1 class="title">Sertifikat Penyelesaian Materi</h1><p class="copy">Dengan ini menyatakan bahwa</p><div class="name">'+safeName+'</div><p class="copy">telah menyelesaikan seluruh <b>50 materi pembelajaran</b> pada ARDYIL English Academy dan menuntaskan perjalanan belajar tahap ini.</p><div class="seal">ARDYIL<br>LEARNER</div><p class="meta">Diterbitkan secara lokal pada '+date+' · Akun: '+safeUser+'<br>Catatan penyelesaian internal ARDYIL · Bukan sertifikasi lembaga eksternal</p><p class="meta">Buka menu Cetak pada browser untuk menyimpan sebagai PDF.</p></main>
+
 </body></html>';saveArdyilFile('Sertifikat-ARDYIL-'+String(activeAccountId||'siswa').replace(/[^a-z0-9_-]/gi,'-')+'.html','text/html',certificate);closeModal();toast('Pilih lokasi untuk menyimpan sertifikat ARDYIL.');});$('cancelCertificateDownload').addEventListener('click',closeModal);}
 function renderQuizHistory(){
  const root=$('quizHistoryList');
@@ -6412,5 +6331,88 @@ body.reduce-motion :is(#page-studio,#page-cerita,#page-komik) .comic-scene-illus
 </script>
 <style id="ardyil-56-6-explain-and-profile">
 .ardyil-explain-card{margin:14px 0;padding:12px;border:1px solid var(--line,#e5dbea);border-radius:18px;background:var(--paper,#fffdf8);color:var(--ink,#29243b)}.ardyil-explain-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:7px 3px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.ardyil-explain-toggle>span:first-child{font-size:25px}.ardyil-explain-toggle>span:nth-child(2){display:grid;gap:3px;flex:1}.ardyil-explain-toggle b{font-size:13px}.ardyil-explain-toggle small{font-size:10px;color:var(--muted,#776e80);line-height:1.4}.ardyil-explain-chevron{font-size:22px;color:var(--accent,#9c7a48);font-weight:800}.ardyil-explain-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.ardyil-explain-quick button{min-height:42px;padding:8px;border:1px solid var(--line,#e5dbea);border-radius:12px;background:var(--surface-soft,#f6f2f8);color:var(--ink,#29243b);font-size:11px;font-weight:750}.ardyil-tutor-messages{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;margin:12px 0;padding:9px;border-radius:14px;background:var(--surface-soft,#f5f1f8)}.ardyil-tutor-welcome{margin:0;font-size:12px;line-height:1.65;color:var(--muted,#716b7d)}.ardyil-tutor-message{max-width:94%;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.ardyil-tutor-message b{display:block;margin-bottom:4px;font-size:10px}.ardyil-tutor-message p{margin:0}.ardyil-tutor-message.student{align-self:flex-end;background:var(--accent-soft,#eee5f5)}.ardyil-tutor-message.tutor{align-self:flex-start;background:var(--paper,#fff);border:1px solid var(--line,#e5dbea)}.ardyil-tutor-form{display:grid;gap:8px}.ardyil-tutor-form textarea{width:100%;min-height:58px;padding:10px;border:1px solid var(--line,#ded5e4);border-radius:12px;background:var(--paper,#fff);color:var(--ink,#29243b);font:inherit;font-size:12px;resize:vertical}.ardyil-tutor-form .btn{width:100%}.ardyil-tutor-note,.profile-media-note{margin:7px 0 0;color:var(--muted,#756e80);font-size:9px;line-height:1.5}.profile-media-panel,.profile-device-panel{margin:12px 0;border-radius:20px}.profile-media-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.profile-media-title h3{margin:2px 0 4px}.profile-media-title p{margin:0;font-size:11px}.profile-media-symbol{font-size:28px}.profile-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.profile-permission-grid>div{display:grid;gap:4px;min-width:0;padding:10px;border:1px solid var(--line,#e5dbea);border-radius:12px;background:var(--surface-soft,#f7f4f8)}.profile-permission-grid b{font-size:11px}.profile-permission-grid span{font-size:10px;color:var(--muted,#776e80);overflow-wrap:anywhere}@media(max-width:360px){.ardyil-explain-quick{grid-template-columns:1fr}.profile-permission-grid{grid-template-columns:1fr}}</style>
+<script>
+(function initArdyil56Spaces(){
+ const byId=id=>document.getElementById(id);
+ const move=(node,target)=>{if(node&&target)target.appendChild(node);};
+ const storyRoot=byId('page-cerita'),comicRoot=byId('page-komik'),novelRoot=byId('page-novel');
+ if(!storyRoot||!comicRoot||!novelRoot)return;
+ const storyMount=byId('ardyilStoryQuestMount'),voiceMount=byId('ardyilPronunciationMount'),shortMount=byId('ardyilShortStoriesMount');
+ const comicMount=byId('ardyilComicMount'),novelMount=byId('ardyilNovelMount');
+ const comic=byId('comicSeriesGrid')?.closest('.comic-universe');
+ move(comic,comicMount);
+ const story=byId('storySelect')?.closest('.surface');
+ move(story,storyMount);
+ move(byId('pronunciationLab'),voiceMount);
+ const stories=byId('offlineStoryGrid')?.closest('.surface');
+ move(stories,shortMount);
+ move(byId('playNovel'),novelMount);
+ const novelModule=byId('playNovel');if(novelModule)novelModule.hidden=false;
+ document.querySelectorAll('[data-open-space]').forEach(button=>button.addEventListener('click',()=>{
+  const page=button.dataset.openSpace==='cerita'?'cerita':button.dataset.openSpace==='komik'?'komik':'novel';
+  if(typeof go==='function')go(page);
+ }));
+ const quickComic=document.querySelector('#ardyilQuickAccess [data-go="studio"]');
+ if(quickComic){quickComic.setAttribute('aria-label','Buka ruang Studio');const label=[...quickComic.childNodes].filter(node=>node.nodeType===3).pop();if(label)label.textContent=' Studio';}
+})();
+</script>
+<script>
+function renderProfileFrames(){
+ const grid=document.getElementById('profileFrameGrid');if(!grid)return;
+ const active=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId]:null;
+ const profile=active?(active.profile||(active.profile={})):{};
+ const metrics={
+  quizzes:Array.isArray(state.quizHistory)?state.quizHistory.length:0,
+  lessons:Array.isArray(state.completed)?state.completed.length:0,
+  wordQuest:Array.isArray(state.wordQuestFound)?state.wordQuestFound.length:0,
+  comics:Array.isArray(state.comicCompleted)?state.comicCompleted.length:0,
+  stories:Array.isArray(state.storyCompleted)?state.storyCompleted.length:0,
+  novels:Array.isArray(state.novelCompleted)?state.novelCompleted.length:0,
+  xp:Math.max(0,Number(state.xp)||0)
+ };
+ const frames=[
+  ['frame-01','Ivory Laurel','Awal perjalanan','starter',0],['frame-02','Bronze Scholar','Selesaikan 1 kuis','quizzes',1],['frame-03','Silver Reader','Selesaikan 3 kuis','quizzes',3],['frame-04','Golden Learner','Selesaikan 5 kuis','quizzes',5],['frame-05','Amethyst Mind','Selesaikan 10 kuis','quizzes',10],
+  ['frame-06','Forest Crest','Selesaikan 15 kuis','quizzes',15],['frame-07','Ocean Crest','Selesaikan 20 kuis','quizzes',20],['frame-08','Rose Scholar','Selesaikan 5 materi','lessons',5],['frame-09','Royal Scholar','Selesaikan 10 materi','lessons',10],['frame-10','Sunset Scholar','Selesaikan 20 materi','lessons',20],
+  ['frame-11','Word Quest Bronze','Temukan 10 kata game','wordQuest',10],['frame-12','Word Quest Gold','Temukan 30 kata game','wordQuest',30],['frame-13','Comic Explorer','Selesaikan 1 episode komik','comics',1],['frame-14','Comic Curator','Selesaikan 5 episode komik','comics',5],['frame-15','Story Voyager','Selesaikan 1 cerita','stories',1],
+  ['frame-16','Novel Reader','Selesaikan 3 bab novel','novels',3],['frame-17','XP Milestone I','Raih 1.000 XP','xp',1000],['frame-18','XP Milestone II','Raih 2.500 XP','xp',2500],['frame-19','XP Milestone III','Raih 5.000 XP','xp',5000],['frame-20','ARDYIL Legend','Raih 10.000 XP','xp',10000]
+ ];
+ const unlocked=frame=>frame[3]==='starter'||metrics[frame[3]]>=frame[4];
+ const unlockedCount=frames.filter(unlocked).length;
+ const count=document.getElementById('profileFrameUnlockCount');if(count)count.textContent=unlockedCount+' / 20 terbuka';
+ const avatar=document.querySelector('.profile-avatar');
+ const selected=frames.some(frame=>frame[0]===profile.avatarFrameId&&unlocked(frame))?profile.avatarFrameId:'frame-01';
+ profile.avatarFrameId=selected;if(avatar)avatar.dataset.frame=selected;
+ grid.innerHTML='';
+ frames.forEach(frame=>{
+  const open=unlocked(frame),isSelected=selected===frame[0],button=document.createElement('button');
+  button.type='button';button.className='profile-frame-card'+(isSelected?' selected':'');button.dataset.frame=frame[0];button.disabled=!open;
+  button.setAttribute('aria-label',frame[1]+(open?', bingkai terbuka':', terkunci: '+frame[2]));
+  const swatch=document.createElement('span');swatch.className='profile-frame-swatch';swatch.setAttribute('aria-hidden','true');
+  const copy=document.createElement('span');copy.className='profile-frame-copy';
+  const title=document.createElement('b');title.textContent=frame[1];
+  const detail=document.createElement('small');detail.textContent=!open?'Terkunci · '+frame[2]:isSelected?'Sedang digunakan':'Terbuka · '+frame[2];
+  copy.append(title,detail);button.append(swatch,copy);
+  if(open)button.addEventListener('click',()=>{
+   const current=accountDb[activeAccountId];if(!current){toast('Masuk ke akun siswa terlebih dahulu.');return;}
+   const p=current.profile||(current.profile={});p.avatarFrameId=frame[0];
+   const claims=Array.isArray(p.frameRewardClaims)?p.frameRewardClaims:[];
+   const firstClaim=!claims.includes(frame[0]);if(firstClaim)p.frameRewardClaims=[...claims,frame[0]];
+   persistAccounts();const image=document.getElementById('profileAvatarImage');
+   if(image&&image.parentElement)image.parentElement.dataset.frame=frame[0];
+   renderProfileFrames();if(firstClaim)award(5,1);
+   toast(firstClaim?'Bingkai '+frame[1]+' diklaim · +5 XP · +1 koin.':'Bingkai '+frame[1]+' digunakan.');
+  });
+  grid.append(button);
+ });
+}
+(function wrapArdyilProfileFrames(){
+ if(typeof window.renderProfile==='function'&&!window.renderProfile.__ardyilFrameWrapped){
+  const base=window.renderProfile;
+  const wrapped=function(){base.apply(this,arguments);renderProfileFrames();};
+  wrapped.__ardyilFrameWrapped=true;window.renderProfile=wrapped;
+ }
+ if(typeof renderProfileFrames==='function')renderProfileFrames();
+})();
+</script>
 </body>
 </html>
