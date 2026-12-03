@@ -3525,6 +3525,7 @@ function showPlaygroundModule(id){
 function showPlaygroundHome(){
  $('playgroundMenu').hidden=false;
  document.querySelectorAll('#study-playground .playground-module').forEach(el=>el.hidden=true);
+ if(document.getElementById('page-novel')?.classList.contains('active'))go('belajar','playground');
 }
 function renderPlaygroundHome(){showPlaygroundHome();renderPhrases();}
 $('playOpenNovel').addEventListener('click',openNovel);
