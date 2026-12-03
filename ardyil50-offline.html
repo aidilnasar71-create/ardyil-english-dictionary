@@ -1806,7 +1806,7 @@ body[data-ardyil-theme] :is(#page-studio,#page-cerita,#page-komik) .comic-reader
  <p class="page-intro">Susun huruf menjadi kata bahasa Inggris, isi kotak teka silang, dan pelajari arti setiap jawaban.</p>
  <div class="wordquest-hero"><div class="wordquest-hero-copy"><span>WORD QUEST · VOCABULARY CROSSWORD</span><h2>Temukan kata. Buka kotak. Kumpulkan XP.</h2><p>Permainan kosakata bergaya teka silang, dibuat khusus untuk ARDYIL dan dapat dimainkan tanpa internet.</p></div><div class="wordquest-trophy">✦</div></div>
  <div class="wordquest-daily" id="wordQuestDaily"><div><span>✦ TANTANGAN HARIAN</span><b id="wordQuestDailyTitle">Menyiapkan tantangan...</b><p id="wordQuestDailyText">Selesaikan satu kata untuk bonus XP dan koin.</p></div><button class="btn soft" id="wordQuestDailyStart" type="button">Mulai tantangan →</button></div>
- <div class="wordquest-world-map-shell"><div class="wordquest-world-map-heading"><div><span>WORLD MAP · 155 OFFLINE LEVELS</span><h3>Pilih dunia petualangan</h3><small>Sentuh peta untuk masuk langsung ke permainan. Level berikutnya terbuka setelah semua kata pada level aktif selesai.</small></div><strong id="wordQuestWorldMeta">01 / 05</strong></div><div class="wordquest-world-map" id="wordQuestWorldMap" aria-label="Peta 155 level Word Quest"></div><details class="wordquest-world-access"><summary>Daftar dunia dalam bentuk teks</summary><label for="wordQuestLevelSelect">Pilih dunia</label><select class="field" id="wordQuestLevelSelect"><option value="wq-01">01 · Everyday Words</option><option value="wq-02">02 · Food & Nature</option><option value="wq-03">03 · School & Learning</option><option value="wq-04">04 · People & Actions</option><option value="wq-05">05 · Adventure & Journey</option></select></details></div>
+ <div class="wordquest-world-map-shell"><div class="wordquest-world-map-heading"><div><span>WORLD MAP · 201 OFFLINE LEVELS</span><h3>Pilih dunia petualangan</h3><small>Sentuh peta untuk masuk langsung ke permainan. Level berikutnya terbuka setelah semua kata pada level aktif selesai.</small></div><strong id="wordQuestWorldMeta">01 / 05</strong></div><div class="wordquest-world-map" id="wordQuestWorldMap" aria-label="Peta 201 level Word Quest"></div><details class="wordquest-world-access"><summary>Daftar dunia dalam bentuk teks</summary><label for="wordQuestLevelSelect">Pilih dunia</label><select class="field" id="wordQuestLevelSelect"><option value="wq-01">01 · Everyday Words</option><option value="wq-02">02 · Food & Nature</option><option value="wq-03">03 · School & Learning</option><option value="wq-04">04 · People & Actions</option><option value="wq-05">05 · Adventure & Journey</option></select></details></div>
  <div class="wordquest-stats"><div><b id="wordQuestSolvedCount">0 / 5</b><small>KATA DITEMUKAN</small></div><div><b id="wordQuestLevelStatus">BELUM SELESAI</b><small>STATUS DUNIA</small></div><div><b id="wordQuestBest">0</b><small>REKOR KATA</small></div></div>
  <div class="wordquest-board-card" id="wordQuestBoardCard"><div class="wordquest-board-heading"><div><span class="tag">CROSSWORD BOARD</span><h3 id="wordQuestBoardTitle">Everyday Words</h3></div><span id="wordQuestBoardHint">Isi semua kata yang saling bersilangan.</span></div><div class="wordquest-grid-wrap"><div id="wordQuestGrid" class="wordquest-grid" aria-label="Papan teka silang kosakata"></div></div><div class="wordquest-clues-heading"><b>Petunjuk kata</b><small>Pilih petunjuk, lalu susun hurufnya.</small></div><div id="wordQuestClues" class="wordquest-clues"></div></div>
  <div class="wordquest-play-card" id="wordQuestPlayCard"><div class="wordquest-answer-head"><span>HURUF PILIHANMU</span><b id="wordQuestCurrent">—</b><span id="wordQuestGuessProgress" class="wordquest-guess-progress">0/5</span></div><div id="wordQuestActiveClue" class="wordquest-active-clue" aria-live="polite">Pilih petunjuk untuk melihat arahan kata.</div><div id="wordQuestSelection" class="wordquest-selection" aria-label="Huruf yang sudah dipilih"></div><div class="wordquest-wheel-instruction" id="wordQuestWheelInstruction">GESER JARI UNTUK MENGHUBUNGKAN HURUF · ATAU SENTUH SATU PER SATU</div><div id="wordQuestLetters" class="wordquest-letter-wheel" aria-label="Roda huruf. Geser untuk menghubungkan huruf"></div><div class="wordquest-actions"><button class="btn soft" id="wordQuestShuffle" type="button">Acak huruf</button><button class="btn ghost" id="wordQuestClear" type="button">Hapus</button><button class="btn soft" id="wordQuestHint" type="button">Petunjuk huruf</button><button class="btn primary" id="wordQuestCheck" type="button">Periksa kata</button></div><p id="wordQuestFeedback" class="wordquest-feedback" aria-live="polite">Pilih satu petunjuk dan susun huruf yang tersedia.</p></div>
@@ -3540,7 +3540,7 @@ document.querySelectorAll('[data-phrase-category]').forEach(button=>button.addEv
 }));
 $('dailyStartQuiz').addEventListener('click',()=>{go('belajar','playground');startWordPuzzle();});
 $('dailyStartReview').addEventListener('click',()=>{go('belajar','flashcards');toast('Balik arti lima kartu kosakata yang berbeda.');});
-$('dailyStartStory').addEventListener('click',()=>{go('studio');$('storySelect').scrollIntoView({behavior:'smooth',block:'center'});});
+$('dailyStartStory').addEventListener('click',()=>{go('cerita');$('storySelect').scrollIntoView({behavior:'smooth',block:'center'});});
 function applyDictionaryTheme(){
  try{
   const frame=$('dictionaryFrame'),doc=frame&&frame.contentDocument;
@@ -3798,13 +3798,13 @@ function wordQuestWorldArt(level,index){
   '<path d="M30 91Q28 46 59 37Q91 43 92 91Z" fill="'+p[2]+'" stroke="'+p[3]+'" stroke-width="4"/><path d="M60 42V92M32 68H89" stroke="'+p[3]+'" stroke-width="3"/>',
   '<path d="M26 91L39 49L53 91M59 91L74 30L91 91" fill="'+p[2]+'" stroke="'+p[3]+'" stroke-width="4" stroke-linejoin="round"/>'
 ,
-  '<path d="M22 94V43H62V94M76 94V25H115V94M130 94V52H166V94M180 94V35H208V94" fill="#ffffff" stroke=" \'+p[3]+\' " stroke-width="3"/>',
-  '<rect x="30" y="28" width="160" height="66" rx="8" fill="#f8f5e9" stroke="\'+p[3]+\'" stroke-width="4"/><path d="M50 48H168M50 64H168M50 80H135" stroke="\'+p[1]+\'" stroke-width="4"/>',
-  '<path d="M25 95V55L60 30L95 55V95M121 95V47L158 23L195 47V95" fill="#e8d8b8" stroke="\'+p[3]+\'" stroke-width="4"/><path d="M40 66H52V79H40M67 66H79V79H67" fill="#8b9caa"/>',
-  '<path d="M0 80Q45 50 88 82T220 77V112H0Z" fill="\'+p[1]+\'" /><path d="M20 88L62 35L101 88M112 88L155 44L199 88" fill="#8ca7a6" stroke="\'+p[3]+\'" stroke-width="3"/>',
-  '<path d="M24 95V50L55 31L86 50V95M101 95V40L133 20L165 40V95M173 95V59L200 42L219 59V95" fill="#dfc69a" stroke="\'+p[3]+\'" stroke-width="3"/>',
-  '<circle cx="57" cy="64" r="28" fill="#7ca47f"/><circle cx="57" cy="45" r="21" fill="#6f9b73"/><circle cx="160" cy="58" r="33" fill="#77a878"/><path d="M57 64V99M160 58V99" stroke="\'+p[3]+\'" stroke-width="5"/>',
-  '<path d="M35 95V49H185V95Z" fill="#f7f4e7" stroke="\'+p[3]+\'" stroke-width="4"/><path d="M53 64H167M53 78H150" stroke="\'+p[1]+\'" stroke-width="5"/>'
+  '<path d="M22 94V43H62V94M76 94V25H115V94M130 94V52H166V94M180 94V35H208V94" fill="#ffffff" stroke=" '+p[3]+' " stroke-width="3"/>',
+  '<rect x="30" y="28" width="160" height="66" rx="8" fill="#f8f5e9" stroke="'+p[3]+'" stroke-width="4"/><path d="M50 48H168M50 64H168M50 80H135" stroke="'+p[1]+'" stroke-width="4"/>',
+  '<path d="M25 95V55L60 30L95 55V95M121 95V47L158 23L195 47V95" fill="#e8d8b8" stroke="'+p[3]+'" stroke-width="4"/><path d="M40 66H52V79H40M67 66H79V79H67" fill="#8b9caa"/>',
+  '<path d="M0 80Q45 50 88 82T220 77V112H0Z" fill="'+p[1]+'" /><path d="M20 88L62 35L101 88M112 88L155 44L199 88" fill="#8ca7a6" stroke="'+p[3]+'" stroke-width="3"/>',
+  '<path d="M24 95V50L55 31L86 50V95M101 95V40L133 20L165 40V95M173 95V59L200 42L219 59V95" fill="#dfc69a" stroke="'+p[3]+'" stroke-width="3"/>',
+  '<circle cx="57" cy="64" r="28" fill="#7ca47f"/><circle cx="57" cy="45" r="21" fill="#6f9b73"/><circle cx="160" cy="58" r="33" fill="#77a878"/><path d="M57 64V99M160 58V99" stroke="'+p[3]+'" stroke-width="5"/>',
+  '<path d="M35 95V49H185V95Z" fill="#f7f4e7" stroke="'+p[3]+'" stroke-width="4"/><path d="M53 64H167M53 78H150" stroke="'+p[1]+'" stroke-width="5"/>'
  ][index%12];
  return '<svg viewBox="0 0 220 112" role="img" aria-label="'+escapeComicText(level.theme)+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+uid+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[2]+'"/></linearGradient></defs><rect width="220" height="112" rx="12" fill="url(#'+uid+')"/><circle cx="181" cy="22" r="12" fill="'+p[2]+'"/><path d="M0 82Q47 55 92 81T220 74V112H0Z" fill="'+p[1]+'"/><path d="M0 96Q61 81 117 97T220 91V112H0Z" fill="'+p[3]+'" opacity=".2"/>'+landmarks+'<path d="M129 91Q146 78 158 90T193 89" fill="none" stroke="'+p[2]+'" stroke-width="4" stroke-linecap="round"/></svg>';
 }
@@ -3812,6 +3812,13 @@ function renderWordQuestWorldMap(){
  const root=$('wordQuestWorldMap');if(!root)return;
  const levelSelect=$('wordQuestLevelSelect');
  if(levelSelect&&levelSelect.options.length!==wordQuestLevels.length){const current=wordQuestActiveLevel;levelSelect.innerHTML='';wordQuestLevels.forEach((level,index)=>{const option=document.createElement('option');option.value=level.id;option.textContent=String(index+1).padStart(3,'0')+' · '+level.title;levelSelect.append(option);});levelSelect.value=current;}
+ const mapProgressKey=JSON.stringify(state.wordQuestCompleted||[])+':'+JSON.stringify(state.wordQuestFound||[]);
+ if(root.dataset.progressKey===mapProgressKey&&root.children.length===wordQuestLevels.length){
+  root.querySelectorAll('.wordquest-world-card').forEach(card=>card.classList.toggle('active',card.dataset.world===wordQuestActiveLevel));
+  const meta=$('wordQuestWorldMeta');
+  if(meta){const current=Math.max(0,wordQuestLevels.findIndex(item=>item.id===wordQuestActiveLevel));const done=(state.wordQuestCompleted||[]).length;meta.textContent=String(current+1).padStart(3,'0')+' / '+String(wordQuestLevels.length).padStart(3,'0')+' · '+done+' SELESAI';}
+  return;
+ }
  const completed=new Set(Array.isArray(state.wordQuestCompleted)?state.wordQuestCompleted:[]);
  let completeCount=0;root.innerHTML='';
  wordQuestLevels.forEach((level,index)=>{
@@ -3841,6 +3848,7 @@ function renderWordQuestWorldMap(){
  });
  const meta=$('wordQuestWorldMeta');
  if(meta){const current=Math.max(0,wordQuestLevels.findIndex(item=>item.id===wordQuestActiveLevel));meta.textContent=String(current+1).padStart(2,'0')+' / '+String(wordQuestLevels.length).padStart(2,'0')+' · '+completeCount+' SELESAI';}
+ root.dataset.progressKey=mapProgressKey;
 }
 function renderWordQuest(){
  const level=wordQuestCurrentLevel();if(!level)return;const solved=wordQuestSolved(level.id);renderWordQuestDaily();renderWordQuestWorldMap();
