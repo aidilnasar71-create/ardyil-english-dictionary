@@ -274,7 +274,7 @@ if len(wordquest_ids) != 5 or len(set(wordquest_ids)) != 5:
 for token in ["const wordQuestZones=[", "const wordQuestStageVocabulary=", "function wordQuestBuildStages(count)", "wordQuestLevels.push(...wordQuestBuildStages(195))"]:
     if token not in source:
         fail(f"Ekspansi Word Quest 200 level tidak ditemukan: {token}")
-if len(re.findall(r"id:'zone-\\d{2}'", source)) != 10:
+if source.count("id:'zone-") != 10:
     fail("Peta Word Quest harus memiliki sepuluh zona ilustrasi.")
 for feature in ['id="comicGenreFilters"', 'id="comicSearch"', 'id="comicSpotlight"', 'comic-vertical-panel', 'id="comicPrevEpisode"', 'id="comicNextEpisode"']:
     if feature not in source:
