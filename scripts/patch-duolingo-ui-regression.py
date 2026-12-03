@@ -48,6 +48,20 @@ def main() -> int:
             raise SystemExit("Drawer regression insertion point was not found.")
         source = source.replace(INTERACTION_MARKER, INTERACTION, 1)
 
+    helper_old = '''    page.locator("#menuToggle").click()
+    page.locator("#navDrawerBackdrop.open").wait_for()
+    destination = page.locator(f'.drawer-link[data-page="{name}"]')'''
+    helper_new = '''    page.locator("#menuToggle").click()
+    page.locator("#navDrawerBackdrop.open").wait_for()
+    search_input = page.locator("#drawerSearchInput")
+    if search_input.input_value():
+        page.locator("#drawerSearchClear").click()
+    destination = page.locator(f'.drawer-link[data-page="{name}"]')'''
+    if "search_input = page.locator(\"#drawerSearchInput\")" not in source:
+        if helper_old not in source:
+            raise SystemExit("Destination helper insertion point was not found.")
+        source = source.replace(helper_old, helper_new, 1)
+
     quick_access_old = '''            quick_access = page.locator("#ardyilQuickAccess [data-go]")
             if quick_access.count() != 7:
                 raise AssertionError("Global quick navigation must expose seven direct destinations.")
