@@ -47,6 +47,27 @@ def main() -> int:
         if INTERACTION_MARKER not in source:
             raise SystemExit("Drawer regression insertion point was not found.")
         source = source.replace(INTERACTION_MARKER, INTERACTION, 1)
+
+    quick_access_old = '''            quick_access = page.locator("#ardyilQuickAccess [data-go]")
+            if quick_access.count() != 7:
+                raise AssertionError("Global quick navigation must expose seven direct destinations.")
+            page.locator('#ardyilQuickAccess [data-go="studio"]').click()
+            page.wait_for_function("document.getElementById('page-studio').classList.contains('active')")
+            page.locator('#ardyilQuickAccess [data-go="game"]').click()
+            page.wait_for_function("document.getElementById('page-game').classList.contains('active')")
+            if page.locator('#ardyilQuickAccess [data-go="game"]').get_attribute("aria-current") != "page":
+                raise AssertionError("Quick navigation did not reflect the active destination.")
+'''
+    quick_access_new = '''            if page.locator("#ardyilQuickAccess").is_visible():
+                raise AssertionError("The legacy seven-item quick strip must stay hidden under five-tab navigation.")
+            activate_destination(page, "studio")
+            activate_destination(page, "game")
+'''
+    if "The legacy seven-item quick strip must stay hidden" not in source:
+        if quick_access_old not in source:
+            raise SystemExit("Legacy quick-navigation regression block was not found.")
+        source = source.replace(quick_access_old, quick_access_new, 1)
+
     path.write_text(source, encoding="utf-8")
     print("ARDYIL browser regression test adapted for five-tab navigation and leaderboard.")
     return 0
