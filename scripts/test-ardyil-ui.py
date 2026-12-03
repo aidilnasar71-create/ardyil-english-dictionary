@@ -740,8 +740,9 @@ def main() -> int:
             page.mouse.down()
             page.mouse.move(wheel_second["x"] + wheel_second["width"] / 2, wheel_second["y"] + wheel_second["height"] / 2, steps=6)
             page.mouse.up()
+            swipe_debug = page.evaluate("() => window.__ardyilSwipeDebug || null")
             if page.locator("#wordQuestSelection [data-remove-position]").count() < 2:
-                raise AssertionError("Word Quest letter ring did not compose letters from a swipe gesture.")
+                raise AssertionError("Word Quest letter ring did not compose letters from a swipe gesture; diagnostics=" + json.dumps(swipe_debug, ensure_ascii=False))
             page.locator("#wordQuestClear").click()
 
             # A valid word for another clue must not solve the currently selected clue.
