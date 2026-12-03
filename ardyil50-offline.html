@@ -3820,16 +3820,24 @@ $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestC
  }
  function begin(event){
   if(event.isPrimary===false||active)return;
-  const button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
-  if(!button||!wheel.contains(button)||button.disabled)return;
+  if(typeof event.button==='number'&&event.button!==0)return;
+  let button=event.target&&event.target.closest?event.target.closest('.wordquest-letter'):null;
+  if(!button||!wheel.contains(button)||button.disabled){
+   const x=Number(event.clientX),y=Number(event.clientY);
+   button=Array.from(wheel.querySelectorAll('.wordquest-letter:not([disabled])')).find(candidate=>{
+    const rect=candidate.getBoundingClientRect();
+    return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
+   })||null;
+  }
+  wheel.dataset.swipeDownTarget=event.target&&event.target.tagName?event.target.tagName.toLowerCase():'unknown';
+  if(!button||!wheel.contains(button)||button.disabled){wheel.dataset.swipeBlocked='no-letter-at-pointerdown';return;}
   active=true;
   startIndex=Number(button.dataset.letterIndex);
   hasMoved=false;
   pointerId=typeof event.pointerId==='number'?event.pointerId:null;
   wheel.dataset.swipeStarts=String((Number(wheel.dataset.swipeStarts)||0)+1);
   wheel.dataset.swipeStartIndex=String(startIndex);
- }
- function add(index){
+ } function add(index){
   wheel.dataset.swipeCandidateIndex=String(index);
   if(index===startIndex&&!hasMoved){wheel.dataset.swipeBlocked='same-start';return false;}
   if(wordQuestSelectedTiles.includes(index)){wheel.dataset.swipeBlocked='already-selected';return false;}
@@ -3878,6 +3886,10 @@ $('wordQuestCheck').addEventListener('click',checkWordQuestAnswer);$('wordQuestC
  }
  window.addEventListener('pointerdown',begin,true);
  window.addEventListener('mousedown',begin,true);
+ document.addEventListener('pointerdown',begin,true);
+ document.addEventListener('mousedown',begin,true);
+ wheel.addEventListener('pointerdown',begin,true);
+ wheel.addEventListener('mousedown',begin,true);
  window.addEventListener('pointerover',over,true);
  window.addEventListener('mouseover',over,true);
  window.addEventListener('pointermove',move,true);
