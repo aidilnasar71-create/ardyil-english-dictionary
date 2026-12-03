@@ -207,6 +207,7 @@ require_text "$HTML" "event.key==='Escape'"
 # Validate the complete offline academy and the one-to-one core quiz map.
 python3 - "$HTML" <<'PY'
 import ast
+import json
 import re
 import sys
 
