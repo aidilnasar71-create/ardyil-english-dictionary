@@ -280,7 +280,7 @@ wordquest_source = source[wordquest_start:wordquest_end]
 wordquest_ids = re.findall(r"id:'(wq-0[1-5])'", wordquest_source)
 if len(wordquest_ids) != 5 or len(set(wordquest_ids)) != 5:
     fail(f"Word Quest harus mempertahankan lima level fondasi unik; ditemukan {wordquest_ids}.")
-extra_match = re.search(r"const wordQuestExtraLevelData = (\\[.*?\\]);\\s*const wordQuestCrosswordBank", wordquest_source, re.S)
+extra_match = re.search(r"const wordQuestExtraLevelData = (\[.*?\]);\s*const wordQuestCrosswordBank", wordquest_source, re.S)
 if not extra_match:
     fail("Bank ekspansi Word Quest 56.8 tidak ditemukan.")
 try:
