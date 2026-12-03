@@ -1379,6 +1379,11 @@ body.darkmode #page-game .wordquest-feedback,body.darkmode #page-game .wordquest
 }
 @media(prefers-reduced-motion:reduce){#page-game .wordquest-letter{transition:none}}
 </style>
+<style id="ardyil-56-7-navigation-safe">
+#page-game .wordquest-play-card{padding-bottom:124px!important;scroll-margin-bottom:136px!important}
+#page-game .wordquest-letter-wheel{scroll-margin-top:150px!important;scroll-margin-bottom:136px!important;margin-bottom:44px!important}
+#page-game .wordquest-actions,#page-game .wordquest-actions .btn{scroll-margin-bottom:136px!important}
+</style>
 </head>
 <style>
 
@@ -3704,7 +3709,7 @@ function renderWordQuest(){
  const colCount=maxCol-minCol+1,grid=$('wordQuestGrid');grid.style.gridTemplateColumns='repeat('+colCount+',minmax(0,1fr))';grid.innerHTML='';
  for(let row=minRow;row<=maxRow;row++){for(let col=minCol;col<=maxCol;col++){const cell=cells.get(row+':'+col),node=document.createElement('div');node.className='wordquest-cell'+(cell?' filled':'');if(cell){const visible=cell.wordIndices.some(wordIndex=>solved.includes(level.words[wordIndex].word));node.textContent=visible?[...new Set(cell.letters)][0]:'';if(cell.wordIndices.includes(wordQuestActiveClue))node.classList.add('active-cell');if(visible)node.classList.add('revealed');}grid.append(node);}}
  const clues=$('wordQuestClues');clues.innerHTML='';
- level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.dataset.clueIndex=String(index);button.setAttribute('aria-pressed',wordQuestActiveClue===index?'true':'false');button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';wordQuestScrollTo('wordQuestPlayCard');});clues.append(button);});
+ level.words.forEach((item,index)=>{const done=solved.includes(item.word),button=document.createElement('button');button.type='button';button.className='wordquest-clue'+(done?' solved':'')+(wordQuestActiveClue===index?' active':'');button.disabled=done;button.dataset.clueIndex=String(index);button.setAttribute('aria-pressed',wordQuestActiveClue===index?'true':'false');button.innerHTML='<span class="wordquest-clue-number">'+String(index+1).padStart(2,'0')+'</span><span><b>'+(item.dir==='across'?'Mendatar':'Menurun')+' · '+item.word.length+' huruf</b><small>'+item.clue+'</small></span><strong>'+(done?'✓':'›')+'</strong>';button.addEventListener('click',()=>{wordQuestActiveClue=index;wordQuestSelectedTiles=[];renderWordQuest();$('wordQuestFeedback').textContent='Petunjuk dipilih. Susun '+item.word.length+' huruf untuk menjawab.';wordQuestScrollTo('wordQuestLetters');});clues.append(button);});
  wordQuestPrepareWheel(level);const letters=wordQuestWheelLetters,wheel=$('wordQuestLetters'),activeClue=level.words[wordQuestActiveClue]||level.words.find((item)=>!solved.includes(item.word));
  wordQuestBindSwipeInput(wheel);wheel.innerHTML='';wheel.style.position='relative';wheel.style.width='min(100%,340px)';wheel.style.height='270px';wheel.style.touchAction='none';
  const guess=wordQuestSelectedTiles.map(index=>letters[index]||'').join('');
