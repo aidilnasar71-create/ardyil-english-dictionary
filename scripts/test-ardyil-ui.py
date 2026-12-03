@@ -277,6 +277,56 @@ def main() -> int:
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             if not page.locator("#modalTitle").inner_text().startswith("Buku materi"):
                 raise AssertionError("Saving placement results must automatically open the recommended interactive textbook.")
+
+            # Textbook reading text must remain visible in each premium palette.
+            for theme in ("ivory", "midnight", "amethyst"):
+                book_readability = page.evaluate("""(theme) => {
+                    document.body.dataset.ardyilTheme = theme;
+                    const node = document.querySelector(".ardyil-book-modal .abook-page > p");
+                    if (!node) return {missing: true, theme};
+                    const parse = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(channel => {
+                        const v = channel / 255;
+                        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                    });
+                    const luminance = (value) => {
+                        const [r, g, b] = parse(value);
+                        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    };
+                    const contrast = (a, b) => {
+                        const x = luminance(a), y = luminance(b);
+                        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+                    };
+                    const probe = document.createElement("span");
+                    probe.style.position = "absolute";
+                    probe.style.visibility = "hidden";
+                    document.body.append(probe);
+                    probe.style.backgroundColor = "var(--paper)";
+                    const paper = getComputedStyle(probe).backgroundColor;
+                    probe.style.backgroundColor = "var(--bg)";
+                    const appBackground = getComputedStyle(probe).backgroundColor;
+                    probe.remove();
+                    const style = getComputedStyle(node);
+                    const paperContrast = contrast(style.color, paper);
+                    const backgroundContrast = contrast(style.color, appBackground);
+                    return {
+                        theme,
+                        font: parseFloat(style.fontSize),
+                        ratio: Math.min(paperContrast, backgroundContrast),
+                        paperContrast,
+                        backgroundContrast,
+                        color: style.color,
+                        paper,
+                        appBackground
+                    };
+                }""", theme)
+                if book_readability.get("missing") or book_readability.get("ratio", 0) < 4.5 or book_readability.get("font", 0) < 15:
+                    raise AssertionError(
+                        f"Interactive textbook paragraph must be at least 15px and 4.5:1 contrast in {theme}: "
+                        + json.dumps(book_readability, ensure_ascii=False)
+                    )
+            page.evaluate("document.body.dataset.ardyilTheme = 'ivory'")
+            passed.append("Interactive Textbook readability: paragraph contrast ≥4.5:1 in all three premium themes")
+
             page.locator("#ardyilExplainToggle").click()
             page.locator("#ardyilExplainPanel").wait_for(state="visible")
             page.locator('[data-ardyil-tutor-prompt="simple"]').click()
@@ -722,6 +772,61 @@ def main() -> int:
             board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
                 raise AssertionError("Selecting a Word Quest world did not navigate directly to its crossword board.")
+
+            # Every world must have a non-overlapping adaptive wheel, including the 19-letter level.
+            wheel_layouts = page.evaluate("""() => {
+                const saved = {
+                    level: wordQuestActiveLevel,
+                    clue: wordQuestActiveClue,
+                    selected: wordQuestSelectedTiles.slice(),
+                    order: wordQuestWheelOrder.slice()
+                };
+                const layouts = [];
+                for (const level of wordQuestLevels) {
+                    wordQuestActiveLevel = level.id;
+                    wordQuestActiveClue = 0;
+                    wordQuestSelectedTiles = [];
+                    wordQuestWheelOrder = [];
+                    renderWordQuest();
+                    const wheel = document.getElementById("wordQuestLetters");
+                    const buttons = [...wheel.querySelectorAll(".wordquest-letter")];
+                    const centers = buttons.map(button => {
+                        const r = button.getBoundingClientRect();
+                        return {x:r.left+r.width/2,y:r.top+r.height/2,size:r.width};
+                    });
+                    let minimumGap = Infinity;
+                    for (let i=0;i<centers.length;i++) {
+                        for (let j=i+1;j<centers.length;j++) {
+                            const distance = Math.hypot(centers[i].x-centers[j].x,centers[i].y-centers[j].y);
+                            minimumGap = Math.min(minimumGap,distance-(centers[i].size+centers[j].size)/2);
+                        }
+                    }
+                    layouts.push({
+                        level: level.id,
+                        letters: buttons.length,
+                        wheelWidth: wheel.getBoundingClientRect().width,
+                        wheelHeight: wheel.getBoundingClientRect().height,
+                        buttonSize: centers[0]?.size || 0,
+                        minimumGap
+                    });
+                }
+                wordQuestActiveLevel = saved.level;
+                wordQuestActiveClue = saved.clue;
+                wordQuestSelectedTiles = saved.selected;
+                wordQuestWheelOrder = saved.order;
+                renderWordQuest();
+                return layouts;
+            }""")
+            if len(wheel_layouts) != 5 or any(
+                item["letters"] < 10 or item["minimumGap"] < -0.5
+                for item in wheel_layouts
+            ):
+                raise AssertionError(
+                    "Word Quest letter wheels must not overlap in any of the five worlds: "
+                    + json.dumps(wheel_layouts, ensure_ascii=False)
+                )
+            passed.append("Word Quest adaptive circular wheel: five worlds, no overlapping touch targets")
+
             clue_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
             page.wait_for_function("(before) => window.scrollY > before + 100", arg=clue_scroll_before, timeout=5000)
@@ -733,6 +838,31 @@ def main() -> int:
             active_clue_text = page.locator("#wordQuestClues .wordquest-clue.active").inner_text()
             if "mendatar" not in clue_text.lower() or "5 huruf" not in clue_text.lower():
                 raise AssertionError("Word Quest did not display selected clue direction and answer length.")
+            legibility = page.evaluate("""() => {
+                const node = document.getElementById("wordQuestActiveClue");
+                const css = getComputedStyle(node);
+                return {font: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor};
+            }""")
+            if legibility["font"] < 13 or legibility["color"] == legibility["background"]:
+                raise AssertionError("Word Quest clue text must be readable and at least 13px.")
+            wheel_before = page.locator("#wordQuestLetters .wordquest-letter").all_text_contents()
+            page.locator("#wordQuestShuffle").click()
+            wheel_after = page.locator("#wordQuestLetters .wordquest-letter").all_text_contents()
+            if sorted(wheel_before) != sorted(wheel_after):
+                raise AssertionError("Word Quest shuffle must preserve the same set of available letters.")
+            enabled_letters = page.locator("#wordQuestLetters .wordquest-letter:not([disabled])")
+            opposite_index = max(1, enabled_letters.count() // 2)
+            first_box = enabled_letters.nth(0).bounding_box()
+            second_box = enabled_letters.nth(opposite_index).bounding_box()
+            page.mouse.move(first_box["x"] + first_box["width"] / 2, first_box["y"] + first_box["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(second_box["x"] + second_box["width"] / 2, second_box["y"] + second_box["height"] / 2, steps=24)
+            page.mouse.up()
+            connected_letters = page.locator("#wordQuestSelection [data-remove-position]").count()
+            if connected_letters < 2:
+                swipe_debug = page.locator("#wordQuestLetters").evaluate("(node) => ({starts:node.dataset.swipeStarts || '0', startIndex:node.dataset.swipeStartIndex || '-', eventCount:node.dataset.swipeEventCount || '0', moves:node.dataset.swipeMoves || '0', overs:node.dataset.swipeOvers || '0', connections:node.dataset.swipeConnections || '0', candidate:node.dataset.swipeCandidateIndex || '-', lastIndex:node.dataset.swipeLastIndex || '-', rectIndex:node.dataset.swipeRectIndex || '-', elementIndex:node.dataset.swipeElementIndex || '-', blocked:node.dataset.swipeBlocked || '-', point:node.dataset.swipeLastPoint || '-'})")
+                raise AssertionError(f"Dragging across the letter wheel did not connect the selected letters: {swipe_debug}")
+            page.locator("#wordQuestClear").click()
             for letter in "APPLE":
                 page.locator(f'#wordQuestLetters .wordquest-letter:not([disabled])[data-letter="{letter}"]').first.click()
             if page.locator("#wordQuestCurrent").inner_text() != "APPLE":
@@ -754,6 +884,73 @@ def main() -> int:
             if "wq-01:APPLE" not in game_state.get("wordQuestFound", []):
                 raise AssertionError("Word Quest progress was not saved to the active account.")
             passed.append("Word Quest: huruf pilihan, susun kata, kotak teka silang dan progres akun")
+
+            # Theme QA: check actual text contrast and font sizes in all premium palettes.
+            for theme in ("ivory", "midnight", "amethyst"):
+                readability = page.evaluate("""(theme) => {
+                    document.body.dataset.ardyilTheme = theme;
+                    const parse = (value) => {
+                        const parts = value.match(/[\d.]+/g).map(Number);
+                        return parts.slice(0, 3).map(channel => {
+                            const v = channel / 255;
+                            return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                        });
+                    };
+                    const luminance = (rgb) => {
+                        const [r, g, b] = parse(rgb);
+                        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    };
+                    const ratio = (foreground, background) => {
+                        const a = luminance(foreground), b = luminance(background);
+                        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                    };
+                    const effectiveBackground = (node) => {
+                        for (let current = node; current; current = current.parentElement) {
+                            const color = getComputedStyle(current).backgroundColor;
+                            const values = color.match(/[\d.]+/g);
+                            if (values && (values.length < 4 || Number(values[3]) > 0)) return color;
+                        }
+                        return getComputedStyle(document.body).backgroundColor;
+                    };
+                    const selectors = [
+                        "#wordQuestActiveClue",
+                        "#wordQuestActiveClue b",
+                        "#wordQuestClues .wordquest-clue.active small",
+                        "#wordQuestWorldMap .wordquest-world-card-copy small",
+                        "#wordQuestWorldMap .wordquest-world-state",
+                        "#page-game .wordquest-world-map-heading span",
+                        "#wordQuestSolvedCount",
+                        "#page-game .wordquest-world-map-heading small"
+                    ];
+                    const results = selectors.map(selector => {
+                        const node = document.querySelector(selector);
+                        if (!node) return {selector, missing: true};
+                        const style = getComputedStyle(node);
+                        return {
+                            selector,
+                            font: parseFloat(style.fontSize),
+                            contrast: ratio(style.color, effectiveBackground(node)),
+                            color: style.color,
+                            background: effectiveBackground(node)
+                        };
+                    });
+                    return {theme, results};
+                }""", theme)
+                missing = [item["selector"] for item in readability["results"] if item.get("missing")]
+                failures = [
+                    item for item in readability["results"]
+                    if item.get("missing") or item.get("contrast", 0) < 4.5
+                ]
+                if failures:
+                    raise AssertionError(
+                        f"Word Quest contrast must meet 4.5:1 in {theme}: {json.dumps(failures, ensure_ascii=False)}"
+                    )
+                font_sizes = {item["selector"]: item["font"] for item in readability["results"]}
+                if font_sizes["#wordQuestActiveClue"] < 13 or font_sizes["#page-game .wordquest-world-map-heading small"] < 11:
+                    raise AssertionError(f"Word Quest reading text is too small in {theme}: {font_sizes}")
+            page.evaluate("document.body.dataset.ardyilTheme = 'ivory'")
+            passed.append("Word Quest readability: WCAG AA contrast ≥4.5:1 in Ivory, Midnight, and Amethyst")
+
 
             # Exercise the packaged offline dictionary, not just the outer iframe.
             # The main page defers this iframe until the Kamus destination is opened.
