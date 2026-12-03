@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Update ARDYIL's browser regression checks for the new five-tab navigation."""
+from pathlib import Path
+import sys
+
+OLD = '''                if page.locator(".bottomnav").count() != 0:
+                    raise AssertionError("The bottom navigation must be removed from the screen.")
+'''
+NEW = '''                bottom_nav = page.locator("#ardyilBottomNav")
+                if bottom_nav.count() != 1 or not bottom_nav.is_visible():
+                    raise AssertionError(f"The five-tab bottom navigation must be visible at {width}x{height}.")
+                tabs = bottom_nav.locator(".navbtn")
+                if tabs.count() != 5:
+                    raise AssertionError("The primary navigation must contain exactly five tabs.")
+                for tab_index in range(tabs.count()):
+                    tab_box = tabs.nth(tab_index).bounding_box()
+                    if not tab_box or tab_box["width"] < 42 or tab_box["height"] < 48:
+                        raise AssertionError(f"Bottom navigation tab {tab_index + 1} has an insufficient touch target.")
+'''
+INTERACTION_MARKER = '            # Secondary destinations must remain reachable from the drawer.'
+INTERACTION = '''            # The five main destinations must navigate to their corresponding ARDYIL pages.
+            for destination in ("map", "belajar", "leaderboard", "jelajah", "profil"):
+                tab = page.locator(f'#ardyilBottomNav .navbtn[data-page="{destination}"]')
+                tab.click()
+                page.wait_for_function(
+                    "(name) => document.getElementById('page-' + name).classList.contains('active')",
+                    arg=destination,
+                )
+                if "active" not in (tab.get_attribute("class") or ""):
+                    raise AssertionError(f"Bottom navigation did not mark {destination} as active.")
+            if page.locator("#ardyilLeaderboardWeek").count() != 1 or page.locator("#ardyilLeaderboardList").count() != 1:
+                raise AssertionError("The weekly leaderboard is missing its period or ranking list.")
+            passed.append("five-tab navigation, five destination routes, and weekly local leaderboard render")
+
+''' + INTERACTION_MARKER
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: patch-duolingo-ui-regression.py <test-ardyil-ui.py>")
+    path = Path(sys.argv[1])
+    source = path.read_text(encoding="utf-8")
+    if "The five-tab bottom navigation must be visible" not in source:
+        if OLD not in source:
+            raise SystemExit("Old navigation assertion was not found in the browser test.")
+        source = source.replace(OLD, NEW, 1)
+    if "five-tab navigation, five destination routes" not in source:
+        if INTERACTION_MARKER not in source:
+            raise SystemExit("Drawer regression insertion point was not found.")
+        source = source.replace(INTERACTION_MARKER, INTERACTION, 1)
+    path.write_text(source, encoding="utf-8")
+    print("ARDYIL browser regression test adapted for five-tab navigation and leaderboard.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
