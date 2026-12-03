@@ -21,8 +21,11 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.provider.MediaStore;
+import android.provider.CalendarContract;
 import android.provider.Settings;
 import android.media.AudioAttributes;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
@@ -77,6 +80,8 @@ public class MainActivity extends Activity {
     private static final int REQUEST_PROFILE_CAMERA = 7319;
     private static final int REQUEST_PROFILE_CAMERA_PERMISSION = 7320;
     private static final int REQUEST_PROFILE_LOCATION = 7321;
+    private static final int REQUEST_REMINDER_SOUND = 7322;
+    private static final int REQUEST_CALENDAR_EVENT = 7323;
     private static final int DAILY_NOTIFICATION_REQUEST = 56320;
     private static final int DAILY_NOTIFICATION_ID = 56321;
     private static final String NOTIFICATION_CHANNEL_ID = "ardyil_daily_learning";
@@ -818,17 +823,80 @@ public class MainActivity extends Activity {
         return manager != null && (Build.VERSION.SDK_INT < 24 || manager.areNotificationsEnabled());
     }
 
+    private static Uri reminderSoundUri(Context context) {
+        SharedPreferences prefs =
+                context.getSharedPreferences(NOTIFICATION_PREFS, Context.MODE_PRIVATE);
+        String saved = prefs.getString("sound_uri", null);
+        if (saved != null) {
+            if (saved.trim().isEmpty()) return null; // Learner explicitly chose silent.
+            try { return Uri.parse(saved); } catch (Exception ignored) { return null; }
+        }
+        return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+    }
+
+    private static String notificationChannelId(Context context) {
+        Uri sound = reminderSoundUri(context);
+        int soundKey = sound == null ? 0 : sound.toString().hashCode();
+        return NOTIFICATION_CHANNEL_ID + "_" + Integer.toHexString(soundKey);
+    }
+
     private static void createNotificationChannel(Context context) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return;
         NotificationChannel channel = new NotificationChannel(
-                NOTIFICATION_CHANNEL_ID,
+                notificationChannelId(context),
                 "Pengingat belajar ARDYIL",
                 NotificationManager.IMPORTANCE_DEFAULT);
         channel.setDescription("Pengingat harian untuk melanjutkan belajar bahasa Inggris.");
+        Uri sound = reminderSoundUri(context);
+        AudioAttributes attributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        channel.setSound(sound, attributes);
         manager.createNotificationChannel(channel);
+    }
+
+    private void pickReminderSound() {
+        try {
+            Intent pick = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
+            pick.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
+            pick.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
+            pick.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
+            pick.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Pilih nada pengingat ARDYIL");
+            SharedPreferences prefs =
+                    getSharedPreferences(NOTIFICATION_PREFS, MODE_PRIVATE);
+            String existing = prefs.getString("sound_uri", null);
+            if (existing != null && !existing.trim().isEmpty()) {
+                pick.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(existing));
+            }
+            startActivityForResult(pick, REQUEST_REMINDER_SOUND);
+        } catch (Exception e) {
+            dispatchJs("ardyilReminderSoundResult", "Gagal membuka pemilih nada Android.");
+        }
+    }
+
+    private void addCalendarEvent(String title, String description,
+                                  long beginMillis, long endMillis) {
+        if (beginMillis <= System.currentTimeMillis() || endMillis <= beginMillis) {
+            dispatchJs("ardyilCalendarEventResult", "invalid");
+            return;
+        }
+        try {
+            Intent create = new Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI);
+            create.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, beginMillis);
+            create.putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMillis);
+            create.putExtra(CalendarContract.Events.TITLE,
+                    title == null || title.trim().isEmpty() ? "Jadwal belajar ARDYIL" : title.trim());
+            create.putExtra(CalendarContract.Events.DESCRIPTION,
+                    description == null ? "Sesi belajar bahasa Inggris melalui ARDYIL." : description);
+            create.putExtra(CalendarContract.Events.AVAILABILITY, CalendarContract.Events.AVAILABILITY_BUSY);
+            startActivityForResult(create, REQUEST_CALENDAR_EVENT);
+        } catch (Exception e) {
+            dispatchJs("ardyilCalendarEventResult", "unavailable");
+        }
     }
 
     private static PendingIntent dailyReminderPendingIntent(Context context,
@@ -925,7 +993,7 @@ public class MainActivity extends Activity {
         PendingIntent contentIntent = PendingIntent.getActivity(
                 context, DAILY_NOTIFICATION_ID, launch, flags);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(context, NOTIFICATION_CHANNEL_ID)
+                ? new Notification.Builder(context, notificationChannelId(context))
                 : new Notification.Builder(context);
         String safeTitle = title == null ? "ARDYIL" : title;
         String safeBody = body == null ? "Waktunya melanjutkan belajar." : body;
@@ -938,6 +1006,7 @@ public class MainActivity extends Activity {
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent)
                 .setPriority(Notification.PRIORITY_DEFAULT)
+                .setSound(Build.VERSION.SDK_INT < 26 ? reminderSoundUri(context) : null)
                 .build();
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -1014,6 +1083,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void cancelDailyNotification() {
             runOnUiThread(MainActivity.this::cancelDailyNotification);
+        }
+
+        @JavascriptInterface
+        public void pickReminderSound() {
+            runOnUiThread(MainActivity.this::pickReminderSound);
+        }
+
+        @JavascriptInterface
+        public void addCalendarEvent(String title, String description,
+                                     long beginMillis, long endMillis) {
+            runOnUiThread(() -> MainActivity.this.addCalendarEvent(
+                    title, description, beginMillis, endMillis));
         }
 
         @JavascriptInterface
@@ -1139,6 +1220,37 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_PROFILE_GALLERY) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null) readProfilePhoto(data.getData());
             else dispatchJs("ardyilProfilePhotoError", "Pemilihan foto dibatalkan.");
+            return;
+        }
+        if (requestCode == REQUEST_REMINDER_SOUND) {
+            if (resultCode != RESULT_OK || data == null) {
+                dispatchJs("ardyilReminderSoundResult", "Nada bawaan Android");
+                return;
+            }
+            Uri picked = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+            String label = "Tanpa suara";
+            String stored = "";
+            if (picked != null) {
+                stored = picked.toString();
+                try {
+                    Ringtone ringtone = RingtoneManager.getRingtone(this, picked);
+                    if (ringtone != null) label = ringtone.getTitle(this);
+                    else label = "Nada pilihan Android";
+                } catch (Exception ignored) {
+                    label = "Nada pilihan Android";
+                }
+            }
+            getSharedPreferences(NOTIFICATION_PREFS, MODE_PRIVATE).edit()
+                    .putString("sound_uri", stored)
+                    .putString("sound_label", label)
+                    .apply();
+            createNotificationChannel(this);
+            dispatchJs("ardyilReminderSoundResult", label);
+            return;
+        }
+        if (requestCode == REQUEST_CALENDAR_EVENT) {
+            dispatchJs("ardyilCalendarEventResult",
+                    resultCode == RESULT_OK ? "saved" : "cancelled");
             return;
         }
         if (requestCode == REQUEST_PROFILE_CAMERA) {
