@@ -709,26 +709,15 @@ def main() -> int:
             page.wait_for_function("document.getElementById('page-game').classList.contains('active')")
             if page.locator('#ardyilQuickAccess [data-go="game"]').get_attribute("aria-current") != "page":
                 raise AssertionError("Quick navigation did not reflect the active destination.")
-            game_render_diagnostic = page.evaluate("""() => {
-                const root = document.getElementById('wordQuestWorldMap');
-                const snapshot = () => ({
-                    pageActive: document.getElementById('page-game')?.classList.contains('active'),
-                    rootFound: Boolean(root),
-                    rootChildren: root?.children.length ?? -1,
-                    cards: document.querySelectorAll('#wordQuestWorldMap [data-world]').length,
-                    renderType: typeof window.renderWordQuest,
-                    swipeType: typeof window.wordQuestBindSwipeInput,
-                    errors: window.__ardyilTestPageErrors || [],
-                    rootText: root?.innerText || '',
-                });
-                let before = snapshot(), renderError = '';
-                if (root && root.children.length === 0 && typeof window.renderWordQuest === 'function') {
-                    try { window.renderWordQuest(); } catch (error) { renderError = String(error) + ' | ' + String(error.stack || ''); }
-                }
-                return { before, after: snapshot(), renderError };
-            }""")
-            if not game_render_diagnostic["after"]["cards"]:
-                raise AssertionError("Word Quest world map did not render; diagnostics=" + json.dumps(game_render_diagnostic, ensure_ascii=False))
+            game_render_snapshot = page.evaluate("""() => ({
+                pageActive: document.getElementById('page-game')?.classList.contains('active'),
+                rootFound: Boolean(document.getElementById('wordQuestWorldMap')),
+                rootChildren: document.getElementById('wordQuestWorldMap')?.children.length ?? -1,
+                cards: document.querySelectorAll('#wordQuestWorldMap [data-world]').length,
+                errors: window.__ardyilTestPageErrors || [],
+            })""")
+            if not game_render_snapshot["cards"]:
+                raise AssertionError("Word Quest world map did not render during game navigation; diagnostics=" + json.dumps(game_render_snapshot, ensure_ascii=False))
             world_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
             world_cards = page.locator("#wordQuestWorldMap .wordquest-world-card")
@@ -759,9 +748,8 @@ def main() -> int:
             page.mouse.down()
             wheel_letters.nth(1).hover()
             page.mouse.up()
-            swipe_debug = page.evaluate("() => window.__ardyilSwipeDebug || null")
             if page.locator("#wordQuestSelection [data-remove-position]").count() < 2:
-                raise AssertionError("Word Quest letter ring did not compose letters from a swipe gesture; diagnostics=" + json.dumps(swipe_debug, ensure_ascii=False))
+                raise AssertionError("Word Quest letter ring did not compose letters from a swipe gesture.")
             page.locator("#wordQuestClear").click()
 
             # A valid word for another clue must not solve the currently selected clue.
