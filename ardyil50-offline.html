@@ -3008,7 +3008,7 @@ function runDrawerAction(action){
  else if(action==='sound')focusProfilePreference('effectsVolumeSetting');
  else if(action==='accessibility')focusProfilePreference('reducedMotionToggle');
  else if(action==='curriculum'){go('belajar');requestAnimationFrame(()=>document.querySelector('#studyTabs [data-mode="campus"]')?.click());}
- else if(action==='comic'){go('studio');requestAnimationFrame(()=>{const target=$('comicSeriesGrid');if(target)target.scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'start'});});}
+ else if(action==='comic'){go('komik');requestAnimationFrame(()=>{const target=$('comicSeriesGrid');if(target)target.scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'start'});});}
  else if(action==='analytics-export')exportLearningReportCsv();
  else if(action==='focus'){state.focusMode=!state.focusMode;document.body.classList.toggle('ardyil-focus-mode',state.focusMode);save();toast(state.focusMode?'Mode Fokus aktif.':'Mode Fokus dimatikan.');}
  else toast('Akses cepat tidak tersedia.');
@@ -5190,7 +5190,7 @@ function renderArdyilCefr(){
   $('ardyilCefrSkills').querySelectorAll('[data-cefr-action]').forEach(button=>button.addEventListener('click',()=>{
     const action=button.dataset.cefrAction;
     if(action==='listening'&&typeof openListeningLab==='function')openListeningLab();
-    else if(action==='speaking'){go('studio');if(typeof renderPronunciationLab==='function')renderPronunciationLab();}
+    else if(action==='speaking'){go('cerita');if(typeof renderPronunciationLab==='function')renderPronunciationLab();}
     else if(action==='reading'){go('belajar','playground');if(typeof openNovel==='function')openNovel();}
     else if(action==='writing'&&typeof openWritingCoach==='function')openWritingCoach();
   }));
@@ -6046,7 +6046,7 @@ document.addEventListener('click',event=>{
  const target=launch.dataset.ardyilLaunch;
  if(target==='kamus')go('kamus');
  else if(target==='dashboard')go('dashboard');
- else if(target==='comic')go('studio');
+ else if(target==='comic')go('komik');
  else if(target==='curriculum'){go('belajar');requestAnimationFrame(()=>document.querySelector('#studyTabs [data-mode="campus"]')?.click());}
  else if(target==='tutor'){go('belajar');requestAnimationFrame(()=>document.querySelector('#studyTabs [data-mode="tutor"]')?.click());}
 });
