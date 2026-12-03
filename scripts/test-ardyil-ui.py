@@ -917,7 +917,7 @@ def main() -> int:
             passed.append("Word Quest: huruf pilihan, susun kata, kotak teka silang dan progres akun")
 
             # Theme QA: check actual text contrast and font sizes in all premium palettes.
-            for theme in ("ivory", "midnight", "amethyst"):
+            for theme in ("ivory", "midnight", "amethyst", "forest", "ocean", "rose", "royal", "sunset"):
                 readability = page.evaluate("""(theme) => {
                     document.body.dataset.ardyilTheme = theme;
                     const parse = (value) => {
