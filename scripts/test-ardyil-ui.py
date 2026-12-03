@@ -709,6 +709,26 @@ def main() -> int:
             page.wait_for_function("document.getElementById('page-game').classList.contains('active')")
             if page.locator('#ardyilQuickAccess [data-go="game"]').get_attribute("aria-current") != "page":
                 raise AssertionError("Quick navigation did not reflect the active destination.")
+            game_render_diagnostic = page.evaluate("""() => {
+                const root = document.getElementById('wordQuestWorldMap');
+                const snapshot = () => ({
+                    pageActive: document.getElementById('page-game')?.classList.contains('active'),
+                    rootFound: Boolean(root),
+                    rootChildren: root?.children.length ?? -1,
+                    cards: document.querySelectorAll('#wordQuestWorldMap [data-world]').length,
+                    renderType: typeof window.renderWordQuest,
+                    swipeType: typeof window.wordQuestBindSwipeInput,
+                    errors: window.__ardyilTestPageErrors || [],
+                    rootText: root?.innerText || '',
+                });
+                let before = snapshot(), renderError = '';
+                if (root && root.children.length === 0 && typeof window.renderWordQuest === 'function') {
+                    try { window.renderWordQuest(); } catch (error) { renderError = String(error) + ' | ' + String(error.stack || ''); }
+                }
+                return { before, after: snapshot(), renderError };
+            }""")
+            if not game_render_diagnostic["after"]["cards"]:
+                raise AssertionError("Word Quest world map did not render; diagnostics=" + json.dumps(game_render_diagnostic, ensure_ascii=False))
             world_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
             world_cards = page.locator("#wordQuestWorldMap .wordquest-world-card")
