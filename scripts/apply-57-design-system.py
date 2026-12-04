@@ -607,7 +607,7 @@ def main() -> int:
     html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.1")
     html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.1")
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL 57.0 design tokens, consistent controls, theme-aware type/contrast, and offline sound profiles applied.")
+    print("ARDYIL 57.1 design tokens, readable quiz contrast, and offline sound profiles applied.")
     return 0
 
 if __name__ == "__main__":
