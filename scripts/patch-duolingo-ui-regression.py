@@ -92,6 +92,26 @@ def main() -> int:
             raise SystemExit("Legacy quick-navigation regression block was not found.")
         source = source.replace(quick_access_old, quick_access_new, 1)
 
+    home_action_old = (
+        '            page.locator("#ardyilHomeAction").click()\\n'
+        '            page.wait_for_function(\\n'
+        '                "document.getElementById(\\'page-home\\').classList.contains(\\'active\\')",\\n'
+        '                timeout=5000,\\n'
+        '            )'
+    )
+    home_action_new = (
+        '            home_tab = page.locator(\\'#ardyilBottomNav .navbtn[data-page="home"]\\')\\n'
+        '            home_tab.click()\\n'
+        '            page.wait_for_function(\\n'
+        '                "document.getElementById(\\'page-home\\').classList.contains(\\'active\\')",\\n'
+        '                timeout=5000,\\n'
+        '            )'
+    )
+    if "home_tab = page.locator" not in source:
+        if source.count(home_action_old) != 2:
+            raise SystemExit("Expected two obsolete Home-dock interactions in the browser test.")
+        source = source.replace(home_action_old, home_action_new)
+
     path.write_text(source, encoding="utf-8")
     print("ARDYIL browser regression test adapted for six-tab navigation and leaderboard.")
     return 0
