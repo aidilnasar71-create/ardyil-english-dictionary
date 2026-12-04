@@ -68,7 +68,7 @@ def main():
                 raise AssertionError("Sound/accessibility controls are incomplete: "+str(summary))
 
             palette=page.evaluate("""() => {
-              const parse=(v)=>{const m=v.match(/\\d+/g);return m?m.slice(0,3).map(Number):null;};
+              const parse=(v)=>{v=v.trim();if(v.startsWith('#')){let h=v.slice(1);if(h.length===3)h=h.split('').map(c=>c+c).join('');if(h.length===6)return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}const m=v.match(/\\d+/g);return m&&m.length>=3?m.slice(0,3).map(Number):null;};
               const l=(c)=>{const x=c.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*x[0]+.7152*x[1]+.0722*x[2];};
               const ratio=(a,b)=>{const n=[l(a),l(b)].sort((x,y)=>y-x);return (n[0]+.05)/(n[1]+.05);};
               return ['ivory','midnight','amethyst'].map(theme=>{
