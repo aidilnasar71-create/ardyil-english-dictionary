@@ -385,7 +385,8 @@ body[data-ardyil-theme="ivory"] #study-quiz #quizExplain {
   color:#62596b!important;
 }
 body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext:disabled {
-  background:#e9dec8!important;
+  background-image:none!important;
+  background-color:#e9dec8!important;
   color:#51452f!important;
   border:1px solid #c8b58c!important;
   opacity:1!important;
@@ -407,7 +408,8 @@ body[data-ardyil-theme="midnight"] #study-quiz #quizExplain {
   color:#c8c0cf!important;
 }
 body[data-ardyil-theme="midnight"] #study-quiz #quizArea #quizNext:disabled {
-  background:#393447!important;
+  background-image:none!important;
+  background-color:#393447!important;
   color:#f4ead7!important;
   border:1px solid #72677d!important;
   opacity:1!important;
@@ -429,7 +431,8 @@ body[data-ardyil-theme="amethyst"] #study-quiz #quizExplain {
   color:#d8c9e1!important;
 }
 body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext:disabled {
-  background:#493753!important;
+  background-image:none!important;
+  background-color:#493753!important;
   color:#f7effc!important;
   border:1px solid #80688d!important;
   opacity:1!important;
