@@ -1,22 +1,24 @@
-# ARDYIL Project Checkpoint — Version 56.8
+# ARDYIL 56.8 Project Checkpoint
 
 Repository: aidilnasar71-create/ardyil-english-dictionary
-Branch: feature/ardyil-56-8-world-quest
-Version name: 56.8
+Working branch: feature/ardyil-56-8-world-quest-calendar-frames
+Target release: ARDYIL 56.8
+Android version name: 56.8
 Android version code: 5610
 
-## Scope
+## Implemented on branch
 
-1. Word Quest expands to 200 offline stages in ten distinct scene zones.
-2. Each stage is generated from a curated bilingual word bank into a crossword with across/down clues and a matching letter wheel.
-3. Existing first five Word Quest level IDs and account progress keys remain unchanged.
-4. Unlocking is sequential: a learner completes each level before the next level, and all 20 levels before the next zone.
-5. Ten original offline illustrated environments cover city, campus/library, garden, ocean, market, science, arts, digital city, world exploration, and mastery.
+1. Word Quest now defines 201 offline crossword levels: five existing foundation levels and 196 generated levels with across/down intersections.
+2. Added 12 distinct world-scene illustration variants and eight premium themes.
+3. Improved wheel layout, selection spacing, and swipe hit-area tolerance.
+4. Added 20 profile-frame rewards driven by active-student quiz, lesson, game, story, comic, novel, and XP progress.
+5. Added dedicated Novel Reader, Story Studio, and Comic Universe pages.
+6. Added Android Calendar event insertion and a system notification-ringtone picker through the native bridge.
+7. Kept existing account storage and offline learning content in place.
 
-## Build and QA
+## Validation status
 
-- Static checks updated for ARDYIL 56.8 and versionCode 5610.
-- Playwright browser tests updated to check ten zones, 200 levels, sequential locks, crossword layout, and word interactions.
-- Android release workflow updated to produce ARDYIL-56.8-Private.apk and retain the current signing secrets.
-- Build completion and artifact availability must be recorded only from the actual workflow run.
-- Touch behavior, permissions, notifications, audio, and update installation remain subject to testing on the Infinix Smart 8.
+- Source-level release/version checks updated to 56.8 / 5610.
+- Browser regression checks updated for 201 levels, eight themes, profile rewards, calendar/ringtone handoff, and the separated pages.
+- Android build/sign workflow has been triggered. Await final run outcome before reporting an installable signed APK.
+- Physical-phone testing is still required after build output is available.
