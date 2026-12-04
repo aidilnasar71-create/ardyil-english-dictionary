@@ -32,7 +32,26 @@ Base release: ARDYIL 56.9
 - The private APK build applies the Duolingo-inspired navigation integration first, then the ARDYIL 57.0 design and sound system.
 - Static UI checks verify all three themes, control styles, typography settings, sound selector, and the 22 sound cue patterns.
 - Existing audio-core, dictionary, account-storage, and browser interaction checks remain required.
-- CI build, APK signature verification, and artifact checksum are recorded in this file after the run completes.
+## Verified CI build (4 December 2026)
+
+- Source validation (push): run 47268870723 — success.
+- Source validation (pull request): run 47268874544 — success.
+- Android build and browser integration tests: run 47268870999 — success.
+- Signing and APK verification job: run 47268870999 — success.
+- Artifact: ARDYIL-57.0-Private-APK, artifact ID 15810771214.
+- APK file size: 2,262,351 bytes.
+- APK SHA-256: 6c1f74c5dca3d5786e4ebdce22047b9471ca17655d7d77b70eb7418748b2870b.
+- Signing certificate SHA-256: b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64 (matches ARDYIL 56.9).
+- APK signature schemes verified by apksigner: v1, v2, and v3.
+- Merged to main by commit 73884276f10dedd39f9c62c8369ffcb51412385d.
+
+## Remaining device verification
+
+- Install/update test on Infinix Smart 8, Android 13.
+- Confirm the saved student profile and learning progress survive in-place update.
+- Verify actual touch layout, all three sound profiles, volume/mute, theme contrast, font scaling, offline learning, notifications, camera/gallery, and microphone playback on the handset.
+
+The signed private APK is available for private testing. Physical-device verification is still pending; this is not a claim of Play Store readiness.
 
 ## Device verification still required
 
