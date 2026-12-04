@@ -393,7 +393,7 @@ body[data-ardyil-theme="ivory"] #study-quiz #quizIntro,
 body[data-ardyil-theme="ivory"] #study-quiz #quizExplain {
   color:#62596b!important;
 }
-body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext:disabled {
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext.btn.soft:disabled {
   background-image:none!important;
   background-color:#e9dec8!important;
   color:#51452f!important;
@@ -416,7 +416,7 @@ body[data-ardyil-theme="midnight"] #study-quiz #quizIntro,
 body[data-ardyil-theme="midnight"] #study-quiz #quizExplain {
   color:#c8c0cf!important;
 }
-body[data-ardyil-theme="midnight"] #study-quiz #quizArea #quizNext:disabled {
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea #quizNext.btn.soft:disabled {
   background-image:none!important;
   background-color:#393447!important;
   color:#f4ead7!important;
@@ -439,7 +439,7 @@ body[data-ardyil-theme="amethyst"] #study-quiz #quizIntro,
 body[data-ardyil-theme="amethyst"] #study-quiz #quizExplain {
   color:#d8c9e1!important;
 }
-body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext:disabled {
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext.btn.soft:disabled {
   background-image:none!important;
   background-color:#493753!important;
   color:#f7effc!important;
