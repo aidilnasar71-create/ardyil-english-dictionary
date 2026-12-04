@@ -749,8 +749,8 @@ def main() -> int:
             raise SystemExit("Document body closing tag not found.")
         html = html[:body_end] + SOUND_SCRIPT + "\n" + html[body_end:]
 
-    html = html.replace("ULTIMATE ENGLISH ACADEMY · 57.2", "ULTIMATE ENGLISH ACADEMY · 57.1")
-    html = html.replace("ARDYIL OFFLINE EDITION · 57.2", "ARDYIL OFFLINE EDITION · 57.1")
+    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.2")
+    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.2")
     html = html.replace('<button class="btn primary" id="quizNext" disabled>', '<button class="btn soft" id="quizNext" disabled>')
 
     if 'id="ardyil-57-1-quiz-contrast"' not in html:
