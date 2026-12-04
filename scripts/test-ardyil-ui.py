@@ -95,6 +95,7 @@ def main() -> int:
             page.add_init_script(
                 """
                 window.__ARDYIL_DISABLE_INTRO_AUTOPLAY__ = true;
+                window.__ARDYIL_DISABLE_UI_SOUNDS__ = true;
                 localStorage.setItem("ardyil_cinematic_intro_seen_v1", "1");
                 localStorage.setItem("ardyil_cinematic_intro_seen_v2", "1");
                 localStorage.setItem("ardyil_intro_rotation_v1", "4");
@@ -140,6 +141,25 @@ def main() -> int:
                 """
             )
             page.goto(base_url + "/index.html", wait_until="domcontentloaded")
+            sound_profile_ok = page.evaluate("""() => {
+                const selector = document.getElementById("ardyilSoundStyle");
+                if (!selector || typeof window.playUiSound !== "function") return false;
+                const selectProfile = (profile) => {
+                    selector.value = profile;
+                    selector.dispatchEvent(new Event("change", { bubbles: true }));
+                    return localStorage.getItem("ardyil57_sound_profile_v1") === profile;
+                };
+                const soft = selectProfile("soft");
+                const bright = selectProfile("bright");
+                const classic = selectProfile("classic");
+                window.__ARDYIL_DISABLE_UI_SOUNDS__ = false;
+                window.playUiSound("coin");
+                window.__ARDYIL_DISABLE_UI_SOUNDS__ = true;
+                return soft && bright && classic;
+            }""")
+            if not sound_profile_ok:
+                raise AssertionError("The offline sound profiles were not selectable and persisted locally.")
+            passed.append("three offline sound profiles persist locally and the sound engine accepts an XP/coin cue")
             if page.locator('[data-intro-slide="0"].active').count() != 1:
                 raise AssertionError("An update from a previously seen intro must show the complete new intro.")
             if page.evaluate("localStorage.getItem('ardyil_cinematic_intro_seen_v3')") is not None:
