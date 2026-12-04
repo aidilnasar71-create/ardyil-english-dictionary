@@ -763,7 +763,7 @@ def main() -> int:
         body_end = html.rfind("</body>")
         if body_end < 0:
             raise SystemExit("HTML body closing tag not found for the 57.2 accessibility stylesheet.")
-        html = html[:body_end] + ACCESSIBILITY_STYLE + "\\n" + html[body_end:]
+        html = html[:body_end] + ACCESSIBILITY_STYLE + "\n" + html[body_end:]
 
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 57.2 design tokens, quiz contrast, offline sound profiles, and OS accessibility preferences applied.")
