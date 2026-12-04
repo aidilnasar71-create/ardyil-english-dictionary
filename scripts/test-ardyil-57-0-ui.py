@@ -45,6 +45,7 @@ def main():
             page.goto("http://127.0.0.1:"+str(server.server_port)+"/index.html",wait_until="domcontentloaded")
             page.wait_for_selector("#ardyil-57-0-design-system")
             summary=page.evaluate("""() => {
+              document.body.dataset.ardyilTheme="ivory";
               const css=(selector)=>{const node=document.querySelector(selector);return node?getComputedStyle(node):null;};
               const button=css('.btn.primary'),nav=css('#ardyilBottomNav .navbtn'),intro=css('.page-intro');
               return {
