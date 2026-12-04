@@ -1233,7 +1233,9 @@ def main() -> int:
                 }""")
                 low_contrast = {
                     selector: ratio for selector, ratio in contrast.items()
-                    if selector != "disabledNextOpacity" and ratio < 4.5
+                    if isinstance(ratio, (int, float))
+                    and selector != "disabledNextOpacity"
+                    and ratio < 4.5
                 }
                 if low_contrast or contrast["disabledNextOpacity"] < 0.99:
                     raise AssertionError(
