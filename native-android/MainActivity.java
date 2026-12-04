@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
                 .build();
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(247, 246, 251));
+        webView.setBackgroundColor(Color.rgb(23, 21, 43));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -183,6 +183,7 @@ public class MainActivity extends Activity {
         });
 
         FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(23, 21, 43));
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
