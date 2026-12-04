@@ -475,6 +475,24 @@ body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext.btn.soft:disa
   box-shadow:0 3px 0 #30223a!important;
 }
 
+
+/* ARDYIL 57.1 final CTA contrast override: applied after all legacy theme rules. */
+html body[data-ardyil-theme="ivory"] #study-quiz #quizArea button#quizNext.btn.soft:disabled{
+  background:#e9dec8!important;background-image:none!important;background-color:#e9dec8!important;
+  color:#282238!important;-webkit-text-fill-color:#282238!important;
+  border:1px solid #c8b58c!important;opacity:1!important;filter:none!important;
+}
+html body[data-ardyil-theme="midnight"] #study-quiz #quizArea button#quizNext.btn.soft:disabled{
+  background:#393244!important;background-image:none!important;background-color:#393244!important;
+  color:#f4ead7!important;-webkit-text-fill-color:#f4ead7!important;
+  border:1px solid #72677d!important;opacity:1!important;filter:none!important;
+}
+html body[data-ardyil-theme="amethyst"] #study-quiz #quizArea button#quizNext.btn.soft:disabled{
+  background:#493753!important;background-image:none!important;background-color:#493753!important;
+  color:#f7effc!important;-webkit-text-fill-color:#f7effc!important;
+  border:1px solid #80688d!important;opacity:1!important;filter:none!important;
+}
+
 @media(hover:hover){
   body[data-ardyil-theme] .btn:not(:disabled):hover,
   body[data-ardyil-theme] .iconbtn:not(:disabled):hover{
