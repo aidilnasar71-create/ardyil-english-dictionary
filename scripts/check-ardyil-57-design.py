@@ -33,7 +33,7 @@ SOUND_KINDS = [
 ]
 
 def fail(message: str) -> None:
-    raise SystemExit(f"::error::ARDYIL 57.0 UI check failed: {message}")
+    raise SystemExit(f"::error::ARDYIL 57.1 UI check failed: {message}")
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -63,10 +63,10 @@ def main() -> int:
 
     if "Karakter efek suara" not in html or "Lembut" not in html or "Klasik" not in html or "Ceria" not in html:
         fail("The offline sound-profile selector is incomplete.")
-    if "ULTIMATE ENGLISH ACADEMY · 57.0" not in html:
+    if "ULTIMATE ENGLISH ACADEMY · 57.1" not in html:
         fail("The visible application version label was not updated to 57.0.")
 
-    print("ARDYIL 57.0 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
+    print("ARDYIL 57.1 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
     return 0
 
 if __name__ == "__main__":
