@@ -429,6 +429,7 @@ SOUND_SCRIPT = r"""
     }catch(_error){}
   }
   function play(kind){
+    if(window.__ARDYIL_DISABLE_UI_SOUNDS__===true)return;
     if(kind==='mute')return;
     var appState=(typeof state!=='undefined'&&state)?state:null;
     if(appState&&appState.effectsEnabled===false)return;
@@ -461,6 +462,7 @@ SOUND_SCRIPT = r"""
         envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
         oscillator.connect(envelope);
         envelope.connect(soundContext.destination);
+        oscillator.onended=function(){try{oscillator.disconnect();envelope.disconnect();}catch(_error){}};
         oscillator.start(start);
         oscillator.stop(start+duration+.015);
       });
