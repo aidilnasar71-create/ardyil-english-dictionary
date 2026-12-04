@@ -7,6 +7,7 @@ import sys
 REQUIRED = [
     'id="ardyil-57-design-system"',
     'id="ardyil-57-sound-engine"',
+    'id="ardyil-57-1-quiz-contrast"',
     'id="ardyilSoundStyleSetting"',
     'id="ardyilSoundStyle"',
     'id="effectsToggle"',
@@ -67,6 +68,7 @@ def main() -> int:
     for element_id in (
         "ardyil-57-design-system",
         "ardyil-57-sound-engine",
+        "ardyil-57-1-quiz-contrast",
         "ardyilSoundStyleSetting",
         "ardyilSoundStyle",
     ):
