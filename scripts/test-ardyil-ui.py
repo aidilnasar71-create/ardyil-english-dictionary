@@ -1238,13 +1238,17 @@ def main() -> int:
                         try { rules = Array.from(sheet.cssRules); } catch (_) { continue; }
                         const walk = (items) => items.forEach((rule) => {
                             if (rule.cssRules) walk(Array.from(rule.cssRules));
-                            if (rule.selectorText && rule.selectorText.includes("quizNext") && next && next.matches(rule.selectorText)) {
+                            if (rule.selectorText && next && next.matches(rule.selectorText)) {
                                 elements.matchingQuizButtonRules.push({
                                     selector: rule.selectorText,
                                     background: rule.style.getPropertyValue("background"),
+                                    backgroundImportant: rule.style.getPropertyPriority("background"),
                                     backgroundColor: rule.style.getPropertyValue("background-color"),
+                                    backgroundColorImportant: rule.style.getPropertyPriority("background-color"),
                                     color: rule.style.getPropertyValue("color"),
-                                    important: rule.style.getPropertyPriority("background-color")
+                                    colorImportant: rule.style.getPropertyPriority("color"),
+                                    opacity: rule.style.getPropertyValue("opacity"),
+                                    order: elements.matchingQuizButtonRules.length
                                 });
                             }
                         });
