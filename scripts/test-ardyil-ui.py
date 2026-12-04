@@ -1178,6 +1178,63 @@ def main() -> int:
                     raise AssertionError(f"Quiz size selector failed for {question_count} questions.")
             page.locator("#quizQuestionCount").select_option("10")
             page.evaluate("() => startQuiz()")
+
+            # Regression guard: quiz labels, score, question and disabled CTA must remain readable.
+            for theme in ("ivory", "midnight", "amethyst"):
+                page.evaluate(
+                    "(theme) => { document.body.dataset.ardyilTheme = theme; document.body.classList.remove('darkmode'); }",
+                    theme,
+                )
+                contrast = page.evaluate("""() => {
+                    const luminance = (color) => {
+                        const values = color.match(/[\\d.]+/g);
+                        if (!values || values.length < 3) return null;
+                        const channels = values.slice(0, 3).map(Number).map((v) => {
+                            const c = v / 255;
+                            return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                        });
+                        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+                    };
+                    const contrastRatio = (foreground, background) => {
+                        const a = luminance(foreground), b = luminance(background);
+                        if (a === null || b === null) return 0;
+                        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                    };
+                    const surface = document.querySelector("#study-quiz .surface");
+                    const surfaceColor = getComputedStyle(surface).backgroundColor;
+                    const selectors = [
+                        "#study-quiz .eyebrow",
+                        "#study-quiz .account-label",
+                        "#quizArea .progress-meta span",
+                        "#quizArea .progress-meta b",
+                        "#quizArea h3",
+                        "#quizIntro"
+                    ];
+                    const elements = {};
+                    for (const selector of selectors) {
+                        const element = document.querySelector(selector);
+                        elements[selector] = element
+                            ? contrastRatio(getComputedStyle(element).color, surfaceColor)
+                            : 0;
+                    }
+                    const next = document.querySelector("#quizArea #quizNext");
+                    elements.disabledNext = next
+                        ? contrastRatio(getComputedStyle(next).color, getComputedStyle(next).backgroundColor)
+                        : 0;
+                    elements.disabledNextOpacity = next ? Number(getComputedStyle(next).opacity) : 0;
+                    return elements;
+                }""")
+                low_contrast = {
+                    selector: ratio for selector, ratio in contrast.items()
+                    if selector != "disabledNextOpacity" and ratio < 4.5
+                }
+                if low_contrast or contrast["disabledNextOpacity"] < 0.99:
+                    raise AssertionError(
+                        f"Quiz contrast regression in {theme}: {low_contrast}; "
+                        f"disabled CTA opacity={contrast['disabledNextOpacity']}"
+                    )
+            page.evaluate("(theme) => { document.body.dataset.ardyilTheme = theme; }", "ivory")
+
             for question_index in range(10):
                 page.locator('#quizArea [data-choice="0"]').click()
                 page.locator("#quizNext").click()
