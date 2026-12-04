@@ -1226,7 +1226,28 @@ def main() -> int:
                     const next = document.querySelector("#quizArea #quizNext");
                     elements.disabledNextBackground = next ? getComputedStyle(next).backgroundColor : "missing";
                     elements.disabledNextColor = next ? getComputedStyle(next).color : "missing";
+                    elements.disabledNextBackgroundImage = next ? getComputedStyle(next).backgroundImage : "missing";
+                    elements.disabledNextInlineStyle = next ? next.getAttribute("style") : "missing";
                     elements.disabledNextClass = next ? next.className : "missing";
+                    elements.finalQuizStyleExists = !!document.getElementById("ardyil-57-1-quiz-contrast");
+                    elements.matchingQuizButtonRules = [];
+                    for (const sheet of Array.from(document.styleSheets)) {
+                        let rules = [];
+                        try { rules = Array.from(sheet.cssRules); } catch (_) { continue; }
+                        const walk = (items) => items.forEach((rule) => {
+                            if (rule.cssRules) walk(Array.from(rule.cssRules));
+                            if (rule.selectorText && rule.selectorText.includes("quizNext") && next && next.matches(rule.selectorText)) {
+                                elements.matchingQuizButtonRules.push({
+                                    selector: rule.selectorText,
+                                    background: rule.style.getPropertyValue("background"),
+                                    backgroundColor: rule.style.getPropertyValue("background-color"),
+                                    color: rule.style.getPropertyValue("color"),
+                                    important: rule.style.getPropertyPriority("background-color")
+                                });
+                            }
+                        });
+                        walk(rules);
+                    }
                     elements.disabledNextState = next ? next.disabled : false;
                     elements.disabledNext = next
                         ? contrastRatio(getComputedStyle(next).color, getComputedStyle(next).backgroundColor)
