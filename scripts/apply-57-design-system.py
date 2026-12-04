@@ -98,6 +98,15 @@ body[data-ardyil-theme] .btn.primary{
   border-color:color-mix(in srgb,var(--ardyil-button-start) 72%,transparent)!important;
   box-shadow:0 4px 0 color-mix(in srgb,var(--ardyil-button-start) 64%,#17152b)!important;
 }
+body[data-ardyil-theme] #study-quiz #quizArea #quizNext.btn.soft:disabled{
+  background-image:none!important;
+  background-color:var(--accent-soft)!important;
+  color:var(--ardyil-text-strong)!important;
+  border-color:var(--line)!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
 body[data-ardyil-theme] .btn.soft{
   background:var(--accent-soft)!important;
   color:var(--ardyil-text-strong)!important;
@@ -625,6 +634,7 @@ def main() -> int:
 
     html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.1")
     html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.1")
+    html = html.replace('<button class="btn primary" id="quizNext" disabled>', '<button class="btn soft" id="quizNext" disabled>')
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 57.1 design tokens, readable quiz contrast, and offline sound profiles applied.")
     return 0
