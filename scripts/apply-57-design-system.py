@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Apply the ARDYIL 57.0 design system and expanded offline sound engine."""
+"""Apply the ARDYIL design system, offline sound engine, and quiz contrast correction."""
 from pathlib import Path
 import sys
 
 STYLE = r"""
 <style id="ardyil-57-design-system">
-/* ARDYIL 57.0 — consistent controls, readable type, theme-aware contrast */
+/* ARDYIL design system — consistent controls, readable type, theme-aware contrast */
 :root{
   --ardyil-control-radius:16px;
   --ardyil-control-height:48px;
@@ -340,6 +340,86 @@ body[data-ardyil-theme] .toast{
   border:1px solid rgba(255,255,255,.15);
   box-shadow:0 12px 32px rgba(0,0,0,.25);
 }
+
+/* ARDYIL 57.1 — quiz contrast correction */
+body[data-ardyil-theme] #study-quiz .account-label,
+body[data-ardyil-theme] #study-quiz .eyebrow,
+body[data-ardyil-theme] #study-quiz #quizArea .progress-meta,
+body[data-ardyil-theme] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme] #study-quiz #quizArea .progress-meta b,
+body[data-ardyil-theme] #study-quiz #quizArea h3,
+body[data-ardyil-theme] #study-quiz #quizIntro,
+body[data-ardyil-theme] #study-quiz #quizExplain {
+  opacity:1!important;
+  text-shadow:none!important;
+}
+body[data-ardyil-theme="ivory"] #study-quiz .account-label,
+body[data-ardyil-theme="ivory"] #study-quiz .eyebrow,
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea .progress-meta,
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea .progress-meta b,
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea h3,
+body[data-ardyil-theme="ivory"] #study-quiz #quizIntro,
+body[data-ardyil-theme="ivory"] #study-quiz #quizExplain {
+  color:#282238!important;
+}
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme="ivory"] #study-quiz #quizIntro,
+body[data-ardyil-theme="ivory"] #study-quiz #quizExplain {
+  color:#62596b!important;
+}
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext:disabled {
+  background:#e9dec8!important;
+  color:#51452f!important;
+  border:1px solid #c8b58c!important;
+  opacity:1!important;
+  box-shadow:0 3px 0 #b7a174!important;
+}
+body[data-ardyil-theme="midnight"] #study-quiz .account-label,
+body[data-ardyil-theme="midnight"] #study-quiz .eyebrow,
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea .progress-meta,
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea .progress-meta b,
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea h3,
+body[data-ardyil-theme="midnight"] #study-quiz #quizIntro,
+body[data-ardyil-theme="midnight"] #study-quiz #quizExplain {
+  color:#f2eadc!important;
+}
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme="midnight"] #study-quiz #quizIntro,
+body[data-ardyil-theme="midnight"] #study-quiz #quizExplain {
+  color:#c8c0cf!important;
+}
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea #quizNext:disabled {
+  background:#393447!important;
+  color:#f4ead7!important;
+  border:1px solid #72677d!important;
+  opacity:1!important;
+  box-shadow:0 3px 0 #292537!important;
+}
+body[data-ardyil-theme="amethyst"] #study-quiz .account-label,
+body[data-ardyil-theme="amethyst"] #study-quiz .eyebrow,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea .progress-meta,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea .progress-meta b,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea h3,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizIntro,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizExplain {
+  color:#f7effc!important;
+}
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea .progress-meta span,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizIntro,
+body[data-ardyil-theme="amethyst"] #study-quiz #quizExplain {
+  color:#d8c9e1!important;
+}
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext:disabled {
+  background:#493753!important;
+  color:#f7effc!important;
+  border:1px solid #80688d!important;
+  opacity:1!important;
+  box-shadow:0 3px 0 #30223a!important;
+}
+
 @media(hover:hover){
   body[data-ardyil-theme] .btn:not(:disabled):hover,
   body[data-ardyil-theme] .iconbtn:not(:disabled):hover{
@@ -524,8 +604,8 @@ def main() -> int:
             raise SystemExit("Document body closing tag not found.")
         html = html[:body_end] + SOUND_SCRIPT + "\n" + html[body_end:]
 
-    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.0")
-    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.0")
+    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.1")
+    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.1")
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 57.0 design tokens, consistent controls, theme-aware type/contrast, and offline sound profiles applied.")
     return 0
