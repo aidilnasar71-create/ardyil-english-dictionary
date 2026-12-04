@@ -27,7 +27,6 @@ The navigation and learning-flow changes follow:
 
 ## Verification status
 
-<badge placeholder>
 
 - GitHub Actions run 47157250262 completed successfully: https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47157250262
 - Browser interaction tests and premium-theme contrast checks passed. The test run confirmed five-tab navigation, all five routes, weekly leaderboard rendering, responsive portrait/landscape layouts, and no JavaScript page errors.
