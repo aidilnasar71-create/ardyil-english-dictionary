@@ -107,6 +107,33 @@ body[data-ardyil-theme] #study-quiz #quizArea #quizNext.btn.soft:disabled{
   filter:none!important;
   box-shadow:none!important;
 }
+body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext.btn.soft:disabled{
+  background:#f1e8d8!important;
+  background-image:none!important;
+  background-color:#f1e8d8!important;
+  color:#282238!important;
+  border-color:#e7dece!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body[data-ardyil-theme="midnight"] #study-quiz #quizArea #quizNext.btn.soft:disabled{
+  background:#393244!important;
+  background-image:none!important;
+  background-color:#393244!important;
+  color:#f2eadc!important;
+  border-color:#5b506a!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext.btn.soft:disabled{
+  background:#44334f!important;
+  background-image:none!important;
+  background-color:#44334f!important;
+  color:#f3eafa!important;
+  border-color:#665175!important;
+  opacity:1!important;
+  filter:none!important;
+}
 body[data-ardyil-theme] .btn.soft{
   background:var(--accent-soft)!important;
   color:var(--ardyil-text-strong)!important;
