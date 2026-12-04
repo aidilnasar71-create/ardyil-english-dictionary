@@ -57,7 +57,7 @@ def main() -> int:
         "ardyilSoundStyleSetting",
         "ardyilSoundStyle",
     ):
-        count = len(re.findall(r'id=["\\\']' + re.escape(element_id) + r'["\\\']', html))
+        count = html.count('id="' + element_id + '"')
         if count != 1:
             fail(f"Expected one instance of {element_id}, found {count}")
 
