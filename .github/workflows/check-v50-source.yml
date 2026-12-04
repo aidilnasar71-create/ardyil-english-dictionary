@@ -36,6 +36,8 @@ on:
       - 'native-android/**'
       - 'AndroidManifest.xml'
       - 'scripts/check-v50-features.sh'
+      - 'scripts/apply-57-design-system.py'
+      - 'scripts/check-ardyil-57-design.py'
       - 'scripts/test-storage-foundation.js'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
