@@ -1217,7 +1217,14 @@ def main() -> int:
                             ? contrastRatio(getComputedStyle(element).color, surfaceColor)
                             : 0;
                     }
+                    elements.surfaceColor = surfaceColor;
+                    elements.foregroundColors = Object.fromEntries(selectors.map((selector) => {
+                        const element = document.querySelector(selector);
+                        return [selector, element ? getComputedStyle(element).color : "missing"];
+                    }));
                     const next = document.querySelector("#quizArea #quizNext");
+                    elements.disabledNextBackground = next ? getComputedStyle(next).backgroundColor : "missing";
+                    elements.disabledNextColor = next ? getComputedStyle(next).color : "missing";
                     elements.disabledNext = next
                         ? contrastRatio(getComputedStyle(next).color, getComputedStyle(next).backgroundColor)
                         : 0;
