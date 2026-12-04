@@ -12,7 +12,7 @@ STYLE = r"""
 html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .app{padding-bottom:calc(120px + var(--safe,0px))!important}
 #ardyilNavDock{left:12px!important;right:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;width:44px!important;transform:none!important;gap:0!important;z-index:46!important}
-#ardyilNavDock .ardyil-nav-home{display:none!important}
+#ardyilNavDock #ardyilHomeAction.ardyil-nav-home{display:none!important}
 #ardyilNavDock .ardyil-nav-action{width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important}
 #ardyilBackAction::before{content:"←";font-size:20px;font-weight:950;line-height:1}
 .bottomnav.ardyil-bottomnav{
