@@ -341,6 +341,22 @@ body[data-ardyil-theme] .toast{
   box-shadow:0 12px 32px rgba(0,0,0,.25);
 }
 
+/* ARDYIL 57.1 — set a deliberate surface/text pair per quiz theme */
+body[data-ardyil-theme="ivory"] #study-quiz .surface{
+  background:#fffdf8!important;
+  border-color:#e7dece!important;
+  color:#282238!important;
+}
+body[data-ardyil-theme="midnight"] #study-quiz .surface{
+  background:#1d2030!important;
+  border-color:#3b3548!important;
+  color:#f2eadc!important;
+}
+body[data-ardyil-theme="amethyst"] #study-quiz .surface{
+  background:#30233d!important;
+  border-color:#51405e!important;
+  color:#f7effc!important;
+}
 /* ARDYIL 57.1 — quiz contrast correction */
 body[data-ardyil-theme] #study-quiz .account-label,
 body[data-ardyil-theme] #study-quiz .eyebrow,
