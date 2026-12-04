@@ -32,12 +32,12 @@ Android version code: 5612
 
 ## Quality gates
 
-- [ ] Source validation workflow passed.
-- [ ] Browser interaction and theme contrast tests passed.
-- [ ] Audio-core regression checks passed.
-- [ ] Android release APK built.
-- [ ] APK signed and verified.
-- [ ] Artifact checksum recorded.
+- [x] Source validation workflow passed (runs 47268870723 and 47268874544).
+- [x] Browser interaction and theme contrast tests passed.
+- [x] Audio-core and sound-profile runtime regression checks passed.
+- [x] Android release APK built (run 47268870999).
+- [x] APK signed and verified with apksigner v1/v2/v3.
+- [x] Artifact ID 15810771214; SHA-256 6c1f74c5dca3d5786e4ebdce22047b9471ca17655d7d77b70eb7418748b2870b.
 - [ ] Install/update tested on Infinix Smart 8, Android 13.
 - [ ] Saved profile and learning progress confirmed after update.
 - [ ] All button layouts, font scales, theme contrast, sound profiles, mute, and volume checked on-device.
@@ -46,3 +46,13 @@ Android version code: 5612
 ## Release integrity
 
 Do not report 57.0 as complete or ready to install until the build workflow succeeds and the signed artifact is inspected. Do not mark physical-device checks complete without testing the actual handset. Retain ARDYIL 56.9 as the fallback until the 57.0 update is verified.
+
+
+## Verified release artifact
+
+- PR #30 merged to main by commit 73884276f10dedd39f9c62c8369ffcb51412385d.
+- Artifact: ARDYIL-57.0-Private-APK (ID 15810771214).
+- APK size: 2,262,351 bytes.
+- APK SHA-256: 6c1f74c5dca3d5786e4ebdce22047b9471ca17655d7d77b70eb7418748b2870b.
+- Signing certificate SHA-256: b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64 (same as 56.9).
+- Remaining checks: physical installation/update and feature testing on Infinix Smart 8, Android 13.
