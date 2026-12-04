@@ -8,6 +8,12 @@ REQUIRED = [
     'id="ardyil-57-design-system"',
     'id="ardyil-57-sound-engine"',
     'id="ardyil-57-1-quiz-contrast"',
+    'id="ardyil-57-2-accessibility"',
+    '@media (prefers-reduced-motion: reduce)',
+    '@media (prefers-contrast: more)',
+    '@media (forced-colors: active)',
+    'outline:3px solid Highlight!important',
+    'transition-duration:0s!important',
     'id="ardyilSoundStyleSetting"',
     'id="ardyilSoundStyle"',
     'id="effectsToggle"',
@@ -47,7 +53,7 @@ SOUND_KINDS = [
 ]
 
 def fail(message: str) -> None:
-    raise SystemExit(f"::error::ARDYIL 57.1 UI check failed: {message}")
+    raise SystemExit(f"::error::ARDYIL 57.2 UI check failed: {message}")
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -69,6 +75,7 @@ def main() -> int:
         "ardyil-57-design-system",
         "ardyil-57-sound-engine",
         "ardyil-57-1-quiz-contrast",
+        "ardyil-57-2-accessibility",
         "ardyilSoundStyleSetting",
         "ardyilSoundStyle",
     ):
@@ -78,10 +85,10 @@ def main() -> int:
 
     if "Karakter efek suara" not in html or "Lembut" not in html or "Klasik" not in html or "Ceria" not in html:
         fail("The offline sound-profile selector is incomplete.")
-    if "ULTIMATE ENGLISH ACADEMY · 57.1" not in html:
-        fail("The visible application version label was not updated to 57.1.")
+    if "ULTIMATE ENGLISH ACADEMY · 57.2" not in html:
+        fail("The visible application version label was not updated to 57.2.")
 
-    print("ARDYIL 57.1 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
+    print("ARDYIL 57.2 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
     return 0
 
 if __name__ == "__main__":

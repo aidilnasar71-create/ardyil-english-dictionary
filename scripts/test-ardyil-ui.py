@@ -1816,6 +1816,48 @@ def main() -> int:
                 "menu enam kelompok dan 21 tautan drawer memiliki area sentuh memadai"
             )
 
+            # ARDYIL 57.2 — respect operating-system accessibility preferences.
+            page.emulate_media(reduced_motion="reduce")
+            motion_preferences = page.evaluate("""() => {
+                const target = document.querySelector("#menuToggle");
+                const style = getComputedStyle(target);
+                return {
+                    matches: matchMedia("(prefers-reduced-motion: reduce)").matches,
+                    transitionDuration: style.transitionDuration,
+                    animationDuration: style.animationDuration
+                };
+            }""")
+            if (not motion_preferences["matches"]
+                    or motion_preferences["transitionDuration"] != "0s"
+                    or motion_preferences["animationDuration"] != "0s"):
+                raise AssertionError(
+                    "System reduced-motion preference was not applied: "
+                    + json.dumps(motion_preferences, ensure_ascii=False)
+                )
+
+            page.emulate_media(contrast="more")
+            contrast_preference = page.evaluate(
+                '() => matchMedia("(prefers-contrast: more)").matches'
+            )
+            if not contrast_preference:
+                raise AssertionError("The browser did not activate the increased-contrast preference.")
+
+            page.emulate_media(forced_colors="active")
+            forced_colors = page.evaluate(
+                '() => matchMedia("(forced-colors: active)").matches'
+            )
+            if not forced_colors:
+                raise AssertionError("The browser did not activate forced-colors accessibility mode.")
+
+            page.emulate_media(
+                reduced_motion="no-preference",
+                contrast="no-preference",
+                forced_colors="none"
+            )
+            passed.append(
+                "preferensi aksesibilitas sistem: reduced motion, increased contrast, and forced colors"
+            )
+
             if page_errors:
                 raise AssertionError("Uncaught JavaScript errors: " + " | ".join(page_errors))
             passed.append("tidak ada JavaScript exception pada skenario uji browser")

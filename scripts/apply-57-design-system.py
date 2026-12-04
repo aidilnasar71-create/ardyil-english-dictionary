@@ -684,6 +684,39 @@ html body[data-ardyil-theme="amethyst"] #study-quiz .surface #quizArea #quizNext
 </style>
 """
 
+ACCESSIBILITY_STYLE = r"""
+<style id="ardyil-57-2-accessibility">
+/* ARDYIL 57.2 — respect operating-system accessibility preferences. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior:auto!important; }
+  *,*::before,*::after {
+    animation-duration:0s!important;
+    animation-iteration-count:1!important;
+    transition-duration:0s!important;
+    scroll-behavior:auto!important;
+  }
+}
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline:3px solid CanvasText!important;
+    outline-offset:4px!important;
+  }
+  body .muted,body small { opacity:1!important; }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline:3px solid Highlight!important;
+    outline-offset:4px!important;
+  }
+  button,input,select,textarea,a { forced-color-adjust:auto!important; }
+  button:disabled {
+    color:GrayText!important;
+    border-color:GrayText!important;
+  }
+}
+</style>
+"""
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: apply-57-design-system.py <packaged-index.html>")
@@ -716,8 +749,8 @@ def main() -> int:
             raise SystemExit("Document body closing tag not found.")
         html = html[:body_end] + SOUND_SCRIPT + "\n" + html[body_end:]
 
-    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.1")
-    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.1")
+    html = html.replace("ULTIMATE ENGLISH ACADEMY · 57.2", "ULTIMATE ENGLISH ACADEMY · 57.1")
+    html = html.replace("ARDYIL OFFLINE EDITION · 57.2", "ARDYIL OFFLINE EDITION · 57.1")
     html = html.replace('<button class="btn primary" id="quizNext" disabled>', '<button class="btn soft" id="quizNext" disabled>')
 
     if 'id="ardyil-57-1-quiz-contrast"' not in html:
@@ -726,8 +759,14 @@ def main() -> int:
             raise SystemExit("HTML body closing tag not found for the final quiz contrast stylesheet.")
         html = html[:body_end] + QUIZ_CONTRAST_STYLE + "\n" + html[body_end:]
 
+    if 'id="ardyil-57-2-accessibility"' not in html:
+        body_end = html.rfind("</body>")
+        if body_end < 0:
+            raise SystemExit("HTML body closing tag not found for the 57.2 accessibility stylesheet.")
+        html = html[:body_end] + ACCESSIBILITY_STYLE + "\\n" + html[body_end:]
+
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL 57.1 design tokens, readable quiz contrast, and offline sound profiles applied.")
+    print("ARDYIL 57.2 design tokens, quiz contrast, offline sound profiles, and OS accessibility preferences applied.")
     return 0
 
 if __name__ == "__main__":
