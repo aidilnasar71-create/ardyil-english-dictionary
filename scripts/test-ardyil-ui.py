@@ -1178,6 +1178,106 @@ def main() -> int:
                     raise AssertionError(f"Quiz size selector failed for {question_count} questions.")
             page.locator("#quizQuestionCount").select_option("10")
             page.evaluate("() => startQuiz()")
+
+            # Regression guard: quiz labels, score, question and disabled CTA must remain readable.
+            for theme, darkmode in (("ivory", False), ("midnight", False), ("amethyst", False), ("ivory", True)):
+                page.evaluate(
+                    "({theme, darkmode}) => { document.body.dataset.ardyilTheme = theme; document.body.classList.toggle('darkmode', darkmode); }",
+                    {"theme": theme, "darkmode": darkmode},
+                )
+                # Let the UI's 160 ms color transition settle before reading computed colors.
+                page.wait_for_timeout(220)
+                theme_description = theme + (" + dark mode" if darkmode else "")
+                contrast = page.evaluate("""() => {
+                    const luminance = (color) => {
+                        const values = color.match(/[\\d.]+/g);
+                        if (!values || values.length < 3) return null;
+                        const channels = values.slice(0, 3).map(Number).map((v) => {
+                            const c = v / 255;
+                            return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                        });
+                        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+                    };
+                    const contrastRatio = (foreground, background) => {
+                        const a = luminance(foreground), b = luminance(background);
+                        if (a === null || b === null) return 0;
+                        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                    };
+                    const surface = document.querySelector("#study-quiz .surface");
+                    const surfaceColor = getComputedStyle(surface).backgroundColor;
+                    const selectors = [
+                        "#study-quiz .eyebrow",
+                        "#study-quiz .account-label",
+                        "#quizArea .progress-meta span",
+                        "#quizArea .progress-meta b",
+                        "#quizArea h3",
+                        "#quizIntro"
+                    ];
+                    const elements = {};
+                    for (const selector of selectors) {
+                        const element = document.querySelector(selector);
+                        elements[selector] = element
+                            ? contrastRatio(getComputedStyle(element).color, surfaceColor)
+                            : 0;
+                    }
+                    elements.surfaceColor = surfaceColor;
+                    elements.foregroundColors = Object.fromEntries(selectors.map((selector) => {
+                        const element = document.querySelector(selector);
+                        return [selector, element ? getComputedStyle(element).color : "missing"];
+                    }));
+                    const next = document.querySelector("#quizArea #quizNext");
+                    elements.disabledNextBackground = next ? getComputedStyle(next).backgroundColor : "missing";
+                    elements.disabledNextColor = next ? getComputedStyle(next).color : "missing";
+                    elements.disabledNextBackgroundImage = next ? getComputedStyle(next).backgroundImage : "missing";
+                    elements.disabledNextInlineStyle = next ? next.getAttribute("style") : "missing";
+                    elements.disabledNextClass = next ? next.className : "missing";
+                    elements.finalQuizStyleExists = !!document.getElementById("ardyil-57-1-quiz-contrast");
+                    elements.matchingQuizButtonRules = [];
+                    for (const sheet of Array.from(document.styleSheets)) {
+                        let rules = [];
+                        try { rules = Array.from(sheet.cssRules); } catch (_) { continue; }
+                        const walk = (items) => items.forEach((rule) => {
+                            if (rule.cssRules) walk(Array.from(rule.cssRules));
+                            if (rule.selectorText && next && next.matches(rule.selectorText)) {
+                                elements.matchingQuizButtonRules.push({
+                                    selector: rule.selectorText,
+                                    background: rule.style.getPropertyValue("background"),
+                                    backgroundImportant: rule.style.getPropertyPriority("background"),
+                                    backgroundColor: rule.style.getPropertyValue("background-color"),
+                                    backgroundColorImportant: rule.style.getPropertyPriority("background-color"),
+                                    color: rule.style.getPropertyValue("color"),
+                                    colorImportant: rule.style.getPropertyPriority("color"),
+                                    opacity: rule.style.getPropertyValue("opacity"),
+                                    order: elements.matchingQuizButtonRules.length
+                                });
+                            }
+                        });
+                        walk(rules);
+                    }
+                    elements.disabledNextState = next ? next.disabled : false;
+                    elements.disabledNext = next
+                        ? contrastRatio(getComputedStyle(next).color, getComputedStyle(next).backgroundColor)
+                        : 0;
+                    elements.disabledNextOpacity = next ? Number(getComputedStyle(next).opacity) : 0;
+                    return elements;
+                }""")
+                low_contrast = {
+                    selector: ratio for selector, ratio in contrast.items()
+                    if type(ratio) in (int, float)
+                    and selector != "disabledNextOpacity"
+                    and ratio < 4.5
+                }
+                if (not contrast["disabledNextState"]
+                        or "soft" not in contrast["disabledNextClass"]
+                        or low_contrast
+                        or contrast["disabledNextOpacity"] < 0.99):
+                    raise AssertionError(
+                        f"Quiz contrast regression in {theme_description}: {low_contrast}; "
+                        f"disabled CTA opacity={contrast['disabledNextOpacity']}; "
+                        f"computed colors={contrast}"
+                    )
+            page.evaluate("() => { document.body.dataset.ardyilTheme = 'ivory'; document.body.classList.remove('darkmode'); }")
+
             for question_index in range(10):
                 page.locator('#quizArea [data-choice="0"]').click()
                 page.locator("#quizNext").click()

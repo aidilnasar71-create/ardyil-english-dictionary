@@ -7,6 +7,7 @@ import sys
 REQUIRED = [
     'id="ardyil-57-design-system"',
     'id="ardyil-57-sound-engine"',
+    'id="ardyil-57-1-quiz-contrast"',
     'id="ardyilSoundStyleSetting"',
     'id="ardyilSoundStyle"',
     'id="effectsToggle"',
@@ -16,6 +17,19 @@ REQUIRED = [
     'body[data-ardyil-theme="midnight"]',
     'body[data-ardyil-theme="amethyst"]',
     'body.darkmode',
+    'body[data-ardyil-theme="ivory"] #study-quiz .surface',
+    'body[data-ardyil-theme="midnight"] #study-quiz .surface',
+    'body[data-ardyil-theme="amethyst"] #study-quiz .surface',
+    'body[data-ardyil-theme="ivory"] #study-quiz #quizArea h3',
+    '<button class="btn soft" id="quizNext" disabled>',
+    'body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext.btn.soft:disabled',
+    'body[data-ardyil-theme="midnight"] #study-quiz #quizArea #quizNext.btn.soft:disabled',
+    'body[data-ardyil-theme="amethyst"] #study-quiz #quizArea #quizNext.btn.soft:disabled',
+    'html body[data-ardyil-theme="ivory"] #study-quiz #quizArea button#quizNext.btn.soft:disabled',
+    'html body[data-ardyil-theme="midnight"] #study-quiz #quizArea button#quizNext.btn.soft:disabled',
+    'html body[data-ardyil-theme="amethyst"] #study-quiz #quizArea button#quizNext.btn.soft:disabled',
+    'body[data-ardyil-theme="midnight"] #study-quiz #quizArea h3',
+    'body[data-ardyil-theme="amethyst"] #study-quiz #quizArea h3',
     '.btn.primary',
     '.btn.soft',
     '.btn.ghost',
@@ -33,7 +47,7 @@ SOUND_KINDS = [
 ]
 
 def fail(message: str) -> None:
-    raise SystemExit(f"::error::ARDYIL 57.0 UI check failed: {message}")
+    raise SystemExit(f"::error::ARDYIL 57.1 UI check failed: {message}")
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -54,6 +68,7 @@ def main() -> int:
     for element_id in (
         "ardyil-57-design-system",
         "ardyil-57-sound-engine",
+        "ardyil-57-1-quiz-contrast",
         "ardyilSoundStyleSetting",
         "ardyilSoundStyle",
     ):
@@ -63,10 +78,10 @@ def main() -> int:
 
     if "Karakter efek suara" not in html or "Lembut" not in html or "Klasik" not in html or "Ceria" not in html:
         fail("The offline sound-profile selector is incomplete.")
-    if "ULTIMATE ENGLISH ACADEMY · 57.0" not in html:
-        fail("The visible application version label was not updated to 57.0.")
+    if "ULTIMATE ENGLISH ACADEMY · 57.1" not in html:
+        fail("The visible application version label was not updated to 57.1.")
 
-    print("ARDYIL 57.0 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
+    print("ARDYIL 57.1 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
     return 0
 
 if __name__ == "__main__":
