@@ -513,7 +513,10 @@ def main() -> int:
     if 'id="ardyil-57-sound-engine"' not in html:
         if "</body>" not in html:
             raise SystemExit("HTML body closing tag not found.")
-        html = html.replace("</body>", SOUND_SCRIPT + "\n</body>", 1)
+        body_end = html.rfind("</body>")
+        if body_end < 0:
+            raise SystemExit("Document body closing tag not found.")
+        html = html[:body_end] + SOUND_SCRIPT + "\n" + html[body_end:]
 
     html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.0")
     html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.0")
