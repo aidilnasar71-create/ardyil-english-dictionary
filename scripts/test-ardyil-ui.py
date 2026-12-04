@@ -1240,7 +1240,8 @@ def main() -> int:
                 if low_contrast or contrast["disabledNextOpacity"] < 0.99:
                     raise AssertionError(
                         f"Quiz contrast regression in {theme}: {low_contrast}; "
-                        f"disabled CTA opacity={contrast['disabledNextOpacity']}"
+                        f"disabled CTA opacity={contrast['disabledNextOpacity']}; "
+                        f"computed colors={contrast}"
                     )
             page.evaluate("(theme) => { document.body.dataset.ardyilTheme = theme; }", "ivory")
 
