@@ -645,6 +645,45 @@ SOUND_SCRIPT = r"""
 </script>
 """
 
+QUIZ_CONTRAST_STYLE = r"""
+<style id="ardyil-57-1-quiz-contrast">
+/* Last-loaded quiz palette: readable controls win over legacy button rules. */
+html body[data-ardyil-theme="ivory"] #study-quiz .surface #quizArea #quizNext.btn.soft:disabled{
+  background:#f1e8d8!important;
+  background-image:none!important;
+  background-color:#f1e8d8!important;
+  color:#282238!important;
+  -webkit-text-fill-color:#282238!important;
+  border:1px solid #e7dece!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+html body[data-ardyil-theme="midnight"] #study-quiz .surface #quizArea #quizNext.btn.soft:disabled{
+  background:#393244!important;
+  background-image:none!important;
+  background-color:#393244!important;
+  color:#f2eadc!important;
+  -webkit-text-fill-color:#f2eadc!important;
+  border:1px solid #5b506a!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+html body[data-ardyil-theme="amethyst"] #study-quiz .surface #quizArea #quizNext.btn.soft:disabled{
+  background:#44334f!important;
+  background-image:none!important;
+  background-color:#44334f!important;
+  color:#f3eafa!important;
+  -webkit-text-fill-color:#f3eafa!important;
+  border:1px solid #665175!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+</style>
+"""
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: apply-57-design-system.py <packaged-index.html>")
@@ -680,6 +719,13 @@ def main() -> int:
     html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.1")
     html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.1")
     html = html.replace('<button class="btn primary" id="quizNext" disabled>', '<button class="btn soft" id="quizNext" disabled>')
+
+    if 'id="ardyil-57-1-quiz-contrast"' not in html:
+        body_end = html.rfind("</body>")
+        if body_end < 0:
+            raise SystemExit("HTML body closing tag not found for the final quiz contrast stylesheet.")
+        html = html[:body_end] + QUIZ_CONTRAST_STYLE + "\\n" + html[body_end:]
+
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 57.1 design tokens, readable quiz contrast, and offline sound profiles applied.")
     return 0
