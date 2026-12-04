@@ -689,10 +689,20 @@ ACCESSIBILITY_STYLE = r"""
 /* ARDYIL 57.2 — respect operating-system accessibility preferences. */
 @media (prefers-reduced-motion: reduce) {
   html:focus-within { scroll-behavior:auto!important; }
-  *,*::before,*::after {
+  html body,html body.reduce-motion {
     animation-duration:0s!important;
     animation-iteration-count:1!important;
     transition-duration:0s!important;
+    scroll-behavior:auto!important;
+  }
+  html body.reduce-motion *,html body * ,
+  html body.reduce-motion *::before,html body *::before,
+  html body.reduce-motion *::after,html body *::after {
+    animation-duration:0s!important;
+    animation-delay:0s!important;
+    animation-iteration-count:1!important;
+    transition-duration:0s!important;
+    transition-delay:0s!important;
     scroll-behavior:auto!important;
   }
 }
