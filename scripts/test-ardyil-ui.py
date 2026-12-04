@@ -1236,7 +1236,7 @@ def main() -> int:
                 }""")
                 low_contrast = {
                     selector: ratio for selector, ratio in contrast.items()
-                    if isinstance(ratio, (int, float))
+                    if type(ratio) in (int, float)
                     and selector != "disabledNextOpacity"
                     and ratio < 4.5
                 }
