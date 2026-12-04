@@ -1,4 +1,4 @@
-name: Validate ARDYIL 57.1 Source and Storage Integrity (No APK)
+name: Validate ARDYIL 57.2 Source and Storage Integrity (No APK)
 
 on:
   workflow_dispatch:
@@ -31,6 +31,7 @@ on:
       - main
       - feature/ardyil-57-0-design-system-sound
       - feature/ardyil-57-1-quiz-contrast
+      - feature/ardyil-57-2-video-ux-fixes
     paths:
       - 'ardyil50-offline.html'
       - 'ARDYIL_50_Online_Android_Project_Source.zip'
@@ -64,7 +65,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate ARDYIL 57.1 source
+      - name: Validate ARDYIL 57.2 source
         shell: bash
         run: |
           set -euo pipefail
