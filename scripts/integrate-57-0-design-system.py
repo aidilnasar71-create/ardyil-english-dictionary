@@ -112,7 +112,7 @@ body[data-ardyil-theme] .setting{gap:12px;padding:15px 0}
 body[data-ardyil-theme] .setting b{font-size:14px;line-height:1.45;color:var(--ink)}
 body[data-ardyil-theme] .actions{gap:10px;align-items:stretch}
 body[data-ardyil-theme] .actions>.btn{flex:1 1 140px}
-body[data-ardyil-theme] :focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px!important}
+body[data-ardyil-theme] button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px!important}
 body[data-ardyil-theme] #ardyilBottomNav .navbtn{
   min-height:60px!important;min-width:0!important;padding:5px 3px!important;
   border-radius:16px!important;font-family:var(--ardyil-ui-font)!important;
