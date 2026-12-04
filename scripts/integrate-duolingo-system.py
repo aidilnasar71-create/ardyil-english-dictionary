@@ -5,18 +5,21 @@ import sys
 
 STYLE = r"""
 <style id="ardyil-duolingo-integration-css">
-/* ARDYIL 56.9 — five-tab navigation and weekly learning leaderboard */
+/* ARDYIL 57.2 — six-tab navigation, compact Back control, and local weekly leaderboard */
 #ardyilQuickAccess{display:none!important}
 #home-quick-launch [data-ardyil-launch="dashboard"]{display:none!important}
-/* Keep the legacy Back/Home dock above the new tab bar and reserve a safe scroll area. */
-html{scroll-padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
-.app{padding-bottom:calc(190px + var(--safe,0px))!important}
-#ardyilNavDock{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+/* Reserve room for one compact Back control and the single six-tab navigation bar. */
+html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.app{padding-bottom:calc(120px + var(--safe,0px))!important}
+#ardyilNavDock{left:12px!important;right:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;width:44px!important;transform:none!important;gap:0!important;z-index:46!important}
+#ardyilNavDock #ardyilHomeAction.ardyil-nav-home{display:none!important}
+#ardyilNavDock .ardyil-nav-action{width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important}
+#ardyilBackAction::before{content:"←";font-size:20px;font-weight:950;line-height:1}
 .bottomnav.ardyil-bottomnav{
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
   position:fixed;left:50%;right:auto;bottom:calc(8px + var(--safe,0px));
-  transform:translateX(-50%);width:calc(100% - 20px);max-width:760px;
-  z-index:45;padding:6px 5px calc(7px + var(--safe,0px));gap:3px;
+  transform:translateX(-50%);width:calc(100% - 16px);max-width:760px;
+  z-index:45;padding:6px 3px calc(7px + var(--safe,0px));gap:2px;
   border:1px solid var(--line);border-radius:22px;
   background:color-mix(in srgb,var(--paper) 94%,transparent);
   box-shadow:0 12px 34px rgba(20,16,35,.20);backdrop-filter:blur(18px);
@@ -65,7 +68,7 @@ html{scroll-padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
 #page-leaderboard .ardyil-lb-empty{padding:22px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:12px;line-height:1.65}
 #page-leaderboard .ardyil-lb-privacy{margin:13px 2px 0;color:var(--muted);font-size:10px;line-height:1.65}
 @media(max-width:390px){
-  .ardyil-bottomnav{width:calc(100% - 14px);padding-left:3px;padding-right:3px}
+  .ardyil-bottomnav{width:calc(100% - 12px);padding-left:2px;padding-right:2px}
   .ardyil-bottomnav .navbtn{min-height:56px}
   .ardyil-bottomnav .navbtn .nav-label{font-size:8px}
   #page-leaderboard .ardyil-lb-row{grid-template-columns:34px minmax(0,1fr) auto;gap:7px;padding:10px}
@@ -100,6 +103,9 @@ PAGE = r"""
 
 NAV = r"""
 <nav class="bottomnav ardyil-bottomnav" id="ardyilBottomNav" aria-label="Navigasi utama ARDYIL">
+  <button type="button" class="navbtn" data-page="home" data-go="home" aria-label="Beranda">
+    <span class="nicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg></span><span class="nav-label">Beranda</span>
+  </button>
   <button type="button" class="navbtn" data-page="map" data-go="map" aria-label="Jalur belajar">
     <span class="nicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5l5-2 6 2 5-2v14l-5 2-6-2-5 2Z"/><path d="M9 3v14M15 5v14"/></svg></span><span class="nav-label">Belajar</span>
   </button>
@@ -247,7 +253,7 @@ def main() -> int:
             raise SystemExit("Penutup body HTML tidak ditemukan.")
         html = html[:body_close] + SCRIPT + "\n" + html[body_close:]
     required = [
-        'id="ardyilBottomNav"', 'data-page="map"', 'data-page="belajar"',
+        'id="ardyilBottomNav"', 'data-page="home"', 'data-page="map"', 'data-page="belajar"',
         'data-page="leaderboard"', 'data-page="jelajah"', 'data-page="profil"',
         'id="page-leaderboard"', "state.xpEvents.push({at:Date.now()",
         "window.renderArdyilLocalLeaderboard=renderLocalLeaderboard",
@@ -256,7 +262,7 @@ def main() -> int:
     if missing:
         raise SystemExit("Integrasi ARDYIL belum lengkap: " + ", ".join(missing))
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL Duolingo integration: PASS — five navigation tabs, weekly local XP leaderboard, privacy label, and XP event ledger.")
+    print("ARDYIL 57.2 navigation: PASS — six main tabs, compact Back control, weekly local XP leaderboard, and XP event ledger.")
     return 0
 
 if __name__ == "__main__":

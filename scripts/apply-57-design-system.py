@@ -529,6 +529,33 @@ body.reduce-motion *::after{
   animation-iteration-count:1!important;
   transition-duration:.01ms!important;
 }
+
+/* Last-loaded 57.2 readability corrections for light-theme surfaces. */
+body[data-ardyil-theme] .nav-drawer .drawer-section-label{color:var(--ardyil-text-muted)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-group[open]>.drawer-section-label{color:var(--ardyil-text-strong)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-chevron{color:var(--ardyil-text-strong)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-link small,
+body[data-ardyil-theme] .nav-drawer .drawer-link i,
+body[data-ardyil-theme] .nav-drawer .drawer-brand small{color:var(--ardyil-text-muted)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-section-label{font-size:11px;letter-spacing:.10em}
+body[data-ardyil-theme] .nav-drawer .drawer-link small{font-size:10px;line-height:1.45}
+body[data-ardyil-theme] .muted,
+body[data-ardyil-theme] .page-intro,
+body[data-ardyil-theme] .feature p,
+body[data-ardyil-theme] .lesson-text small{color:var(--ardyil-text-muted)!important}
+body[data-ardyil-theme] .learning-intelligence-panel{
+  background:linear-gradient(135deg,#211d3b 0%,#373064 58%,#155b68 100%)!important;
+  border:1px solid #514977!important;color:#fff!important;
+}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-kicker{color:#e3ddff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-head h3{color:#fff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-copy{color:#eeeaff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-status{color:#f7f4ff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-stat small{color:#e6e0ff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-stat b{color:#fff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-stat em,
+body[data-ardyil-theme] .learning-intelligence-panel .intel-foot small{color:#e6e0f6!important}
+
 </style>
 """
 
@@ -684,6 +711,38 @@ html body[data-ardyil-theme="amethyst"] #study-quiz .surface #quizArea #quizNext
 </style>
 """
 
+
+UX_FIX_STYLE = r"""
+<style id="ardyil-57-2-ux-contrast">
+/* Apply after legacy theme/component CSS so contrast remains stable in every theme. */
+body[data-ardyil-theme] .nav-drawer .drawer-section-label{color:var(--ardyil-text-muted)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-group[open]>.drawer-section-label{color:var(--ardyil-text-strong)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-chevron{color:var(--ardyil-text-strong)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-link small,
+body[data-ardyil-theme] .nav-drawer .drawer-link i,
+body[data-ardyil-theme] .nav-drawer .drawer-brand small{color:var(--ardyil-text-muted)!important}
+body[data-ardyil-theme] .nav-drawer .drawer-section-label{font-size:11px;letter-spacing:.10em}
+body[data-ardyil-theme] .nav-drawer .drawer-link small{font-size:10px;line-height:1.45}
+body[data-ardyil-theme] .muted,
+body[data-ardyil-theme] .page-intro,
+body[data-ardyil-theme] .feature p,
+body[data-ardyil-theme] .lesson-text small{color:var(--ardyil-text-muted)!important}
+body[data-ardyil-theme] .learning-intelligence-panel{
+  background:linear-gradient(135deg,#211d3b 0%,#373064 58%,#155b68 100%)!important;
+  border:1px solid #514977!important;color:#fff!important;
+}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-kicker{color:#e3ddff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-head h3{color:#fff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-copy{color:#eeeaff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-status{color:#f7f4ff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-stat small{color:#e6e0ff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-stat b{color:#fff!important}
+body[data-ardyil-theme] .learning-intelligence-panel .intel-stat em,
+body[data-ardyil-theme] .learning-intelligence-panel .intel-foot small{color:#e6e0f6!important}
+</style>
+"""
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: apply-57-design-system.py <packaged-index.html>")
@@ -716,8 +775,10 @@ def main() -> int:
             raise SystemExit("Document body closing tag not found.")
         html = html[:body_end] + SOUND_SCRIPT + "\n" + html[body_end:]
 
-    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.1")
-    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.1")
+    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.2")
+    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.2")
+    html = html.replace("ARDYIL 56.8 · ADAPTIVE LEARNING INTELLIGENCE", "ARDYIL 57.2 · ADAPTIVE LEARNING INTELLIGENCE")
+    html = html.replace("ARDYIL 56.8 — COMPLETE MULTI-PAGE CURRICULUM", "ARDYIL 57.2 — COMPLETE MULTI-PAGE CURRICULUM")
     html = html.replace('<button class="btn primary" id="quizNext" disabled>', '<button class="btn soft" id="quizNext" disabled>')
 
     if 'id="ardyil-57-1-quiz-contrast"' not in html:
@@ -726,8 +787,14 @@ def main() -> int:
             raise SystemExit("HTML body closing tag not found for the final quiz contrast stylesheet.")
         html = html[:body_end] + QUIZ_CONTRAST_STYLE + "\n" + html[body_end:]
 
+    if 'id="ardyil-57-2-ux-contrast"' not in html:
+        body_end = html.rfind("</body>")
+        if body_end < 0:
+            raise SystemExit("HTML body closing tag not found for ARDYIL 57.2 readability fixes.")
+        html = html[:body_end] + UX_FIX_STYLE + "\n" + html[body_end:]
+
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL 57.1 design tokens, readable quiz contrast, and offline sound profiles applied.")
+    print("ARDYIL 57.2 design tokens, theme-readable navigation, analytics contrast, quiz contrast, and offline sound profiles applied.")
     return 0
 
 if __name__ == "__main__":

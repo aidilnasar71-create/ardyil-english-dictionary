@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update ARDYIL's browser regression checks for the new five-tab navigation."""
+"""Update ARDYIL's browser regression checks for the new six-tab navigation."""
 from pathlib import Path
 import sys
 
@@ -8,18 +8,18 @@ OLD = '''                if page.locator(".bottomnav").count() != 0:
 '''
 NEW = '''                bottom_nav = page.locator("#ardyilBottomNav")
                 if bottom_nav.count() != 1 or not bottom_nav.is_visible():
-                    raise AssertionError(f"The five-tab bottom navigation must be visible at {width}x{height}.")
+                    raise AssertionError(f"The six-tab bottom navigation must be visible at {width}x{height}.")
                 tabs = bottom_nav.locator(".navbtn")
-                if tabs.count() != 5:
-                    raise AssertionError("The primary navigation must contain exactly five tabs.")
+                if tabs.count() != 6:
+                    raise AssertionError("The primary navigation must contain exactly six tabs.")
                 for tab_index in range(tabs.count()):
                     tab_box = tabs.nth(tab_index).bounding_box()
                     if not tab_box or tab_box["width"] < 42 or tab_box["height"] < 48:
                         raise AssertionError(f"Bottom navigation tab {tab_index + 1} has an insufficient touch target.")
 '''
 INTERACTION_MARKER = '            # Secondary destinations must remain reachable from the drawer.'
-INTERACTION = '''            # The five main destinations must navigate to their corresponding ARDYIL pages.
-            for destination in ("map", "belajar", "leaderboard", "jelajah", "profil"):
+INTERACTION = '''            # The six main destinations must navigate to their corresponding ARDYIL pages.
+            for destination in ("home", "map", "belajar", "leaderboard", "jelajah", "profil"):
                 tab = page.locator(f'#ardyilBottomNav .navbtn[data-page="{destination}"]')
                 tab.click()
                 page.wait_for_function(
@@ -30,7 +30,17 @@ INTERACTION = '''            # The five main destinations must navigate to their
                     raise AssertionError(f"Bottom navigation did not mark {destination} as active.")
             if page.locator("#ardyilLeaderboardWeek").count() != 1 or page.locator("#ardyilLeaderboardList").count() != 1:
                 raise AssertionError("The weekly leaderboard is missing its period or ranking list.")
-            passed.append("five-tab navigation, five destination routes, and weekly local leaderboard render")
+            passed.append("six-tab navigation, six destination routes, and weekly local leaderboard render")
+            back_dock = page.locator("#ardyilNavDock")
+            back_button = page.locator("#ardyilBackAction")
+            home_button = page.locator("#ardyilHomeAction")
+            if back_dock.count() != 1 or back_button.count() != 1 or home_button.count() != 1:
+                raise AssertionError("The compact Back dock and its two known controls must remain in the document.")
+            if home_button.evaluate("(el) => getComputedStyle(el).display") != "none":
+                raise AssertionError("The redundant Home dock button must stay hidden.")
+            back_size = back_button.evaluate("(el) => { const s=getComputedStyle(el); return [s.width,s.height,s.display]; }")
+            if back_size[0] != "44px" or back_size[1] != "44px" or back_size[2] == "none":
+                raise AssertionError("The Back control must use the compact 44px touch target.")
 
 ''' + INTERACTION_MARKER
 
@@ -39,11 +49,11 @@ def main() -> int:
         raise SystemExit("Usage: patch-duolingo-ui-regression.py <test-ardyil-ui.py>")
     path = Path(sys.argv[1])
     source = path.read_text(encoding="utf-8")
-    if "The five-tab bottom navigation must be visible" not in source:
+    if "The six-tab bottom navigation must be visible" not in source:
         if OLD not in source:
             raise SystemExit("Old navigation assertion was not found in the browser test.")
         source = source.replace(OLD, NEW, 1)
-    if "five-tab navigation, five destination routes" not in source:
+    if "six-tab navigation, six destination routes" not in source:
         if INTERACTION_MARKER not in source:
             raise SystemExit("Drawer regression insertion point was not found.")
         source = source.replace(INTERACTION_MARKER, INTERACTION, 1)
@@ -73,7 +83,7 @@ def main() -> int:
                 raise AssertionError("Quick navigation did not reflect the active destination.")
 '''
     quick_access_new = '''            if page.locator("#ardyilQuickAccess").is_visible():
-                raise AssertionError("The legacy seven-item quick strip must stay hidden under five-tab navigation.")
+                raise AssertionError("The legacy seven-item quick strip must stay hidden under six-tab navigation.")
             activate_destination(page, "studio")
             activate_destination(page, "game")
 '''
@@ -82,8 +92,24 @@ def main() -> int:
             raise SystemExit("Legacy quick-navigation regression block was not found.")
         source = source.replace(quick_access_old, quick_access_new, 1)
 
+    home_action_old = """            page.locator("#ardyilHomeAction").click()
+            page.wait_for_function(
+                "document.getElementById('page-home').classList.contains('active')",
+                timeout=5000,
+            )"""
+    home_action_new = """            home_tab = page.locator('#ardyilBottomNav .navbtn[data-page="home"]')
+            home_tab.click()
+            page.wait_for_function(
+                "document.getElementById('page-home').classList.contains('active')",
+                timeout=5000,
+            )"""
+    if "home_tab = page.locator" not in source:
+        if source.count(home_action_old) != 2:
+            raise SystemExit("Expected two obsolete Home-dock interactions in the browser test.")
+        source = source.replace(home_action_old, home_action_new)
+
     path.write_text(source, encoding="utf-8")
-    print("ARDYIL browser regression test adapted for five-tab navigation and leaderboard.")
+    print("ARDYIL browser regression test adapted for six-tab navigation and leaderboard.")
     return 0
 
 if __name__ == "__main__":
