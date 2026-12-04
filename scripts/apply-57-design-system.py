@@ -724,7 +724,7 @@ def main() -> int:
         body_end = html.rfind("</body>")
         if body_end < 0:
             raise SystemExit("HTML body closing tag not found for the final quiz contrast stylesheet.")
-        html = html[:body_end] + QUIZ_CONTRAST_STYLE + "\\n" + html[body_end:]
+        html = html[:body_end] + QUIZ_CONTRAST_STYLE + "\n" + html[body_end:]
 
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 57.1 design tokens, readable quiz contrast, and offline sound profiles applied.")
