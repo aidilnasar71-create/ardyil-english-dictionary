@@ -92,21 +92,17 @@ def main() -> int:
             raise SystemExit("Legacy quick-navigation regression block was not found.")
         source = source.replace(quick_access_old, quick_access_new, 1)
 
-    home_action_old = (
-        '            page.locator("#ardyilHomeAction").click()\\n'
-        '            page.wait_for_function(\\n'
-        '                "document.getElementById(\\'page-home\\').classList.contains(\\'active\\')",\\n'
-        '                timeout=5000,\\n'
-        '            )'
-    )
-    home_action_new = (
-        '            home_tab = page.locator(\\'#ardyilBottomNav .navbtn[data-page="home"]\\')\\n'
-        '            home_tab.click()\\n'
-        '            page.wait_for_function(\\n'
-        '                "document.getElementById(\\'page-home\\').classList.contains(\\'active\\')",\\n'
-        '                timeout=5000,\\n'
-        '            )'
-    )
+    home_action_old = """            page.locator("#ardyilHomeAction").click()
+            page.wait_for_function(
+                "document.getElementById('page-home').classList.contains('active')",
+                timeout=5000,
+            )"""
+    home_action_new = """            home_tab = page.locator('#ardyilBottomNav .navbtn[data-page="home"]')
+            home_tab.click()
+            page.wait_for_function(
+                "document.getElementById('page-home').classList.contains('active')",
+                timeout=5000,
+            )"""
     if "home_tab = page.locator" not in source:
         if source.count(home_action_old) != 2:
             raise SystemExit("Expected two obsolete Home-dock interactions in the browser test.")
