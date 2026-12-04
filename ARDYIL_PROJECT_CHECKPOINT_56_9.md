@@ -2,10 +2,10 @@
 
 Base checkpoint: 56.8  
 Repository: aidilnasar71-create/ardyil-english-dictionary  
-Working branch: feature/ardyil-56-9-duolingo-navigation  
+Branch: main  
+Merge commit: 2b8c318421b744c64798d059c4d3996d716afbde  
 Version name: 56.9  
-Android version code: 5611  
-Branch synchronization commit: 6ef7452983aecafd6d2a9f8d10cd3340b495b559
+Android version code: 5611
 
 ## Integration scope
 
@@ -23,28 +23,33 @@ Branch synchronization commit: 6ef7452983aecafd6d2a9f8d10cd3340b495b559
 - [x] Integration patcher runs against the packaged Android `index.html`.
 - [x] Browser regression verifies five tabs, minimum touch areas, and all five navigation routes.
 - [x] Weekly leaderboard period and list render without JavaScript exceptions.
-- [x] Existing dictionary, curriculum, account, theme, Word Quest, and UI regression checks pass in the CI run.
-- [x] Android release APK builds.
+- [x] Existing dictionary, curriculum, account, theme, Word Quest, and UI regression checks pass.
+- [x] Android release APK builds from `main`.
 - [x] APK signing and `apksigner verify` pass (v1/v2/v3).
+- [x] Source/storage validation workflow passes.
 - [x] Signed APK artifact and SHA-256 are recorded.
 - [ ] Physical installation/update and saved-progress preservation on Infinix Smart 8.
 - [ ] Real-device microphone, camera/gallery, notification, touch, performance, and crash checks.
 
-## Build evidence
+## Build evidence from main
 
-- GitHub Actions run: https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47157250262
-- Run ID: `47157250262`
+- Build run: https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47260228635
+- Source validation run: https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47260228556
+- Build run ID: `47260228635` (success)
+- Validation run ID: `47260228556` (success)
 - Artifact name: `ARDYIL-56.9-Private-APK`
-- Artifact ID: `15752980610`
+- Artifact ID: `15806177635`
 - APK size: `2,258,255` bytes
 - APK SHA-256: `f31b90be373e3eac76cfc789a51dcc59919bbda141fdb02d679314fad6fba9a3`
-- Signer certificate SHA-256 (same as 56.8): `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`
+- Signer certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`
 
 ## Next required work
 
-1. Install the signed APK on the target Infinix Smart 8 and verify it updates the existing installation without uninstalling or losing local progress.
-2. Exercise the five navigation destinations and check that the tab bar does not cover lesson controls.
-3. Check native microphone, camera/gallery, and scheduled notification behavior on the handset.
-4. Record any issues and create a follow-up patch plus a fresh signed build before declaring device validation complete.
+1. Back up student progress from the currently installed app before updating.
+2. Install the signed 56.9 APK over the existing app; do not uninstall first.
+3. Confirm the app updates successfully and all saved student accounts/progress remain present.
+4. Exercise all five navigation destinations and confirm the tab bar does not cover lesson controls.
+5. Check offline mode, camera/gallery, microphone recording/playback, and scheduled notifications on the handset.
+6. Record any issues and create a follow-up patch plus a fresh signed build before declaring device validation complete.
 
-Do not mark the release as physically device-tested or Play Store-ready until those checks are actually completed.
+A successful CI build and signature verification do not substitute for physical-device testing. Do not mark the release as Play Store-ready until the remaining compliance and device checks are completed.
