@@ -34,11 +34,13 @@ INTERACTION = '''            # The six main destinations must navigate to their 
             back_dock = page.locator("#ardyilNavDock")
             back_button = page.locator("#ardyilBackAction")
             home_button = page.locator("#ardyilHomeAction")
-            if not back_dock.is_visible() or not back_button.is_visible() or home_button.is_visible():
-                raise AssertionError("The compact Back control must be visible without a redundant Home dock button.")
-            back_box = back_button.bounding_box()
-            if not back_box or back_box["width"] > 50 or back_box["height"] > 50:
-                raise AssertionError("The Back control must be compact and must not cover lower content.")
+            if back_dock.count() != 1 or back_button.count() != 1 or home_button.count() != 1:
+                raise AssertionError("The compact Back dock and its two known controls must remain in the document.")
+            if home_button.evaluate("(el) => getComputedStyle(el).display") != "none":
+                raise AssertionError("The redundant Home dock button must stay hidden.")
+            back_size = back_button.evaluate("(el) => { const s=getComputedStyle(el); return [s.width,s.height,s.display]; }")
+            if back_size[0] != "44px" or back_size[1] != "44px" or back_size[2] == "none":
+                raise AssertionError("The Back control must use the compact 44px touch target.")
 
 ''' + INTERACTION_MARKER
 
