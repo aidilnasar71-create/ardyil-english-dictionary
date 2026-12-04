@@ -1180,11 +1180,12 @@ def main() -> int:
             page.evaluate("() => startQuiz()")
 
             # Regression guard: quiz labels, score, question and disabled CTA must remain readable.
-            for theme in ("ivory", "midnight", "amethyst"):
+            for theme, darkmode in (("ivory", False), ("midnight", False), ("amethyst", False), ("ivory", True)):
                 page.evaluate(
-                    "(theme) => { document.body.dataset.ardyilTheme = theme; document.body.classList.remove('darkmode'); }",
-                    theme,
+                    "({theme, darkmode}) => { document.body.dataset.ardyilTheme = theme; document.body.classList.toggle('darkmode', darkmode); }",
+                    {"theme": theme, "darkmode": darkmode},
                 )
+                theme_description = theme + (" + dark mode" if darkmode else "")
                 contrast = page.evaluate("""() => {
                     const luminance = (color) => {
                         const values = color.match(/[\\d.]+/g);
@@ -1244,11 +1245,11 @@ def main() -> int:
                         or low_contrast
                         or contrast["disabledNextOpacity"] < 0.99):
                     raise AssertionError(
-                        f"Quiz contrast regression in {theme}: {low_contrast}; "
+                        f"Quiz contrast regression in {theme_description}: {low_contrast}; "
                         f"disabled CTA opacity={contrast['disabledNextOpacity']}; "
                         f"computed colors={contrast}"
                     )
-            page.evaluate("(theme) => { document.body.dataset.ardyilTheme = theme; }", "ivory")
+            page.evaluate("() => { document.body.dataset.ardyilTheme = 'ivory'; document.body.classList.remove('darkmode'); }")
 
             for question_index in range(10):
                 page.locator('#quizArea [data-choice="0"]').click()
