@@ -1225,6 +1225,8 @@ def main() -> int:
                     const next = document.querySelector("#quizArea #quizNext");
                     elements.disabledNextBackground = next ? getComputedStyle(next).backgroundColor : "missing";
                     elements.disabledNextColor = next ? getComputedStyle(next).color : "missing";
+                    elements.disabledNextClass = next ? next.className : "missing";
+                    elements.disabledNextState = next ? next.disabled : false;
                     elements.disabledNext = next
                         ? contrastRatio(getComputedStyle(next).color, getComputedStyle(next).backgroundColor)
                         : 0;
@@ -1237,7 +1239,10 @@ def main() -> int:
                     and selector != "disabledNextOpacity"
                     and ratio < 4.5
                 }
-                if low_contrast or contrast["disabledNextOpacity"] < 0.99:
+                if (not contrast["disabledNextState"]
+                        or "soft" not in contrast["disabledNextClass"]
+                        or low_contrast
+                        or contrast["disabledNextOpacity"] < 0.99):
                     raise AssertionError(
                         f"Quiz contrast regression in {theme}: {low_contrast}; "
                         f"disabled CTA opacity={contrast['disabledNextOpacity']}; "
