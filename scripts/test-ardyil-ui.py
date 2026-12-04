@@ -1185,6 +1185,8 @@ def main() -> int:
                     "({theme, darkmode}) => { document.body.dataset.ardyilTheme = theme; document.body.classList.toggle('darkmode', darkmode); }",
                     {"theme": theme, "darkmode": darkmode},
                 )
+                # Let the UI's 160 ms color transition settle before reading computed colors.
+                page.wait_for_timeout(220)
                 theme_description = theme + (" + dark mode" if darkmode else "")
                 contrast = page.evaluate("""() => {
                     const luminance = (color) => {
