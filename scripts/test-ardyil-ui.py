@@ -760,14 +760,18 @@ def main() -> int:
             if page.locator('#ardyilQuickAccess [data-go="game"]').get_attribute("aria-current") != "page":
                 raise AssertionError("Quick navigation did not reflect the active destination.")
             world_scroll_before = page.evaluate("window.scrollY")
-            page.locator("#wordQuestWorldMap [data-world='wq-01']").click()
+            page.locator("#wordQuestWorldMap [data-world='zone-01']").click()
             world_cards = page.locator("#wordQuestWorldMap .wordquest-world-card")
-            if world_cards.count() != 5:
-                raise AssertionError("Word Quest must show all five illustrated worlds.")
-            if page.locator("#wordQuestWorldMap .wordquest-world-art svg").count() != 5:
-                raise AssertionError("Every Word Quest world should have its own offline landscape illustration.")
-            if not page.locator("#wordQuestWorldMap [data-world='wq-02']").is_disabled():
-                raise AssertionError("A later Word Quest world must stay locked until the previous world is complete.")
+            if world_cards.count() != 10:
+                raise AssertionError("Word Quest must show ten illustrated zones.")
+            if page.locator("#wordQuestWorldMap .wordquest-world-art svg").count() != 10:
+                raise AssertionError("Every Word Quest zone should have its own offline environment illustration.")
+            if page.locator("#wordQuestWorldMap [data-world='zone-02']").is_enabled():
+                raise AssertionError("Zone two must stay locked until all 20 levels in zone one are complete.")
+            if page.locator("#wordQuestLevelSelect option").count() != 200:
+                raise AssertionError("Word Quest must provide exactly 200 selectable levels.")
+            if page.evaluate("wordQuestZones.length") != 10 or page.evaluate("wordQuestLevels.length") != 200:
+                raise AssertionError("Word Quest must have ten zones and 200 playable levels.")
             page.wait_for_function("(before) => window.scrollY > before + 100", arg=world_scroll_before, timeout=5000)
             board_rect = page.locator("#wordQuestBoardCard").evaluate("(node) => { const r = node.getBoundingClientRect(); return {top:r.top,bottom:r.bottom}; }")
             if board_rect["top"] >= page.evaluate("window.innerHeight") or board_rect["bottom"] <= 0:
@@ -782,7 +786,7 @@ def main() -> int:
                     order: wordQuestWheelOrder.slice()
                 };
                 const layouts = [];
-                for (const level of wordQuestLevels) {
+                for (const level of wordQuestLevels.filter((item,index)=>index%20===0 || index===wordQuestLevels.length-1)) {
                     wordQuestActiveLevel = level.id;
                     wordQuestActiveClue = 0;
                     wordQuestSelectedTiles = [];
@@ -817,15 +821,15 @@ def main() -> int:
                 renderWordQuest();
                 return layouts;
             }""")
-            if len(wheel_layouts) != 5 or any(
+            if len(wheel_layouts) != 11 or any(
                 item["letters"] < 10 or item["minimumGap"] < -0.5
                 for item in wheel_layouts
             ):
                 raise AssertionError(
-                    "Word Quest letter wheels must not overlap in any of the five worlds: "
+                    "Word Quest letter wheels must not overlap across all ten zones: "
                     + json.dumps(wheel_layouts, ensure_ascii=False)
                 )
-            passed.append("Word Quest adaptive circular wheel: five worlds, no overlapping touch targets")
+            passed.append("Word Quest: 200 levels, ten illustrated zones, sequential unlocking, and sampled non-overlapping letter wheels")
 
             clue_scroll_before = page.evaluate("window.scrollY")
             page.locator("#wordQuestClues .wordquest-clue").first.click()
