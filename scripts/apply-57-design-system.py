@@ -791,7 +791,7 @@ def main() -> int:
         body_end = html.rfind("</body>")
         if body_end < 0:
             raise SystemExit("HTML body closing tag not found for ARDYIL 57.2 readability fixes.")
-        html = html[:body_end] + UX_FIX_STYLE + "\\n" + html[body_end:]
+        html = html[:body_end] + UX_FIX_STYLE + "\n" + html[body_end:]
 
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 57.2 design tokens, theme-readable navigation, analytics contrast, quiz contrast, and offline sound profiles applied.")
