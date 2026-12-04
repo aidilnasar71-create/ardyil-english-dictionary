@@ -20,6 +20,7 @@ REQUIRED = [
     'body[data-ardyil-theme="midnight"] #study-quiz .surface',
     'body[data-ardyil-theme="amethyst"] #study-quiz .surface',
     'body[data-ardyil-theme="ivory"] #study-quiz #quizArea h3',
+    '<button class="btn soft" id="quizNext" disabled>',
     'body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext:disabled',
     'body[data-ardyil-theme="midnight"] #study-quiz #quizArea h3',
     'body[data-ardyil-theme="amethyst"] #study-quiz #quizArea h3',
