@@ -16,6 +16,10 @@ REQUIRED = [
     'body[data-ardyil-theme="midnight"]',
     'body[data-ardyil-theme="amethyst"]',
     'body.darkmode',
+    'body[data-ardyil-theme="ivory"] #study-quiz #quizArea h3',
+    'body[data-ardyil-theme="ivory"] #study-quiz #quizArea #quizNext:disabled',
+    'body[data-ardyil-theme="midnight"] #study-quiz #quizArea h3',
+    'body[data-ardyil-theme="amethyst"] #study-quiz #quizArea h3',
     '.btn.primary',
     '.btn.soft',
     '.btn.ghost',
@@ -64,7 +68,7 @@ def main() -> int:
     if "Karakter efek suara" not in html or "Lembut" not in html or "Klasik" not in html or "Ceria" not in html:
         fail("The offline sound-profile selector is incomplete.")
     if "ULTIMATE ENGLISH ACADEMY · 57.1" not in html:
-        fail("The visible application version label was not updated to 57.0.")
+        fail("The visible application version label was not updated to 57.1.")
 
     print("ARDYIL 57.1 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
     return 0
