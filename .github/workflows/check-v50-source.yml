@@ -1,4 +1,4 @@
-name: Validate ARDYIL v50 Source and Storage Integrity (No APK)
+name: Validate ARDYIL 57.0 Source and Storage Integrity (No APK)
 
 on:
   workflow_dispatch:
@@ -11,6 +11,8 @@ on:
       - 'ardyil50-offline.html'
       - 'native-android/**'
       - 'scripts/check-v50-features.sh'
+      - 'scripts/apply-57-design-system.py'
+      - 'scripts/check-ardyil-57-design.py'
       - 'scripts/test-storage-foundation.js'
       - 'scripts/test-ardyil-ui.py'
       - 'scripts/prepare-playstore-build.sh'
@@ -27,6 +29,7 @@ on:
       - update/ardyil-50-4-guided-dashboard
       - update/ardyil-50-6-three-dot-student-tools
       - main
+      - feature/ardyil-57-0-design-system-sound
     paths:
       - 'ardyil50-offline.html'
       - 'ARDYIL_50_Online_Android_Project_Source.zip'
@@ -58,7 +61,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate ARDYIL v50 source
+      - name: Validate ARDYIL 57.0 source
         shell: bash
         run: |
           set -euo pipefail
@@ -89,6 +92,8 @@ jobs:
           ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
+          python3 scripts/apply-57-design-system.py "$ASSET_DIR/index.html"
+          python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
           python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
