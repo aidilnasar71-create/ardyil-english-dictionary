@@ -97,8 +97,8 @@ notification_manifest_ready = True
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
 if not target_changed: missing.append("targetSdk 35 -> 36")
-if not version_code_changed: missing.append("versionCode -> 5612")
-if not version_name_changed: missing.append("versionName -> 57.0")
+if not version_code_changed: missing.append("versionCode -> 5613")
+if not version_name_changed: missing.append("versionName -> 57.1")
 if not agp_changed:
     # Some project templates may already be using a newer AGP. Verify rather than silently downgrading.
     combined = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
@@ -106,5 +106,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 57.0 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5612, versionName 57.0. Android notification permission and reboot receiver registered.")
+print("ARDYIL 57.1 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5613, versionName 57.1. Android notification permission and reboot receiver registered.")
 PY
