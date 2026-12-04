@@ -291,6 +291,10 @@ body[data-ardyil-theme] button:disabled{
   cursor:not-allowed;
   filter:saturate(.65);
 }
+body[data-ardyil-theme] .drawer-search input:focus-visible{
+  outline:none!important;
+  box-shadow:none!important;
+}
 body[data-ardyil-theme] .navbtn{
   min-height:48px;
   border-radius:14px;
