@@ -491,8 +491,8 @@ def main() -> int:
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
-            if page.locator("#placementResultLevel").inner_text() != "B1":
-                raise AssertionError("A fully correct placement assessment should estimate the B1 starting band.")
+            if page.locator("#placementResultLevel").inner_text() != "C2":
+                raise AssertionError("A fully correct placement assessment should estimate the C2 diagnostic band.")
             if page.locator("#placementResultScore").inner_text() != "24 / 24":
                 raise AssertionError("Placement assessment score did not reflect all 24 correct answers.")
             page.locator("#savePlacementResult").click()
