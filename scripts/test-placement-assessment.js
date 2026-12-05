@@ -43,6 +43,15 @@ assert.equal(c2.total, 24);
 assert.equal(c2.version, 2);
 assert.equal(c2.recommendedLessonId, 'l50');
 
+const b1StarterAnswers = api.placementQuestions.map(q => ({ id: q.id, selected: q.answer }));
+b1StarterAnswers[12] = { id: api.placementQuestions[12].id, selected: 1 };
+b1StarterAnswers[13] = { id: api.placementQuestions[13].id, selected: 1 };
+b1StarterAnswers[14] = { id: api.placementQuestions[14].id, selected: 0 };
+b1StarterAnswers[15] = { id: api.placementQuestions[15].id, selected: 0 };
+const b1Starter = api.normalizePlacementAssessment({ version: 2, completedAt, answers: b1StarterAnswers });
+assert.equal(b1Starter.level, 'B1', 'A learner who meets B1 but not B2 should start at the B1 band.');
+assert.equal(b1Starter.recommendedLessonId, 'l43', 'The first missed B2 diagnostic item should recommend its mapped foundation lesson.');
+
 const c1 = api.placementLevelFromScores({ A1: 4, A2: 4, B1: 4, B2: 4, C1: 4, C2: 2 });
 const b2 = api.placementLevelFromScores({ A1: 4, A2: 4, B1: 4, B2: 4, C1: 2, C2: 4 });
 const b1 = api.placementLevelFromScores({ A1: 4, A2: 4, B1: 4, B2: 2, C1: 4, C2: 4 });
