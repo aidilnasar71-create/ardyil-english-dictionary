@@ -95,32 +95,12 @@ body[data-ardyil-theme] .iconbtn:focus-visible{
   #ardyil100DeviceCenter :focus-visible{outline:2px solid Highlight!important}
 }
 
-/* ARDYIL 100.0 — visible home and navigation redesign */
-#ardyilQuickAccess{
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  gap:8px!important;
-  padding-top:9px!important;padding-bottom:10px!important;
-  border-bottom:1px solid var(--line)!important;
-}
-#ardyilQuickAccess [data-go="map"],
-#ardyilQuickAccess [data-go="game"],
-#ardyilQuickAccess [data-go="dashboard"]{display:none!important}
-#ardyilQuickAccess button{
-  min-height:44px!important;border-radius:14px!important;
-  font-size:11px!important;font-weight:850!important;
-  box-shadow:0 3px 9px rgba(31,24,45,.045);
-}
-#ardyilQuickAccess button.active,
-#ardyilQuickAccess button[aria-current="page"]{
-  background:linear-gradient(125deg,var(--accent,#8c7047),color-mix(in srgb,var(--accent,#8c7047) 72%,#fff))!important;
-  border-color:var(--accent,#8c7047)!important;color:#fff!important;
-}
+/* ARDYIL 100.0 — focused home, four feature launches, and one navigation system */
+#ardyilQuickAccess{display:none!important}
 #page-home .home-v2{
-  padding:clamp(20px,4.5vw,30px)!important;
-  min-height:unset;border-radius:28px!important;
+  padding:clamp(20px,4.5vw,30px)!important;min-height:unset;border-radius:28px!important;
   border:1px solid #bca26f!important;
-  background:
-    radial-gradient(circle at 92% 8%,rgba(218,190,130,.22),transparent 30%),
+  background:radial-gradient(circle at 92% 8%,rgba(218,190,130,.22),transparent 30%),
     linear-gradient(132deg,#201a30 0%,#3d3048 56%,#315b5a 100%)!important;
   box-shadow:0 8px 0 rgba(174,151,106,.23),0 18px 36px rgba(30,23,43,.13)!important;
 }
@@ -130,66 +110,46 @@ body[data-ardyil-theme] .iconbtn:focus-visible{
   margin:17px 0 11px!important;text-wrap:balance;
 }
 #page-home .home-v2 .home-lead{
-  max-width:58ch;font-size:13px!important;line-height:1.75!important;
-  color:#f0e9df!important;
+  max-width:58ch;font-size:13px!important;line-height:1.75!important;color:#f0e9df!important;
 }
 #page-home .home-progress-card{
-  border:1px solid rgba(238,215,170,.42)!important;
-  border-radius:20px!important;background:rgba(255,255,255,.105)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  border:1px solid rgba(238,215,170,.42)!important;border-radius:20px!important;
+  background:rgba(255,255,255,.105)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
 }
 #page-home .home-progress-card .btn.white{
   min-height:46px;background:linear-gradient(125deg,#f4dfb0,#d7b875)!important;
-  color:#30243b!important;border:1px solid #e9d39d!important;
-  box-shadow:0 4px 0 #8e744b!important;
+  color:#30243b!important;border:1px solid #e9d39d!important;box-shadow:0 4px 0 #8e744b!important;
 }
 #page-home #home-quick-launch{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:10px!important;margin:15px 0 18px!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:15px 0 18px!important;
 }
 #page-home #home-quick-launch button[data-ardyil-launch="dashboard"]{display:none!important}
 #page-home #home-quick-launch button{
-  position:relative;min-height:88px;padding:13px!important;
-  border:1px solid var(--line)!important;border-radius:18px!important;
-  background:linear-gradient(145deg,var(--paper),var(--bg))!important;
+  position:relative;min-height:88px;padding:13px!important;border:1px solid var(--line)!important;
+  border-radius:18px!important;background:linear-gradient(145deg,var(--paper),var(--bg))!important;
   box-shadow:0 4px 0 color-mix(in srgb,var(--line) 78%,transparent)!important;
   transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
 }
 #page-home #home-quick-launch button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)!important}
 #page-home #home-quick-launch .launch-icon{
   display:grid;place-items:center;width:35px;height:35px;border-radius:12px;
-  background:color-mix(in srgb,var(--accent,#92764e) 13%,var(--paper));
-  font-size:19px!important;
+  background:color-mix(in srgb,var(--accent,#92764e) 13%,var(--paper));font-size:19px!important;
 }
 #page-home #home-quick-launch button b{font-size:12px!important;line-height:1.3}
 #page-home #home-quick-launch button small{font-size:10px!important;color:var(--muted)!important}
 #page-home .guided-session-card{
   padding:clamp(16px,3.8vw,22px)!important;border-radius:22px!important;
-  border:1px solid #a88a5b!important;
-  box-shadow:0 8px 22px rgba(30,23,43,.09)!important;
+  border:1px solid #a88a5b!important;box-shadow:0 8px 22px rgba(30,23,43,.09)!important;
 }
 #page-home .guided-session-card h2{font-size:clamp(20px,4.6vw,26px)!important;line-height:1.25!important}
 #page-home .guided-session-bottom .btn{min-height:46px}
-#page-home .surface,
-body[data-ardyil-theme] .surface{
-  border-radius:20px;
-}
 body[data-ardyil-theme] .page-heading{margin-bottom:18px}
 body[data-ardyil-theme] .page-title{font-weight:900}
 body[data-ardyil-theme] .page-intro{font-size:13px;line-height:1.7}
 body[data-ardyil-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-body[data-ardyil-theme] select,
-body[data-ardyil-theme] textarea{
-  min-height:44px;border-radius:13px;
-}
-body[data-ardyil-theme] .btn{
-  min-height:44px;border-radius:14px;
-}
-body[data-ardyil-theme] .lesson-card,
-body[data-ardyil-theme] .feature,
-body[data-ardyil-theme] .region{
-  border-radius:18px;
-}
+body[data-ardyil-theme] select,body[data-ardyil-theme] textarea{min-height:44px;border-radius:13px}
+body[data-ardyil-theme] .btn{min-height:44px;border-radius:14px}
+body[data-ardyil-theme] .lesson-card,body[data-ardyil-theme] .feature,body[data-ardyil-theme] .region{border-radius:18px}
 body[data-ardyil-theme="midnight"] #page-home #home-quick-launch button,
 body[data-ardyil-theme="amethyst"] #page-home #home-quick-launch button,
 body.darkmode #page-home #home-quick-launch button{
@@ -197,17 +157,11 @@ body.darkmode #page-home #home-quick-launch button{
   color:var(--ink)!important;border-color:var(--line)!important;
 }
 @media(max-width:430px){
-  #ardyilQuickAccess{gap:6px!important;padding-left:14px!important;padding-right:14px!important}
-  #ardyilQuickAccess button{min-height:43px!important;font-size:10px!important}
   #page-home .home-v2{padding:19px!important}
   #page-home .home-v2 h1{font-size:29px!important}
   #page-home #home-quick-launch{gap:9px!important}
   #page-home #home-quick-launch button{min-height:84px;padding:11px!important}
 }
-@media(min-width:720px){
-  #ardyilQuickAccess{grid-template-columns:repeat(4,minmax(110px,150px))!important}
-}
-
 </style>
 """
 
