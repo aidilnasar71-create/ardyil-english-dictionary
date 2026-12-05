@@ -1,58 +1,60 @@
-# ARDYIL 100.0 — Release Candidate Scope
+# ARDYIL 100.0 — Release Candidate Checkpoint
 
+Date: 5 December 2026  
 Base: main / ARDYIL 57.2  
-Base commit: 07baf1269fb86871d7d0a7044f2d193d15e3c2a5  
-Working branch: feature/ardyil-100-premium-upgrade
+Base commit: `07baf1269fb86871d7d0a7044f2d193d15e3c2a5`  
+Working branch: `feature/ardyil-100-premium-upgrade`  
+Draft pull request: #35
 
 ## Release identity
 
-- Android versionName: 100.0
-- Android versionCode: 100000
-- Application ID and existing private signing identity must remain unchanged.
-- Offline-first operation and local student data remain the default.
+- Android application ID: `com.ardyil.ultimate`
+- Android `versionName`: `100.0`
+- Android `versionCode`: `100000`
+- Existing release signing certificate retained.
+- Offline-first content and local student data remain the default.
 
-## Implemented in this upgrade branch
+## Changes in this candidate
 
-1. Adds a final-loaded ARDYIL 100.0 presentation layer with theme-aware surfaces, refined typography, responsive spacing, stronger focus treatment, and system accessibility overrides.
-2. Adds a dashboard Device Health Center that checks local storage and detects the existing native Android speech, microphone, and file-export bridge methods without requesting permissions or sending data.
-3. Updates the visible in-app release label and Android build metadata to 100.0.
-4. Adds a static gate for the 100.0 assets and retains the existing source, dictionary, audio-core, browser, release-build, and signing gates.
+1. Adds the ARDYIL 100.0 presentation layer with improved typography hierarchy, responsive spacing, theme-aware surfaces, touch handling, visible focus states, and operating-system reduced-motion / high-contrast / forced-colors support.
+2. Adds a dashboard Device Health Center. It checks whether local storage works and detects the current Android TTS, microphone/recording, and file-export bridge methods. It does not request permissions, record audio, or send data.
+3. Updates the visible application label and Android build metadata to 100.0.
+4. Adds static regression checks and wires them into the existing release workflow.
+5. Adds a direct compiled-APK metadata check using `aapt dump badging`, ensuring the final manifest contains the expected application ID, versionName, and versionCode.
 
-## Protected capabilities
+## Existing capabilities retained by the base
 
-The upgrade must retain existing student accounts and recovery safeguards, the 10,000-entry offline dictionary, lessons and quizzes, XP and coins, Word Quest, map progression, comics and stories, novels, dashboards, themes, sound profiles, notifications, Android file export, Text-to-Speech, and microphone recording.
+The 57.2 source already includes the offline dictionary and 10,000-entry dictionary validation, lessons and quizzes, XP and coins, Word Quest, guided learning/map progression, comics and stories, novels, analytics dashboard, local student accounts and recovery safeguards, themes and sound profiles, notifications, file export, Android Text-to-Speech, and microphone recording.
 
-No existing progress-storage key, account schema, application ID, or signing key is intentionally changed by this upgrade.
+The 100.0 changes preserve the account and progress storage structure, native audio bridge, application ID, and signing identity. CI checks the dictionary, source, audio core, browser interactions, and release build. The successful build is not proof that every aspirational item from the full product roadmap—such as a generative offline LLM or every proposed content bank—has been newly implemented. That still requires a feature-by-feature acceptance review.
 
-## Initial CI release evidence — 5 December 2026
+## CI and APK verification — PASS
 
-- Workflow run #390: 47508128376 — SUCCESS.
-- Browser interaction and theme/accessibility suite: PASS.
-- Android release compilation and unsigned APK packaging: PASS.
+Latest workflow run: [Build and sign ARDYIL 100.0 Private APK #391](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47508446674)
+
+- Source preparation and regression checks: PASS.
+- Offline browser interaction and theme/accessibility suite: PASS.
+- Android release APK compilation: PASS.
+- Compiled APK manifest metadata check: PASS.
+- Verified application ID: `com.ardyil.ultimate`.
+- Verified versionName: `100.0`.
+- Verified versionCode: `100000`.
 - APK signing and `apksigner verify`: PASS for v1, v2, and v3 schemes.
-- Artifact: `ARDYIL-100.0-Private-APK`, artifact ID `15927642618`.
+- Signed artifact: `ARDYIL-100.0-Private-APK`, artifact ID `15928001575`.
 - Signed APK size: 2,266,447 bytes.
 - APK SHA-256: `9b3e7bb21073df1aae7645925e2bbf7d91f44e3086839b26277440c8924f5bb8`.
-- Signed APK certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`, matching the recorded ARDYIL 57.2 release certificate.
-- Downloaded artifact ZIP SHA-256: `22cb68dcb48d8d15570dcbb8dddd731f0951ad26fa667508ca7a41191a19686b`.
-- The artifact ZIP was downloaded and inspected; it contains the signed APK, APK size note, and SHA-256 file. APK archive integrity check passed and the expected Android manifest, DEX, app HTML, and dictionary assets are present.
-- A stricter follow-up workflow run #391 (`47508446674`) adds direct `aapt dump badging` verification of application ID and Android version metadata. It was still running when this checkpoint was recorded; do not mark that extra gate complete until its workflow result is successful.
+- Signing certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`; it matches the recorded ARDYIL 57.2 release certificate.
+- Artifact ZIP SHA-256: `2eabc53aa31e89ca633d02be8fd1d1927d22cf79d81173a60916906047acf367`.
+- Downloaded artifact ZIP and APK archive integrity checks: PASS. Expected manifest, DEX, app HTML, and dictionary assets are present.
 
-## Remaining release gates
+## Remaining physical-device release gates
 
-- [ ] Confirm run #391 direct APK manifest metadata check passes.
-- [ ] Install as an update on Infinix Smart 8 / Android 13 without uninstalling the existing app.
-- [ ] Confirm update signature compatibility on the physical handset.
-- [ ] Confirm student profile, XP, coins, saved lessons, and progress remain intact after updating.
-- [ ] Test native TTS, microphone permission, recording, playback, file export, notifications, offline dictionary, and accessibility settings on the handset.
-- [ ] Complete a feature-by-feature review against the full ARDYIL 100.0 product specification. The successful CI build is not proof that every aspirational feature has been newly implemented or physically verified.
+- [ ] Install as an update on Infinix Smart 8 / Android 13 without uninstalling the existing app first.
+- [ ] Confirm Android accepts the update signature.
+- [ ] Confirm student profile, XP, coins, saved lessons, and learning progress remain intact.
+- [ ] Test native TTS output and instructor voice.
+- [ ] Test microphone permission, recording, stop, and playback.
+- [ ] Test file export, notifications, offline dictionary, and accessibility behavior on the handset.
+- [ ] Complete a feature-by-feature acceptance review against the entire ARDYIL 100.0 product specification.
 
-CI proves the current candidate can compile, pass its browser suite, and produce a signed APK. It does not replace physical-device acceptance.
-
-## Verification boundaries
-
-- CI and browser tests can verify the packaged assets, scripted UI behavior, APK compilation, and APK signature.
-- The Device Health Center detects API availability; it does not prove that TTS voices work, microphone permission is granted, recording playback succeeds, or file export completes.
-- Physical installation as an update, signature matching on the handset, Android 13 permission prompts, audio playback/recording, notifications, and data preservation still require testing on the target Infinix Smart 8.
-- Do not describe the APK as ready to install until the 100.0 build and signature verification complete successfully.
-- Do not claim the whole ARDYIL feature catalogue is complete solely because the release number is 100.0. Feature-by-feature acceptance remains an explicit release task.
+CI proves that the candidate compiles, passes the automated browser checks, and produces a signed APK with the intended manifest identity. It does not replace physical-device acceptance.
