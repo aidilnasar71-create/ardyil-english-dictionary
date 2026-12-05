@@ -2474,7 +2474,8 @@ function renderPlacementProfile(){
  }
  const lesson=getPlacementLesson(assessment);
  level.textContent=assessment.level+' · '+placementLevelDescription(assessment.level);
- const stageSummary=assessment.version===1?'Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4.':'A1 '+assessment.stageScores.A1+'/4 · A2 '+assessment.stageScores.A2+'/4 · B1 '+assessment.stageScores.B1+'/4 · B2 '+assessment.stageScores.B2+'/4 · C1 '+assessment.stageScores.C1+'/4 · C2 '+assessment.stageScores.C2+'/4.';\n summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. '+stageSummary+' '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
+ const stageSummary=assessment.version===1?'Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4.':'A1 '+assessment.stageScores.A1+'/4 · A2 '+assessment.stageScores.A2+'/4 · B1 '+assessment.stageScores.B1+'/4 · B2 '+assessment.stageScores.B2+'/4 · C1 '+assessment.stageScores.C1+'/4 · C2 '+assessment.stageScores.C2+'/4.';
+ summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. '+stageSummary+' '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
  open.hidden=!lesson;
 }
 let placementRun=null;
