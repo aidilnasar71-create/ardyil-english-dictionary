@@ -1469,7 +1469,7 @@ body[data-ardyil-theme] #page-studio .comic-reader-progress{top:76px}
 <div class="app">
 <header class="topbar">
  <button class="iconbtn menu-toggle" id="menuToggle" type="button" aria-label="Buka semua menu" aria-controls="navDrawer" aria-expanded="false"><span class="menu-dots" aria-hidden="true">⋮</span></button>
- <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 57.2</div></div></div>
+ <div class="brand"><div class="brandmark brandmark-image"><img src="ardyil-logo.svg" alt="Logo ARDYIL"/></div><div><div class="brandname">ARDYIL</div><div class="brandtag">ULTIMATE ENGLISH ACADEMY · 100.0</div></div></div>
  <div class="topright"><div class="offline">● MODE OFFLINE</div><button class="iconbtn notification-bell" id="notificationBell" type="button" aria-label="Buka pusat notifikasi" title="Notifikasi">🔔<span class="notification-badge" id="notificationBadge" hidden>0</span></button><button class="iconbtn" id="quickSettings" aria-label="Pengaturan">⚙️</button></div>
 </header>
 <nav id="ardyilQuickAccess" class="ardyil-quick-access" aria-label="Navigasi cepat ARDYIL">
@@ -2358,7 +2358,7 @@ function openLesson(id){
  renderGuidedStep();
 }
 
-const placementQuestions=[
+const legacyPlacementQuestionsV1=[
  {id:'a1-01',stage:'A1',topic:'To be',lessonId:'l3',question:'I ___ a student.',options:['am','is','are'],answer:0,explanation:'Gunakan am bersama subject I.'},
  {id:'a1-02',stage:'A1',topic:'Simple present',lessonId:'l4',question:'She ___ English every day.',options:['study','studies','studying'],answer:1,explanation:'Untuk he, she, atau it pada simple present, kata kerja biasanya memakai -s atau -es.'},
  {id:'a1-03',stage:'A1',topic:'To be',lessonId:'l3',question:'They ___ ready for class.',options:['am','is','are'],answer:2,explanation:'They berpasangan dengan are.'},
@@ -2372,49 +2372,77 @@ const placementQuestions=[
  {id:'b1-03',stage:'B1',topic:'Reported speech',lessonId:'l41',question:'She asked me where I ___.',options:['lived','do live','am living'],answer:0,explanation:'Dalam reported speech dengan kata kerja lampau, tense sering mundur menjadi lived.'},
  {id:'b1-04',stage:'B1',topic:'Gerund after preposition',lessonId:'l33',question:'Despite ___ tired, he finished the task.',options:['being','be','was'],answer:0,explanation:'Setelah preposition despite, gunakan noun atau gerund; di sini bentuknya being.'}
 ];
-function placementStageScores(answers){
- const scores={A1:0,A2:0,B1:0};
- placementQuestions.forEach((question,index)=>{if(answers[index]&&answers[index].selected===question.answer)scores[question.stage]+=1;});
+const placementQuestions=[
+ ...legacyPlacementQuestionsV1,
+ {id:'b2-01',stage:'B2',topic:'Inversion after negative adverbials',lessonId:'l43',question:'No sooner ___ the station than the train left.',options:['had we reached','we had reached','did we reach'],answer:0,explanation:'No sooner di awal kalimat memerlukan inversi: auxiliary had diikuti subject dan past participle.'},
+ {id:'b2-02',stage:'B2',topic:'Passive infinitive',lessonId:'l19',question:'The new policy is expected ___ next month.',options:['to introduce','to be introduced','being introduced'],answer:1,explanation:'Subjek menerima tindakan, sehingga gunakan passive infinitive: to be + past participle.'},
+ {id:'b2-03',stage:'B2',topic:'Perfect gerund',lessonId:'l33',question:'He denied ___ the confidential file before the meeting.',options:['to share','having shared','share'],answer:1,explanation:'Having shared menandai tindakan yang selesai sebelum tindakan denied.'},
+ {id:'b2-04',stage:'B2',topic:'Correlative comparative',lessonId:'l15',question:'The more consistently you practise, ___ your results become.',options:['the good','the better','better'],answer:1,explanation:'Pola perbandingan berpasangan adalah the more ..., the better ... .'},
+ {id:'c1-01',stage:'C1',topic:'Mandative subjunctive',lessonId:'l5',question:'It is essential that every applicant ___ the form before Friday.',options:['completes','complete','completed'],answer:1,explanation:'Dalam mandative subjunctive formal, gunakan bentuk dasar kata kerja setelah essential that.'},
+ {id:'c1-02',stage:'C1',topic:'Inversion for emphasis',lessonId:'l43',question:'Rarely ___ such a persuasive argument.',options:['I have heard','have I heard','I heard'],answer:1,explanation:'Rarely di awal kalimat memicu inversi auxiliary sebelum subject.'},
+ {id:'c1-03',stage:'C1',topic:'Cleft sentences',lessonId:'l10',question:'What the committee needs ___ a clearer implementation plan.',options:['are','is','have'],answer:1,explanation:'Pada cleft sentence ini, klausa What the committee needs berfungsi sebagai subject tunggal.'},
+ {id:'c1-04',stage:'C1',topic:'Participle clauses',lessonId:'l50',question:'___ all the available evidence, the panel reached a cautious conclusion.',options:['Having reviewed','Have reviewed','To reviewing'],answer:0,explanation:'Having reviewed membentuk perfect participle clause untuk tindakan yang mendahului reached.'},
+ {id:'c2-01',stage:'C2',topic:'Inverted third conditional',lessonId:'l43',question:'Had the warning been issued sooner, the damage ___ less severe.',options:['would be','would have been','had been'],answer:1,explanation:'Had the warning been issued adalah inversi dari if-clause third conditional; akibatnya memakai would have + V3.'},
+ {id:'c2-02',stage:'C2',topic:'Lexical nuance',lessonId:'l47',question:'The chair’s response was deliberately ___, allowing both sides to interpret it differently.',options:['equivocal','equivalent','equitable'],answer:0,explanation:'Equivocal berarti sengaja tidak tegas atau bermakna ganda; equivalent berarti setara dan equitable berarti adil.'},
+ {id:'c2-03',stage:'C2',topic:'Register and stance',lessonId:'l49',question:'Her apology was so ___ that it avoided any clear admission of responsibility.',options:['forthright','qualified','unequivocal'],answer:1,explanation:'A qualified apology is limited or guarded, so it may avoid a direct admission. Forthright and unequivocal suggest directness.'},
+ {id:'c2-04',stage:'C2',topic:'Discourse and concession',lessonId:'l50',question:'Which expression most clearly signals a formal concession before presenting a counterpoint?',options:['Be that as it may','At the end of the day','To cut a long story short'],answer:0,explanation:'Be that as it may acknowledges a previous point before introducing a contrasting or qualifying argument.'}
+];
+function placementStageScores(answers,questions=placementQuestions){
+ const scores={A1:0,A2:0,B1:0,B2:0,C1:0,C2:0};
+ questions.forEach((question,index)=>{if(answers[index]&&answers[index].selected===question.answer)scores[question.stage]+=1;});
  return scores;
 }
 function placementLevelFromScores(scores){
  if(scores.A1<3||scores.A2<3)return 'A1';
  if(scores.B1<3)return 'A2';
- return 'B1';
+ if(scores.B2<3)return 'B1';
+ if(scores.C1<3)return 'B2';
+ if(scores.C2<3)return 'C1';
+ return 'C2';
 }
 function placementFocusStage(scores){
- if(scores.A1<3)return 'A1';
- if(scores.A2<3)return 'A2';
- if(scores.B1<3)return 'B1';
- return 'B1';
+ for(const stage of ['A1','A2','B1','B2','C1','C2'])if(Number(scores[stage]||0)<3)return stage;
+ return 'C2';
 }
-function placementRecommendationId(answers,scores){
+function placementRecommendationId(answers,scores,questions=placementQuestions){
  const focus=placementFocusStage(scores);
- const missed=placementQuestions.find((question,index)=>question.stage===focus&&answers[index]&&answers[index].selected!==question.answer);
+ const missed=questions.find((question,index)=>question.stage===focus&&answers[index]&&answers[index].selected!==question.answer);
  if(missed)return missed.lessonId;
- return focus==='A1'?'l1':focus==='A2'?'l35':'l43';
+ return ({A1:'l1',A2:'l35',B1:'l43',B2:'l43',C1:'l49',C2:'l50'})[focus]||'l1';
 }
 function normalizePlacementAssessment(raw){
- if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!Array.isArray(raw.answers))return null;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Array.isArray(raw.answers))return null;
+ const questions=raw.version===1?legacyPlacementQuestionsV1:raw.version===2?placementQuestions:null;
+ if(!questions)return null;
  const answerMap=new Map();
  for(const entry of raw.answers){
   if(!entry||typeof entry!=='object'||typeof entry.id!=='string'||!Number.isInteger(entry.selected)||answerMap.has(entry.id))return null;
   answerMap.set(entry.id,entry.selected);
  }
- if(answerMap.size!==placementQuestions.length)return null;
+ if(answerMap.size!==questions.length)return null;
  const answers=[];
- for(const question of placementQuestions){
+ for(const question of questions){
   const selected=answerMap.get(question.id);
   if(!Number.isInteger(selected)||selected<0||selected>=question.options.length)return null;
   answers.push({id:question.id,selected:selected});
  }
  if(typeof raw.completedAt!=='string'||!Number.isFinite(Date.parse(raw.completedAt)))return null;
- const scores=placementStageScores(answers);
- const score=scores.A1+scores.A2+scores.B1;
- return {version:1,completedAt:raw.completedAt,answers:answers,score:score,total:placementQuestions.length,stageScores:scores,level:placementLevelFromScores(scores),recommendedLessonId:placementRecommendationId(answers,scores)};
+ if(raw.version===1){
+  const scores={A1:0,A2:0,B1:0};
+  questions.forEach((question,index)=>{if(answers[index].selected===question.answer)scores[question.stage]+=1;});
+  const level=scores.A1<3||scores.A2<3?'A1':scores.B1<3?'A2':'B1';
+  const focus=scores.A1<3?'A1':scores.A2<3?'A2':'B1';
+  const missed=questions.find((question,index)=>question.stage===focus&&answers[index].selected!==question.answer);
+  const fallback=focus==='A1'?'l1':focus==='A2'?'l35':'l43';
+  const score=scores.A1+scores.A2+scores.B1;
+  return {version:1,completedAt:raw.completedAt,answers:answers,score:score,total:questions.length,stageScores:scores,level:level,recommendedLessonId:missed?missed.lessonId:fallback};
+ }
+ const scores=placementStageScores(answers,questions);
+ const score=Object.values(scores).reduce((sum,value)=>sum+value,0);
+ return {version:2,completedAt:raw.completedAt,answers:answers,score:score,total:questions.length,stageScores:scores,level:placementLevelFromScores(scores),recommendedLessonId:placementRecommendationId(answers,scores,questions)};
 }
 function getSavedPlacementAssessment(){return normalizePlacementAssessment(state.placementAssessment);}
-function placementLevelDescription(level){return level==='A1'?'Pemula':level==='A2'?'Dasar berkembang':'Menengah awal';}
+function placementLevelDescription(level){return ({A1:'Pemula',A2:'Dasar berkembang',B1:'Menengah',B2:'Menengah atas',C1:'Mahir',C2:'Sangat mahir'})[level]||'Perkiraan level internal';}
 function getPlacementLesson(assessment){return assessment?lessons.find(lesson=>lesson.id===assessment.recommendedLessonId)||lessons[0]:null;}
 function renderLearningPathCard(){
  const title=$('homeLearningPathTitle'),detail=$('homeLearningPathDetail'),start=$('homeStartPlacement'),open=$('homeOpenRecommendation');
@@ -2423,7 +2451,7 @@ function renderLearningPathCard(){
  const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{};
  if(!assessment){
   title.textContent='Temukan titik awal belajarmu';
-  detail.textContent='Tujuan belajar: '+(profile.goal||'pengembangan bahasa Inggris')+'. Tes 12 soal tanpa batas waktu akan membantu memilih materi awal.';
+  detail.textContent='Tujuan belajar: '+(profile.goal||'pengembangan bahasa Inggris')+'. Tes 24 soal tertulis A1–C2 tanpa batas waktu akan membantu memilih titik awal.';
   start.textContent='Mulai tes penempatan · 12 soal';
   open.hidden=true;
   return;
@@ -2446,7 +2474,8 @@ function renderPlacementProfile(){
  }
  const lesson=getPlacementLesson(assessment);
  level.textContent=assessment.level+' · '+placementLevelDescription(assessment.level);
- summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4. '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
+ const stageSummary=assessment.version===1?'Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4.':'A1 '+assessment.stageScores.A1+'/4 · A2 '+assessment.stageScores.A2+'/4 · B1 '+assessment.stageScores.B1+'/4 · B2 '+assessment.stageScores.B2+'/4 · C1 '+assessment.stageScores.C1+'/4 · C2 '+assessment.stageScores.C2+'/4.';
+ summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. '+stageSummary+' '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
  open.hidden=!lesson;
 }
 let placementRun=null;
@@ -2481,13 +2510,13 @@ function drawPlacementQuestion(){
 }
 function drawPlacementResult(){
  if(!placementRun)return;
- const draft=normalizePlacementAssessment({version:1,completedAt:new Date().toISOString(),answers:placementRun.answers});
+ const draft=normalizePlacementAssessment({version:2,completedAt:new Date().toISOString(),answers:placementRun.answers});
  if(!draft){toast('Jawaban tes belum lengkap.');return;}
  const lesson=getPlacementLesson(draft);
- const stageRows=[['A1 · Dasar',draft.stageScores.A1],['A2 · Berkembang',draft.stageScores.A2],['B1 · Menengah',draft.stageScores.B1]];
- $('placementTestContent').innerHTML='<div class="eyebrow">HASIL TES PENEMPATAN</div><div class="placement-result-score" id="placementResultScore">'+draft.score+' / '+draft.total+'</div><h3 style="text-align:center;margin:0">Perkiraan level <span id="placementResultLevel">'+draft.level+'</span></h3><p class="muted" style="font-size:12px;text-align:center">'+placementLevelDescription(draft.level)+'</p><div class="placement-stage-list">'+stageRows.map(row=>'<div class="placement-stage-item"><span>'+row[0]+'</span><b>'+row[1]+' / 4 benar</b></div>').join('')+'</div><div class="surface"><b>Materi yang disarankan berikutnya</b><p style="font-size:12px;margin:7px 0">'+escapeAccountText(lesson?lesson.title:'Perkenalan & kalimat sederhana')+'</p><p class="muted" style="font-size:11px;margin:0">Tujuan utama rekomendasi ini adalah memberi titik awal, bukan memberi label kemampuan permanen.</p></div><p class="placement-disclaimer">Hasil ini merupakan perkiraan internal ARDYIL dari 12 soal grammar/pola kalimat tertulis. Ini bukan tes resmi CEFR dan tidak mengukur seluruh kemampuan bahasa.</p><div class="actions"><button class="btn primary" id="savePlacementResult" type="button">Simpan ke profil siswa</button><button class="btn ghost" id="retryPlacementTest" type="button">Ulangi tes</button></div>';
+ const stageRows=draft.version===1?[['A1 · Dasar',draft.stageScores.A1||0],['A2 · Berkembang',draft.stageScores.A2||0],['B1 · Menengah',draft.stageScores.B1||0]]:[['A1 · Dasar',draft.stageScores.A1||0],['A2 · Dasar berkembang',draft.stageScores.A2||0],['B1 · Menengah',draft.stageScores.B1||0],['B2 · Menengah atas',draft.stageScores.B2||0],['C1 · Mahir',draft.stageScores.C1||0],['C2 · Sangat mahir',draft.stageScores.C2||0]];
+ $('placementTestContent').innerHTML='<div class="eyebrow">HASIL TES PENEMPATAN</div><div class="placement-result-score" id="placementResultScore">'+draft.score+' / '+draft.total+'</div><h3 style="text-align:center;margin:0">Perkiraan level <span id="placementResultLevel">'+draft.level+'</span></h3><p class="muted" style="font-size:12px;text-align:center">'+placementLevelDescription(draft.level)+'</p><div class="placement-stage-list">'+stageRows.map(row=>'<div class="placement-stage-item"><span>'+row[0]+'</span><b>'+row[1]+' / 4 benar</b></div>').join('')+'</div><div class="surface"><b>Materi yang disarankan berikutnya</b><p style="font-size:12px;margin:7px 0">'+escapeAccountText(lesson?lesson.title:'Perkenalan & kalimat sederhana')+'</p><p class="muted" style="font-size:11px;margin:0">Tujuan utama rekomendasi ini adalah memberi titik awal, bukan memberi label kemampuan permanen.</p></div><p class="placement-disclaimer">Hasil ini merupakan perkiraan diagnostik internal ARDYIL dari 24 soal grammar, struktur, dan nuansa bahasa tertulis yang disusun pada enam band A1–C2. Tes ini bukan sertifikasi CEFR resmi dan belum mengukur secara penuh kemampuan listening, speaking, reading, atau writing.</p><div class="actions"><button class="btn primary" id="savePlacementResult" type="button">Simpan ke profil siswa</button><button class="btn ghost" id="retryPlacementTest" type="button">Ulangi tes</button></div>';
  $('savePlacementResult').addEventListener('click',()=>{
-  const saved=normalizePlacementAssessment({version:1,completedAt:new Date().toISOString(),answers:placementRun.answers});
+  const saved=normalizePlacementAssessment({version:2,completedAt:new Date().toISOString(),answers:placementRun.answers});
   if(!saved)return;
   state.placementAssessment=saved;
   save();
@@ -2738,6 +2767,23 @@ const adaptiveReviewBank=[
 ];
 function localDateKey(date){const d=date||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function addLocalDays(days){const d=new Date();d.setDate(d.getDate()+days);return localDateKey(d);}
+function adaptiveReviewDueKey(item,records,today){
+ const record=records&&records[item.id];
+ return record&&typeof record.nextDue==='string'&&record.nextDue?record.nextDue:today;
+}
+function sortAdaptiveReviewItems(items,records,today){
+ return items.slice().sort((a,b)=>{
+  const dueA=adaptiveReviewDueKey(a,records,today),dueB=adaptiveReviewDueKey(b,records,today);
+  return dueA.localeCompare(dueB)||String(a.word||a.id).localeCompare(String(b.word||b.id));
+ });
+}
+function getAdaptiveReviewReason(record,today){
+ if(!record)return 'Kosakata baru: belum pernah direview. Pelajari arti dan contoh terlebih dahulu.';
+ if(!record.nextDue)return 'Belum ada jadwal review yang valid. Kosakata ini perlu diulang sekarang.';
+ if(record.nextDue<today)return 'Terlambat sejak '+record.nextDue+'. Review sekarang agar jadwal pengulangan kembali teratur.';
+ if(record.nextDue===today)return 'Jatuh tempo hari ini. Waktunya menguji kembali ingatanmu.';
+ return 'Review berikutnya dijadwalkan pada '+record.nextDue+'.';
+}
 function ensureStudentToolState(){
  if(!state.adaptiveReview||typeof state.adaptiveReview!=='object'||Array.isArray(state.adaptiveReview))state.adaptiveReview={records:{},reviewCount:0};
  if(!state.adaptiveReview.records||typeof state.adaptiveReview.records!=='object'||Array.isArray(state.adaptiveReview.records))state.adaptiveReview.records={};
@@ -2745,14 +2791,14 @@ function ensureStudentToolState(){
  if(!Array.isArray(state.listeningAttempts))state.listeningAttempts=[];
  if(!Array.isArray(state.writingAttempts))state.writingAttempts=[];
 }
-function getDueAdaptiveWords(){ensureStudentToolState();const today=localDateKey();return adaptiveReviewBank.filter(item=>{const r=state.adaptiveReview.records[item.id];return !r||!r.nextDue||r.nextDue<=today;});}
+function getDueAdaptiveWords(){ensureStudentToolState();const today=localDateKey(),records=state.adaptiveReview.records;const due=adaptiveReviewBank.filter(item=>{const r=records[item.id];return !r||!r.nextDue||r.nextDue<=today;});return sortAdaptiveReviewItems(due,records,today);}
 function openAdaptiveReview(){
  ensureStudentToolState();const session=getDueAdaptiveWords();let index=0;
  function draw(){
   const body=$('modalBody');
-  if(index>=session.length){body.innerHTML='<div style="text-align:center;padding:18px 4px"><div style="font-size:38px">🧠</div><h3>Review sesi ini selesai</h3><p class="muted">Kata yang sudah kamu nilai telah dijadwalkan untuk diulang kembali. Jadwal tersimpan di akun ini.</p><div class="tool-note">Total review tersimpan: '+Number(state.adaptiveReview.reviewCount||0)+' kali.</div><button class="btn primary" id="adaptiveReviewClose" type="button">Selesai</button></div>';$('adaptiveReviewClose').addEventListener('click',closeModal);renderHomeFeed();return;}
+  if(index>=session.length){const next=adaptiveReviewBank.map(item=>({item,record:state.adaptiveReview.records[item.id]})).filter(entry=>entry.record&&entry.record.nextDue&&entry.record.nextDue>localDateKey()).sort((a,b)=>String(a.record.nextDue).localeCompare(String(b.record.nextDue)))[0];const nextText=next?'Review berikutnya: '+next.item.word+' pada '+next.record.nextDue+'.':'Belum ada kosakata yang memiliki jadwal berikutnya.';body.innerHTML='<div style="text-align:center;padding:18px 4px"><div style="font-size:38px">🧠</div><h3>Review sesi ini selesai</h3><p class="muted">Kata yang sudah kamu nilai telah dijadwalkan untuk diulang kembali. Jadwal tersimpan di akun ini.</p><div class="tool-note">Total review tersimpan: '+Number(state.adaptiveReview.reviewCount||0)+' kali.</div><p class="muted">'+escapeAccountText(nextText)+'</p><button class="btn primary" id="adaptiveReviewClose" type="button">Selesai</button></div>';$('adaptiveReviewClose').addEventListener('click',closeModal);renderHomeFeed();return;}
   const item=session[index],record=state.adaptiveReview.records[item.id]||{};
-  body.innerHTML='<div class="eyebrow">ADAPTIVE SPACED REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><div class="tool-word">'+item.word+'</div><p class="muted">Coba ingat artinya sebelum membuka contoh.</p><div id="adaptiveMeaning" hidden><div class="tool-meaning">'+item.meaning+'</div><div class="tool-example"><b>'+item.example+'</b><br><span class="muted">'+item.translation+'</span></div></div><button class="btn soft" id="adaptiveReveal" type="button">Lihat arti dan contoh</button><div class="tool-actions"><button class="btn soft" id="adaptiveAgain" type="button" disabled>Masih sulit · ulang besok</button><button class="btn primary" id="adaptiveKnown" type="button" disabled>Sudah ingat · atur jadwal</button></div><p class="muted" style="font-size:10px;margin-top:10px">Riwayat kata: '+Number(record.repetitions||0)+' pengulangan berhasil.</p>';
+  body.innerHTML='<div class="eyebrow">ADAPTIVE SPACED REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><div class="tool-word">'+item.word+'</div><p class="muted">Coba ingat artinya sebelum membuka contoh.</p><div id="adaptiveMeaning" hidden><div class="tool-meaning">'+item.meaning+'</div><div class="tool-example"><b>'+item.example+'</b><br><span class="muted">'+item.translation+'</span></div></div><button class="btn soft" id="adaptiveReveal" type="button">Lihat arti dan contoh</button><div class="tool-actions"><button class="btn soft" id="adaptiveAgain" type="button" disabled>Masih sulit · ulang besok</button><button class="btn primary" id="adaptiveKnown" type="button" disabled>Sudah ingat · atur jadwal</button></div><p class="muted" style="font-size:10px;margin-top:10px">'+escapeAccountText(getAdaptiveReviewReason(record,localDateKey()))+'</p><p class="muted" style="font-size:10px;margin-top:10px">Riwayat kata: '+Number(record.repetitions||0)+' pengulangan berhasil.</p>';
   $('adaptiveReveal').addEventListener('click',()=>{$('adaptiveMeaning').hidden=false;$('adaptiveAgain').disabled=false;$('adaptiveKnown').disabled=false;$('adaptiveReveal').disabled=true;});
   function recordAnswer(remembered){const current=state.adaptiveReview.records[item.id]||{repetitions:0};let interval=1;if(remembered){const intervals=[3,7,14,30];interval=intervals[Math.min(Number(current.repetitions)||0,intervals.length-1)];current.repetitions=(Number(current.repetitions)||0)+1;}else current.repetitions=0;current.intervalDays=interval;current.nextDue=addLocalDays(interval);current.lastReviewed=localDateKey();current.lastRemembered=!!remembered;state.adaptiveReview.records[item.id]=current;state.adaptiveReview.reviewCount=Number(state.adaptiveReview.reviewCount||0)+1;save();index++;draw();}
   $('adaptiveAgain').addEventListener('click',()=>recordAnswer(false));$('adaptiveKnown').addEventListener('click',()=>recordAnswer(true));
@@ -6125,6 +6171,16 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
   for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
   return 'mistake-'+(hash>>>0).toString(36);
  }
+ function getMistakeReviewReason(item,today){
+  const due=String(item.nextDue||today);
+  const lastReviewed=String(item.lastReviewedAt||'').slice(0,10);
+  const lastWrong=String(item.lastWrongAt||item.createdAt||'').slice(0,10);
+  if(item.status==='mastered')return 'Sudah dikuasai setelah tiga jawaban review benar berturut-turut dan penilaian mudah (interval minimal 7 hari).';
+  if(due<today)return 'Terlambat sejak '+due+'. Ulangi sekarang agar jadwal belajar kembali terjaga.';
+  if(lastReviewed&&Number(item.correctStreak||0)===0)return 'Review terakhir pada '+lastReviewed+' belum tepat. Soal dijadwalkan kembali setelah satu hari.';
+  if(due===today&&lastReviewed)return 'Jatuh tempo hari ini: review terakhir pada '+lastReviewed+' berhasil, dan interval pengulangannya sudah tiba.';
+  return 'Masuk antrean hari ini karena jawaban latihan sebelumnya belum tepat pada '+(lastWrong||'tanggal sebelumnya')+'.';
+ }
  function mistakeReviewSnapshot(){
   const db=ensureMistakeReviewState(),today=localDateKey();
   const active=db.items.filter(item=>item.status!=='mastered');
@@ -6140,11 +6196,15 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
   if(done)done.textContent=String(snapshot.reviewCount);
   if(label)label.textContent=snapshot.dueCount+' DUE';
   if(summary){
-   summary.textContent=snapshot.dueCount
+   const queueSummary=snapshot.dueCount
     ?snapshot.dueCount+' soal siap diulang. Setiap jawaban akan mengatur jadwal berikutnya.'
     :snapshot.activeCount
      ?'Belum ada soal yang jatuh tempo. '+snapshot.activeCount+' soal sedang menunggu jadwal pengulangan berikutnya.'
      :'Belum ada kesalahan tersimpan. Saat jawaban latihan belum tepat, soal akan otomatis masuk ke sini.';
+   const masterySummary=snapshot.masteredCount
+    ?snapshot.masteredCount+' soal sudah dikuasai setelah tiga jawaban review benar berturut-turut dengan penilaian mudah.'
+    :'Belum ada soal yang berstatus dikuasai.';
+   summary.textContent=queueSummary+' '+masterySummary;
   }
  }
  function recordArdyilMistake(lessonId,question,selectedIndex,source){
@@ -6189,7 +6249,7 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
    const body=$('modalBody');
    if(index>=session.length){finish();return;}
    const item=session[index],lesson=lessons.find(entry=>entry.id===item.lessonId);
-   body.innerHTML='<div class="eyebrow">SMART MISTAKE REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><p class="muted" style="font-size:11px">'+escapeAccountText(lesson?lesson.title:'Materi latihan')+' · Salah '+Number(item.wrongCount||1)+' kali</p><h3 style="font-size:16px;line-height:1.5">'+escapeAccountText(item.question)+'</h3><div id="mistakeReviewChoices">'+item.choices.map((choice,i)=>'<button class="tool-choice" type="button" data-mistake-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+escapeAccountText(choice)+'</button>').join('')+'</div><div id="mistakeReviewFeedback" class="mistake-review-feedback" hidden></div><div id="mistakeReviewRatings" class="mistake-review-ratings" hidden><button class="btn soft" type="button" data-mistake-interval="1">Sulit · 1 hari</button><button class="btn soft" type="button" data-mistake-interval="3">Cukup · 3 hari</button><button class="btn primary" type="button" data-mistake-interval="7">Mudah · 7 hari</button></div><button class="btn primary" id="mistakeReviewNext" type="button" hidden>'+(index===session.length-1?'Selesai':'Lanjutkan →')+'</button>';
+   body.innerHTML='<div class="eyebrow">SMART MISTAKE REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><p class="muted" style="font-size:11px">'+escapeAccountText(lesson?lesson.title:'Materi latihan')+' · Salah '+Number(item.wrongCount||1)+' kali</p><div class="tool-note">'+escapeAccountText(getMistakeReviewReason(item,today))+'</div><h3 style="font-size:16px;line-height:1.5">'+escapeAccountText(item.question)+'</h3><div id="mistakeReviewChoices">'+item.choices.map((choice,i)=>'<button class="tool-choice" type="button" data-mistake-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+escapeAccountText(choice)+'</button>').join('')+'</div><div id="mistakeReviewFeedback" class="mistake-review-feedback" hidden></div><div id="mistakeReviewRatings" class="mistake-review-ratings" hidden><button class="btn soft" type="button" data-mistake-interval="1">Sulit · 1 hari</button><button class="btn soft" type="button" data-mistake-interval="3">Cukup · 3 hari</button><button class="btn primary" type="button" data-mistake-interval="7">Mudah · 7 hari</button></div><button class="btn primary" id="mistakeReviewNext" type="button" hidden>'+(index===session.length-1?'Selesai':'Lanjutkan →')+'</button>';
    body.querySelectorAll('[data-mistake-choice]').forEach(button=>button.addEventListener('click',()=>{
     const selected=Number(button.dataset.mistakeChoice),correct=selected===Number(item.correctIndex);
     body.querySelectorAll('[data-mistake-choice]').forEach((choice,choiceIndex)=>{choice.disabled=true;if(choiceIndex===Number(item.correctIndex))choice.classList.add('correct');else if(choiceIndex===selected)choice.classList.add('wrong');});

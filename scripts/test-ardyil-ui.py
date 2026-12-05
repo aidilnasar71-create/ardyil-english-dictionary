@@ -167,7 +167,20 @@ def main() -> int:
             narration = page.evaluate("""() => window.__ardyilNativeCalls.find(call =>
                 call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))""")
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
-                raise AssertionError(f"Natural tutor narration profile was not sent to Android TTS: {narration}")
+                diagnostics = page.evaluate("""() => ({
+                    introVisible: !!document.querySelector('[data-intro-slide="0"].active'),
+                    introVersion: localStorage.getItem("ardyil_cinematic_intro_seen_v3"),
+                    nativeBridgeType: typeof window.ArdyilNative,
+                    nativeSpeakType: typeof (window.ArdyilNative && window.ArdyilNative.speak),
+                    splashInitializerType: typeof initSplashCarousel,
+                    narrationFunctionType: typeof speakTutorNarration,
+                    autoVoice: (() => { try { return state.autoVoice; } catch (error) { return String(error); } })(),
+                    pageTitle: document.title
+                })""")
+                raise AssertionError(
+                    f"Natural tutor narration profile was not sent to Android TTS: {narration}; "
+                    f"diagnostics={diagnostics}; page_errors={page_errors}"
+                )
 
             # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
             page.locator("#splashNext").click()
@@ -289,7 +302,7 @@ def main() -> int:
                 raise
             if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
                 raise AssertionError("The first-time student guide must automatically start the placement assessment.")
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
@@ -471,28 +484,28 @@ def main() -> int:
             passed.append("account-scoped notification inbox, Android permission request, daily reminder scheduling, and cancellation")
 
 
-            # Complete the account-scoped 12-question placement assessment again to verify result persistence.
+            # Complete the account-scoped 24-question A1-C2 placement assessment again to verify result persistence.
             activate_destination(page, "map")
             page.locator("#journeyPlacement").click()
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
-            if page.locator("#placementResultLevel").inner_text() != "B1":
-                raise AssertionError("A fully correct placement assessment should estimate the B1 starting band.")
-            if page.locator("#placementResultScore").inner_text() != "12 / 12":
-                raise AssertionError("Placement assessment score did not reflect all 12 correct answers.")
+            if page.locator("#placementResultLevel").inner_text() != "C2":
+                raise AssertionError("A fully correct placement assessment should estimate the C2 diagnostic band.")
+            if page.locator("#placementResultScore").inner_text() != "24 / 24":
+                raise AssertionError("Placement assessment score did not reflect all 24 correct answers.")
             page.locator("#savePlacementResult").click()
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             page.locator("#modalClose").click()
             activate_destination(page, "profil")
-            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+            if "C2" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Placement result was not saved to the student profile.")
             account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
             assessment = account_store.get("qa_student", {}).get("state", {}).get("placementAssessment")
-            if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
+            if not assessment or assessment.get("level") != "C2" or len(assessment.get("answers", [])) != 24:
                 raise AssertionError("Placement result was not stored in the active account state.")
-            passed.append("tes penempatan 12 soal, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
+            passed.append("tes penempatan 24 soal A1-C2, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
             page.evaluate("() => window.ardyilProfilePhotoResult('data:image/jpeg;base64,AA==')")
             saved_photo = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile.avatarData")
             if not saved_photo or not saved_photo.startswith("data:image/jpeg;base64,"):
@@ -693,7 +706,7 @@ def main() -> int:
                 raise AssertionError("The learning map must contain five worlds.")
             if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
                 raise AssertionError("The learning map must contain exactly 50 lesson nodes.")
-            page.locator('[data-journey-lesson="l43"]').click()
+            page.locator(f'[data-journey-lesson="{guided_lesson_id}"]').click()
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
                 raise AssertionError("The map must resume the saved independent checkpoint instead of resetting the active lesson.")
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-question") != "1":
@@ -706,8 +719,48 @@ def main() -> int:
             if resumed_position != "2":
                 raise AssertionError("Advancing the resumed checkpoint must save the next question position.")
             page.locator("#modalClose").click()
-            if "locked" not in (page.locator('[data-journey-lesson="l44"]').get_attribute("class") or ""):
-                raise AssertionError("A following lesson must remain locked until the mastery checkpoint is passed.")
+            map_gate = page.evaluate("""() => {
+                const gl = ensureGuidedLearningState();
+                const originalPathStart = gl.pathStartIndex;
+                const originalCompleted = Array.isArray(state.completed) ? [...state.completed] : [];
+                const classFor = (id) => {
+                    const node = document.querySelector('[data-journey-lesson="' + id + '"]');
+                    return node ? node.className : "";
+                };
+                try {
+                    const startIndex = Math.max(0, Math.min(lessons.length - 1, Number(originalPathStart) || 0));
+                    const start = lessons[startIndex];
+                    const previous = startIndex > 0 ? lessons[startIndex - 1] : null;
+                    const following = lessons[startIndex + 1] || null;
+                    renderJourneyMap();
+                    const selectedPath = {
+                        startId: start && start.id,
+                        startClass: classFor(start && start.id),
+                        previousId: previous && previous.id,
+                        previousClass: classFor(previous && previous.id),
+                        followingId: following && following.id,
+                        followingClass: classFor(following && following.id)
+                    };
+                    gl.pathStartIndex = 0;
+                    state.completed = [...originalCompleted];
+                    renderJourneyMap();
+                    selectedPath.simulatedActiveCount = document.querySelectorAll("#journeyWorlds .journey-node.active").length;
+                    selectedPath.simulatedLockedCount = document.querySelectorAll("#journeyWorlds .journey-node.locked").length;
+                    return selectedPath;
+                } finally {
+                    gl.pathStartIndex = originalPathStart;
+                    state.completed = originalCompleted;
+                    renderJourneyMap();
+                }
+            }""")
+            if not map_gate or "active" not in map_gate.get("startClass", ""):
+                raise AssertionError("The placement-selected starting lesson must be active on the journey map: " + json.dumps(map_gate, ensure_ascii=False))
+            if map_gate.get("previousId") and "open" not in map_gate.get("previousClass", ""):
+                raise AssertionError("Lessons before the diagnostic starting point must remain optional and open: " + json.dumps(map_gate, ensure_ascii=False))
+            if map_gate.get("followingId") and "locked" not in map_gate.get("followingClass", ""):
+                raise AssertionError("A lesson after the active path start must remain locked until mastery: " + json.dumps(map_gate, ensure_ascii=False))
+            if not map_gate.get("simulatedActiveCount") or not map_gate.get("simulatedLockedCount"):
+                raise AssertionError("The journey map must render an active node and locked future nodes on a full path: " + json.dumps(map_gate, ensure_ascii=False))
             passed.append("peta lima dunia, 50 node, level awal personal, dan gerbang checkpoint penguasaan");
 
 
@@ -1633,7 +1686,7 @@ def main() -> int:
             if "passwordHash" in json.dumps(backup) or "recoveryHash" in json.dumps(backup):
                 raise AssertionError("The exported backup must not contain account password or recovery hashes.")
             placement_backup = backup.get("state", {}).get("placementAssessment", {})
-            if placement_backup.get("level") != "B1" or placement_backup.get("score") != 12:
+            if placement_backup.get("level") != "C2" or placement_backup.get("score") != 24:
                 raise AssertionError("The account backup did not preserve its placement assessment.")
 
             # A backup from another username must be rejected without changing the profile.
@@ -1707,7 +1760,7 @@ def main() -> int:
                 raise AssertionError("Returning students must receive a guided learning session prompt after login.")
             page.locator("#modalClose").click()
             activate_destination(page, "profil")
-            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+            if "C2" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
             passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
