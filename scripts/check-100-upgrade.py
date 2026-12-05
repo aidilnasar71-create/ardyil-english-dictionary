@@ -25,6 +25,14 @@ REQUIRED = [
     'window.localStorage.setItem',
     '@media(prefers-reduced-motion:reduce)',
     '@media(prefers-contrast:more)',
+    '/* ARDYIL 100.0 — visible home and navigation redesign */',
+    '#ardyilQuickAccess [data-go="map"]',
+    '#ardyilQuickAccess [data-go="game"]',
+    '#ardyilQuickAccess [data-go="dashboard"]',
+    '#page-home #home-quick-launch',
+    '#page-home #home-quick-launch button[data-ardyil-launch="dashboard"]',
+    '#page-home .home-v2',
+    '#page-home .guided-session-card',
     '@media(forced-colors:active)',
 ]
 
