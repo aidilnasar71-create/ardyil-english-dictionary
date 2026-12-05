@@ -216,16 +216,17 @@ def main() -> int:
         raise SystemExit("Duplicate ARDYIL 100.0 device health panel detected.")
 
     if html.count('id="ardyil-100-design-system"') == 0:
-        if html.count("</head>") != 1:
-            raise SystemExit("Expected exactly one closing head tag.")
+        if html.count("</head>") < 1:
+            raise SystemExit("No closing head tag was found.")
         html = html.replace("</head>", STYLE + "\n</head>", 1)
     elif html.count('id="ardyil-100-design-system"') != 1:
         raise SystemExit("Duplicate ARDYIL 100.0 design system detected.")
 
     if html.count('id="ardyil-100-device-check"') == 0:
-        if html.count("</body>") != 1:
-            raise SystemExit("Expected exactly one closing body tag.")
-        html = html.replace("</body>", SCRIPT + "\n</body>", 1)
+        if html.count("</body>") < 1:
+            raise SystemExit("No closing body tag was found.")
+        body_end = html.rfind("</body>")
+        html = html[:body_end] + SCRIPT + "\n" + html[body_end:]
     elif html.count('id="ardyil-100-device-check"') != 1:
         raise SystemExit("Duplicate ARDYIL 100.0 device check script detected.")
 
