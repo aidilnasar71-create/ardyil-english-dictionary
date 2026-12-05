@@ -32,9 +32,9 @@ for path in gradle_files:
     text, n = re.subn(r"(?m)(\btargetSdk(?:Version)?\s*(?:=\s*)?)35\b", r"\g<1>36", text)
     target_changed = target_changed or n > 0
     text, n = re.subn(r"(?m)(\bbuildToolsVersion\s*(?:=\s*)?['\"])35\.0\.0(['\"])", r"\g<1>36.0.0\2", text)
-    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5616", text)
+    text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>10000", text)
     version_code_changed = version_code_changed or n > 0
-    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>57.4\2", text)
+    text, n = re.subn(r"(?m)(\bversionName\s*(?:=\s*)?['\"])[^'\"]+(['\"])", r"\g<1>100.0\2", text)
     version_name_changed = version_name_changed or n > 0
     if text != original:
         path.write_text(text, encoding="utf-8")
@@ -97,8 +97,8 @@ notification_manifest_ready = True
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
 if not target_changed: missing.append("targetSdk 35 -> 36")
-if not version_code_changed: missing.append("versionCode -> 5616")
-if not version_name_changed: missing.append("versionName -> 57.4")
+if not version_code_changed: missing.append("versionCode -> 10000")
+if not version_name_changed: missing.append("versionName -> 100.0")
 if not agp_changed:
     # Some project templates may already be using a newer AGP. Verify rather than silently downgrading.
     combined = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
@@ -106,5 +106,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 57.4 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5616, versionName 57.4. Android notification permission and reboot receiver registered.")
+print("ARDYIL 100.0 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 10000, versionName 100.0. Android notification permission and reboot receiver registered.")
 PY
