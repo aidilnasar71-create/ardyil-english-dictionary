@@ -108,6 +108,7 @@ jobs:
           sed 's/package com.ardyil.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > .qa-source/MainActivity.java
           python3 scripts/apply-100-native-storage.py "$ASSET_DIR/index.html" ".qa-source/MainActivity.java"
           python3 scripts/check-ardyil-100-storage.py "$ASSET_DIR/index.html" ".qa-source/MainActivity.java"
+          node scripts/test-storage-foundation.js "$ASSET_DIR/index.html"
           echo "QA_ASSET_DIR=$ASSET_DIR" >> "$GITHUB_ENV"
           echo "Prepared the packaged index, patched dictionary, and logo for browser QA."
 
