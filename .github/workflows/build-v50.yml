@@ -118,6 +118,15 @@ jobs:
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
+      - name: Verify APK package identity and version metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' | head -n 1)
+          test -n "$APK"
+          BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
+          echo "$BADGING" | grep -F "package: name='com.ardyil.ultimate' versionCode='100000' versionName='100.0'"
+          echo "Verified final APK application ID, versionName 100.0, and versionCode 100000 from the compiled manifest."
       - name: Package unsigned private APK
         shell: bash
         run: |
