@@ -75,8 +75,8 @@ body[data-ardyil-theme] .iconbtn:focus-visible{
   body[data-ardyil-theme] *,
   body[data-ardyil-theme] *:before,
   body[data-ardyil-theme] *:after{
-    scroll-behavior:auto!important;animation-duration:.01ms!important;
-    animation-iteration-count:1!important;transition-duration:.01ms!important;
+    scroll-behavior:auto!important;animation-duration:0s!important;
+    animation-iteration-count:1!important;transition-duration:0s!important;
   }
 }
 @media(prefers-contrast:more){
