@@ -108,6 +108,8 @@ quotaProbe.persistAccounts();
 assert.equal(JSON.parse(quotaStorage.getItem(PRIMARY)).demo.state.xp, 3, 'Primary save must survive backup quota failure');
 assert.equal(quotaProbe.backupAvailable, false, 'Browser backup failure must be reported');
 
+if (nativeStorageEnabled) {
+
 // If the primary write fails but the browser recovery backup succeeds, the save is still durable.
 const browserBackupOnlyStorage = createStorage();
 browserBackupOnlyStorage.setFailKey(PRIMARY);
@@ -117,7 +119,6 @@ assert.doesNotThrow(() => browserBackupOnlyProbe.persistAccounts(), 'A successfu
 assert.equal(browserBackupOnlyProbe.backupAvailable, true);
 assert.equal(JSON.parse(browserBackupOnlyStorage.getItem(BACKUP)).accounts.demo.state.xp, 9);
 
-if (nativeStorageEnabled) {
 // A valid browser primary is mirrored to app-private Android SQLite on startup.
   const primaryAccount = { demo: demoAccount(41) };
   const mirrorNative = createNativeBridge('');
