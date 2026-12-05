@@ -20,6 +20,8 @@ on:
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
       - 'scripts/check-dictionary-10k.py'
+      - 'scripts/apply-100-native-storage.py'
+      - 'scripts/check-ardyil-100-storage.py'
       - '.github/workflows/check-v50-source.yml'
   push:
     branches:
@@ -101,6 +103,10 @@ jobs:
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
           python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
+          mkdir -p .qa-source
+          sed 's/package com.ardyil.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > .qa-source/MainActivity.java
+          python3 scripts/apply-100-native-storage.py "$ASSET_DIR/index.html" ".qa-source/MainActivity.java"
+          python3 scripts/check-ardyil-100-storage.py "$ASSET_DIR/index.html" ".qa-source/MainActivity.java"
           echo "QA_ASSET_DIR=$ASSET_DIR" >> "$GITHUB_ENV"
           echo "Prepared the packaged index, patched dictionary, and logo for browser QA."
 
