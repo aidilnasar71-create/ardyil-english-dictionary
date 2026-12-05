@@ -1,6 +1,6 @@
 # ARDYIL 100.0 — Panduan Penerimaan Perangkat Android
 
-Dokumen ini digunakan setelah kandidat 57.4 / versionCode 5616 tersedia dan sebelum ARDYIL 100.0 dinyatakan layak rilis.
+Dokumen ini digunakan setelah kandidat 100.0 / versionCode 10000 tersedia dan sebelum ARDYIL 100.0 dinyatakan layak rilis.
 
 **Perangkat sasaran:** Infinix Smart 8, Android 13  
 **Paket:** `com.ardyil.ultimate`  
@@ -16,10 +16,10 @@ Dokumen ini digunakan setelah kandidat 57.4 / versionCode 5616 tersedia dan sebe
 - [ ] Simpan APK lama sebagai rollback; jangan menghapus aplikasi lama.
 - [ ] Pastikan file backup tidak dibagikan kepada orang lain. Backup progres tidak boleh memuat kata sandi atau kode pemulihan dalam bentuk plaintext.
 
-## B. Uji update 57.4
+## B. Uji update 100.0
 
-- [ ] Unduh artefak APK bertanda tangan dari GitHub Actions run 57.4 yang berhasil.
-- [ ] Cocokkan nama paket, versionName 57.4, versionCode 5616, dan status tanda tangan pada laporan build.
+- [ ] Unduh artefak APK bertanda tangan dari GitHub Actions run 100.0 yang berhasil.
+- [ ] Cocokkan nama paket, versionName 100.0, versionCode 10000, dan status tanda tangan pada laporan build.
 - [ ] Pasang APK langsung di atas aplikasi yang sudah ada.
 - [ ] Pastikan Android menawarkan pembaruan, bukan meminta pengguna menghapus aplikasi lama.
 - [ ] Buka ARDYIL dan login memakai akun yang sama.
