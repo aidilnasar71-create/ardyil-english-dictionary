@@ -24,6 +24,31 @@ The upgrade must retain existing student accounts and recovery safeguards, the 1
 
 No existing progress-storage key, account schema, application ID, or signing key is intentionally changed by this upgrade.
 
+## Initial CI release evidence — 5 December 2026
+
+- Workflow run #390: 47508128376 — SUCCESS.
+- Browser interaction and theme/accessibility suite: PASS.
+- Android release compilation and unsigned APK packaging: PASS.
+- APK signing and `apksigner verify`: PASS for v1, v2, and v3 schemes.
+- Artifact: `ARDYIL-100.0-Private-APK`, artifact ID `15927642618`.
+- Signed APK size: 2,266,447 bytes.
+- APK SHA-256: `9b3e7bb21073df1aae7645925e2bbf7d91f44e3086839b26277440c8924f5bb8`.
+- Signed APK certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`, matching the recorded ARDYIL 57.2 release certificate.
+- Downloaded artifact ZIP SHA-256: `22cb68dcb48d8d15570dcbb8dddd731f0951ad26fa667508ca7a41191a19686b`.
+- The artifact ZIP was downloaded and inspected; it contains the signed APK, APK size note, and SHA-256 file. APK archive integrity check passed and the expected Android manifest, DEX, app HTML, and dictionary assets are present.
+- A stricter follow-up workflow run #391 (`47508446674`) adds direct `aapt dump badging` verification of application ID and Android version metadata. It was still running when this checkpoint was recorded; do not mark that extra gate complete until its workflow result is successful.
+
+## Remaining release gates
+
+- [ ] Confirm run #391 direct APK manifest metadata check passes.
+- [ ] Install as an update on Infinix Smart 8 / Android 13 without uninstalling the existing app.
+- [ ] Confirm update signature compatibility on the physical handset.
+- [ ] Confirm student profile, XP, coins, saved lessons, and progress remain intact after updating.
+- [ ] Test native TTS, microphone permission, recording, playback, file export, notifications, offline dictionary, and accessibility settings on the handset.
+- [ ] Complete a feature-by-feature review against the full ARDYIL 100.0 product specification. The successful CI build is not proof that every aspirational feature has been newly implemented or physically verified.
+
+CI proves the current candidate can compile, pass its browser suite, and produce a signed APK. It does not replace physical-device acceptance.
+
 ## Verification boundaries
 
 - CI and browser tests can verify the packaged assets, scripted UI behavior, APK compilation, and APK signature.
