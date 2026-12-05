@@ -719,8 +719,16 @@ def main() -> int:
             if resumed_position != "2":
                 raise AssertionError("Advancing the resumed checkpoint must save the next question position.")
             page.locator("#modalClose").click()
-            if "locked" not in (page.locator('[data-journey-lesson="l44"]').get_attribute("class") or ""):
-                raise AssertionError("A following lesson must remain locked until the mastery checkpoint is passed.")
+            journey_ids = page.locator("#journeyWorlds [data-journey-lesson]").evaluate_all(
+                "(nodes) => nodes.map(node => node.getAttribute('data-journey-lesson'))"
+            )
+            guided_index = journey_ids.index(guided_lesson_id)
+            if guided_index + 1 >= len(journey_ids):
+                raise AssertionError("The active guided lesson must have a following journey node for the lock check.")
+            next_lesson_id = journey_ids[guided_index + 1]
+            next_lesson_class = page.locator(f'[data-journey-lesson="{next_lesson_id}"]').get_attribute("class") or ""
+            if "locked" not in next_lesson_class:
+                raise AssertionError("The lesson after the active checkpoint must remain locked until mastery is passed.")
             passed.append("peta lima dunia, 50 node, level awal personal, dan gerbang checkpoint penguasaan");
 
 
