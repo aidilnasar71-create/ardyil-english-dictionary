@@ -62,6 +62,7 @@ jobs:
           test -d "$ASSET_DIR"
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
+          grep -Fq 'ULTIMATE ENGLISH ACADEMY · 100.0' "$ASSET_DIR/index.html"
           python3 scripts/integrate-duolingo-system.py "$ASSET_DIR/index.html"
           python3 scripts/apply-57-design-system.py "$ASSET_DIR/index.html"
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
