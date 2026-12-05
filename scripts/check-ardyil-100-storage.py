@@ -22,6 +22,7 @@ JAVA_REQUIRED = [
     "private synchronized String loadStudentAccountsSnapshot()",
     "private synchronized boolean saveStudentAccountsSnapshot(String payload)",
     "bytes.length > MAX_EXPORT_BYTES",
+    "payload.getBytes(java.nio.charset.StandardCharsets.UTF_8).length",
     "SQLiteDatabase.CONFLICT_REPLACE",
     "public String loadStudentAccountsSnapshot()",
     "public boolean saveStudentAccountsSnapshot(String payload)",
