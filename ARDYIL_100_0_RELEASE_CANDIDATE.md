@@ -16,7 +16,7 @@ Draft pull request: #35
 
 ## Changes in this candidate
 
-1. Reworks the visible home experience: clearer hero hierarchy, a compact four-feature launch grid (offline dictionary, curriculum, offline tutor, and comics), a cleaner four-destination primary navigation, and consistent accessible touch targets. Secondary destinations such as map, game, and analytics remain available through the full menu and their dedicated screens.
+1. Reworks the visible home experience: clearer hero hierarchy and a compact four-feature launch grid (offline dictionary, curriculum, offline tutor, and comics). The duplicate seven-item quick strip is hidden; the existing five-tab bottom navigation remains the single primary navigation. Secondary destinations such as map, game, and analytics remain available through the full menu and their dedicated screens.
 2. Extends the shared visual system across cards, page headings, inputs, buttons, and theme-aware surfaces, with visible focus states and reduced-motion / high-contrast / forced-colors support.
 3. Adds a dashboard Device Health Center. It checks whether local storage works and detects the current Android TTS, microphone/recording, and file-export bridge methods. It does not request permissions, record audio, or send data.
 4. Updates the visible application label and Android build metadata to 100.0.
