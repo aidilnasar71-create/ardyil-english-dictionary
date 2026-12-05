@@ -35,8 +35,17 @@ Updated: 5 December 2026
 - [x] Build script now sets Android versionName to `100.0` and versionCode to `10000`.
 - [x] Main academy header now displays `ULTIMATE ENGLISH ACADEMY · 100.0`.
 - [x] APK workflow now checks package `com.ardyil.ultimate`, versionName `100.0`, and versionCode `10000`, then produces the `ARDYIL-100.0-Private-APK` artifact.
-- [ ] Confirm the new 100.0 source validation run passes.
-- [ ] Confirm the new 100.0 APK build, signing, certificate, and artifact all pass.
+
+- Package metadata verified by the build workflow: `com.ardyil.ultimate`, versionName `100.0`, versionCode `10000`.
+- APK v1, v2, and v3 signature verification: PASS.
+- Signing certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64` (same release identity as the prior candidate).
+- Signed APK size: `2,266,447` bytes.
+- Signed APK SHA-256: `88eec1d9739961f6f94dfb206272fe6945c97cf3fd1dff3a1e40df5116373861`.
+- Signed artifact: `ARDYIL-100.0-Private-APK`, artifact ID `15927321914`.
+- Source/browser run: https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47507090054
+- Build/sign run: https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47507090140
+- [x] Source validation and browser interaction suite: PASS — workflow run 47507090054.
+- [x] Android release build and APK signing: PASS — workflow run 47507090140.
 
 ## Remaining release gates
 - [ ] Install 100.0 as an update over the current ARDYIL installation on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
