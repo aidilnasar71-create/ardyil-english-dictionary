@@ -2738,6 +2738,23 @@ const adaptiveReviewBank=[
 ];
 function localDateKey(date){const d=date||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function addLocalDays(days){const d=new Date();d.setDate(d.getDate()+days);return localDateKey(d);}
+function adaptiveReviewDueKey(item,records,today){
+ const record=records&&records[item.id];
+ return record&&typeof record.nextDue==='string'&&record.nextDue?record.nextDue:today;
+}
+function sortAdaptiveReviewItems(items,records,today){
+ return items.slice().sort((a,b)=>{
+  const dueA=adaptiveReviewDueKey(a,records,today),dueB=adaptiveReviewDueKey(b,records,today);
+  return dueA.localeCompare(dueB)||String(a.word||a.id).localeCompare(String(b.word||b.id));
+ });
+}
+function getAdaptiveReviewReason(record,today){
+ if(!record)return 'Kosakata baru: belum pernah direview. Pelajari arti dan contoh terlebih dahulu.';
+ if(!record.nextDue)return 'Belum ada jadwal review yang valid. Kosakata ini perlu diulang sekarang.';
+ if(record.nextDue<today)return 'Terlambat sejak '+record.nextDue+'. Review sekarang agar jadwal pengulangan kembali teratur.';
+ if(record.nextDue===today)return 'Jatuh tempo hari ini. Waktunya menguji kembali ingatanmu.';
+ return 'Review berikutnya dijadwalkan pada '+record.nextDue+'.';
+}
 function ensureStudentToolState(){
  if(!state.adaptiveReview||typeof state.adaptiveReview!=='object'||Array.isArray(state.adaptiveReview))state.adaptiveReview={records:{},reviewCount:0};
  if(!state.adaptiveReview.records||typeof state.adaptiveReview.records!=='object'||Array.isArray(state.adaptiveReview.records))state.adaptiveReview.records={};
@@ -2745,14 +2762,14 @@ function ensureStudentToolState(){
  if(!Array.isArray(state.listeningAttempts))state.listeningAttempts=[];
  if(!Array.isArray(state.writingAttempts))state.writingAttempts=[];
 }
-function getDueAdaptiveWords(){ensureStudentToolState();const today=localDateKey();return adaptiveReviewBank.filter(item=>{const r=state.adaptiveReview.records[item.id];return !r||!r.nextDue||r.nextDue<=today;});}
+function getDueAdaptiveWords(){ensureStudentToolState();const today=localDateKey(),records=state.adaptiveReview.records;const due=adaptiveReviewBank.filter(item=>{const r=records[item.id];return !r||!r.nextDue||r.nextDue<=today;});return sortAdaptiveReviewItems(due,records,today);}
 function openAdaptiveReview(){
  ensureStudentToolState();const session=getDueAdaptiveWords();let index=0;
  function draw(){
   const body=$('modalBody');
-  if(index>=session.length){body.innerHTML='<div style="text-align:center;padding:18px 4px"><div style="font-size:38px">🧠</div><h3>Review sesi ini selesai</h3><p class="muted">Kata yang sudah kamu nilai telah dijadwalkan untuk diulang kembali. Jadwal tersimpan di akun ini.</p><div class="tool-note">Total review tersimpan: '+Number(state.adaptiveReview.reviewCount||0)+' kali.</div><button class="btn primary" id="adaptiveReviewClose" type="button">Selesai</button></div>';$('adaptiveReviewClose').addEventListener('click',closeModal);renderHomeFeed();return;}
+  if(index>=session.length){const next=adaptiveReviewBank.map(item=>({item,record:state.adaptiveReview.records[item.id]})).filter(entry=>entry.record&&entry.record.nextDue&&entry.record.nextDue>localDateKey()).sort((a,b)=>String(a.record.nextDue).localeCompare(String(b.record.nextDue)))[0];const nextText=next?'Review berikutnya: '+next.item.word+' pada '+next.record.nextDue+'.':'Belum ada kosakata yang memiliki jadwal berikutnya.';body.innerHTML='<div style="text-align:center;padding:18px 4px"><div style="font-size:38px">🧠</div><h3>Review sesi ini selesai</h3><p class="muted">Kata yang sudah kamu nilai telah dijadwalkan untuk diulang kembali. Jadwal tersimpan di akun ini.</p><div class="tool-note">Total review tersimpan: '+Number(state.adaptiveReview.reviewCount||0)+' kali.</div><p class="muted">'+escapeAccountText(nextText)+'</p><button class="btn primary" id="adaptiveReviewClose" type="button">Selesai</button></div>';$('adaptiveReviewClose').addEventListener('click',closeModal);renderHomeFeed();return;}
   const item=session[index],record=state.adaptiveReview.records[item.id]||{};
-  body.innerHTML='<div class="eyebrow">ADAPTIVE SPACED REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><div class="tool-word">'+item.word+'</div><p class="muted">Coba ingat artinya sebelum membuka contoh.</p><div id="adaptiveMeaning" hidden><div class="tool-meaning">'+item.meaning+'</div><div class="tool-example"><b>'+item.example+'</b><br><span class="muted">'+item.translation+'</span></div></div><button class="btn soft" id="adaptiveReveal" type="button">Lihat arti dan contoh</button><div class="tool-actions"><button class="btn soft" id="adaptiveAgain" type="button" disabled>Masih sulit · ulang besok</button><button class="btn primary" id="adaptiveKnown" type="button" disabled>Sudah ingat · atur jadwal</button></div><p class="muted" style="font-size:10px;margin-top:10px">Riwayat kata: '+Number(record.repetitions||0)+' pengulangan berhasil.</p>';
+  body.innerHTML='<div class="eyebrow">ADAPTIVE SPACED REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><div class="tool-word">'+item.word+'</div><p class="muted">Coba ingat artinya sebelum membuka contoh.</p><div id="adaptiveMeaning" hidden><div class="tool-meaning">'+item.meaning+'</div><div class="tool-example"><b>'+item.example+'</b><br><span class="muted">'+item.translation+'</span></div></div><button class="btn soft" id="adaptiveReveal" type="button">Lihat arti dan contoh</button><div class="tool-actions"><button class="btn soft" id="adaptiveAgain" type="button" disabled>Masih sulit · ulang besok</button><button class="btn primary" id="adaptiveKnown" type="button" disabled>Sudah ingat · atur jadwal</button></div><p class="muted" style="font-size:10px;margin-top:10px">'+escapeAccountText(getAdaptiveReviewReason(record,localDateKey()))+'</p><p class="muted" style="font-size:10px;margin-top:10px">Riwayat kata: '+Number(record.repetitions||0)+' pengulangan berhasil.</p>';
   $('adaptiveReveal').addEventListener('click',()=>{$('adaptiveMeaning').hidden=false;$('adaptiveAgain').disabled=false;$('adaptiveKnown').disabled=false;$('adaptiveReveal').disabled=true;});
   function recordAnswer(remembered){const current=state.adaptiveReview.records[item.id]||{repetitions:0};let interval=1;if(remembered){const intervals=[3,7,14,30];interval=intervals[Math.min(Number(current.repetitions)||0,intervals.length-1)];current.repetitions=(Number(current.repetitions)||0)+1;}else current.repetitions=0;current.intervalDays=interval;current.nextDue=addLocalDays(interval);current.lastReviewed=localDateKey();current.lastRemembered=!!remembered;state.adaptiveReview.records[item.id]=current;state.adaptiveReview.reviewCount=Number(state.adaptiveReview.reviewCount||0)+1;save();index++;draw();}
   $('adaptiveAgain').addEventListener('click',()=>recordAnswer(false));$('adaptiveKnown').addEventListener('click',()=>recordAnswer(true));
