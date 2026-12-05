@@ -302,7 +302,7 @@ def main() -> int:
                 raise
             if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
                 raise AssertionError("The first-time student guide must automatically start the placement assessment.")
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0]
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
