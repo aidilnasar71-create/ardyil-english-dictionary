@@ -33,7 +33,7 @@ ARDYIL 100.0 is an offline-first English academy for Android phones, including l
 
 ### B. Learning intelligence
 - [ ] Audit the adaptive review scheduler against real study sessions and spaced-review rules.
-- [ ] Make review queues explain why a word or lesson is due, overdue, or mastered.
+- [x] Explain why current adaptive vocabulary cards and Smart Mistake Review items are new, due, overdue, or mastered; the current vocabulary card bank remains a small curated set and still needs broader scheduler/content review.
 - [ ] Add mastery evidence per skill, not only XP or lesson completion.
 - [ ] Ensure quiz question banks measure the stated learning objective; generated distractors must not introduce ambiguous answers.
 - [x] Keep placement results explicitly diagnostic, not an official CEFR certificate; expand the internal written diagnostic to 24 questions across A1–C2 while retaining version-1 saved-result compatibility.
