@@ -706,7 +706,7 @@ def main() -> int:
                 raise AssertionError("The learning map must contain five worlds.")
             if page.locator("#journeyWorlds [data-journey-lesson]").count() != 50:
                 raise AssertionError("The learning map must contain exactly 50 lesson nodes.")
-            page.locator('[data-journey-lesson="l43"]').click()
+            page.locator(`[data-journey-lesson="${guided_lesson_id}"]`).click()
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-stage") != "4":
                 raise AssertionError("The map must resume the saved independent checkpoint instead of resetting the active lesson.")
             if page.locator("[data-aigls-guided-lesson]").get_attribute("data-aigls-question") != "1":
