@@ -85,7 +85,7 @@ HTML_PERSIST = r'''function persistAccounts(){
   else localStorage.removeItem(ACTIVE_KEY);
  }catch(e){}
  storageNativeBackupAvailable=mirrorNativeAccountsSnapshot(accountDb);
- if(!primarySaved&&!storageNativeBackupAvailable){
+ if(!primarySaved&&!storageBackupAvailable&&!storageNativeBackupAvailable){
   throw new Error('Penyimpanan browser dan salinan privat Android tidak tersedia.');
  }
  updateNativeStorageStatus();
@@ -145,7 +145,10 @@ JAVA_METHODS = r'''    private synchronized String loadStudentAccountsSnapshot()
                     "store_key = ?",
                     new String[]{STUDENT_STORAGE_KEY},
                     null, null, null, "1")) {
-                return cursor.moveToFirst() ? cursor.getString(0) : "";
+                String payload = cursor.moveToFirst() ? cursor.getString(0) : "";
+                if (payload == null || payload.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                        > MAX_EXPORT_BYTES) return "";
+                return payload;
             }
         } catch (Exception ignored) {
             return "";
