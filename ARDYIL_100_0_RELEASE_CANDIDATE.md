@@ -16,11 +16,14 @@ Draft pull request: #35
 
 ## Changes in this candidate
 
-1. Adds the ARDYIL 100.0 presentation layer with improved typography hierarchy, responsive spacing, theme-aware surfaces, touch handling, visible focus states, and operating-system reduced-motion / high-contrast / forced-colors support.
-2. Adds a dashboard Device Health Center. It checks whether local storage works and detects the current Android TTS, microphone/recording, and file-export bridge methods. It does not request permissions, record audio, or send data.
-3. Updates the visible application label and Android build metadata to 100.0.
-4. Adds static regression checks and wires them into the existing release workflow.
-5. Adds a direct compiled-APK metadata check using `aapt dump badging`, ensuring the final manifest contains the expected application ID, versionName, and versionCode.
+1. Reworks the visible home experience: clearer hero hierarchy, a compact four-feature launch grid (offline dictionary, curriculum, offline tutor, and comics), a cleaner four-destination primary navigation, and consistent accessible touch targets. Secondary destinations such as map, game, and analytics remain available through the full menu and their dedicated screens.
+2. Extends the shared visual system across cards, page headings, inputs, buttons, and theme-aware surfaces, with visible focus states and reduced-motion / high-contrast / forced-colors support.
+3. Adds a dashboard Device Health Center. It checks whether local storage works and detects the current Android TTS, microphone/recording, and file-export bridge methods. It does not request permissions, record audio, or send data.
+4. Updates the visible application label and Android build metadata to 100.0.
+5. Adds static regression checks for the redesigned home and navigation, and wires them into the existing release workflow.
+6. Adds a direct compiled-APK metadata check using `aapt dump badging`, ensuring the final manifest contains the expected application ID, versionName, and versionCode.
+
+APK size is not capped by this release work. Assets, offline content, and media should be retained or expanded when they add real learning value; no feature should be removed simply to meet a size target.
 
 ## Existing capabilities retained by the base
 
