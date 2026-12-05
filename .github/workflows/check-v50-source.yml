@@ -34,6 +34,7 @@ on:
       - feature/ardyil-57-0-design-system-sound
       - feature/ardyil-57-1-quiz-contrast
       - feature/ardyil-57-2-accessibility
+      - feature/ardyil-100-completion
     paths:
       - 'ardyil50-offline.html'
       - 'ARDYIL_50_Online_Android_Project_Source.zip'
