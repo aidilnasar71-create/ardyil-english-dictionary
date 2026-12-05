@@ -302,7 +302,7 @@ def main() -> int:
                 raise
             if "Tes Penempatan Awal" not in page.locator("#modalTitle").inner_text():
                 raise AssertionError("The first-time student guide must automatically start the placement assessment.")
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
@@ -484,28 +484,28 @@ def main() -> int:
             passed.append("account-scoped notification inbox, Android permission request, daily reminder scheduling, and cancellation")
 
 
-            # Complete the account-scoped 12-question placement assessment again to verify result persistence.
+            # Complete the account-scoped 24-question A1-C2 placement assessment again to verify result persistence.
             activate_destination(page, "map")
             page.locator("#journeyPlacement").click()
-            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0]
+            placement_answers = [0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0]
             for answer_index in placement_answers:
                 page.locator(f"#placementChoices [data-placement-choice='{answer_index}']").click()
                 page.locator("#placementNext").click()
             if page.locator("#placementResultLevel").inner_text() != "B1":
                 raise AssertionError("A fully correct placement assessment should estimate the B1 starting band.")
-            if page.locator("#placementResultScore").inner_text() != "12 / 12":
-                raise AssertionError("Placement assessment score did not reflect all 12 correct answers.")
+            if page.locator("#placementResultScore").inner_text() != "24 / 24":
+                raise AssertionError("Placement assessment score did not reflect all 24 correct answers.")
             page.locator("#savePlacementResult").click()
             page.locator("#modalWrap.open").wait_for(timeout=15000)
             page.locator("#modalClose").click()
             activate_destination(page, "profil")
-            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+            if "C2" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Placement result was not saved to the student profile.")
             account_store = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}')")
             assessment = account_store.get("qa_student", {}).get("state", {}).get("placementAssessment")
-            if not assessment or assessment.get("level") != "B1" or len(assessment.get("answers", [])) != 12:
+            if not assessment or assessment.get("level") != "C2" or len(assessment.get("answers", [])) != 24:
                 raise AssertionError("Placement result was not stored in the active account state.")
-            passed.append("tes penempatan 12 soal, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
+            passed.append("tes penempatan 24 soal A1-C2, rekomendasi level, jalur awal personal, dan penyimpanan hasil pada akun")
             page.evaluate("() => window.ardyilProfilePhotoResult('data:image/jpeg;base64,AA==')")
             saved_photo = page.evaluate("() => JSON.parse(localStorage.getItem('ardyil_student_accounts_v1') || '{}').qa_student.profile.avatarData")
             if not saved_photo or not saved_photo.startswith("data:image/jpeg;base64,"):
@@ -1646,7 +1646,7 @@ def main() -> int:
             if "passwordHash" in json.dumps(backup) or "recoveryHash" in json.dumps(backup):
                 raise AssertionError("The exported backup must not contain account password or recovery hashes.")
             placement_backup = backup.get("state", {}).get("placementAssessment", {})
-            if placement_backup.get("level") != "B1" or placement_backup.get("score") != 12:
+            if placement_backup.get("level") != "C2" or placement_backup.get("score") != 24:
                 raise AssertionError("The account backup did not preserve its placement assessment.")
 
             # A backup from another username must be rejected without changing the profile.
@@ -1720,7 +1720,7 @@ def main() -> int:
                 raise AssertionError("Returning students must receive a guided learning session prompt after login.")
             page.locator("#modalClose").click()
             activate_destination(page, "profil")
-            if "B1" not in page.locator("#profilePlacementLevel").inner_text():
+            if "C2" not in page.locator("#profilePlacementLevel").inner_text():
                 raise AssertionError("Switching accounts did not restore the first student's placement result.")
             passed.append("isolasi tes penempatan antara dua akun dan pemulihan profil akun pertama")
 
