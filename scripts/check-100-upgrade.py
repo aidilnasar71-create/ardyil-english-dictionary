@@ -68,6 +68,14 @@ def main() -> int:
     if "fetch(" in device_script:
         fail("The device health check must not make network requests.")
 
+    workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "build-v50.yml"
+    if not workflow_path.is_file():
+        fail("The private APK release workflow is missing.")
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    for forbidden in ("APK_GUIDE_BYTES", "100 MiB planning guide", "planning guide:"):
+        if forbidden in workflow_text:
+            fail(f"An APK size cap or planning guide was reintroduced: {forbidden}")
+
     print(
         "ARDYIL 100.0 static asset check passed: version label, adaptive design, "
         "local diagnostics, offline-safe behavior, and protected native bridges."
