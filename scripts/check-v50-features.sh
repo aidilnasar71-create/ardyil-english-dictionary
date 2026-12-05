@@ -755,3 +755,4 @@ require_text "$HTML" "profile.goal||'pengembangan bahasa Inggris'"
 echo "ARDYIL v50 source OK: academy, campus, comics, stories, daily quests, novel, puzzles, math, phrase library, premium theme, preferences, sharing, recovery, backup, dictionary, and native audio. Video assets excluded. No APK was built."
 
 node scripts/test-storage-foundation.js "$HTML"
+node scripts/test-mistake-review-reasons.js "$HTML"
