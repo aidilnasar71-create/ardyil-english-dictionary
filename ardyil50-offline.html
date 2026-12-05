@@ -6125,6 +6125,16 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
   for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
   return 'mistake-'+(hash>>>0).toString(36);
  }
+ function getMistakeReviewReason(item,today){
+  const due=String(item.nextDue||today);
+  const lastReviewed=String(item.lastReviewedAt||'').slice(0,10);
+  const lastWrong=String(item.lastWrongAt||item.createdAt||'').slice(0,10);
+  if(item.status==='mastered')return 'Sudah dikuasai setelah tiga jawaban review benar berturut-turut dan penilaian mudah (interval minimal 7 hari).';
+  if(due<today)return 'Terlambat sejak '+due+'. Ulangi sekarang agar jadwal belajar kembali terjaga.';
+  if(lastReviewed&&Number(item.correctStreak||0)===0)return 'Review terakhir pada '+lastReviewed+' belum tepat. Soal dijadwalkan kembali setelah satu hari.';
+  if(due===today&&lastReviewed)return 'Jatuh tempo hari ini: review terakhir pada '+lastReviewed+' berhasil, dan interval pengulangannya sudah tiba.';
+  return 'Masuk antrean hari ini karena jawaban latihan sebelumnya belum tepat pada '+(lastWrong||'tanggal sebelumnya')+'.';
+ }
  function mistakeReviewSnapshot(){
   const db=ensureMistakeReviewState(),today=localDateKey();
   const active=db.items.filter(item=>item.status!=='mastered');
@@ -6140,11 +6150,15 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
   if(done)done.textContent=String(snapshot.reviewCount);
   if(label)label.textContent=snapshot.dueCount+' DUE';
   if(summary){
-   summary.textContent=snapshot.dueCount
+   const queueSummary=snapshot.dueCount
     ?snapshot.dueCount+' soal siap diulang. Setiap jawaban akan mengatur jadwal berikutnya.'
     :snapshot.activeCount
      ?'Belum ada soal yang jatuh tempo. '+snapshot.activeCount+' soal sedang menunggu jadwal pengulangan berikutnya.'
      :'Belum ada kesalahan tersimpan. Saat jawaban latihan belum tepat, soal akan otomatis masuk ke sini.';
+   const masterySummary=snapshot.masteredCount
+    ?snapshot.masteredCount+' soal sudah dikuasai setelah tiga jawaban review benar berturut-turut dengan penilaian mudah.'
+    :'Belum ada soal yang berstatus dikuasai.';
+   summary.textContent=queueSummary+' '+masterySummary;
   }
  }
  function recordArdyilMistake(lessonId,question,selectedIndex,source){
@@ -6189,7 +6203,7 @@ body.reduce-motion #page-studio .comic-scene-illustration [data-comic-character]
    const body=$('modalBody');
    if(index>=session.length){finish();return;}
    const item=session[index],lesson=lessons.find(entry=>entry.id===item.lessonId);
-   body.innerHTML='<div class="eyebrow">SMART MISTAKE REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><p class="muted" style="font-size:11px">'+escapeAccountText(lesson?lesson.title:'Materi latihan')+' · Salah '+Number(item.wrongCount||1)+' kali</p><h3 style="font-size:16px;line-height:1.5">'+escapeAccountText(item.question)+'</h3><div id="mistakeReviewChoices">'+item.choices.map((choice,i)=>'<button class="tool-choice" type="button" data-mistake-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+escapeAccountText(choice)+'</button>').join('')+'</div><div id="mistakeReviewFeedback" class="mistake-review-feedback" hidden></div><div id="mistakeReviewRatings" class="mistake-review-ratings" hidden><button class="btn soft" type="button" data-mistake-interval="1">Sulit · 1 hari</button><button class="btn soft" type="button" data-mistake-interval="3">Cukup · 3 hari</button><button class="btn primary" type="button" data-mistake-interval="7">Mudah · 7 hari</button></div><button class="btn primary" id="mistakeReviewNext" type="button" hidden>'+(index===session.length-1?'Selesai':'Lanjutkan →')+'</button>';
+   body.innerHTML='<div class="eyebrow">SMART MISTAKE REVIEW · '+(index+1)+' / '+session.length+'</div><div class="progress" style="margin:10px 0"><i style="width:'+Math.round(index/session.length*100)+'%"></i></div><p class="muted" style="font-size:11px">'+escapeAccountText(lesson?lesson.title:'Materi latihan')+' · Salah '+Number(item.wrongCount||1)+' kali</p><div class="tool-note">'+escapeAccountText(getMistakeReviewReason(item,today))+'</div><h3 style="font-size:16px;line-height:1.5">'+escapeAccountText(item.question)+'</h3><div id="mistakeReviewChoices">'+item.choices.map((choice,i)=>'<button class="tool-choice" type="button" data-mistake-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+escapeAccountText(choice)+'</button>').join('')+'</div><div id="mistakeReviewFeedback" class="mistake-review-feedback" hidden></div><div id="mistakeReviewRatings" class="mistake-review-ratings" hidden><button class="btn soft" type="button" data-mistake-interval="1">Sulit · 1 hari</button><button class="btn soft" type="button" data-mistake-interval="3">Cukup · 3 hari</button><button class="btn primary" type="button" data-mistake-interval="7">Mudah · 7 hari</button></div><button class="btn primary" id="mistakeReviewNext" type="button" hidden>'+(index===session.length-1?'Selesai':'Lanjutkan →')+'</button>';
    body.querySelectorAll('[data-mistake-choice]').forEach(button=>button.addEventListener('click',()=>{
     const selected=Number(button.dataset.mistakeChoice),correct=selected===Number(item.correctIndex);
     body.querySelectorAll('[data-mistake-choice]').forEach((choice,choiceIndex)=>{choice.disabled=true;if(choiceIndex===Number(item.correctIndex))choice.classList.add('correct');else if(choiceIndex===selected)choice.classList.add('wrong');});
