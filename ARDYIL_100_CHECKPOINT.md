@@ -2,36 +2,46 @@
 
 Updated: 5 December 2026
 
-## Baseline
-- Main branch: ARDYIL 57.2.
+## Baseline and candidate
+- Main branch remains ARDYIL 57.2.
 - Target product: ARDYIL 100.0.
 - Development branch: feature/ardyil-100-completion.
 - Current PR: #34 — SQLite recovery mirror for student accounts.
-- No release APK for ARDYIL 100.0 has been built or approved.
+- Integration candidate generated: ARDYIL 57.3, Android versionCode 5615.
+- ARDYIL 100.0 is not yet a public release and has not been merged to main.
 
-## Implemented in this branch
-- scripts/apply-100-native-storage.py: patches the prepared Android HTML and native bridge to add an app-private SQLite snapshot.
-- scripts/check-ardyil-100-storage.py: validates the storage contract and confirms the audio bridge remains present.
-- Build workflow runs the storage patch and checker before Android compilation.
-- Source/browser workflow prepares the same patched asset and runs the storage checker.
-- Profile > Data & Backup displays the state of the native snapshot when running in the Android APK.
-- Browser primary and backup stores retain priority; Android SQLite is used as fallback if both are unavailable.
+## Implemented
+- scripts/apply-100-native-storage.py adds an app-private SQLite snapshot to the Android WebView bridge.
+- scripts/check-ardyil-100-storage.py validates the storage contract, payload size bounds, and protected TTS/recording bridge.
+- scripts/test-storage-foundation.js tests browser persistence, browser backup recovery, Android SQLite mirroring, native recovery, repair of browser stores, invalid snapshot rejection, and quota fallback.
+- Existing localStorage account schema remains the compatibility and primary store.
+- SQLite is a secondary private recovery snapshot; this is not a SQLite-first migration.
+- Profile > Data & Backup displays native snapshot status when running in the Android APK.
+- Android version increased to versionName 57.3 / versionCode 5615 so the candidate can update an installed 57.2 app without a downgrade/equal-version conflict.
+- Application ID and signing certificate remain unchanged.
 
-## Current verification
-- GitHub Actions build run #337 is in progress.
-- GitHub Actions source/browser run for PR #34 is queued/running.
-- Device migration and restore on Infinix Smart 8 / Android 13: not yet tested.
-- Merge to main: not done.
+## CI evidence — candidate a8d5df73c78ed96e626a084a49e16a61c249519a
+- Source/browser validation on push: PASS — run 47485042515.
+- Source/browser validation on PR #34: PASS — run 47485046008.
+- Android build/sign workflow: PASS — run 47485042498.
+- Storage tests: PASS — browser primary/backup, native SQLite mirror, native restore, browser repair, invalid snapshot fail-closed behavior, and quota fallback.
+- Browser interaction suite: PASS — 50 core lessons, CEFR, offline dictionary, quizzes, tutor, navigation, accessibility, and no JavaScript page errors.
+- Android release APK build: PASS.
+- Package metadata check: PASS — applicationId com.ardyil.ultimate, versionName 57.3, versionCode 5615.
+- APK signature verification: PASS for v1, v2, and v3.
+- Signing certificate SHA-256: b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64.
+- Signed APK size: 2,266,447 bytes.
+- Signed APK SHA-256: e58d1920734870545cbdbdb0ab1d344eef002bb8c1469db197b1edfac6d69999.
+- GitHub Actions artifact: ARDYIL-57.3-Private-APK, artifact ID 15918006885.
+- The packaged APK contains assets/index.html and assets/kamus.html, includes the SQLite recovery bridge, and contains no MP4/M4V assets.
 
-## Next work, in order
-1. Fix any source/browser or Android compile failures from PR #34.
-2. Add executable tests for valid/invalid native snapshot recovery, mirroring, and localStorage failure cases.
-3. Complete physical Android install/update testing without uninstalling the old app or clearing its data.
-4. Only then design the next data layer change; do not make SQLite primary until migration/rollback is proven.
-5. Continue the wider 100.0 workstreams in ARDYIL_100_ROADMAP.md.
+## Remaining release gates
+- [ ] Install 57.3 as an update over the installed 57.2 on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
+- [ ] Confirm student login, profile, XP, coins, lesson completion, quiz history, and preferences remain intact.
+- [ ] Confirm native SQLite recovery after intentionally making browser primary and backup unavailable in a controlled test account.
+- [ ] Confirm native TTS, microphone permission, recording/playback, file export/import, notifications, and accessibility behavior on the target handset.
+- [ ] Review and merge PR #34 only after the physical device update/recovery test.
+- [ ] Do not promote this 57.3 integration candidate as ARDYIL 100.0 until the full roadmap gates are complete.
 
-## Non-negotiable safeguards
-- Preserve accounts, hashes, XP, coins, lesson progress, and backup ownership rules.
-- Preserve native Text-to-Speech, MediaRecorder, playback, file chooser, and RECORD_AUDIO permission.
-- No MP4/M4V or video playback in the APK.
-- No cloud sync or generative-AI claims without real implementation and privacy review.
+## Next step
+Use the signed APK artifact in PR #34 to run a non-destructive update test on the target handset. Never uninstall ARDYIL or clear its data before the update test; doing so would invalidate the account-preservation check.
