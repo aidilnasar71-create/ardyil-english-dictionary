@@ -167,7 +167,20 @@ def main() -> int:
             narration = page.evaluate("""() => window.__ardyilNativeCalls.find(call =>
                 call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))""")
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
-                raise AssertionError(f"Natural tutor narration profile was not sent to Android TTS: {narration}")
+                diagnostics = page.evaluate("""() => ({
+                    introVisible: !!document.querySelector('[data-intro-slide="0"].active'),
+                    introVersion: localStorage.getItem("ardyil_cinematic_intro_seen_v3"),
+                    nativeBridgeType: typeof window.ArdyilNative,
+                    nativeSpeakType: typeof (window.ArdyilNative && window.ArdyilNative.speak),
+                    splashInitializerType: typeof initSplashCarousel,
+                    narrationFunctionType: typeof speakTutorNarration,
+                    autoVoice: (() => { try { return state.autoVoice; } catch (error) { return String(error); } })(),
+                    pageTitle: document.title
+                })""")
+                raise AssertionError(
+                    f"Natural tutor narration profile was not sent to Android TTS: {narration}; "
+                    f"diagnostics={diagnostics}; page_errors={page_errors}"
+                )
 
             # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
             page.locator("#splashNext").click()
