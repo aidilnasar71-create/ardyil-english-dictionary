@@ -203,7 +203,15 @@ def patch_html(path: Path) -> None:
         "let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;",
         "let storageRecoveryNotice='';let storageBackupAvailable=true;let storageBackupWarned=false;let storageNativeBackupAvailable=false;",
         "HTML storage flags")
-    source = replace_once(source, "function loadAccountStore(){", HTML_READER + HTML_LOAD, "HTML account loader")
+    loader_start_marker = "function loadAccountStore(){"
+    loader_end_marker = "\\ntry{\\n accountDb=loadAccountStore();"
+    loader_start = source.find(loader_start_marker)
+    loader_end = source.find(loader_end_marker, loader_start)
+    if loader_start < 0 or loader_end < 0 or source.find(loader_start_marker, loader_start + 1) >= 0:
+        raise SystemExit("HTML account loader block could not be located uniquely.")
+    source = source[:loader_start] + HTML_READER + HTML_LOAD + source[loader_end + 1:]
+    if source.count("function loadAccountStore(){") != 1:
+        raise SystemExit("HTML account loader replacement did not leave exactly one function.")
     old_persist_start = "function persistAccounts(){"
     old_persist_end = "\nfunction save(){"
     start = source.find(old_persist_start)
