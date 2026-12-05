@@ -11,7 +11,7 @@ on:
       - 'native-android/**'
       - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
-    branches: [main, 'feature/ardyil-56-8-word-connect-contrast', 'feature/ardyil-56-8-world-quest', 'feature/ardyil-56-9-duolingo-navigation', 'feature/ardyil-57-0-design-system-sound', 'feature/ardyil-57-1-quiz-contrast', 'feature/ardyil-57-2-accessibility']
+    branches: [main, 'feature/ardyil-56-8-word-connect-contrast', 'feature/ardyil-56-8-world-quest', 'feature/ardyil-56-9-duolingo-navigation', 'feature/ardyil-57-0-design-system-sound', 'feature/ardyil-57-1-quiz-contrast', 'feature/ardyil-57-2-accessibility', 'feature/ardyil-100-completion']
 
 permissions:
   contents: read
@@ -75,6 +75,8 @@ jobs:
           ACTIVITY_DIR=$(dirname "$ACTIVITY_FILE")
           rm -f "$ACTIVITY_DIR/MainActivity.kt" "$ACTIVITY_DIR/MainActivity.java"
           sed 's/package com.ardyil.dictionary;/package com.ardyil.ultimate;/' native-android/MainActivity.java > "$ACTIVITY_DIR/MainActivity.java"
+          python3 scripts/apply-100-native-storage.py "$ASSET_DIR/index.html" "$ACTIVITY_DIR/MainActivity.java"
+          python3 scripts/check-ardyil-100-storage.py "$ASSET_DIR/index.html" "$ACTIVITY_DIR/MainActivity.java"
           grep -q 'android.permission.RECORD_AUDIO' "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'ArdyilNativeBridge' "$ACTIVITY_DIR/MainActivity.java"
           RES_DIR="$PROJECT_DIR/app/src/main/res"
