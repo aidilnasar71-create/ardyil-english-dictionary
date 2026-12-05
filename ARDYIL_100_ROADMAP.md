@@ -36,7 +36,7 @@ ARDYIL 100.0 is an offline-first English academy for Android phones, including l
 - [ ] Make review queues explain why a word or lesson is due, overdue, or mastered.
 - [ ] Add mastery evidence per skill, not only XP or lesson completion.
 - [ ] Ensure quiz question banks measure the stated learning objective; generated distractors must not introduce ambiguous answers.
-- [ ] Keep placement results explicitly diagnostic, not an official CEFR certificate.
+- [x] Keep placement results explicitly diagnostic, not an official CEFR certificate; expand the internal written diagnostic to 24 questions across A1–C2 while retaining version-1 saved-result compatibility.
 
 ### C. Curriculum and language quality
 - [ ] Editorially review the 50 core lessons and all CEFR A1–C2 guides.
