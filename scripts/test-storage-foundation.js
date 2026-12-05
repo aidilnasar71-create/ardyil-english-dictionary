@@ -12,6 +12,11 @@ const start = html.indexOf("const KEY='ardyil50_offline_state_v1';");
 const end = html.indexOf('function toast(msg){', start);
 assert.ok(start >= 0 && end > start, 'Storage initialization block must exist');
 const source = html.slice(start, end);
+const nativeStorageEnabled = source.includes('let storageNativeBackupAvailable=false;');
+const expectNativeStorage = process.argv.includes('--expect-native');
+if (expectNativeStorage && !nativeStorageEnabled) {
+  throw new Error('Native SQLite storage patch is required for this CI test mode, but was not found in the packaged HTML.');
+}
 
 function createStorage(seed = {}) {
   const values = new Map(Object.entries(seed));
@@ -60,7 +65,7 @@ function createHarness(storage, nativeBridge = null) {
     'set accounts(value) { accountDb = value; },' +
     'get recoveryNotice() { return storageRecoveryNotice; },' +
     'get backupAvailable() { return storageBackupAvailable; },' +
-    'get nativeBackupAvailable() { return storageNativeBackupAvailable; },' +
+    'get nativeBackupAvailable() { return typeof storageNativeBackupAvailable !== \'undefined\' && storageNativeBackupAvailable; },' +
     'persistAccounts: persistAccounts' +
     '};';
   vm.runInContext(source + '\n' + expose, context, { timeout: 1000 });
@@ -103,57 +108,62 @@ quotaProbe.persistAccounts();
 assert.equal(JSON.parse(quotaStorage.getItem(PRIMARY)).demo.state.xp, 3, 'Primary save must survive backup quota failure');
 assert.equal(quotaProbe.backupAvailable, false, 'Browser backup failure must be reported');
 
+if (nativeStorageEnabled) {
 // A valid browser primary is mirrored to app-private Android SQLite on startup.
-const primaryAccount = { demo: demoAccount(41) };
-const mirrorNative = createNativeBridge('');
-const mirrorStorage = createStorage({
-  [PRIMARY]: JSON.stringify(primaryAccount)
-});
-const mirrorProbe = createHarness(mirrorStorage, mirrorNative);
-assert.equal(mirrorProbe.accounts.demo.state.xp, 41);
-assert.equal(mirrorProbe.nativeBackupAvailable, true, 'Existing primary account should be mirrored to Android storage');
-assert.equal(JSON.parse(mirrorNative.payload).demo.state.xp, 41);
-assert.equal(mirrorNative.writes.length, 1, 'Startup should persist one native recovery snapshot');
-
-// The Android snapshot is the final recovery source when both browser copies are invalid.
-const nativeRecoveryData = { demo: demoAccount(64) };
-const recoveryNative = createNativeBridge(JSON.stringify(nativeRecoveryData));
-const damagedBrowser = createStorage({
-  [PRIMARY]: '{damaged-primary',
-  [BACKUP]: '{damaged-backup'
-});
-const recoveryProbe = createHarness(damagedBrowser, recoveryNative);
-assert.equal(recoveryProbe.accounts.demo.state.xp, 64, 'Valid native snapshot should restore the student account');
-assert.match(recoveryProbe.recoveryNotice, /penyimpanan privat Android/i);
-assert.equal(JSON.parse(damagedBrowser.getItem(PRIMARY)).demo.state.xp, 64, 'Recovered snapshot should repair browser primary');
-assert.equal(JSON.parse(damagedBrowser.getItem(BACKUP)).accounts.demo.state.xp, 64, 'Recovered snapshot should repair browser backup');
-assert.equal(recoveryProbe.nativeBackupAvailable, true);
-
-// If browser writes fail, a successful native snapshot remains a valid save path.
-const nativeOnlyStorage = createStorage();
-nativeOnlyStorage.setFailKeys([PRIMARY, BACKUP]);
-const nativeOnly = createNativeBridge('');
-const nativeOnlyProbe = createHarness(nativeOnlyStorage, nativeOnly);
-nativeOnlyProbe.accounts.demo = demoAccount(88);
-assert.doesNotThrow(() => nativeOnlyProbe.persistAccounts(), 'Native recovery should allow a save when browser quota is exhausted');
-assert.equal(nativeOnlyProbe.backupAvailable, false);
-assert.equal(nativeOnlyProbe.nativeBackupAvailable, true);
-assert.equal(JSON.parse(nativeOnly.payload).demo.state.xp, 88);
-
-// Malformed or structurally invalid native snapshots must fail closed.
-const invalidSnapshots = [
-  createNativeBridge('{not-json'),
-  createNativeBridge(JSON.stringify({ Demo: demoAccount(99) })),
-  createNativeBridge('[]')
-];
-for (const invalidNative of invalidSnapshots) {
-  const invalidStorage = createStorage({
-    [PRIMARY]: '{invalid',
-    [BACKUP]: '{"schemaVersion":99,"accounts":{}}'
+  const primaryAccount = { demo: demoAccount(41) };
+  const mirrorNative = createNativeBridge('');
+  const mirrorStorage = createStorage({
+    [PRIMARY]: JSON.stringify(primaryAccount)
   });
-  const invalidProbe = createHarness(invalidStorage, invalidNative);
-  assert.deepEqual(Object.keys(invalidProbe.accounts), [], 'Invalid Android snapshot must never be accepted as a student store');
-  assert.equal(invalidProbe.recoveryNotice, '');
+  const mirrorProbe = createHarness(mirrorStorage, mirrorNative);
+  assert.equal(mirrorProbe.accounts.demo.state.xp, 41);
+  assert.equal(mirrorProbe.nativeBackupAvailable, true, 'Existing primary account should be mirrored to Android storage');
+  assert.equal(JSON.parse(mirrorNative.payload).demo.state.xp, 41);
+  assert.equal(mirrorNative.writes.length, 1, 'Startup should persist one native recovery snapshot');
+  
+  // The Android snapshot is the final recovery source when both browser copies are invalid.
+  const nativeRecoveryData = { demo: demoAccount(64) };
+  const recoveryNative = createNativeBridge(JSON.stringify(nativeRecoveryData));
+  const damagedBrowser = createStorage({
+    [PRIMARY]: '{damaged-primary',
+    [BACKUP]: '{damaged-backup'
+  });
+  const recoveryProbe = createHarness(damagedBrowser, recoveryNative);
+  assert.equal(recoveryProbe.accounts.demo.state.xp, 64, 'Valid native snapshot should restore the student account');
+  assert.match(recoveryProbe.recoveryNotice, /penyimpanan privat Android/i);
+  assert.equal(JSON.parse(damagedBrowser.getItem(PRIMARY)).demo.state.xp, 64, 'Recovered snapshot should repair browser primary');
+  assert.equal(JSON.parse(damagedBrowser.getItem(BACKUP)).accounts.demo.state.xp, 64, 'Recovered snapshot should repair browser backup');
+  assert.equal(recoveryProbe.nativeBackupAvailable, true);
+  
+  // If browser writes fail, a successful native snapshot remains a valid save path.
+  const nativeOnlyStorage = createStorage();
+  nativeOnlyStorage.setFailKeys([PRIMARY, BACKUP]);
+  const nativeOnly = createNativeBridge('');
+  const nativeOnlyProbe = createHarness(nativeOnlyStorage, nativeOnly);
+  nativeOnlyProbe.accounts.demo = demoAccount(88);
+  assert.doesNotThrow(() => nativeOnlyProbe.persistAccounts(), 'Native recovery should allow a save when browser quota is exhausted');
+  assert.equal(nativeOnlyProbe.backupAvailable, false);
+  assert.equal(nativeOnlyProbe.nativeBackupAvailable, true);
+  assert.equal(JSON.parse(nativeOnly.payload).demo.state.xp, 88);
+  
+  // Malformed or structurally invalid native snapshots must fail closed.
+  const invalidSnapshots = [
+    createNativeBridge('{not-json'),
+    createNativeBridge(JSON.stringify({ Demo: demoAccount(99) })),
+    createNativeBridge('[]')
+  ];
+  for (const invalidNative of invalidSnapshots) {
+    const invalidStorage = createStorage({
+      [PRIMARY]: '{invalid',
+      [BACKUP]: '{"schemaVersion":99,"accounts":{}}'
+    });
+    const invalidProbe = createHarness(invalidStorage, invalidNative);
+    assert.deepEqual(Object.keys(invalidProbe.accounts), [], 'Invalid Android snapshot must never be accepted as a student store');
+    assert.equal(invalidProbe.recoveryNotice, '');
+  }
+  
+  
+  console.log('ARDYIL storage foundation PASS: browser save/restore, quota failure, SQLite mirror, native recovery, browser repair, and fail-closed invalid snapshot checks.');
+} else {
+  console.log('ARDYIL storage foundation PASS: legacy browser primary/backup save, corruption recovery, and quota fallback (native SQLite package patch not expected in source-only mode).');
 }
-
-console.log('ARDYIL storage foundation PASS: browser save/restore, quota failure, SQLite mirror, native recovery, browser repair, and fail-closed invalid snapshot checks.');
