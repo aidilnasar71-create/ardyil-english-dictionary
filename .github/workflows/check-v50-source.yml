@@ -1,4 +1,4 @@
-name: Validate ARDYIL 57.4 Source and Storage Integrity (No APK)
+name: Validate ARDYIL 100.0 Source and Storage Integrity (No APK)
 
 on:
   workflow_dispatch:
@@ -74,7 +74,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate ARDYIL 57.4 source
+      - name: Validate ARDYIL 100.0 source
         shell: bash
         run: |
           set -euo pipefail
