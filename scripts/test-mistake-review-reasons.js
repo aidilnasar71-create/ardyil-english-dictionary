@@ -10,12 +10,12 @@ if (!htmlPath) throw new Error('Usage: node scripts/test-mistake-review-reasons.
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 const start = html.indexOf('function getMistakeReviewReason(item,today){');
-const end = html.indexOf('\\n function mistakeReviewSnapshot()', start);
+const end = html.indexOf('\n function mistakeReviewSnapshot()', start);
 assert.ok(start >= 0 && end > start, 'Smart Mistake Review reason helper must exist exactly before its snapshot function.');
 
 const helperSource = html.slice(start, end);
 const sandbox = {};
-vm.runInNewContext(helperSource + '\\nglobalThis.__getReason = getMistakeReviewReason;', sandbox, { timeout: 1000 });
+vm.runInNewContext(helperSource + '\nglobalThis.__getReason = getMistakeReviewReason;', sandbox, { timeout: 1000 });
 const reason = sandbox.__getReason;
 
 assert.match(reason({ status: 'mastered', correctStreak: 3 }, '2026-12-05'), /Sudah dikuasai/);
