@@ -3,45 +3,43 @@
 Updated: 5 December 2026
 
 ## Baseline and candidate
-- Main branch remains ARDYIL 57.2.
-- Target product: ARDYIL 100.0.
-- Development branch: feature/ardyil-100-completion.
-- Current PR: #34 — SQLite recovery mirror for student accounts.
-- Integration candidate generated: ARDYIL 57.4, Android versionCode 5616.
-- ARDYIL 100.0 is not yet a public release and has not been merged to main.
+- Main branch remains the verified ARDYIL 57.2 baseline.
+- Product target remains one coherent ARDYIL Ultimate English Academy 100.0 release.
+- Development branch: `feature/ardyil-100-completion`.
+- Current review: PR #34.
+- Current integration candidate: ARDYIL 57.4 / Android versionCode 5616.
+- 57.4 is an internal upgrade candidate, not a public 100.0 release.
+- The 57.4 version code is above the previous 57.3 candidate (5615), enabling an in-place update test over an already-installed 57.3 build.
 
-## Implemented
-- scripts/apply-100-native-storage.py adds an app-private SQLite snapshot to the Android WebView bridge.
-- scripts/check-ardyil-100-storage.py validates the storage contract, payload size bounds, and protected TTS/recording bridge.
-- scripts/test-storage-foundation.js tests browser persistence, browser backup recovery, Android SQLite mirroring, native recovery, repair of browser stores, invalid snapshot rejection, and quota fallback.
-- Existing localStorage account schema remains the compatibility and primary store.
-- SQLite is a secondary private recovery snapshot; this is not a SQLite-first migration.
-- Profile > Data & Backup displays native snapshot status when running in the Android APK.
-- Android version increased to versionName 57.4 / versionCode 5616 so the candidate can update an installed 57.2 app without a downgrade/equal-version conflict.
-- Application ID and signing certificate remain unchanged.
+## Implemented in the current branch
+- Existing WebView localStorage account store remains the compatibility and primary store.
+- A private Android SQLite snapshot mirrors account data and serves as a last-resort local recovery source when both browser stores are unusable.
+- Native SQLite snapshot payloads are size-bounded and structurally checked by the WebView account-store normalizer.
+- Smart Mistake Review explains why a question is new, overdue, due today, or returned after an unsuccessful review; the dashboard describes the mastered count.
+- Adaptive vocabulary review sorts due words chronologically, prioritizes the oldest overdue words, explains each word's review status, and shows the next scheduled word at session completion.
+- Placement diagnostic expanded from 12 to 24 written questions, four in each A1, A2, B1, B2, C1, and C2 band.
+- The old version-1 12-question placement result format is still accepted and recalculated when an existing student account is opened.
+- Placement results are explicitly diagnostic and are not described as official CEFR certification.
+- Regression scripts cover SQLite snapshots, Smart Mistake Review reasons, adaptive review scheduling, and placement version compatibility.
 
-## CI evidence — candidate a8d5df73c78ed96e626a084a49e16a61c249519a
-- Source/browser validation on push: PASS — run 47485042515.
-- Source/browser validation on PR #34: PASS — run 47485046008.
-- Android build/sign workflow: PASS — run 47485042498.
-- Storage tests: PASS — browser primary/backup, native SQLite mirror, native restore, browser repair, invalid snapshot fail-closed behavior, and quota fallback.
-- Browser interaction suite: PASS — 50 core lessons, CEFR, offline dictionary, quizzes, tutor, navigation, accessibility, and no JavaScript page errors.
-- Android release APK build: PASS.
-- Package metadata check: PASS — applicationId com.ardyil.ultimate, versionName 57.4, versionCode 5616.
-- APK signature verification: PASS for v1, v2, and v3.
-- Signing certificate SHA-256: b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64.
-- Signed APK size: 2,266,447 bytes.
-- Signed APK SHA-256: e58d1920734870545cbdbdb0ab1d344eef002bb8c1469db197b1edfac6d69999.
-- GitHub Actions artifact: ARDYIL-57.4-Private-APK, artifact ID 15918006885.
-- The packaged APK contains assets/index.html and assets/kamus.html, includes the SQLite recovery bridge, and contains no MP4/M4V assets.
+## Validation evidence
+- The previous 57.3 candidate was built and signed successfully by GitHub Actions.
+- For the current 57.4 candidate, new source-validation and Android build workflows were triggered after the version and curriculum changes.
+- Do not describe the current 57.4 CI as passed until the latest runs complete.
+- Browser interaction tests are simulation tests; they do not verify real Android storage, microphone hardware, notifications, or TTS engines.
 
 ## Remaining release gates
-- [ ] Install 57.4 as an update over the installed 57.2 on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
-- [ ] Confirm student login, profile, XP, coins, lesson completion, quiz history, and preferences remain intact.
-- [ ] Confirm native SQLite recovery after intentionally making browser primary and backup unavailable in a controlled test account.
-- [ ] Confirm native TTS, microphone permission, recording/playback, file export/import, notifications, and accessibility behavior on the target handset.
-- [ ] Review and merge PR #34 only after the physical device update/recovery test.
-- [ ] Do not promote this 57.4 integration candidate as ARDYIL 100.0 until the full roadmap gates are complete.
+- [ ] Confirm the current 57.4 source/browser regression workflows pass.
+- [ ] Confirm the current 57.4 Android release APK builds, signs, and verifies against the existing application ID and signing certificate.
+- [ ] Install 57.4 as an in-place update over the installed 57.3 on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
+- [ ] Verify the existing student's login, profile, XP, coins, lesson completion, quiz history, achievements, preferences, and placement result survive the update.
+- [ ] Test SQLite recovery from a controlled test account after making both browser stores unusable.
+- [ ] Test fresh install, interrupted writes, low storage, malformed snapshots, and export/import ownership checks on a physical Android device.
+- [ ] Test native TTS, microphone permission, recording for at least three seconds, playback, stop behavior, file export/import, and notifications.
+- [ ] Test offline academy, dictionary, lessons, quizzes, review, CEFR guides, and account access with network disabled.
+- [ ] Complete editorial reviews of the 50 core lessons, CEFR content, and dictionary definitions/examples.
+- [ ] Complete privacy, accessibility, and performance checks on the target handset.
+- [ ] Merge the branch and approve ARDYIL 100.0 only after documented device acceptance.
 
-## Next step
-Use the signed APK artifact in PR #34 to run a non-destructive update test on the target handset. Never uninstall ARDYIL or clear its data before the update test; doing so would invalidate the account-preservation check.
+## Data protection
+Never uninstall ARDYIL or clear application data before the 57.4 update test. A fresh install would invalidate the account-preservation test. Keep the previous signed APK available as a rollback reference until the in-place update and account checks are complete.
