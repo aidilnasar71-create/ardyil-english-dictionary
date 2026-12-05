@@ -18,7 +18,7 @@ JAVA_REQUIRED = [
     "import android.database.sqlite.SQLiteDatabase;",
     "import android.database.sqlite.SQLiteOpenHelper;",
     "private static final class ArdyilStudentStorageDb extends SQLiteOpenHelper",
-    "CREATE TABLE " + '" + STUDENT_STORAGE_TABLE + "',
+    'db.execSQL("CREATE TABLE " + STUDENT_STORAGE_TABLE',
     "private synchronized String loadStudentAccountsSnapshot()",
     "private synchronized boolean saveStudentAccountsSnapshot(String payload)",
     "bytes.length > MAX_EXPORT_BYTES",
