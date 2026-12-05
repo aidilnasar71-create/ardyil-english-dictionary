@@ -2358,7 +2358,7 @@ function openLesson(id){
  renderGuidedStep();
 }
 
-const placementQuestions=[
+const legacyPlacementQuestionsV1=[
  {id:'a1-01',stage:'A1',topic:'To be',lessonId:'l3',question:'I ___ a student.',options:['am','is','are'],answer:0,explanation:'Gunakan am bersama subject I.'},
  {id:'a1-02',stage:'A1',topic:'Simple present',lessonId:'l4',question:'She ___ English every day.',options:['study','studies','studying'],answer:1,explanation:'Untuk he, she, atau it pada simple present, kata kerja biasanya memakai -s atau -es.'},
  {id:'a1-03',stage:'A1',topic:'To be',lessonId:'l3',question:'They ___ ready for class.',options:['am','is','are'],answer:2,explanation:'They berpasangan dengan are.'},
@@ -2372,49 +2372,77 @@ const placementQuestions=[
  {id:'b1-03',stage:'B1',topic:'Reported speech',lessonId:'l41',question:'She asked me where I ___.',options:['lived','do live','am living'],answer:0,explanation:'Dalam reported speech dengan kata kerja lampau, tense sering mundur menjadi lived.'},
  {id:'b1-04',stage:'B1',topic:'Gerund after preposition',lessonId:'l33',question:'Despite ___ tired, he finished the task.',options:['being','be','was'],answer:0,explanation:'Setelah preposition despite, gunakan noun atau gerund; di sini bentuknya being.'}
 ];
-function placementStageScores(answers){
- const scores={A1:0,A2:0,B1:0};
- placementQuestions.forEach((question,index)=>{if(answers[index]&&answers[index].selected===question.answer)scores[question.stage]+=1;});
+const placementQuestions=[
+ ...legacyPlacementQuestionsV1,
+ {id:'b2-01',stage:'B2',topic:'Inversion after negative adverbials',lessonId:'l43',question:'No sooner ___ the station than the train left.',options:['had we reached','we had reached','did we reach'],answer:0,explanation:'No sooner di awal kalimat memerlukan inversi: auxiliary had diikuti subject dan past participle.'},
+ {id:'b2-02',stage:'B2',topic:'Passive infinitive',lessonId:'l19',question:'The new policy is expected ___ next month.',options:['to introduce','to be introduced','being introduced'],answer:1,explanation:'Subjek menerima tindakan, sehingga gunakan passive infinitive: to be + past participle.'},
+ {id:'b2-03',stage:'B2',topic:'Perfect gerund',lessonId:'l33',question:'He denied ___ the confidential file before the meeting.',options:['to share','having shared','share'],answer:1,explanation:'Having shared menandai tindakan yang selesai sebelum tindakan denied.'},
+ {id:'b2-04',stage:'B2',topic:'Correlative comparative',lessonId:'l15',question:'The more consistently you practise, ___ your results become.',options:['the good','the better','better'],answer:1,explanation:'Pola perbandingan berpasangan adalah the more ..., the better ... .'},
+ {id:'c1-01',stage:'C1',topic:'Mandative subjunctive',lessonId:'l5',question:'It is essential that every applicant ___ the form before Friday.',options:['completes','complete','completed'],answer:1,explanation:'Dalam mandative subjunctive formal, gunakan bentuk dasar kata kerja setelah essential that.'},
+ {id:'c1-02',stage:'C1',topic:'Inversion for emphasis',lessonId:'l43',question:'Rarely ___ such a persuasive argument.',options:['I have heard','have I heard','I heard'],answer:1,explanation:'Rarely di awal kalimat memicu inversi auxiliary sebelum subject.'},
+ {id:'c1-03',stage:'C1',topic:'Cleft sentences',lessonId:'l10',question:'What the committee needs ___ a clearer implementation plan.',options:['are','is','have'],answer:1,explanation:'Pada cleft sentence ini, klausa What the committee needs berfungsi sebagai subject tunggal.'},
+ {id:'c1-04',stage:'C1',topic:'Participle clauses',lessonId:'l50',question:'___ all the available evidence, the panel reached a cautious conclusion.',options:['Having reviewed','Have reviewed','To reviewing'],answer:0,explanation:'Having reviewed membentuk perfect participle clause untuk tindakan yang mendahului reached.'},
+ {id:'c2-01',stage:'C2',topic:'Inverted third conditional',lessonId:'l43',question:'Had the warning been issued sooner, the damage ___ less severe.',options:['would be','would have been','had been'],answer:1,explanation:'Had the warning been issued adalah inversi dari if-clause third conditional; akibatnya memakai would have + V3.'},
+ {id:'c2-02',stage:'C2',topic:'Lexical nuance',lessonId:'l47',question:'The chair’s response was deliberately ___, allowing both sides to interpret it differently.',options:['equivocal','equivalent','equitable'],answer:0,explanation:'Equivocal berarti sengaja tidak tegas atau bermakna ganda; equivalent berarti setara dan equitable berarti adil.'},
+ {id:'c2-03',stage:'C2',topic:'Register and stance',lessonId:'l49',question:'Her apology was so ___ that it avoided any clear admission of responsibility.',options:['forthright','qualified','unequivocal'],answer:1,explanation:'A qualified apology is limited or guarded, so it may avoid a direct admission. Forthright and unequivocal suggest directness.'},
+ {id:'c2-04',stage:'C2',topic:'Discourse and concession',lessonId:'l50',question:'Which expression most clearly signals a formal concession before presenting a counterpoint?',options:['Be that as it may','At the end of the day','To cut a long story short'],answer:0,explanation:'Be that as it may acknowledges a previous point before introducing a contrasting or qualifying argument.'}
+];
+function placementStageScores(answers,questions=placementQuestions){
+ const scores={A1:0,A2:0,B1:0,B2:0,C1:0,C2:0};
+ questions.forEach((question,index)=>{if(answers[index]&&answers[index].selected===question.answer)scores[question.stage]+=1;});
  return scores;
 }
 function placementLevelFromScores(scores){
  if(scores.A1<3||scores.A2<3)return 'A1';
  if(scores.B1<3)return 'A2';
- return 'B1';
+ if(scores.B2<3)return 'B1';
+ if(scores.C1<3)return 'B2';
+ if(scores.C2<3)return 'C1';
+ return 'C2';
 }
 function placementFocusStage(scores){
- if(scores.A1<3)return 'A1';
- if(scores.A2<3)return 'A2';
- if(scores.B1<3)return 'B1';
- return 'B1';
+ for(const stage of ['A1','A2','B1','B2','C1','C2'])if(Number(scores[stage]||0)<3)return stage;
+ return 'C2';
 }
-function placementRecommendationId(answers,scores){
+function placementRecommendationId(answers,scores,questions=placementQuestions){
  const focus=placementFocusStage(scores);
- const missed=placementQuestions.find((question,index)=>question.stage===focus&&answers[index]&&answers[index].selected!==question.answer);
+ const missed=questions.find((question,index)=>question.stage===focus&&answers[index]&&answers[index].selected!==question.answer);
  if(missed)return missed.lessonId;
- return focus==='A1'?'l1':focus==='A2'?'l35':'l43';
+ return ({A1:'l1',A2:'l35',B1:'l43',B2:'l43',C1:'l49',C2:'l50'})[focus]||'l1';
 }
 function normalizePlacementAssessment(raw){
- if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!Array.isArray(raw.answers))return null;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Array.isArray(raw.answers))return null;
+ const questions=raw.version===1?legacyPlacementQuestionsV1:raw.version===2?placementQuestions:null;
+ if(!questions)return null;
  const answerMap=new Map();
  for(const entry of raw.answers){
   if(!entry||typeof entry!=='object'||typeof entry.id!=='string'||!Number.isInteger(entry.selected)||answerMap.has(entry.id))return null;
   answerMap.set(entry.id,entry.selected);
  }
- if(answerMap.size!==placementQuestions.length)return null;
+ if(answerMap.size!==questions.length)return null;
  const answers=[];
- for(const question of placementQuestions){
+ for(const question of questions){
   const selected=answerMap.get(question.id);
   if(!Number.isInteger(selected)||selected<0||selected>=question.options.length)return null;
   answers.push({id:question.id,selected:selected});
  }
  if(typeof raw.completedAt!=='string'||!Number.isFinite(Date.parse(raw.completedAt)))return null;
- const scores=placementStageScores(answers);
- const score=scores.A1+scores.A2+scores.B1;
- return {version:1,completedAt:raw.completedAt,answers:answers,score:score,total:placementQuestions.length,stageScores:scores,level:placementLevelFromScores(scores),recommendedLessonId:placementRecommendationId(answers,scores)};
+ if(raw.version===1){
+  const scores={A1:0,A2:0,B1:0};
+  questions.forEach((question,index)=>{if(answers[index].selected===question.answer)scores[question.stage]+=1;});
+  const level=scores.A1<3||scores.A2<3?'A1':scores.B1<3?'A2':'B1';
+  const focus=scores.A1<3?'A1':scores.A2<3?'A2':'B1';
+  const missed=questions.find((question,index)=>question.stage===focus&&answers[index].selected!==question.answer);
+  const fallback=focus==='A1'?'l1':focus==='A2'?'l35':'l43';
+  const score=scores.A1+scores.A2+scores.B1;
+  return {version:1,completedAt:raw.completedAt,answers:answers,score:score,total:questions.length,stageScores:scores,level:level,recommendedLessonId:missed?missed.lessonId:fallback};
+ }
+ const scores=placementStageScores(answers,questions);
+ const score=Object.values(scores).reduce((sum,value)=>sum+value,0);
+ return {version:2,completedAt:raw.completedAt,answers:answers,score:score,total:questions.length,stageScores:scores,level:placementLevelFromScores(scores),recommendedLessonId:placementRecommendationId(answers,scores,questions)};
 }
 function getSavedPlacementAssessment(){return normalizePlacementAssessment(state.placementAssessment);}
-function placementLevelDescription(level){return level==='A1'?'Pemula':level==='A2'?'Dasar berkembang':'Menengah awal';}
+function placementLevelDescription(level){return ({A1:'Pemula',A2:'Dasar berkembang',B1:'Menengah',B2:'Menengah atas',C1:'Mahir',C2:'Sangat mahir'})[level]||'Perkiraan level internal';}
 function getPlacementLesson(assessment){return assessment?lessons.find(lesson=>lesson.id===assessment.recommendedLessonId)||lessons[0]:null;}
 function renderLearningPathCard(){
  const title=$('homeLearningPathTitle'),detail=$('homeLearningPathDetail'),start=$('homeStartPlacement'),open=$('homeOpenRecommendation');
@@ -2423,7 +2451,7 @@ function renderLearningPathCard(){
  const profile=activeAccountId&&accountDb[activeAccountId]?accountDb[activeAccountId].profile||{}:{};
  if(!assessment){
   title.textContent='Temukan titik awal belajarmu';
-  detail.textContent='Tujuan belajar: '+(profile.goal||'pengembangan bahasa Inggris')+'. Tes 12 soal tanpa batas waktu akan membantu memilih materi awal.';
+  detail.textContent='Tujuan belajar: '+(profile.goal||'pengembangan bahasa Inggris')+'. Tes 24 soal tertulis A1–C2 tanpa batas waktu akan membantu memilih titik awal.';
   start.textContent='Mulai tes penempatan · 12 soal';
   open.hidden=true;
   return;
@@ -2446,7 +2474,7 @@ function renderPlacementProfile(){
  }
  const lesson=getPlacementLesson(assessment);
  level.textContent=assessment.level+' · '+placementLevelDescription(assessment.level);
- summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4. '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
+ const stageSummary=assessment.version===1?'Dasar '+assessment.stageScores.A1+'/4 · Berkembang '+assessment.stageScores.A2+'/4 · Menengah '+assessment.stageScores.B1+'/4.':'A1 '+assessment.stageScores.A1+'/4 · A2 '+assessment.stageScores.A2+'/4 · B1 '+assessment.stageScores.B1+'/4 · B2 '+assessment.stageScores.B2+'/4 · C1 '+assessment.stageScores.C1+'/4 · C2 '+assessment.stageScores.C2+'/4.';\n summary.textContent='Skor '+assessment.score+'/'+assessment.total+'. '+stageSummary+' '+(lesson?'Materi rekomendasi: '+lesson.title+'.':'');
  open.hidden=!lesson;
 }
 let placementRun=null;
@@ -2481,13 +2509,13 @@ function drawPlacementQuestion(){
 }
 function drawPlacementResult(){
  if(!placementRun)return;
- const draft=normalizePlacementAssessment({version:1,completedAt:new Date().toISOString(),answers:placementRun.answers});
+ const draft=normalizePlacementAssessment({version:2,completedAt:new Date().toISOString(),answers:placementRun.answers});
  if(!draft){toast('Jawaban tes belum lengkap.');return;}
  const lesson=getPlacementLesson(draft);
- const stageRows=[['A1 · Dasar',draft.stageScores.A1],['A2 · Berkembang',draft.stageScores.A2],['B1 · Menengah',draft.stageScores.B1]];
- $('placementTestContent').innerHTML='<div class="eyebrow">HASIL TES PENEMPATAN</div><div class="placement-result-score" id="placementResultScore">'+draft.score+' / '+draft.total+'</div><h3 style="text-align:center;margin:0">Perkiraan level <span id="placementResultLevel">'+draft.level+'</span></h3><p class="muted" style="font-size:12px;text-align:center">'+placementLevelDescription(draft.level)+'</p><div class="placement-stage-list">'+stageRows.map(row=>'<div class="placement-stage-item"><span>'+row[0]+'</span><b>'+row[1]+' / 4 benar</b></div>').join('')+'</div><div class="surface"><b>Materi yang disarankan berikutnya</b><p style="font-size:12px;margin:7px 0">'+escapeAccountText(lesson?lesson.title:'Perkenalan & kalimat sederhana')+'</p><p class="muted" style="font-size:11px;margin:0">Tujuan utama rekomendasi ini adalah memberi titik awal, bukan memberi label kemampuan permanen.</p></div><p class="placement-disclaimer">Hasil ini merupakan perkiraan internal ARDYIL dari 12 soal grammar/pola kalimat tertulis. Ini bukan tes resmi CEFR dan tidak mengukur seluruh kemampuan bahasa.</p><div class="actions"><button class="btn primary" id="savePlacementResult" type="button">Simpan ke profil siswa</button><button class="btn ghost" id="retryPlacementTest" type="button">Ulangi tes</button></div>';
+ const stageRows=draft.version===1?[['A1 · Dasar',draft.stageScores.A1||0],['A2 · Berkembang',draft.stageScores.A2||0],['B1 · Menengah',draft.stageScores.B1||0]]:[['A1 · Dasar',draft.stageScores.A1||0],['A2 · Dasar berkembang',draft.stageScores.A2||0],['B1 · Menengah',draft.stageScores.B1||0],['B2 · Menengah atas',draft.stageScores.B2||0],['C1 · Mahir',draft.stageScores.C1||0],['C2 · Sangat mahir',draft.stageScores.C2||0]];
+ $('placementTestContent').innerHTML='<div class="eyebrow">HASIL TES PENEMPATAN</div><div class="placement-result-score" id="placementResultScore">'+draft.score+' / '+draft.total+'</div><h3 style="text-align:center;margin:0">Perkiraan level <span id="placementResultLevel">'+draft.level+'</span></h3><p class="muted" style="font-size:12px;text-align:center">'+placementLevelDescription(draft.level)+'</p><div class="placement-stage-list">'+stageRows.map(row=>'<div class="placement-stage-item"><span>'+row[0]+'</span><b>'+row[1]+' / 4 benar</b></div>').join('')+'</div><div class="surface"><b>Materi yang disarankan berikutnya</b><p style="font-size:12px;margin:7px 0">'+escapeAccountText(lesson?lesson.title:'Perkenalan & kalimat sederhana')+'</p><p class="muted" style="font-size:11px;margin:0">Tujuan utama rekomendasi ini adalah memberi titik awal, bukan memberi label kemampuan permanen.</p></div><p class="placement-disclaimer">Hasil ini merupakan perkiraan diagnostik internal ARDYIL dari 24 soal grammar, struktur, dan nuansa bahasa tertulis yang disusun pada enam band A1–C2. Tes ini bukan sertifikasi CEFR resmi dan belum mengukur secara penuh kemampuan listening, speaking, reading, atau writing.</p><div class="actions"><button class="btn primary" id="savePlacementResult" type="button">Simpan ke profil siswa</button><button class="btn ghost" id="retryPlacementTest" type="button">Ulangi tes</button></div>';
  $('savePlacementResult').addEventListener('click',()=>{
-  const saved=normalizePlacementAssessment({version:1,completedAt:new Date().toISOString(),answers:placementRun.answers});
+  const saved=normalizePlacementAssessment({version:2,completedAt:new Date().toISOString(),answers:placementRun.answers});
   if(!saved)return;
   state.placementAssessment=saved;
   save();
