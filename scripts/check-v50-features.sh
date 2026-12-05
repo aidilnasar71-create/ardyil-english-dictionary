@@ -757,3 +757,4 @@ echo "ARDYIL v50 source OK: academy, campus, comics, stories, daily quests, nove
 node scripts/test-storage-foundation.js "$HTML"
 node scripts/test-mistake-review-reasons.js "$HTML"
 node scripts/test-adaptive-review-scheduling.js "$HTML"
+node scripts/test-placement-assessment.js "$HTML"
