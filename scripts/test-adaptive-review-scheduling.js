@@ -51,6 +51,6 @@ assert.match(getAdaptiveReviewReason(records.today, today), /Jatuh tempo hari in
 assert.match(getAdaptiveReviewReason(records.future, today), /2026-12-08/);
 
 assert.ok(html.includes('escapeAccountText(getAdaptiveReviewReason(record,localDateKey()))'), 'Adaptive review reason must be rendered as escaped text.');
-assert.ok(html.includes('Review berikutnya: '+"'"+'+next.item.word+'+"'"+' pada '+"'"+'+next.record.nextDue'), 'Completion screen must show the next scheduled word.');
+assert.ok(html.includes("const nextText=next?'Review berikutnya: '+next.item.word+' pada '+next.record.nextDue"), 'Completion screen must show the next scheduled word.');
 
 console.log('ARDYIL adaptive review scheduling PASS: new, overdue, due-today, future, chronological order, and explanatory display.');
