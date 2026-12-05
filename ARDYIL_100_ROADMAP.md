@@ -77,3 +77,8 @@ ARDYIL 100.0 is an offline-first English academy for Android phones, including l
 ## Current implementation note
 
 The first 100.0 foundation change adds an app-private SQLite snapshot while retaining localStorage as the primary store. It is a recovery mirror, **not yet a completed SQLite-first migration**. The feature is under CI review in PR #34. Physical Android validation has not been performed.
+
+
+## Direct 100.0 Android candidate
+
+The release candidate is configured directly as Android `versionName 100.0` and `versionCode 10000`, retaining application ID `com.ardyil.ultimate` and the existing release signing identity. The main academy header and GitHub Actions workflow are aligned to this version. The 100.0 APK must still pass its own build/signature workflow and physical-device acceptance; changing version metadata does not by itself close curriculum, data-integrity, native hardware, privacy, or accessibility gates.
