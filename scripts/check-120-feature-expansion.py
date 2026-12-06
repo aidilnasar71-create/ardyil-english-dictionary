@@ -32,7 +32,7 @@ REQUIRED = [
     'x.reading.completed',
     'x.writing.drafts[id]',
     'window.ArdyilNative.speak(text,"en-US",0.88,1)',
-    'schedule 1 → 3 → 7 → 14 days',
+    'Jadwal bertambah bertahap 1 → 3 → 7 → 14 hari',
 ]
 
 def main() -> int:
@@ -49,8 +49,9 @@ def main() -> int:
     for marker in ids:
         if source.count('id="' + marker + '"') != 1:
             raise SystemExit(f"::error::{marker} must occur exactly once.")
-    if source.count('category:"daily"') < 0:
-        raise SystemExit("::error::Unexpected vocabulary category data.")
+    vocab_categories = ['["daily",', '["work",', '["travel",', '["feelings",']
+    if any(token not in source for token in vocab_categories):
+        raise SystemExit("::error::Vocabulary categories are incomplete.")
     print("ARDYIL 120.0 expansion verified: 12 grammar lessons, 36 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and account-scoped writing drafts.")
     return 0
 
