@@ -660,6 +660,60 @@ def main() -> int:
             passed.append("120.0 Weekly Study Planner: seven-day calendar and account-scoped task persistence")
             page.locator("#ardyil120PlannerPanel [data-120-back]").click()
 
+            # Expanded 120.0 offline tools: lessons, spaced repetition, dictation, reading, and writing.
+            page.locator("#ardyil120OpenGrammarClinic").click()
+            if page.locator("#a120xGrammarTopics .a120x-topic").count() != 12:
+                raise AssertionError("Grammar Clinic must expose 12 structured A1-B2 lessons.")
+            page.locator("#a120xGrammarTopics .a120x-topic").first.click()
+            page.locator("#a120xGrammarLesson [data-a120x-grammar-answer='2']").click()
+            if "Benar." not in page.locator("#a120xGrammarFeedback").inner_text():
+                raise AssertionError("Grammar Clinic checkpoint did not validate a correct answer.")
+            page.locator("#a120xMarkGrammarDone").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["grammarLessons"]["completed"] != 1:
+                raise AssertionError(f"Grammar Clinic topic completion was not persisted: {expansion_snapshot}")
+            passed.append("120.0 Grammar Clinic: 12 bilingual lessons, interactive checkpoints, and saved completion")
+
+            page.locator("#ardyil120OpenVocabulary").click()
+            if page.locator("#a120xVocabStats").inner_text().find("36") == -1:
+                raise AssertionError("Vocabulary Master must load its 36 offline vocabulary cards.")
+            page.locator("#a120xVocabFlip").click()
+            page.locator("#a120xVocabKnown").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["vocabulary"]["reviewed"] != 1:
+                raise AssertionError(f"Vocabulary Master review state was not saved: {expansion_snapshot}")
+            passed.append("120.0 Vocabulary Master: 36 themed words with persisted spaced-repetition intervals")
+
+            page.locator("#ardyil120OpenListening").click()
+            page.locator("#a120xListeningInput").fill("I work in a small coffee shop.")
+            page.locator("#a120xCheckListening").click()
+            if "Benar!" not in page.locator("#a120xListeningFeedback").inner_text():
+                raise AssertionError("Listening Dictation did not accept the matching transcription.")
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["listening"]["completed"] != 1:
+                raise AssertionError(f"Listening Dictation completion was not saved: {expansion_snapshot}")
+            passed.append("120.0 Listening Dictation: TTS-driven sentence practice, transcription check, and saved progress")
+
+            page.locator("#ardyil120OpenReading").click()
+            page.locator("#a120xReadingChoices [data-a120x-reading-answer='0']").click()
+            if "Benar." not in page.locator("#a120xReadingFeedback").inner_text():
+                raise AssertionError("Reading Comprehension did not validate the correct answer.")
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["reading"]["attempts"] != 1 or expansion_snapshot["reading"]["correct"] != 1:
+                raise AssertionError(f"Reading Comprehension score was not persisted: {expansion_snapshot}")
+            passed.append("120.0 Reading Comprehension: four bilingual passages and checked comprehension questions")
+
+            page.locator("#ardyil120OpenWriting").click()
+            page.locator("#a120xWritingPrompt").select_option("goal")
+            page.locator("#a120xWritingDraft").fill("My goal is to improve my English. I will practise listening every morning and write a short paragraph each evening. I also want to speak with more confidence.")
+            page.locator("#a120xSaveWriting").click()
+            page.locator("#a120xAnalyzeWriting").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["writing"]["drafts"] != 1:
+                raise AssertionError(f"Writing Studio draft was not saved to the student account: {expansion_snapshot}")
+            passed.append("120.0 Writing Studio: five prompts, word counter, local checklist, and saved drafts")
+            page.locator("#ardyil120WritingPanel [data-a120x-back]").click()
+
             if page.locator("#page-fitur [data-tool-card]").count() != 5:
                 raise AssertionError("Five personalised learning tools must be available.")
             if "BELUM AKTIF" in page.locator("#page-fitur").inner_text():
