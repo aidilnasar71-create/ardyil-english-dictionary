@@ -43,8 +43,8 @@ def main() -> int:
 
     gradle_files = list(project.rglob("*.gradle")) + list(project.rglob("*.gradle.kts")) + list(project.rglob("*.toml"))
     metadata = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in gradle_files)
-    if not re.search(r"(?m)\bversionCode\s*=?\s*10000\b", metadata):
-        fail("Android versionCode 10000 was not found.")
+    if not re.search(r"(?m)\bversionCode\s*=?\s*10001\b", metadata):
+        fail("Android versionCode 10001 was not found.")
     if not re.search(r"(?m)\bversionName\s*=?\s*['\"]100\.0['\"]", metadata):
         fail("Android versionName 100.0 was not found.")
     print("ARDYIL 100.0 validation PASS: unified theme tokens, typography, touch targets, responsive safe areas, accessibility states, and Android package metadata.")
