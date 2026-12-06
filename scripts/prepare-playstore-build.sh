@@ -29,7 +29,7 @@ for path in gradle_files:
     # Move compile and target SDK to API 36 while retaining minSdk for Android 13 and older.
     text, n = re.subn(r"(?m)(\bcompileSdk(?:Version)?\s*(?:=\s*)?)35\b", r"\g<1>36", text)
     compile_changed = compile_changed or n > 0
-    text, n = re.subn(r"(?m)(\btargetSdk(?:Version)?\s*(?:=\s*)?)35\b", r"\g<1>36", text)
+    text, n = re.subn(r"(?m)(\btargetSdk(?:Version)?\s*(?:=\s*)?)(?:35|36)\b", r"\g<1>33", text)
     target_changed = target_changed or n > 0
     text, n = re.subn(r"(?m)(\bbuildToolsVersion\s*(?:=\s*)?['\"])35\.0\.0(['\"])", r"\g<1>36.0.0\2", text)
     text, n = re.subn(r"(?m)(\bversionCode\s*(?:=\s*)?)\d+", r"\g<1>5614", text)
@@ -96,7 +96,7 @@ notification_manifest_ready = True
 
 missing=[]
 if not compile_changed: missing.append("compileSdk 35 -> 36")
-if not target_changed: missing.append("targetSdk 35 -> 36")
+if not target_changed: missing.append("targetSdk -> 33")
 if not version_code_changed: missing.append("versionCode -> 5614")
 if not version_name_changed: missing.append("versionName -> 57.2")
 if not agp_changed:
@@ -106,5 +106,5 @@ if not agp_changed:
         missing.append("Android Gradle Plugin 8.9.1+")
 if missing:
     raise SystemExit("Play Store preparation could not safely patch: " + ", ".join(missing))
-print("ARDYIL 57.2 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 36, versionCode 5614, versionName 57.2. Android notification permission and reboot receiver registered.")
+print("ARDYIL 57.2 Android build configured: AGP >= 8.9.1, compileSdk 36, targetSdk 33, versionCode 5614, versionName 57.2. Android notification permission and reboot receiver registered.")
 PY

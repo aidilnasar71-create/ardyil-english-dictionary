@@ -141,6 +141,10 @@ jobs:
             exit 1
           fi
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
+          if ! printf "%s\n" "$BADGING" | grep -Fq "targetSdkVersion:'33'"; then
+            echo "::error::Private APK must target Android 13 API 33 for maximum device compatibility."
+            exit 1
+          fi
           echo "Verified APK alignment and Android 13 minimum-SDK compatibility."
       - name: Package unsigned private APK
         shell: bash
@@ -227,6 +231,9 @@ jobs:
             --ks-key-alias ardyil-release \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled false \
             --out "$SIGNED_APK" \
             release-input/ARDYIL-100.0-Private-unsigned.apk
           SIGNATURE_REPORT=$(apksigner verify --verbose --print-certs "$SIGNED_APK")
