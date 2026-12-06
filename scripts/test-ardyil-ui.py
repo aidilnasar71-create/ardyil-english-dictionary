@@ -72,6 +72,13 @@ def main() -> int:
         asset_dir / "kamus.html",
         asset_dir / "ardyil-logo.svg",
     ]
+    html_source = index.read_text(encoding="utf-8")
+    print("[ARDYIL_120_SOURCE_DIAGNOSTIC] " + json.dumps({
+        "file_has_root": 'id="ardyil120LearningStudio"' in html_source,
+        "root_count": html_source.count('id="ardyil120LearningStudio"'),
+        "file_has_script": 'id="ardyil-120-learning-studio-script"' in html_source,
+        "file_size": len(html_source),
+    }, ensure_ascii=False))
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("Required browser test assets are missing: " + ", ".join(missing))
@@ -90,7 +97,28 @@ def main() -> int:
             context = browser.new_context(viewport={"width": 360, "height": 800})
             page = context.new_page()
             page.on("pageerror", lambda error: page_errors.append(str(error) + " | " + str(getattr(error, "stack", ""))))
-            page.add_init_script("window.__ardyilTestPageErrors = []")
+            page.add_init_script("window.__ardyilTestPageErrors = []; window.__ardyil120MutationLog = [];")
+            page.add_init_script("""
+                (() => {
+                  const has120 = (node) => {
+                    if (!node || node.nodeType !== 1) return false;
+                    return node.id === "ardyil120LearningStudio" ||
+                      Boolean(node.querySelector && node.querySelector("#ardyil120LearningStudio"));
+                  };
+                  const observer = new MutationObserver((records) => {
+                    for (const record of records) {
+                      for (const node of record.addedNodes) {
+                        if (has120(node)) window.__ardyil120MutationLog.push("added");
+                      }
+                      for (const node of record.removedNodes) {
+                        if (has120(node)) window.__ardyil120MutationLog.push("removed");
+                      }
+                    }
+                  });
+                  observer.observe(document, {childList: true, subtree: true});
+                  window.__ardyil120ObserverReady = true;
+                })();
+            """)
             page.on("pageerror", lambda error: page.evaluate("(message) => window.__ardyilTestPageErrors.push(message)", str(error) + " | " + str(getattr(error, "stack", ""))))
             page.add_init_script(
                 """
@@ -584,6 +612,10 @@ def main() -> int:
                     featurePageClass: page ? page.className : "missing",
                     featurePageHidden: page ? page.hidden : null,
                     rootFound: Boolean(node),
+                    rootInDocumentHTML: document.documentElement.innerHTML.includes("ardyil120LearningStudio"),
+                    rootTextInFeaturePage: Boolean(page && page.innerHTML.includes("ardyil120LearningStudio")),
+                    mutationLog: window.__ardyil120MutationLog || [],
+                    pageHtmlStart: page ? page.innerHTML.slice(0, 550) : "missing",
                     rootChain: chain,
                     goFunction: typeof window.go,
                     activeAccountId: window.activeAccountId || null,
