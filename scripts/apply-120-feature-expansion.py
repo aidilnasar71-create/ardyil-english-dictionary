@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""Inject five functional offline learning tools into the ARDYIL 120 Learning Studio."""
+from pathlib import Path
+import sys
+
+LAUNCH = r"""
+      <button class="a120-launch" type="button" id="ardyil120OpenGrammarClinic">
+        <span class="a120-launch-icon">📘</span><b>Grammar Clinic</b><small>Pelajari pola grammar, contoh bilingual, dan checkpoint tiap topik.</small>
+      </button>
+      <button class="a120-launch" type="button" id="ardyil120OpenVocabulary">
+        <span class="a120-launch-icon">🗂️</span><b>Vocabulary Master</b><small>Flashcard tematik dengan jadwal pengulangan 1, 3, 7, dan 14 hari.</small>
+      </button>
+      <button class="a120-launch" type="button" id="ardyil120OpenListening">
+        <span class="a120-launch-icon">🎧</span><b>Listening Dictation</b><small>Dengarkan suara bahasa Inggris, tulis yang terdengar, lalu periksa hasilnya.</small>
+      </button>
+      <button class="a120-launch" type="button" id="ardyil120OpenReading">
+        <span class="a120-launch-icon">📖</span><b>Reading Comprehension</b><small>Baca bacaan kontekstual dan jawab pertanyaan pemahaman.</small>
+      </button>
+      <button class="a120-launch" type="button" id="ardyil120OpenWriting">
+        <span class="a120-launch-icon">✍️</span><b>Writing Studio</b><small>Tulis paragraf, simpan draf, dan cek struktur dasar tulisan.</small>
+      </button>
+"""
+
+PANELS = r"""
+    <section class="a120-panel a120x-panel" id="ardyil120GrammarClinicPanel" hidden>
+      <div class="a120-panel-top"><div><span class="a120-kicker">GRAMMAR LIBRARY · A1–B2</span><h3>Grammar Clinic</h3><p>Pelajari rumus, fungsi, contoh bahasa Inggris, dan terjemahannya. Selesaikan checkpoint untuk menyimpan penguasaan topik.</p></div><button class="a120-back" type="button" data-a120x-back>← Ringkasan</button></div>
+      <div class="a120x-topic-grid" id="a120xGrammarTopics"></div>
+      <article class="a120x-lesson" id="a120xGrammarLesson" hidden></article>
+      <p class="a120-note">Materi ini adalah panduan belajar praktis. Pilih topik yang sesuai dan lanjutkan ke latihan utama untuk memperkuat pemahaman.</p>
+    </section>
+
+    <section class="a120-panel a120x-panel" id="ardyil120VocabularyPanel" hidden>
+      <div class="a120-panel-top"><div><span class="a120-kicker">SPACED REPETITION · OFFLINE</span><h3>Vocabulary Master</h3><p>Latih kosakata berdasarkan tema dan jadwal pengulangan. Tandai kata yang sudah dikuasai atau perlu diulang.</p></div><button class="a120-back" type="button" data-a120x-back>← Ringkasan</button></div>
+      <div class="a120x-vocab-stats" id="a120xVocabStats"></div>
+      <label class="a120x-label" for="a120xVocabCategory">Tema kosakata</label>
+      <select class="a120-select" id="a120xVocabCategory"><option value="all">Semua tema</option><option value="daily">Daily life</option><option value="work">Work & study</option><option value="travel">Travel</option><option value="feelings">Feelings</option></select>
+      <div class="a120x-vocab-card" id="a120xVocabCard"></div>
+      <div class="a120-actions">
+        <button class="btn soft" type="button" id="a120xVocabAgain">Perlu diulang</button>
+        <button class="btn primary" type="button" id="a120xVocabKnown">Saya hafal ✓</button>
+      </div>
+      <p class="a120-note">Jadwal bertambah bertahap 1 → 3 → 7 → 14 hari saat kata ditandai hafal. Jawaban tetap tersimpan pada akun siswa di perangkat ini.</p>
+    </section>
+
+    <section class="a120-panel a120x-panel" id="ardyil120ListeningPanel" hidden>
+      <div class="a120-panel-top"><div><span class="a120-kicker">LISTEN · TYPE · CHECK</span><h3>Listening Dictation</h3><p>Dengarkan kalimat menggunakan suara perangkat, lalu ketik apa yang kamu dengar. Putar ulang boleh dilakukan.</p></div><button class="a120-back" type="button" data-a120x-back>← Ringkasan</button></div>
+      <div class="a120-meta"><span id="a120xListeningCounter">LATIHAN 1/10</span><span id="a120xListeningLevel">A1</span></div>
+      <div class="a120-progress"><i id="a120xListeningProgress"></i></div>
+      <div class="a120x-listen-box">
+        <div class="a120x-listen-icon">🔊</div>
+        <h3>Siap mendengarkan?</h3>
+        <p id="a120xListeningPrompt">Tekan tombol putar untuk mendengarkan kalimat.</p>
+        <button class="btn primary" type="button" id="a120xPlayListening">▶ Putar audio</button>
+      </div>
+      <label class="a120x-label" for="a120xListeningInput">Ketik kalimat yang kamu dengar</label>
+      <textarea class="a120x-textarea" id="a120xListeningInput" rows="3" placeholder="Write the sentence you hear..."></textarea>
+      <div class="a120-actions"><button class="btn primary" type="button" id="a120xCheckListening">Periksa jawaban</button><button class="btn soft" type="button" id="a120xShowListeningHint">Lihat petunjuk arti</button><button class="btn soft" type="button" id="a120xNextListening" hidden>Latihan berikutnya →</button></div>
+      <div class="a120x-feedback" id="a120xListeningFeedback" aria-live="polite" hidden></div>
+      <p class="a120-note">Kualitas suara mengikuti mesin Text-to-Speech dan paket bahasa yang tersedia di Android. Untuk suara offline, pastikan data suara English sudah terpasang di pengaturan perangkat.</p>
+    </section>
+
+    <section class="a120-panel a120x-panel" id="ardyil120ReadingPanel" hidden>
+      <div class="a120-panel-top"><div><span class="a120-kicker">READING · UNDERSTANDING</span><h3>Reading Comprehension</h3><p>Baca teks pendek dari situasi sehari-hari, pahami detailnya, dan jawab pertanyaan satu per satu.</p></div><button class="a120-back" type="button" data-a120x-back>← Ringkasan</button></div>
+      <label class="a120x-label" for="a120xReadingPassage">Pilih bacaan</label>
+      <select class="a120-select" id="a120xReadingPassage"></select>
+      <article class="a120x-reading" id="a120xReadingText"></article>
+      <div class="a120-meta"><span id="a120xReadingQuestionCount">PERTANYAAN 1/3</span><span id="a120xReadingScore">SKOR 0</span></div>
+      <div class="a120-progress"><i id="a120xReadingProgress"></i></div>
+      <div class="a120-question"><div class="a120-question-text" id="a120xReadingQuestion"></div></div>
+      <div class="a120-choices" id="a120xReadingChoices"></div>
+      <div class="a120x-feedback" id="a120xReadingFeedback" aria-live="polite" hidden></div>
+      <div class="a120-actions"><button class="btn primary" type="button" id="a120xNextReading" hidden>Pertanyaan berikutnya →</button></div>
+    </section>
+
+    <section class="a120-panel a120x-panel" id="ardyil120WritingPanel" hidden>
+      <div class="a120-panel-top"><div><span class="a120-kicker">WRITING PRACTICE · PERSONAL DRAFTS</span><h3>Writing Studio</h3><p>Tulis teks sesuai prompt, simpan draf, dan gunakan checklist untuk memperbaiki dasar penulisan.</p></div><button class="a120-back" type="button" data-a120x-back>← Ringkasan</button></div>
+      <label class="a120x-label" for="a120xWritingPrompt">Topik tulisan</label>
+      <select class="a120-select" id="a120xWritingPrompt"><option value="intro">Introduce yourself</option><option value="routine">My daily routine</option><option value="memory">A memorable day</option><option value="goal">My learning goals</option><option value="opinion">An opinion I want to share</option></select>
+      <div class="a120x-prompt" id="a120xWritingPromptText"></div>
+      <label class="a120x-label" for="a120xWritingDraft">Draft tulisan bahasa Inggris</label>
+      <textarea class="a120x-textarea a120x-writing" id="a120xWritingDraft" rows="8" placeholder="Start writing in English..."></textarea>
+      <div class="a120x-writing-meta"><span id="a120xWritingWordCount">0 kata</span><span id="a120xWritingSaveState">Belum disimpan</span></div>
+      <div class="a120-actions"><button class="btn primary" type="button" id="a120xAnalyzeWriting">Periksa tulisan</button><button class="btn soft" type="button" id="a120xSaveWriting">Simpan draf</button><button class="btn soft" type="button" id="a120xShowWritingExample">Contoh jawaban</button></div>
+      <div class="a120x-feedback" id="a120xWritingFeedback" aria-live="polite" hidden></div>
+      <div class="a120x-prompt" id="a120xWritingExample" hidden></div>
+      <p class="a120-note">Pemeriksaan di sini bersifat checklist dasar di perangkat, bukan penilaian AI atau koreksi grammar menyeluruh. Draf tersimpan secara lokal per akun.</p>
+    </section>
+"""
+
+STYLE = r"""
+<style id="ardyil-120-feature-expansion-style">
+#ardyil120LearningStudio .a120x-panel[hidden]{display:none!important}
+#ardyil120LearningStudio .a120x-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#ardyil120LearningStudio .a120x-topic{display:flex;align-items:center;gap:8px;min-height:50px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#ardyil120LearningStudio .a120x-topic[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+#ardyil120LearningStudio .a120x-topic b{font-size:11px;line-height:1.3}
+#ardyil120LearningStudio .a120x-topic small{display:block;color:var(--muted);font-size:9px}
+#ardyil120LearningStudio .a120x-topic-mark{margin-left:auto;color:#278b70;font-weight:950}
+#ardyil120LearningStudio .a120x-lesson,#ardyil120LearningStudio .a120x-reading,#ardyil120LearningStudio .a120x-prompt{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);line-height:1.65;font-size:12px}
+#ardyil120LearningStudio .a120x-lesson h4{margin:0 0 6px;font-size:17px}
+#ardyil120LearningStudio .a120x-lesson h5{margin:14px 0 5px;font-size:11px}
+#ardyil120LearningStudio .a120x-lesson p{margin:7px 0}
+#ardyil120LearningStudio .a120x-formula{padding:10px;border-left:3px solid var(--accent);border-radius:8px;background:var(--paper);font-weight:850}
+#ardyil120LearningStudio .a120x-example{padding:8px 0;border-bottom:1px solid var(--line)}
+#ardyil120LearningStudio .a120x-example:last-child{border-bottom:0}
+#ardyil120LearningStudio .a120x-example b{display:block}
+#ardyil120LearningStudio .a120x-example small{color:var(--muted)}
+#ardyil120LearningStudio .a120x-label{display:block;margin:12px 0 5px;font-size:11px;font-weight:900}
+#ardyil120LearningStudio .a120x-vocab-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#ardyil120LearningStudio .a120x-vocab-stats div{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#ardyil120LearningStudio .a120x-vocab-stats strong{display:block;font-size:19px}
+#ardyil120LearningStudio .a120x-vocab-stats small{font-size:9px;color:var(--muted)}
+#ardyil120LearningStudio .a120x-vocab-card{min-height:210px;margin:12px 0;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,var(--paper),var(--bg))}
+#ardyil120LearningStudio .a120x-vocab-word{font-size:clamp(25px,7vw,34px);font-weight:950;letter-spacing:-.04em}
+#ardyil120LearningStudio .a120x-vocab-meaning{margin-top:10px;font-size:16px;font-weight:850}
+#ardyil120LearningStudio .a120x-vocab-example{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+#ardyil120LearningStudio .a120x-vocab-flip{margin-top:14px;padding:9px 13px;border:1px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);font-weight:850;cursor:pointer}
+#ardyil120LearningStudio .a120x-listen-box{margin:12px 0;padding:18px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+#ardyil120LearningStudio .a120x-listen-icon{font-size:28px}
+#ardyil120LearningStudio .a120x-listen-box h3{margin:5px 0;font-size:15px}
+#ardyil120LearningStudio .a120x-listen-box p{margin:5px 0 12px;color:var(--muted);font-size:11px}
+#ardyil120LearningStudio .a120x-textarea{box-sizing:border-box;width:100%;min-height:88px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);font:inherit;font-size:12px;line-height:1.6;resize:vertical}
+#ardyil120LearningStudio .a120x-writing{min-height:180px}
+#ardyil120LearningStudio .a120x-feedback{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);font-size:11px;line-height:1.65}
+#ardyil120LearningStudio .a120x-feedback[hidden]{display:none!important}
+#ardyil120LearningStudio .a120x-feedback ul{margin:6px 0 0;padding-left:18px}
+#ardyil120LearningStudio .a120x-writing-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:var(--muted);font-size:9px;font-weight:800}
+#ardyil120LearningStudio .a120x-reading{margin:10px 0 14px;white-space:pre-line}
+#ardyil120LearningStudio .a120x-reading h4{margin:0 0 7px;font-size:16px}
+#ardyil120LearningStudio .a120x-reading small{display:block;margin:0 0 10px;color:var(--muted)}
+#ardyil120LearningStudio .a120x-panel :is(button,select,textarea):focus-visible{outline:3px solid var(--ardyil100-focus,var(--accent));outline-offset:3px}
+@media(max-width:560px){#ardyil120LearningStudio .a120x-topic-grid{grid-template-columns:1fr}}
+</style>
+"""
+
+SCRIPT = r"""
+<script id="ardyil-120-feature-expansion-script">
+(function initArdyil120Expansion(){
+  "use strict";
+  var root=document.getElementById("ardyil120LearningStudio");
+  if(!root||root.dataset.expansionBound==="true")return;
+  root.dataset.expansionBound="true";
+
+  var grammarTopics=[
+    {id:"be",level:"A1",title:"Verb to be",goal:"Memperkenalkan identitas, keadaan, dan lokasi.",formula:"Subject + am / is / are + complement",explain:"Gunakan am untuk I, is untuk he/she/it dan subjek tunggal, serta are untuk you/we/they dan subjek jamak. Dalam bentuk negatif, tambahkan not. Untuk pertanyaan, pindahkan to be ke depan subjek.",examples:[["I am a barista.","Saya seorang barista."],["She is not at home.","Dia tidak berada di rumah."],["Are they ready?","Apakah mereka siap?"]],q:"Which sentence is correct?",o:["He are tired.","They is students.","I am ready."],a:2,why:"I selalu berpasangan dengan am."},
+    {id:"present-simple",level:"A1",title:"Present Simple",goal:"Menyatakan rutinitas dan fakta.",formula:"Subject + base verb (he/she/it: verb-s)",explain:"Gunakan Present Simple untuk kebiasaan, jadwal, dan fakta umum. Untuk he, she, it, kata kerja biasanya mendapat akhiran -s atau -es. Gunakan do/does untuk pertanyaan dan don't/doesn't untuk negatif.",examples:[["I practise English every day.","Saya berlatih bahasa Inggris setiap hari."],["He works in a cafe.","Dia bekerja di kafe."],["Do you like coffee?","Apakah kamu suka kopi?"]],q:"Choose the correct sentence.",o:["She study every night.","She studies every night.","She studying every night."],a:1,why:"She adalah orang ketiga tunggal, sehingga study berubah menjadi studies."},
+    {id:"present-continuous",level:"A1",title:"Present Continuous",goal:"Mengungkapkan kegiatan yang sedang berlangsung.",formula:"Subject + am / is / are + verb-ing",explain:"Gunakan bentuk ini untuk kegiatan yang sedang terjadi sekarang atau situasi sementara. Jangan lupakan to be sebelum kata kerja -ing.",examples:[["I am reading now.","Saya sedang membaca sekarang."],["They are not sleeping.","Mereka tidak sedang tidur."],["Is he working?","Apakah dia sedang bekerja?"]],q:"Complete: We ___ English now.",o:["study","are studying","studies"],a:1,why:"Kegiatan yang sedang berlangsung memakai are + studying."},
+    {id:"past-simple",level:"A2",title:"Past Simple",goal:"Menceritakan kejadian yang sudah selesai.",formula:"Subject + verb-2 / was / were",explain:"Gunakan Past Simple untuk kejadian yang selesai di masa lampau. Kata kerja beraturan biasanya mendapat -ed; kata kerja tidak beraturan harus dipelajari bentuk keduanya. Gunakan did untuk pertanyaan dan negatif.",examples:[["We visited Bandung last year.","Kami mengunjungi Bandung tahun lalu."],["She did not call me.","Dia tidak menelepon saya."],["Did you see the film?","Apakah kamu melihat film itu?"]],q:"Which is correct?",o:["Did you went there?","Did you go there?","Do you went there?"],a:1,why:"Setelah did, kata kerja kembali ke bentuk dasar go."},
+    {id:"present-perfect",level:"A2",title:"Present Perfect",goal:"Menghubungkan pengalaman atau kejadian lampau dengan masa kini.",formula:"Subject + have / has + past participle",explain:"Gunakan Present Perfect untuk pengalaman tanpa waktu spesifik, perubahan, atau kegiatan yang dimulai di masa lalu dan masih relevan. Since menunjukkan titik awal; for menunjukkan durasi.",examples:[["I have finished my homework.","Saya sudah menyelesaikan PR."],["She has lived here for two years.","Dia sudah tinggal di sini selama dua tahun."],["Have you ever tried sushi?","Pernahkah kamu mencoba sushi?"]],q:"Choose the correct form.",o:["He have seen it.","He has saw it.","He has seen it."],a:2,why:"He memakai has dan bentuk ketiga see adalah seen."},
+    {id:"future",level:"A2",title:"Future: will & going to",goal:"Membicarakan prediksi, keputusan, dan rencana.",formula:"will + base verb  |  am/is/are going to + base verb",explain:"Will sering dipakai untuk keputusan spontan dan prediksi. Going to dipakai untuk rencana yang sudah dipikirkan atau prediksi berdasarkan bukti saat ini.",examples:[["I will help you.","Saya akan membantumu."],["We are going to travel next month.","Kami berencana bepergian bulan depan."],["It is going to rain.","Sepertinya akan hujan."]],q:"A plan already decided: We ___ visit Bali next month.",o:["are going to","has","did"],a:0,why:"Going to cocok untuk rencana yang sudah diputuskan."},
+    {id:"modals",level:"A2",title:"Modal verbs",goal:"Menyatakan kemampuan, saran, izin, dan kewajiban.",formula:"Subject + modal + base verb",explain:"Can menunjukkan kemampuan atau izin; should memberi saran; must menunjukkan kewajiban kuat. Setelah modal, gunakan kata kerja dasar tanpa to dan tanpa akhiran -s.",examples:[["You should practise more.","Kamu sebaiknya lebih banyak berlatih."],["She can speak English.","Dia bisa berbicara bahasa Inggris."],["We must wear a helmet.","Kami harus memakai helm."]],q:"Choose the correct sentence.",o:["He can speaks.","He can speaking.","He can speak."],a:2,why:"Setelah can, gunakan kata kerja dasar speak."},
+    {id:"articles",level:"A2",title:"Articles: a, an, the",goal:"Memilih kata sandang yang tepat.",formula:"a + consonant sound | an + vowel sound | the = specific",explain:"A dan an memperkenalkan benda tunggal yang belum spesifik. Pilih berdasarkan bunyi awal, bukan hanya huruf. The digunakan ketika pendengar tahu benda mana yang dimaksud atau benda itu spesifik.",examples:[["I saw a cat.","Saya melihat seekor kucing."],["She ate an apple.","Dia makan sebuah apel."],["Please close the door.","Tolong tutup pintunya."]],q:"Choose the correct phrase.",o:["a orange","an orange","the orange (any orange, first mention)"],a:1,why:"Orange diawali bunyi vokal, sehingga memakai an."},
+    {id:"prepositions",level:"B1",title:"Prepositions of time & place",goal:"Menunjukkan waktu dan lokasi dengan tepat.",formula:"at = precise point | on = day/surface | in = period/inside",explain:"Gunakan at untuk jam atau titik spesifik, on untuk hari dan tanggal, serta in untuk bulan, tahun, periode, atau ruang tertutup. Ada pengecualian idiomatis yang perlu dipelajari melalui contoh.",examples:[["The class starts at 8 a.m.","Kelas dimulai pukul 8 pagi."],["My birthday is in July.","Ulang tahun saya pada bulan Juli."],["The keys are on the table.","Kuncinya berada di atas meja."]],q:"Complete: My appointment is ___ Monday.",o:["at","in","on"],a:2,why:"Hari dalam minggu memakai on."},
+    {id:"conditionals",level:"B1",title:"First & Second Conditional",goal:"Menyatakan kemungkinan nyata dan situasi hipotetis.",formula:"If + present, will + base verb | If + past, would + base verb",explain:"First Conditional menyatakan kemungkinan masa depan yang realistis. Second Conditional membayangkan situasi yang tidak nyata atau kecil kemungkinannya. Pada ungkapan If I were you, were umum dipakai untuk semua subjek.",examples:[["If it rains, we will stay home.","Jika hujan, kami akan tinggal di rumah."],["If I had more time, I would learn French.","Jika punya lebih banyak waktu, saya akan belajar bahasa Prancis."],["If I were you, I would ask.","Kalau saya jadi kamu, saya akan bertanya."]],q:"If I had a car, I ___ to work.",o:["drive","will drive","would drive"],a:2,why:"Second Conditional menggunakan would + kata kerja dasar pada klausa hasil."},
+    {id:"passive",level:"B2",title:"Passive voice",goal:"Menekankan tindakan atau penerima tindakan.",formula:"be + past participle",explain:"Passive Voice digunakan ketika pelaku tidak diketahui, tidak penting, atau fokus kalimat adalah penerima tindakan. Sesuaikan bentuk be dengan waktu kalimat.",examples:[["The room is cleaned every day.","Ruangan dibersihkan setiap hari."],["The email was sent yesterday.","Email itu dikirim kemarin."],["The project will be completed soon.","Proyek itu akan segera diselesaikan."]],q:"The report must ___ today.",o:["finish","be finished","be finish"],a:1,why:"Setelah modal dalam bentuk pasif, gunakan be + past participle."},
+    {id:"reported-speech",level:"B2",title:"Reported speech",goal:"Melaporkan ucapan orang lain.",formula:"reporting verb + (that) + reported clause",explain:"Dalam reported speech, kata ganti dan keterangan waktu dapat berubah mengikuti konteks. Setelah reporting verb bentuk lampau, tense sering mundur satu langkah, kecuali fakta yang masih berlaku atau konteks tertentu.",examples:[["She said, “I am tired.” → She said she was tired.","Dia berkata bahwa dia lelah."],["He told me, “I will call.” → He told me he would call.","Dia mengatakan akan menelepon saya."],["They said, “We have finished.” → They said they had finished.","Mereka berkata bahwa mereka sudah selesai."]],q:"Direct: “I am busy.” → She said she ___ busy.",o:["is","was","will be"],a:1,why:"Dalam pola backshift umum setelah said, am berubah menjadi was."}
+  ];
+
+  var words=[
+    ["daily","arrange","verb","mengatur","I arrange my books every morning."],["daily","borrow","verb","meminjam","Can I borrow your pen?"],["daily","comfortable","adjective","nyaman","This chair is comfortable."],["daily","decide","verb","memutuskan","We need to decide today."],["daily","enough","determiner","cukup","I have enough time."],["daily","improve","verb","meningkatkan","Practice can improve your English."],["daily","instead","adverb","sebagai gantinya","Let's walk instead of driving."],["daily","prepare","verb","mempersiapkan","I prepare breakfast at six."],["daily","usually","adverb","biasanya","She usually takes the bus."],["daily","careful","adjective","berhati-hati","Be careful when crossing the road."],
+    ["work","appointment","noun","janji temu","I have a dentist appointment."],["work","deadline","noun","tenggat waktu","The deadline is Friday."],["work","colleague","noun","rekan kerja","My colleague helped me."],["work","customer","noun","pelanggan","The customer asked a question."],["work","experience","noun","pengalaman","This job requires experience."],["work","feedback","noun","masukan","Thank you for your feedback."],["work","schedule","noun/verb","jadwal / menjadwalkan","I checked my work schedule."],["work","skill","noun","keterampilan","Communication is an important skill."],["work","solution","noun","solusi","We found a simple solution."],["work","achieve","verb","mencapai","You can achieve your goals."],
+    ["travel","destination","noun","tujuan perjalanan","Bandung is a popular destination."],["travel","journey","noun","perjalanan","The journey takes two hours."],["travel","luggage","noun","bagasi","Your luggage is ready."],["travel","departure","noun","keberangkatan","Our departure is at noon."],["travel","reservation","noun","reservasi","I made a hotel reservation."],["travel","delayed","adjective","tertunda","The train was delayed."],["travel","nearby","adverb/adjective","di dekat","Is there a pharmacy nearby?"],["travel","explore","verb","menjelajahi","We want to explore the city."],
+    ["feelings","confident","adjective","percaya diri","I feel confident before the test."],["feelings","disappointed","adjective","kecewa","He was disappointed with the result."],["feelings","grateful","adjective","bersyukur","I am grateful for your help."],["feelings","nervous","adjective","gugup","She feels nervous before speaking."],["feelings","patient","adjective","sabar","Be patient with yourself."],["feelings","proud","adjective","bangga","Your family is proud of you."],["feelings","relieved","adjective","lega","I felt relieved after the exam."],["feelings","curious","adjective","penasaran","Children are curious about the world."]
+  ].map(function(row){return {category:row[0],id:row[1],word:row[1],pos:row[2],meaning:row[3],example:row[4]};});
+
+  var listening=[
+    {id:"l01",level:"A1",text:"I work in a small coffee shop.",meaning:"Saya bekerja di sebuah kedai kopi kecil."},
+    {id:"l02",level:"A1",text:"She drinks water after breakfast.",meaning:"Dia minum air setelah sarapan."},
+    {id:"l03",level:"A1",text:"The train leaves at seven o'clock.",meaning:"Kereta berangkat pukul tujuh."},
+    {id:"l04",level:"A2",text:"We have studied English for three months.",meaning:"Kami sudah belajar bahasa Inggris selama tiga bulan."},
+    {id:"l05",level:"A2",text:"Could you tell me where the nearest bank is?",meaning:"Bisakah kamu memberi tahu lokasi bank terdekat?"},
+    {id:"l06",level:"A2",text:"I usually prepare my lessons the night before.",meaning:"Saya biasanya menyiapkan pelajaran pada malam sebelumnya."},
+    {id:"l07",level:"B1",text:"Although the weather was bad, the event continued.",meaning:"Walaupun cuacanya buruk, acara tersebut tetap berlangsung."},
+    {id:"l08",level:"B1",text:"The manager asked everyone to submit the report by Friday.",meaning:"Manajer meminta semua orang menyerahkan laporan paling lambat hari Jumat."},
+    {id:"l09",level:"B2",text:"If I had known about the change, I would have arrived earlier.",meaning:"Jika saya tahu tentang perubahan itu, saya pasti datang lebih awal."},
+    {id:"l10",level:"B2",text:"The proposal was carefully reviewed before a final decision was made.",meaning:"Proposal tersebut ditinjau dengan cermat sebelum keputusan akhir dibuat."}
+  ];
+
+  var readings=[
+    {id:"r01",title:"A Busy Morning",level:"A1",text:"Dina works at a small bakery near her house. She wakes up at five every morning and walks to work. She prepares bread and serves customers until noon. After work, she studies English for thirty minutes. She wants to speak with tourists who visit the bakery.",translation:"Dina bekerja di toko roti kecil dekat rumahnya. Setiap pagi ia bangun pukul lima dan berjalan ke tempat kerja. Ia menyiapkan roti dan melayani pelanggan sampai tengah hari. Setelah bekerja, ia belajar bahasa Inggris selama tiga puluh menit. Ia ingin berbicara dengan wisatawan yang mengunjungi toko rotinya.",qs:[{q:"Where does Dina work?",o:["At a bakery","At a hospital","At a school"],a:0,e:"The first sentence says that Dina works at a small bakery."},{q:"How does she go to work?",o:["By train","On foot","By car"],a:1,e:"She walks to work, which means she goes on foot."},{q:"Why does she study English?",o:["To become a doctor","To speak with tourists","To move abroad"],a:1,e:"She wants to communicate with tourists who visit the bakery."}]},
+    {id:"r02",title:"The Lost Wallet",level:"A2",text:"On his way home, Arman found a wallet near the bus stop. It contained some cash, an identity card, and a library card. Instead of keeping it, he contacted the library because its address was printed on the card. The librarian called the owner, who returned the next day to collect the wallet. He thanked Arman for being honest.",translation:"Dalam perjalanan pulang, Arman menemukan dompet dekat halte. Dompet itu berisi uang tunai, kartu identitas, dan kartu perpustakaan. Alih-alih menyimpannya, ia menghubungi perpustakaan karena alamatnya tercetak pada kartu. Pustakawan menghubungi pemiliknya, yang kembali keesokan harinya untuk mengambil dompet. Ia berterima kasih kepada Arman atas kejujurannya.",qs:[{q:"Where did Arman find the wallet?",o:["At the library","Near a bus stop","Inside a shop"],a:1,e:"The text says he found it near the bus stop."},{q:"Why did he contact the library?",o:["The address was on the library card","He wanted to borrow a book","He worked there"],a:0,e:"The library address was printed on the card inside the wallet."},{q:"What quality did Arman show?",o:["Impatience","Dishonesty","Honesty"],a:2,e:"He returned the wallet instead of keeping the money."}]},
+    {id:"r03",title:"Learning Through Mistakes",level:"B1",text:"When Rani began learning English, she avoided speaking because she was afraid of making mistakes. Her teacher suggested recording short voice notes every evening. At first, Rani disliked hearing her own voice. After several weeks, however, she noticed that her pronunciation had become clearer and her sentences were more natural. She learned that regular practice was more useful than waiting to feel perfectly ready.",translation:"Ketika Rani mulai belajar bahasa Inggris, ia menghindari berbicara karena takut membuat kesalahan. Gurunya menyarankan merekam pesan suara singkat setiap malam. Awalnya, Rani tidak suka mendengar suaranya sendiri. Namun setelah beberapa minggu, ia menyadari pelafalannya semakin jelas dan kalimatnya lebih alami. Ia belajar bahwa latihan rutin lebih bermanfaat daripada menunggu sampai merasa benar-benar siap.",qs:[{q:"Why did Rani avoid speaking at first?",o:["She had no teacher","She feared making mistakes","She disliked English books"],a:1,e:"The passage explains that she was afraid of making mistakes."},{q:"What practice did her teacher suggest?",o:["Writing a long essay","Watching films all day","Recording short voice notes"],a:2,e:"Her teacher suggested recording short voice notes every evening."},{q:"What lesson did Rani learn?",o:["Practice matters more than waiting for perfection","Mistakes should always be hidden","Speaking is not important"],a:0,e:"The final sentence emphasizes regular practice over waiting to be perfect."}]},
+    {id:"r04",title:"A More Sustainable Office",level:"B2",text:"A small design company noticed that employees used disposable cups every day and printed documents that were rarely read. The management introduced reusable bottles, shared digital notes, and a simple paper-saving policy. The changes were not expensive, but they required consistent habits. After three months, the office had reduced waste and employees reported that the workspace felt less cluttered. The company decided to review its energy use next.",translation:"Sebuah perusahaan desain kecil menyadari bahwa karyawan menggunakan gelas sekali pakai setiap hari dan mencetak dokumen yang jarang dibaca. Manajemen memperkenalkan botol pakai ulang, catatan digital bersama, dan kebijakan sederhana untuk menghemat kertas. Perubahan itu tidak mahal, tetapi membutuhkan kebiasaan yang konsisten. Setelah tiga bulan, kantor berhasil mengurangi sampah dan karyawan merasa ruang kerja lebih rapi. Perusahaan memutuskan untuk meninjau penggunaan energinya selanjutnya.",qs:[{q:"What problem did the company identify?",o:["Too many meetings","Waste from cups and printing","A lack of employees"],a:1,e:"The company noticed disposable cups and unnecessary printed documents."},{q:"What made the changes successful?",o:["They were supported by consistent habits","They required expensive equipment","They were completed in one day"],a:0,e:"The text says the measures required consistent habits."},{q:"What will the company review next?",o:["Its energy use","Employee salaries","Its office location"],a:0,e:"The final sentence says the company plans to review its energy use."}]}
+  ];
+
+  var writingPrompts={
+    intro:{title:"Introduce yourself",detail:"Write 5–8 sentences about your name, work or study, interests, and reason for learning English.",example:"My name is Raka. I work as a barista in Bandung. I enjoy playing the guitar and learning new skills. I am studying English because I want to communicate with more people."},
+    routine:{title:"My daily routine",detail:"Describe your usual day. Use the Present Simple and time expressions such as usually, often, and every morning.",example:"I usually wake up at six. I prepare breakfast and go to work. In the evening, I practise English for twenty minutes before I go to bed."},
+    memory:{title:"A memorable day",detail:"Describe one meaningful event in the past. Try to use Past Simple verbs and sequence words.",example:"Last Sunday, I visited my old school. I met two friends and talked about our memories. We took some photos and promised to meet again."},
+    goal:{title:"My learning goals",detail:"Explain what you want to achieve, why it matters, and what steps you will take.",example:"My goal is to speak English with confidence. I will practise listening every day and learn five useful words. I will also speak with a friend twice a week."},
+    opinion:{title:"An opinion I want to share",detail:"State your opinion, give two reasons, and finish with a short conclusion.",example:"I believe reading is a useful habit. It introduces new ideas and improves vocabulary. Even ten minutes a day can make a difference."}
+  };
+
+  function escapeHTML(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+  function getState(){
+    if(typeof state==="undefined"||!state||typeof state!=="object")return null;
+    if(!state.ardyil120||typeof state.ardyil120!=="object")state.ardyil120={version:2};
+    var base=state.ardyil120;
+    if(!base.expansion||typeof base.expansion!=="object")base.expansion={};
+    var x=base.expansion;
+    if(!x.vocabulary||typeof x.vocabulary!=="object")x.vocabulary={progress:{}};
+    if(!x.vocabulary.progress||typeof x.vocabulary.progress!=="object")x.vocabulary.progress={};
+    if(!x.grammarLessons||typeof x.grammarLessons!=="object")x.grammarLessons={completed:[],attempts:0,correct:0};
+    if(!Array.isArray(x.grammarLessons.completed))x.grammarLessons.completed=[];
+    if(!x.listening||typeof x.listening!=="object")x.listening={completed:[],attempts:0};
+    if(!Array.isArray(x.listening.completed))x.listening.completed=[];
+    if(!x.reading||typeof x.reading!=="object")x.reading={completed:[],attempts:0,correct:0};
+    if(!Array.isArray(x.reading.completed))x.reading.completed=[];
+    if(!x.writing||typeof x.writing!=="object")x.writing={drafts:{}};
+    if(!x.writing.drafts||typeof x.writing.drafts!=="object")x.writing.drafts={};
+    return x;
+  }
+  function persist(){if(typeof save==="function")save();}
+  function todayKey(){return new Date().toISOString().slice(0,10);}
+  function addDays(days){var d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);}
+  function norm(s){return String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9'\s]/g," ").replace(/\s+/g," ").trim();}
+  function byId(id){return document.getElementById(id);}
+  function hidePanels(){
+    ["ardyil120Overview","ardyil120GrammarPanel","ardyil120BuilderPanel","ardyil120PlannerPanel",
+     "ardyil120GrammarClinicPanel","ardyil120VocabularyPanel","ardyil120ListeningPanel","ardyil120ReadingPanel","ardyil120WritingPanel"].forEach(function(id){var el=byId(id);if(el)el.hidden=true;});
+    root.querySelectorAll("[data-120-panel]").forEach(function(btn){btn.setAttribute("aria-pressed","false");});
+  }
+  function openPanel(id){hidePanels();var panel=byId(id);if(panel)panel.hidden=false;}
+  function openOverview(){hidePanels();var panel=byId("ardyil120Overview");if(panel)panel.hidden=false;}
+  function speak(text){
+    try{
+      if(window.ArdyilNative&&typeof window.ArdyilNative.speak==="function"){window.ArdyilNative.speak(text,"en-US",0.88,1);return true;}
+      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=0.88;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);return true;}
+    }catch(e){console.warn("ARDYIL TTS unavailable",e);}
+    return false;
+  }
+
+  // Grammar Clinic
+  var currentGrammar=null;
+  function renderGrammarTopics(){
+    var x=getState();if(!x)return;
+    byId("a120xGrammarTopics").innerHTML=grammarTopics.map(function(t){
+      var done=x.grammarLessons.completed.indexOf(t.id)!==-1;
+      return '<button type="button" class="a120x-topic" data-a120x-topic="'+t.id+'" aria-pressed="'+(currentGrammar===t.id?'true':'false')+'"><span><small>'+t.level+'</small><b>'+escapeHTML(t.title)+'</b></span><span class="a120x-topic-mark">'+(done?'✓':'›')+'</span></button>';
+    }).join("");
+  }
+  function showGrammarTopic(id){
+    var topic=grammarTopics.find(function(t){return t.id===id;});if(!topic)return;
+    currentGrammar=id;renderGrammarTopics();
+    var lesson=byId("a120xGrammarLesson");
+    lesson.hidden=false;
+    lesson.innerHTML='<span class="a120-kicker">'+topic.level+' · GRAMMAR TOPIC</span><h4>'+escapeHTML(topic.title)+'</h4><p>'+escapeHTML(topic.goal)+'</p><div class="a120x-formula">'+escapeHTML(topic.formula)+'</div><p>'+escapeHTML(topic.explain)+'</p><h5>Contoh bilingual</h5>'+topic.examples.map(function(item){return '<div class="a120x-example"><b>'+escapeHTML(item[0])+'</b><small>'+escapeHTML(item[1])+'</small><button type="button" class="a120-back" data-a120x-speak="'+escapeHTML(item[0])+'">🔊 Dengarkan contoh</button></div>';}).join("")+'<h5>Checkpoint</h5><p><b>'+escapeHTML(topic.q)+'</b></p><div class="a120-choices">'+topic.o.map(function(option,i){return '<button type="button" class="a120-choice" data-a120x-grammar-answer="'+i+'">'+escapeHTML(option)+'</button>';}).join("")+'</div><div class="a120x-feedback" id="a120xGrammarFeedback" hidden aria-live="polite"></div><div class="a120-actions"><button type="button" class="btn primary" id="a120xMarkGrammarDone">Tandai sudah dipelajari ✓</button></div>';
+  }
+
+  // Vocabulary Master with a four-step review schedule.
+  var vocabIndex=0,vocabRevealed=false,vocabPool=[];
+  function vocabCardState(word){
+    var x=getState();return x.vocabulary.progress[word.id]||{stage:0,dueAt:todayKey(),reviews:0,known:false};
+  }
+  function vocabStats(){
+    var x=getState(),due=0,known=0;
+    words.forEach(function(w){var p=vocabCardState(w);if(p.dueAt<=todayKey())due++;if(p.known)known++;});
+    byId("a120xVocabStats").innerHTML='<div><strong>'+due+'</strong><small>Perlu diulang</small></div><div><strong>'+known+'</strong><small>Sudah hafal</small></div><div><strong>'+words.length+'</strong><small>Total kata</small></div>';
+  }
+  function buildVocabPool(){
+    var category=byId("a120xVocabCategory").value;
+    vocabPool=words.filter(function(w){return category==="all"||w.category===category;});
+    vocabIndex=0;vocabRevealed=false;renderVocab();
+  }
+  function renderVocab(){
+    var x=getState();if(!x)return;
+    vocabStats();
+    var card=byId("a120xVocabCard");
+    if(!vocabPool.length){card.textContent="Tidak ada kosakata untuk tema ini.";return;}
+    var word=vocabPool[vocabIndex%vocabPool.length],p=vocabCardState(word);
+    card.innerHTML='<div class="a120x-vocab-word">'+escapeHTML(word.word)+'</div><div class="a120x-vocab-example">'+escapeHTML(word.pos)+' · '+escapeHTML(word.category)+'</div>'+(vocabRevealed?'<div class="a120x-vocab-meaning">'+escapeHTML(word.meaning)+'</div><div class="a120x-vocab-example">'+escapeHTML(word.example)+'</div><button type="button" class="a120x-vocab-flip" id="a120xVocabFlip">Sembunyikan arti</button>':'<button type="button" class="a120x-vocab-flip" id="a120xVocabFlip">Lihat arti dan contoh</button>')+'<div class="a120x-vocab-example">Tahap pengulangan: '+p.stage+'/4 · '+(p.dueAt<=todayKey()?'Siap diulang':'Jadwal berikutnya '+p.dueAt)+'</div><div class="a120-actions"><button type="button" class="a120-back" id="a120xVocabSpeak">🔊 Dengarkan kata</button></div>';
+    byId("a120xVocabAgain").disabled=!vocabRevealed;
+    byId("a120xVocabKnown").disabled=!vocabRevealed;
+  }
+  function reviewVocab(known){
+    if(!vocabPool.length)return;
+    var word=vocabPool[vocabIndex%vocabPool.length],x=getState(),p=vocabCardState(word);
+    p.reviews=(Number(p.reviews)||0)+1;
+    if(known){p.stage=Math.min(4,(Number(p.stage)||0)+1);p.known=p.stage>=3;p.dueAt=addDays([1,3,7,14][Math.max(0,p.stage-1)]);}
+    else{p.stage=0;p.known=false;p.dueAt=todayKey();}
+    p.lastReviewed=new Date().toISOString();x.vocabulary.progress[word.id]=p;persist();
+    vocabIndex=(vocabIndex+1)%vocabPool.length;vocabRevealed=false;renderVocab();
+  }
+
+  // Listening Dictation.
+  var listeningIndex=0,listeningAnswered=false;
+  function renderListening(){
+    var item=listening[listeningIndex%listening.length];
+    byId("a120xListeningCounter").textContent="LATIHAN "+(listeningIndex+1)+"/"+listening.length;
+    byId("a120xListeningLevel").textContent=item.level;
+    byId("a120xListeningProgress").style.width=Math.round((listeningIndex+1)/listening.length*100)+"%";
+    byId("a120xListeningInput").value="";
+    byId("a120xListeningFeedback").hidden=true;
+    byId("a120xListeningPrompt").textContent="Dengarkan kalimat. Putar ulang bila perlu.";
+    byId("a120xNextListening").hidden=true;
+    byId("a120xCheckListening").hidden=false;
+    byId("a120xListeningInput").disabled=false;
+    listeningAnswered=false;
+  }
+  function checkListening(){
+    if(listeningAnswered)return;
+    var x=getState(),item=listening[listeningIndex%listening.length],value=norm(byId("a120xListeningInput").value);
+    x.listening.attempts++;var correct=value===norm(item.text);
+    var box=byId("a120xListeningFeedback");box.hidden=false;
+    if(correct){
+      if(x.listening.completed.indexOf(item.id)===-1)x.listening.completed.push(item.id);
+      box.textContent="Benar! Kamu menangkap kalimat dengan tepat. "+item.text;
+    }else{
+      box.textContent="Belum tepat. Coba dengarkan lagi. Petunjuk arti: "+item.meaning;
+    }
+    byId("a120xNextListening").hidden=false;
+    byId("a120xCheckListening").hidden=true;
+    byId("a120xListeningInput").disabled=true;
+    listeningAnswered=true;persist();
+  }
+
+  // Reading Comprehension.
+  var readingIndex=0,readingQuestionIndex=0,readingScore=0,readingAnswered=false;
+  function renderReadingSelector(){
+    byId("a120xReadingPassage").innerHTML=readings.map(function(r,i){return '<option value="'+i+'">'+escapeHTML(r.title)+' · '+r.level+'</option>';}).join("");
+  }
+  function renderReadingQuestion(){
+    var r=readings[readingIndex],q=r.qs[readingQuestionIndex];
+    byId("a120xReadingText").innerHTML='<h4>'+escapeHTML(r.title)+'</h4><small>'+r.level+' · Bacaan bahasa Inggris</small>'+escapeHTML(r.text)+'<details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Tampilkan terjemahan Indonesia</summary><p>'+escapeHTML(r.translation)+'</p></details>';
+    byId("a120xReadingQuestionCount").textContent="PERTANYAAN "+(readingQuestionIndex+1)+"/"+r.qs.length;
+    byId("a120xReadingScore").textContent="SKOR "+readingScore;
+    byId("a120xReadingProgress").style.width=Math.round((readingQuestionIndex+1)/r.qs.length*100)+"%";
+    byId("a120xReadingQuestion").textContent=q.q;
+    byId("a120xReadingChoices").innerHTML=q.o.map(function(o,i){return '<button class="a120-choice" type="button" data-a120x-reading-answer="'+i+'">'+escapeHTML(o)+'</button>';}).join("");
+    byId("a120xReadingFeedback").hidden=true;byId("a120xNextReading").hidden=true;readingAnswered=false;
+  }
+  function startReading(){
+    readingIndex=Number(byId("a120xReadingPassage").value)||0;readingQuestionIndex=0;readingScore=0;renderReadingQuestion();
+  }
+  function answerReading(index){
+    if(readingAnswered)return;
+    var x=getState(),r=readings[readingIndex],q=r.qs[readingQuestionIndex],correct=index===q.a;
+    x.reading.attempts++;if(correct){readingScore++;x.reading.correct++;}
+    var box=byId("a120xReadingFeedback");box.hidden=false;box.textContent=(correct?"Benar. ":"Belum tepat. Jawaban yang benar: "+q.o[q.a]+". ")+q.e;
+    byId("a120xReadingChoices").querySelectorAll("button").forEach(function(b,i){b.disabled=true;if(i===q.a)b.classList.add("is-correct");else if(i===index&&!correct)b.classList.add("is-wrong");});
+    byId("a120xNextReading").hidden=false;readingAnswered=true;persist();
+  }
+  function nextReading(){
+    var r=readings[readingIndex];
+    if(readingQuestionIndex<r.qs.length-1){readingQuestionIndex++;renderReadingQuestion();return;}
+    var x=getState();if(readingScore>=2&&x.reading.completed.indexOf(r.id)===-1)x.reading.completed.push(r.id);
+    persist();byId("a120xReadingFeedback").textContent="Bacaan selesai. Skor kamu "+readingScore+"/"+r.qs.length+". "+(readingScore>=2?"Bacaan ditandai selesai.":"Coba baca kembali dan ulangi agar pemahamanmu semakin kuat.");
+    byId("a120xNextReading").textContent="Ulangi bacaan";byId("a120xNextReading").onclick=function(){byId("a120xNextReading").textContent="Pertanyaan berikutnya →";startReading();};
+    byId("a120xNextReading").hidden=false;
+  }
+
+  // Writing Studio.
+  function currentPrompt(){return writingPrompts[byId("a120xWritingPrompt").value]||writingPrompts.intro;}
+  function loadWriting(){
+    var id=byId("a120xWritingPrompt").value,p=getState().writing.drafts[id]||{};
+    byId("a120xWritingPromptText").innerHTML='<b>'+escapeHTML(currentPrompt().title)+'</b><br>'+escapeHTML(currentPrompt().detail);
+    byId("a120xWritingDraft").value=p.text||"";
+    updateWritingCount();byId("a120xWritingSaveState").textContent=p.savedAt?"Tersimpan "+new Date(p.savedAt).toLocaleString("id-ID"):"Belum disimpan";
+    byId("a120xWritingFeedback").hidden=true;byId("a120xWritingExample").hidden=true;
+  }
+  function updateWritingCount(){
+    var text=byId("a120xWritingDraft").value.trim(),count=text?text.split(/\s+/).length:0;
+    byId("a120xWritingWordCount").textContent=count+" kata";
+  }
+  function saveWriting(){
+    var x=getState(),id=byId("a120xWritingPrompt").value;
+    x.writing.drafts[id]={text:byId("a120xWritingDraft").value,savedAt:new Date().toISOString()};
+    persist();byId("a120xWritingSaveState").textContent="Tersimpan "+new Date().toLocaleTimeString("id-ID");
+  }
+  function analyzeWriting(){
+    var text=byId("a120xWritingDraft").value.trim(),wordsCount=text?text.split(/\s+/).length:0,issues=[];
+    if(wordsCount<20)issues.push("Tambahkan detail. Target latihan ini minimal 20 kata.");
+    if(text&&text[0]!==text[0].toUpperCase())issues.push("Mulai kalimat pertama dengan huruf kapital.");
+    if(text&&!/[.!?]$/.test(text))issues.push("Akhiri tulisan dengan tanda baca yang sesuai.");
+    if(/\bi\b/.test(text))issues.push("Pastikan kata ganti I selalu memakai huruf kapital.");
+    if(/ {2,}/.test(text))issues.push("Periksa spasi ganda di antara kata.");
+    if(!text)issues.push("Tuliskan beberapa kalimat sebelum melakukan pemeriksaan.");
+    if(wordsCount>=20&&/[.!?]$/.test(text)&&text[0]===text[0].toUpperCase()&&!/\bi\b/.test(text)&&!/ {2,}/.test(text))issues.push("Checklist dasar selesai. Selanjutnya periksa pilihan kata, tenses, dan alur paragraf secara manual.");
+    var box=byId("a120xWritingFeedback");box.hidden=false;
+    box.innerHTML="<b>Hasil pemeriksaan dasar</b><ul>"+issues.map(function(v){return "<li>"+escapeHTML(v)+"</li>";}).join("")+"</ul>";
+    saveWriting();
+  }
+
+  root.addEventListener("click",function(event){
+    var button=event.target.closest("button");if(!button||!root.contains(button))return;
+    var id=button.id;
+    var opens={
+      ardyil120OpenGrammarClinic:"ardyil120GrammarClinicPanel",
+      ardyil120OpenVocabulary:"ardyil120VocabularyPanel",
+      ardyil120OpenListening:"ardyil120ListeningPanel",
+      ardyil120OpenReading:"ardyil120ReadingPanel",
+      ardyil120OpenWriting:"ardyil120WritingPanel"
+    };
+    if(opens[id]){
+      openPanel(opens[id]);
+      if(id==="ardyil120OpenGrammarClinic"){renderGrammarTopics();byId("a120xGrammarLesson").hidden=true;}
+      if(id==="ardyil120OpenVocabulary")buildVocabPool();
+      if(id==="ardyil120OpenListening")renderListening();
+      if(id==="ardyil120OpenReading"){renderReadingSelector();startReading();}
+      if(id==="ardyil120OpenWriting")loadWriting();
+      return;
+    }
+    if(button.hasAttribute("data-a120x-back")){openOverview();return;}
+    if(button.hasAttribute("data-a120x-topic")){showGrammarTopic(button.getAttribute("data-a120x-topic"));return;}
+    if(button.hasAttribute("data-a120x-speak")){speak(button.getAttribute("data-a120x-speak"));return;}
+    if(button.hasAttribute("data-a120x-grammar-answer")){
+      var topic=grammarTopics.find(function(t){return t.id===currentGrammar;});if(!topic)return;
+      var selected=Number(button.getAttribute("data-a120x-grammar-answer")),correct=selected===topic.a,x=getState();
+      x.grammarLessons.attempts++;if(correct)x.grammarLessons.correct++;persist();
+      var box=byId("a120xGrammarFeedback");box.hidden=false;box.textContent=(correct?"Benar. ":"Belum tepat. Jawaban yang benar: "+topic.o[topic.a]+". ")+topic.why;
+      byId("a120xGrammarLesson").querySelectorAll("[data-a120x-grammar-answer]").forEach(function(b,i){b.disabled=true;if(i===topic.a)b.classList.add("is-correct");else if(i===selected&&!correct)b.classList.add("is-wrong");});
+      return;
+    }
+    if(id==="a120xMarkGrammarDone"){
+      var x=getState();if(currentGrammar&&x.grammarLessons.completed.indexOf(currentGrammar)===-1)x.grammarLessons.completed.push(currentGrammar);
+      persist();renderGrammarTopics();button.textContent="Topik tersimpan ✓";return;
+    }
+    if(id==="a120xVocabFlip"){vocabRevealed=!vocabRevealed;renderVocab();return;}
+    if(id==="a120xVocabSpeak"){if(vocabPool.length)speak(vocabPool[vocabIndex%vocabPool.length].word);return;}
+    if(id==="a120xVocabAgain"){reviewVocab(false);return;}
+    if(id==="a120xVocabKnown"){reviewVocab(true);return;}
+    if(id==="a120xPlayListening"){var item=listening[listeningIndex%listening.length];if(!speak(item.text)){byId("a120xListeningFeedback").hidden=false;byId("a120xListeningFeedback").textContent="Suara perangkat tidak tersedia. Periksa mesin Text-to-Speech dan data bahasa English di Android.";}return;}
+    if(id==="a120xCheckListening"){checkListening();return;}
+    if(id==="a120xShowListeningHint"){var item=listening[listeningIndex%listening.length];byId("a120xListeningFeedback").hidden=false;byId("a120xListeningFeedback").textContent="Petunjuk arti: "+item.meaning;return;}
+    if(id==="a120xNextListening"){listeningIndex=(listeningIndex+1)%listening.length;renderListening();return;}
+    if(button.hasAttribute("data-a120x-reading-answer")){answerReading(Number(button.getAttribute("data-a120x-reading-answer")));return;}
+    if(id==="a120xNextReading"){nextReading();return;}
+    if(id==="a120xAnalyzeWriting"){analyzeWriting();return;}
+    if(id==="a120xSaveWriting"){saveWriting();return;}
+    if(id==="a120xShowWritingExample"){var p=byId("a120xWritingExample");p.hidden=!p.hidden;p.textContent=currentPrompt().example;return;}
+  });
+  byId("a120xVocabCategory").addEventListener("change",buildVocabPool);
+  byId("a120xReadingPassage").addEventListener("change",startReading);
+  byId("a120xWritingPrompt").addEventListener("change",loadWriting);
+  byId("a120xWritingDraft").addEventListener("input",function(){updateWritingCount();byId("a120xWritingSaveState").textContent="Perubahan belum disimpan";});
+  window.ardyil120ExpansionSnapshot=function(){
+    var x=getState();if(!x)return null;
+    var progress=x.vocabulary.progress,due=0,known=0;
+    words.forEach(function(w){var p=progress[w.id]||{stage:0,dueAt:todayKey(),known:false};if(p.dueAt<=todayKey())due++;if(p.known)known++;});
+    return {
+      grammarLessons:{total:grammarTopics.length,completed:x.grammarLessons.completed.length,attempts:x.grammarLessons.attempts,correct:x.grammarLessons.correct},
+      vocabulary:{total:words.length,due:due,known:known,reviewed:Object.keys(progress).length},
+      listening:{total:listening.length,completed:x.listening.completed.length,attempts:x.listening.attempts},
+      reading:{total:readings.length,completed:x.reading.completed.length,attempts:x.reading.attempts,correct:x.reading.correct},
+      writing:{drafts:Object.keys(x.writing.drafts).length}
+    };
+  };
+  // Keep the legacy overview counters and the original three modules unchanged.
+})();
+</script>
+"""
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: apply-120-feature-expansion.py <packaged-index.html>")
+    path = Path(sys.argv[1])
+    html = path.read_text(encoding="utf-8")
+    if 'id="ardyil-120-feature-expansion-script"' in html:
+        raise SystemExit("120.0 feature expansion is already present; refusing duplicate injection.")
+    launch_anchor = '''      </button>
+    </div>
+
+    <section class="a120-panel" id="ardyil120Overview">'''
+    if html.count(launch_anchor) != 1:
+        raise SystemExit(f"Unique learning studio launcher anchor not found (matches={html.count(launch_anchor)}).")
+    html = html.replace(launch_anchor, '''      </button>
+''' + LAUNCH + '''    </div>
+
+    <section class="a120-panel" id="ardyil120Overview">''', 1)
+    panel_anchor = '''      <p class="a120-note">Rencana mingguan bersifat pribadi dan tersimpan pada akun aktif di perangkat ini. Tidak ada pengingat cloud atau sinkronisasi server.</p>
+    </section>
+  </section>
+"""'''
+    panel_html_anchor = '''      <p class="a120-note">Rencana mingguan bersifat pribadi dan tersimpan pada akun aktif di perangkat ini. Tidak ada pengingat cloud atau sinkronisasi server.</p>
+    </section>
+  </section>'''
+    if html.count(panel_html_anchor) != 1:
+        raise SystemExit(f"Unique planner panel closing anchor not found (matches={html.count(panel_html_anchor)}).")
+    html = html.replace(panel_html_anchor, '''      <p class="a120-note">Rencana mingguan bersifat pribadi dan tersimpan pada akun aktif di perangkat ini. Tidak ada pengingat cloud atau sinkronisasi server.</p>
+    </section>
+
+''' + PANELS + '''
+  </section>''', 1)
+    head = html.lower().find("</head>")
+    body = html.lower().rfind("</body>")
+    if head < 0 or body < 0:
+        raise SystemExit("HTML head/body closing tags were not found.")
+    html = html[:head] + STYLE + "\n" + html[head:]
+    body = html.lower().rfind("</body>")
+    html = html[:body] + SCRIPT + "\n" + html[body:]
+    path.write_text(html, encoding="utf-8")
+    print("ARDYIL 120.0 feature expansion injected: grammar clinic, 36 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and personal writing drafts.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
