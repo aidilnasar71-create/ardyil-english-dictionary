@@ -1660,13 +1660,8 @@ def main() -> int:
                 "mimeType": "application/json",
                 "buffer": json.dumps(matching_backup, ensure_ascii=False).encode("utf-8"),
             })
-            previous_restore_toast = page.locator("#toast").inner_text()
             page.wait_for_function(
-                """(previous) => {
-                    const current = document.getElementById('toast')?.textContent || '';
-                    return current !== previous;
-                }""",
-                arg=previous_restore_toast,
+                "document.getElementById('importProgress').value === ''",
                 timeout=30000,
             )
             restore_message = page.locator("#toast").inner_text()
