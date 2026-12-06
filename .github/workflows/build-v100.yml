@@ -130,11 +130,17 @@ jobs:
           test -n "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           printf '%s\n' "$BADGING"
-          if ! printf '%s\n' "$BADGING" | grep -Fq "package: name='com.ardyil.ultimate' versionCode='10000' versionName='100.0'"; then
+          if ! printf '%s\n' "$BADGING" | grep -Fq "package: name='com.ardyil.ultimate' versionCode='10001' versionName='100.0'"; then
             echo "::error::APK package identity or 100.0 version metadata is incorrect."
             exit 1
           fi
-          echo "Verified package com.ardyil.ultimate, versionName 100.0, versionCode 10000."
+          echo "Verified package com.ardyil.ultimate, versionName 100.0, versionCode 10001."
+          if ! printf '%s\\n' "$BADGING" | grep -Fq "sdkVersion:'23'"; then
+            echo "::error::APK minimum SDK must remain compatible with Android 13."
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
+          echo "Verified APK alignment and Android 13 minimum-SDK compatibility."
       - name: Package unsigned private APK
         shell: bash
         run: |
@@ -236,6 +242,22 @@ jobs:
           install -m 600 "$SIGNED_APK" release-output/ARDYIL-100.0-Private.apk
           sha256sum release-output/ARDYIL-100.0-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
+      - name: Smoke install and launch on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim
+          script: |
+            set -euo pipefail
+            adb install -r release-output/ARDYIL-100.0-Private.apk
+            adb shell pm path com.ardyil.ultimate
+            adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=10001"
+            adb shell am start -n com.ardyil.ultimate/.MainActivity
+            sleep 5
+            adb shell pidof com.ardyil.ultimate
       - name: Upload signed private APK
         uses: actions/upload-artifact@v4
         with:
