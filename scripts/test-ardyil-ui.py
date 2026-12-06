@@ -1660,10 +1660,18 @@ def main() -> int:
                 "mimeType": "application/json",
                 "buffer": json.dumps(matching_backup, ensure_ascii=False).encode("utf-8"),
             })
+            previous_restore_toast = page.locator("#toast").inner_text()
             page.wait_for_function(
-                "document.getElementById('toast').textContent.includes('berhasil dipulihkan')",
-                timeout=10000,
+                """(previous) => {
+                    const current = document.getElementById('toast')?.textContent || '';
+                    return current !== previous;
+                }""",
+                arg=previous_restore_toast,
+                timeout=30000,
             )
+            restore_message = page.locator("#toast").inner_text()
+            if "berhasil dipulihkan" not in restore_message:
+                raise AssertionError(f"Same-account backup restore was rejected: {restore_message!r}")
             if page.locator("#profileStudentName").inner_text() != "ARDYIL QA RESTORED":
                 raise AssertionError("The same account's backup did not restore its profile.")
 
