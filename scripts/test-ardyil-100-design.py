@@ -103,6 +103,10 @@ def main() -> int:
                     raise AssertionError(f"{theme} primary button gradient is missing.")
             passed.append("Ivory, Midnight, and Amethyst each resolve distinct colors and premium control styling")
 
+            # The app presents a compact continue screen to learners who already completed the intro.
+            page.locator("#splashSkip").wait_for(state="visible", timeout=10000)
+            page.locator("#splashSkip").click()
+            page.locator("#appSplash").wait_for(state="detached", timeout=10000)
             activate_destination(page, "profil")
             for theme in ("ivory", "midnight", "amethyst"):
                 page.locator("#ardyilThemeSetting").select_option(theme)
