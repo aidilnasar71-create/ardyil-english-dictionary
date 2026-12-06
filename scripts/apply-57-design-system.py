@@ -759,8 +759,8 @@ def main() -> int:
             raise SystemExit("Document body closing tag not found.")
         html = html[:body_end] + SOUND_SCRIPT + "\n" + html[body_end:]
 
-    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 57.2")
-    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 57.2")
+    html = html.replace("ULTIMATE ENGLISH ACADEMY · 56.8", "ULTIMATE ENGLISH ACADEMY · 120.0")
+    html = html.replace("ARDYIL OFFLINE EDITION · 56.8", "ARDYIL OFFLINE EDITION · 120.0")
     html = html.replace('<button class="btn primary" id="quizNext" disabled>', '<button class="btn soft" id="quizNext" disabled>')
 
     if 'id="ardyil-57-1-quiz-contrast"' not in html:
@@ -772,11 +772,11 @@ def main() -> int:
     if 'id="ardyil-57-2-accessibility"' not in html:
         body_end = html.rfind("</body>")
         if body_end < 0:
-            raise SystemExit("HTML body closing tag not found for the 57.2 accessibility stylesheet.")
+            raise SystemExit("HTML body closing tag not found for the 120.0 accessibility stylesheet.")
         html = html[:body_end] + ACCESSIBILITY_STYLE + "\n" + html[body_end:]
 
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL 57.2 design tokens, quiz contrast, offline sound profiles, and OS accessibility preferences applied.")
+    print("ARDYIL 120.0 design tokens, quiz contrast, offline sound profiles, and OS accessibility preferences applied.")
     return 0
 
 if __name__ == "__main__":
