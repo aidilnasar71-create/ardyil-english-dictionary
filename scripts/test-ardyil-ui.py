@@ -72,7 +72,7 @@ def main() -> int:
         asset_dir / "kamus.html",
         asset_dir / "ardyil-logo.svg",
     ]
-    html_source = index.read_text(encoding="utf-8")
+    html_source = (asset_dir / "index.html").read_text(encoding="utf-8")
     print("[ARDYIL_120_SOURCE_DIAGNOSTIC] " + json.dumps({
         "file_has_root": 'id="ardyil120LearningStudio"' in html_source,
         "root_count": html_source.count('id="ardyil120LearningStudio"'),
