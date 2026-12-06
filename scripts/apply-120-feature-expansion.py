@@ -290,7 +290,7 @@ SCRIPT = r"""
     ["feelings","surprised","adjective","terkejut","They were surprised by the good news."],
     ["feelings","upset","adjective","sedih / kecewa","She was upset about the result."],
     ["feelings","worried","adjective","khawatir","My parents are worried about me."]
-  ]);
+  ].map(function(row){return {category:row[0],id:row[1],word:row[1],pos:row[2],meaning:row[3],example:row[4]};}));
   if(words.length!==120)throw new Error("Vocabulary Master must contain exactly 120 reviewed word cards; got "+words.length+".");
 
   var listening=[
