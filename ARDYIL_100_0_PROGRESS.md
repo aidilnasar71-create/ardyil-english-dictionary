@@ -3,7 +3,7 @@
 Date: 6 December 2026  
 Baseline: ARDYIL 57.2 on `main`  
 Working branch: `feature/ardyil-100-0-foundation`  
-Target Android identity: `com.ardyil.ultimate` · versionName `100.0` · versionCode `10000`
+Target Android identity: `com.ardyil.ultimate` · versionName `100.0` · versionCode `10001`
 
 ## Completed source work
 
@@ -22,7 +22,9 @@ The source-preparation step has passed in recent runs. Browser validation surfac
 1. The backup importer rejected its own legacy Word Quest date format. The app importer, static guard, and restore regression test have been updated.
 2. The first 100.0 visual test tried to open navigation while the account gate/intro hid the menu. The design test now exercises the existing theme and font event handlers directly; the full application browser suite continues to test visible menu/settings interaction after a QA account is created.
 
-Latest validation run at this checkpoint: GitHub Actions run `47624204822`, status **queued**. It targets commit `5ae3c14d400fa9ea07283d31b94db7e6e8b36c9c`. No successful 100.0 APK artifact has been produced or verified yet.
+Latest 100.0 release candidate run: GitHub Actions run `47632117704` (run #21), commit `1d0c2c099001a8da94ced6fd848810abfcc8c0a9`. The Android release build, package metadata/SDK gate, APK alignment, signing, certificate-lineage check, and signed-artifact upload all completed successfully. The signed artifact was uploaded as `ARDYIL-100.0-Private-APK` (2,209,622 bytes). Its signer SHA-256 is `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`, matching the recorded ARDYIL 57.2 signing certificate. The overall workflow was marked failed only because the GitHub-hosted Android emulator could not launch: emulator 37.3 explicitly rejected software CPU emulation while the runner had acceleration disabled (`Software CPU emulation (-accel off) is not supported`). This is a CI emulator boot failure, not an APK signing failure.
+
+The workflow has now been corrected to permit the emulator's TCG software fallback and to install the actual ARDYIL 57.2 baseline (versionCode 5614) before applying 100.0 (versionCode 10001). It also reports post-signing validation failures accurately. This correction commit still needs a new Actions run; physical installation on the Infinix Smart 8 remains unverified.
 
 ## Remaining release gates
 
