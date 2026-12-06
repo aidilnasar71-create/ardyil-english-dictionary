@@ -73,7 +73,7 @@ def main() -> int:
     if re.search(r'https?://|fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon', script, re.I):
         fail("The offline learning program must not make network requests.")
 
-    if "checked.length!==3" not in script or "db.completedDays.push(dayNumber)" not in script:
+    if "db.checklist[key].length!==3" not in script or "db.completedDays.push(dayNumber)" not in script:
         fail("Three-step completion and sequential progress controls are incomplete.")
     if "db.completedDays.includes(dayNumber)" not in script or "state.xp=Math.max" not in script:
         fail("Completion must be idempotent and award XP only once.")
