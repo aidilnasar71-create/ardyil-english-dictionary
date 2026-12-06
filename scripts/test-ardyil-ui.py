@@ -735,6 +735,23 @@ def main() -> int:
             passed.append("120.0 Writing Studio: five prompts, word counter, local checklist, and saved drafts")
             page.locator("#ardyil120WritingPanel [data-a120x-back]").click()
 
+            page.locator("#ardyil120OpenSpeaking").click()
+            page.locator("#a120xPlaySpeakingPrompt").click()
+            speaking_tts = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
+            if not any("Please introduce yourself" in call[1] for call in speaking_tts):
+                raise AssertionError("Speaking Practice prompt playback did not use native TTS.")
+            page.locator("#a120xStartSpeakingRecord").click()
+            if "Mikrofon aktif" not in page.locator("#a120xSpeakingStatus").inner_text():
+                raise AssertionError("Speaking Practice did not receive the native recording-start callback.")
+            page.locator("#a120xStopSpeakingRecord").click()
+            speaking_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if speaking_snapshot["speaking"]["attempts"] != 1 or speaking_snapshot["speaking"]["completed"] != 1:
+                raise AssertionError(f"Speaking Practice completion was not saved to the active learner account: {speaking_snapshot}")
+            if page.locator("#a120xSpeakingPlayer").get_attribute("src") != "https://appassets.androidplatform.net/recordings/latest.m4a":
+                raise AssertionError("Speaking Practice did not expose the native saved recording for playback.")
+            passed.append("120.0 Speaking Practice Studio: ten guided prompts, Android TTS, native microphone recording, playback, and account-scoped completion")
+            page.locator("#ardyil120SpeakingPanel [data-a120x-back]").click()
+
             if page.locator("#page-fitur [data-tool-card]").count() != 5:
                 raise AssertionError("Five personalised learning tools must be available.")
             if "BELUM AKTIF" in page.locator("#page-fitur").inner_text():
