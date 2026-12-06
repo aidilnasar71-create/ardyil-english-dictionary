@@ -271,7 +271,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             test -s upgrade-baseline/ARDYIL-57.2-Private.apk
             adb install upgrade-baseline/ARDYIL-57.2-Private.apk
             adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=5614"
