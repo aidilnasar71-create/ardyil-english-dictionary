@@ -151,6 +151,15 @@ jobs:
             exit 1
           fi
           echo "Verified APK alignment and Android 13 minimum-SDK compatibility."
+          APK_BYTES="$(wc -c < "$APK" | tr -d '[:space:]')"
+          MIN_TARGET_BYTES=$((110 * 1024 * 1024))
+          MAX_TARGET_BYTES=$((130 * 1024 * 1024))
+          echo "ARDYIL 120.0 APK size: $APK_BYTES bytes; required target window: 110–130 MiB."
+          if [ "$APK_BYTES" -lt "$MIN_TARGET_BYTES" ] || [ "$APK_BYTES" -gt "$MAX_TARGET_BYTES" ]; then
+            echo "::error::ARDYIL 120.0 APK is outside the required 120 MB target window (110–130 MiB). Release packaging is blocked until reviewed offline learning assets bring the APK into range."
+            exit 1
+          fi
+          echo "Verified ARDYIL 120.0 APK size target."
       - name: Package unsigned private APK
         shell: bash
         run: |
