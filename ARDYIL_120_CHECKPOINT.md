@@ -4,48 +4,54 @@ Updated: 7 December 2026 (Asia/Jakarta)
 
 ## Release identity
 - Repository: `aidilnasar71-create/ardyil-english-dictionary`
-- Development branch: `feature/ardyil-120-0-foundation`
-- Review: PR #37 (draft; do not merge until release gates pass)
-- Android application ID: `com.ardyil.ultimate`
-- Android versionName: `120.0`
-- Android versionCode: `12001`
-- minSdk: 23
-- targetSdk: 33
+- Branch: `feature/ardyil-120-0-foundation`
+- Review: PR #37 remains draft; do not merge until release gates are accepted.
+- Application ID: `com.ardyil.ultimate`
+- Android version: `120.0` / versionCode `12001`
+- minSdk: 23; targetSdk: 33.
 
-## Implemented 120.0 learning modules
-- Grammar Sprint: 24 offline multiple-choice questions across A1, A2, B1, and B2, with answer feedback and explanations.
-- Sentence Builder: eight offline word-order exercises.
-- Weekly Study Planner: seven-day calendar and four daily routines.
-- New progress uses the existing account-scoped `save()` persistence path. No new server dependency.
-- These are practice modules, not CEFR certification or a complete four-skill assessment.
+## Learning feature scope now in source
+### Original 120.0 Learning Studio
+- Grammar Sprint: 24 offline multiple-choice questions at A1–B2, explanations, mixed/level-specific sessions.
+- Sentence Builder: eight word-order exercises with Indonesian prompts and saved completion.
+- Weekly Study Planner: Monday–Sunday planner with Vocabulary, Grammar, Speaking, and Reading tasks.
 
-## Build and emulator evidence
-Latest verified workflow run: [47690055024](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47690055024), run #20.
-- [x] Web interaction/theme checks passed.
-- [x] Android APK build passed.
-- [x] Package/version identity passed: `com.ardyil.ultimate`, `120.0`, `12001`.
-- [x] Signing passed and matched the existing ARDYIL certificate SHA-256: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`.
-- [x] Signed 100.0 baseline installed, then 120.0 update installed in Android 13 emulator.
-- [x] MainActivity resumed and ActivityManager reported `reportedDrawn=true`.
-- [!] Emulator screenshot showed a system-level “System UI isn't responding” dialog. Logcat included ANRs for `com.android.phone` and `com.google.android.gms.persistent`; no ARDYIL FATAL EXCEPTION was found. Treat this as an emulator warning, not a clean UI acceptance.
-- [ ] Physical update on Infinix Smart 8 / Android 13 is not tested.
-- [ ] User data preservation and native feature tests on the physical phone are not tested.
+### Expanded 120.0 tools
+- Grammar Clinic: 12 structured A1–B2 grammar lessons, bilingual examples with TTS, checkpoints, and saved completion.
+- Vocabulary Master: 36 themed words across daily life, work/study, travel, and feelings; flashcards and spaced repetition with 1/3/7/14-day intervals.
+- Listening Dictation: ten A1–B2 dictation tasks using the existing Android TTS bridge, typed transcription, exact-match feedback, and progress tracking.
+- Reading Comprehension: four bilingual passages with three comprehension questions each, feedback, and saved completion.
+- Writing Studio: five guided prompts, live word counter, basic local writing checklist, model examples, and account-scoped drafts. This is not AI grammar grading.
 
-## APK size: release blocker
-- The last signed APK measured 2,274,639 bytes (about 2.27 MB). **It does not meet the user's 120 MB target and must not be presented as the finished 120.0 deliverable.**
-- APK inspection found the packaged learning content is essentially the main HTML app (`assets/index.html`, 1,112,105 bytes), dictionary page (`assets/kamus.html`, 1,602,054 bytes), and a small SVG logo. No meaningful offline audio/video lesson library is packaged.
-- Repository source files likewise contain no substantial lesson-media library. This is why repeated builds remain around 2 MB: the build is packaging a small web app and a native shell, not the requested rich offline content bundle.
-- No dummy padding or random assets are allowed.
-- Workflow commit `ecc5a8311866e59cd0e5729d76b8fc1492c21d1f` now enforces a 110–130 MiB APK acceptance window before package upload/signing. A small APK must fail the release build instead of appearing as a release candidate.
-- The next implementation work is to add reviewed, genuinely useful offline learning media/content (especially listening and pronunciation lessons), wire it into the app UI, verify licenses and runtime/memory behavior on the target class of phone, and only then build again.
+## Persistence and offline policy
+- Expansion state is held within `state.ardyil120.expansion` under the current learner's state and uses the existing `save()` function.
+- New features do not add a server dependency or require an account migration.
+- Listening speech relies on the Android TTS engine and installed English voice data; offline operation depends on the device voice package.
+- Existing audio/mic/file export bridge and previous ARDYIL features remain protected.
 
-## Remaining release gates
-- [ ] Add and integrate the offline learning-content/media pack so the signed APK is in the 110–130 MiB target window for the requested ~120 MB size.
-- [ ] Re-run browser interaction, package/version, signing, and Android 13 update smoke tests after content integration.
-- [ ] Install 120.0 as an update over the existing app on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
-- [ ] Verify login/profile, XP, coins, lesson completion, quiz history, achievements, preferences, and placement results remain intact.
-- [ ] Test native TTS, microphone permission, recording/playback, file chooser, notifications, accessibility settings, and offline access on the physical phone.
-- [ ] Complete editorial/learning-quality review and obtain owner acceptance before merging PR #37.
+## Current engineering work
+- New source injector: `scripts/apply-120-feature-expansion.py`.
+- New static check: `scripts/check-120-feature-expansion.py`.
+- Browser regression suite now exercises all five expanded tools and account-scoped persistence.
+- Workflow injects and checks expansion before the browser interaction suite.
+- Feature implementation commits: `affd60ef` (injector), `466f2837` (static checks), `b1296a03` (browser tests), `a3075f99` (workflow wiring).
+- Latest workflow triggered by workflow wiring: [47716058683](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47716058683), run #25. Build/browser validation must be checked before claiming the features pass; the run was in progress at checkpoint update.
+
+## APK size remains unresolved
+- The previous signed candidate is 2,274,639 bytes (about 2.27 MB); it did not meet the requested ~120 MB size.
+- No dummy padding, duplicate assets, or random files will be added to inflate the package.
+- Source preparation and feature tests should continue even while size target remains outstanding; the workflow currently warns on size mismatch instead of blocking feature QA.
+- A meaningful size increase requires reviewed and licensed offline content, such as substantial listening audio, speech resources, or illustrated graded-reader assets that genuinely improve the app.
+
+## Release gates
+- [ ] Latest workflow passes expanded browser interactions and static checks.
+- [ ] Review exercise accuracy, scoring, navigation, and edge cases.
+- [ ] Decide and implement a legitimate offline content strategy for the 120 MB target.
+- [ ] Re-run APK compilation, package metadata, signing certificate, and Android 13 update-path checks after final feature changes.
+- [ ] Install over the existing app on Infinix Smart 8 / Android 13 without uninstalling or clearing data.
+- [ ] Verify learner login, profile, XP, coins, lesson completion, quiz history, achievements, preferences, and placement results.
+- [ ] Test TTS, microphone, recording/playback, file chooser, notifications, accessibility, and offline learning on the physical phone.
+- [ ] Get owner acceptance before merging PR #37.
 
 ## Data protection
-Do not uninstall the installed ARDYIL app or clear app data before physical update testing. Keep the previous signed APK as rollback reference until update and learner-data checks are complete.
+Never uninstall the installed app or clear application data during update testing. Keep the previous signed APK as rollback reference until in-place update and data preservation have passed.
