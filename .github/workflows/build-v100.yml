@@ -101,6 +101,10 @@ jobs:
             exit 1
           fi
           echo "Verified no MP4/M4V assets will be packaged."
+          python3 scripts/promote-100-release.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
+          python3 scripts/check-ardyil-100-design.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
+          python3 scripts/apply-100-upgrade.py "$ASSET_DIR/index.html"
+          python3 scripts/check-100-upgrade.py "$ASSET_DIR/index.html"
       - name: Run offline browser interaction and theme contrast tests
         shell: bash
         run: |
@@ -115,13 +119,6 @@ jobs:
           python3 scripts/patch-duolingo-ui-regression.py scripts/test-ardyil-ui.py
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-100-design.py "$ASSET_DIR"
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
-      - name: Promote and verify ARDYIL 100.0 identity
-        shell: bash
-        run: |
-          set -euo pipefail
-          ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
-          python3 scripts/promote-100-release.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
-          python3 scripts/check-ardyil-100-design.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Verify APK package and version metadata
@@ -233,12 +230,8 @@ jobs:
           fi
           echo "Verified existing ARDYIL signing certificate for in-place updates."
           APK_BYTES=$(stat -c%s "$SIGNED_APK")
-          APK_GUIDE_BYTES=$((100 * 1024 * 1024))
-          if [ "$APK_BYTES" -gt "$APK_GUIDE_BYTES" ]; then
-            echo "::warning::Signed APK is above the 100 MiB planning guide: $APK_BYTES bytes. Continue the release; do not remove learning features just to meet a size target."
-          fi
-          echo "ARDYIL 100.0 signed APK size: $APK_BYTES bytes (planning guide: $APK_GUIDE_BYTES bytes; feature completeness takes priority)."
-          printf 'ARDYIL 100.0 APK size: %s bytes\\nPlanning guide: %s bytes\\nSize is advisory; required features take priority.\\n' "$APK_BYTES" "$APK_GUIDE_BYTES" > release-output/APK-SIZE.txt
+          echo "ARDYIL 100.0 signed APK size: $APK_BYTES bytes (no size cap; feature completeness takes priority)."
+          printf 'ARDYIL 100.0 APK size: %s bytes\\nNo APK size cap is enforced; required learning features take priority.\\n' "$APK_BYTES" > release-output/APK-SIZE.txt
           install -m 600 "$SIGNED_APK" release-output/ARDYIL-100.0-Private.apk
           sha256sum release-output/ARDYIL-100.0-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"

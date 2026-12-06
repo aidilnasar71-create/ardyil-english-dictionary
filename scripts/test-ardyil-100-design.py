@@ -41,6 +41,7 @@ def main() -> int:
             page.wait_for_function("document.body && document.body.dataset.ardyilTheme")
             initial = page.evaluate("""() => ({
               styleCount: document.querySelectorAll('#ardyil-100-design-system').length,
+              premiumStyleCount: document.querySelectorAll('#ardyil-100-premium-ui').length,
               theme: document.body.dataset.ardyilTheme,
               fontSize: getComputedStyle(document.body).fontSize,
               text: getComputedStyle(document.body).getPropertyValue('--ardyil100-text').trim(),
@@ -49,7 +50,9 @@ def main() -> int:
               nav: document.querySelector('#ardyilBottomNav .navbtn')
             })""")
             if initial["styleCount"] != 1:
-                raise AssertionError(f"Expected one ARDYIL 100.0 stylesheet, found {initial['styleCount']}.")
+                raise AssertionError(f"Expected one base ARDYIL 100.0 stylesheet, found {initial['styleCount']}.")
+            if initial["premiumStyleCount"] != 1:
+                raise AssertionError(f"Expected one ARDYIL 100.0 premium stylesheet, found {initial['premiumStyleCount']}.")
             if initial["fontSize"] != "15px":
                 raise AssertionError(f"100.0 body type scale is not active: {initial['fontSize']}.")
             if not initial["text"] or not initial["surface"]:
@@ -57,6 +60,37 @@ def main() -> int:
             if not initial["btn"] or not initial["nav"]:
                 raise AssertionError("Required app button or bottom navigation was not rendered.")
             passed.append("100.0 design layer loads exactly once and activates its typography and semantic tokens")
+
+            premium = page.evaluate("""() => {
+              const launchGrid = document.querySelector('#page-home #home-quick-launch');
+              const launches = launchGrid ? Array.from(launchGrid.querySelectorAll('button[data-ardyil-launch]')) : [];
+              const visibleLaunches = launches.filter(node => getComputedStyle(node).display !== 'none');
+              const dashboardLaunch = launches.find(node => node.dataset.ardyilLaunch === 'dashboard');
+              const hero = document.querySelector('#page-home .home-v2');
+              const panel = document.getElementById('ardyil100DeviceCenter');
+              return {
+                launchGrid: !!launchGrid,
+                visibleLaunchCount: visibleLaunches.length,
+                dashboardLaunchHidden: !!dashboardLaunch && getComputedStyle(dashboardLaunch).display === 'none',
+                heroRadius: hero ? getComputedStyle(hero).borderRadius : '',
+                panelCount: document.querySelectorAll('#ardyil100DeviceCenter').length,
+                healthCardCount: panel ? panel.querySelectorAll('[data-health-card]').length : 0,
+                healthButton: !!document.getElementById('ardyil100RunHealthCheck'),
+                healthReport: !!document.getElementById('ardyil100HealthReport'),
+                bottomNavigation: document.querySelectorAll('#ardyilBottomNav').length
+              };
+            }""")
+            if not premium["launchGrid"] or premium["visibleLaunchCount"] != 4 or not premium["dashboardLaunchHidden"]:
+                raise AssertionError(f"Premium home must show four primary feature launches and hide duplicate dashboard launch: {premium}.")
+            if not premium["heroRadius"] or premium["panelCount"] != 1 or premium["healthCardCount"] != 5:
+                raise AssertionError(f"Premium home hero or device health panel is incomplete: {premium}.")
+            if not premium["healthButton"] or not premium["healthReport"] or premium["bottomNavigation"] != 1:
+                raise AssertionError(f"Premium device controls or single bottom navigation are missing: {premium}.")
+            page.evaluate("document.getElementById('ardyil100RunHealthCheck').click()")
+            report = page.locator("#ardyil100HealthReport").inner_text()
+            if "dari 5 komponen terdeteksi" not in report:
+                raise AssertionError(f"Offline device health check did not complete: {report}.")
+            passed.append("premium home has four core launches, one bottom navigation, and a working five-part offline device health check")
 
             theme_result = page.evaluate("""() => {
               const themes = ['ivory', 'midnight', 'amethyst'];
