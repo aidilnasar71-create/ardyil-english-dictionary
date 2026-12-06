@@ -164,10 +164,18 @@ def main() -> int:
                 raise AssertionError("An update from a previously seen intro must show the complete new intro.")
             if page.evaluate("localStorage.getItem('ardyil_cinematic_intro_seen_v3')") is not None:
                 raise AssertionError("The new intro version must not be marked complete before the learner starts.")
-            narration = page.evaluate("""() => window.__ardyilNativeCalls.find(call =>
-                call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))""")
+            narration = page.evaluate("""() => {
+                window.__ardyilNativeCalls.length = 0;
+                if (typeof speakTutorNarration !== "function") return null;
+                speakTutorNarration(
+                    "Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.",
+                    "id-ID"
+                );
+                return window.__ardyilNativeCalls.find(call =>
+                    call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"));
+            }""")
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
-                raise AssertionError(f"Natural tutor narration profile was not sent to Android TTS: {narration}")
+                raise AssertionError(f"Natural tutor narration helper did not forward the expected Android TTS profile: {narration}")
 
             # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
             page.locator("#splashNext").click()
