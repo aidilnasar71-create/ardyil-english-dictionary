@@ -1669,8 +1669,20 @@ def main() -> int:
                 raise AssertionError(f"Same-account backup restore was rejected: {restore_message!r}")
             if page.locator("#profileStudentName").inner_text() != "ARDYIL QA RESTORED":
                 raise AssertionError("The same account's backup did not restore its profile.")
+            raw_daily_claim = matching_backup.get("state", {}).get("wordQuestDailyClaimedDate", "")
+            expected_daily_claim = "-".join(str(int(part)) for part in raw_daily_claim.split("-")) if raw_daily_claim else ""
+            restored_daily_claim = page.evaluate("""() => {
+                const store = JSON.parse(localStorage.getItem("ardyil_student_accounts_v1") || "{}");
+                return store.qa_student?.state?.wordQuestDailyClaimedDate || "";
+            }""")
+            if restored_daily_claim != expected_daily_claim:
+                raise AssertionError(
+                    f"Word Quest daily reward date was not preserved: "
+                    f"expected {expected_daily_claim!r}, got {restored_daily_claim!r}."
+                )
 
-            passed.append("ekspor backup tanpa hash rahasia; impor menolak username lain dan menerima backup akun yang sama")
+            passed.append("ekspor backup tanpa hash rahasia; impor menolak username lain, menerima akun yang sama, dan mempertahankan tanggal hadiah Word Quest")
+
 
             # A second local student account must not inherit the first student's assessment.
             page.locator("#switchStudentAccount").click()
