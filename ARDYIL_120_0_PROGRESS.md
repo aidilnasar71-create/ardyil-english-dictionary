@@ -8,32 +8,55 @@ Target package version: 120.0 / versionCode 12001
 
 ## Product objective
 
-Continue ARDYIL without replacing the learning application with a demo, renaming the package, removing the protected native audio bridge, or resetting student accounts. The 120.0 slice adds usable offline study tools on top of the existing 100.0 foundation.
+Continue ARDYIL without replacing the learning application with a demo, renaming the package, removing the protected native audio bridge, or resetting student accounts. Version 120.0 expands the offline learning experience on top of the existing 100.0 foundation.
 
 ## Implemented 120.0 features
 
-- **Grammar Sprint:** 24 authored multiple-choice questions across A1, A2, B1, and B2. A mixed session selects 10 questions; a level-specific session uses the six questions available in that level. Each answer shows a direct explanation and progress is recorded.
-- **Sentence Builder:** eight word-order exercises with Indonesian prompts, interactive word selection, answer checking, and completion tracking.
-- **Weekly Study Planner:** seven-day view with Vocabulary Review, Grammar Practice, Speaking Practice, and Reading Time tasks. Completed tasks update daily and weekly progress.
-- **Premium presentation:** responsive cards and controls reuse the existing ARDYIL 100.0 theme tokens and reduced-motion preference.
-- **Account-scoped data:** new progress is stored under state.ardyil120 and written through the existing save() path. The app's existing account persistence and backup schema remain the source of truth. No new server, cloud sync, API key, or network dependency is introduced.
+### Learning Studio foundation
+- Grammar Sprint: 24 authored multiple-choice questions across A1, A2, B1, and B2. Mixed sessions select 10 questions; level-specific sessions use the six available questions in that level. Each answer shows an explanation and progress is recorded.
+- Sentence Builder: eight word-order exercises with Indonesian prompts, interactive word selection, answer checking, and completion tracking.
+- Weekly Study Planner: seven-day view with Vocabulary, Grammar, Speaking, and Reading tasks. Completed tasks update daily and weekly progress.
+
+### Expanded offline study tools
+- Grammar Clinic: 12 structured A1–B2 lessons with bilingual examples, device TTS playback for examples, checkpoints, and saved topic completion.
+- Vocabulary Master: 36 themed words across daily life, work/study, travel, and feelings. Flashcards expose meaning/examples and maintain a spaced-repetition stage with 1-, 3-, 7-, and 14-day intervals.
+- Listening Dictation: 10 A1–B2 sentences. Learners play device speech, type the sentence they heard, receive exact-match feedback, and save completed items. Speech availability depends on the device's installed English TTS voice.
+- Reading Comprehension: four bilingual passages at A1–B2 with three comprehension questions per passage, per-answer explanations, and saved passage completion.
+- Writing Studio: five guided writing prompts, live word count, basic local writing checklist, example responses, and account-scoped saved drafts. This is a checklist, not AI grammar grading.
+
+### Persistence and offline operation
+- New module state is stored under `state.ardyil120.expansion`, within the existing active learner state and existing `save()` persistence path.
+- No new server, cloud sync, API key, or network dependency is introduced.
+- Existing accounts and backup infrastructure remain the source of truth; no migration should reset learner data.
 
 ## Protected existing capabilities
 
 The 120.0 build pipeline continues to package the existing ARDYIL source and native Android host. Existing offline dictionary, lessons, CEFR pathway, quiz, flashcards, learning campus, tutor offline, adaptive review, Smart Mistake Review, stories/comics, Word Quest, account storage, backup/restore, Text-to-Speech, microphone recording, and file export must remain intact.
 
-The Android package identity and signing certificate must remain compatible with existing installations. The expected certificate SHA-256 is b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64.
+The Android package identity and signing certificate must remain compatible with existing installations. Expected certificate SHA-256: b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64.
 
-## Build and release gates
+## Automated validation
 
-The 120.0 Actions workflow runs source preparation, the existing 100.0 browser/UI regression suite, version promotion, 120.0 static and browser tests, Android release compilation, APK package metadata checks, APK signing verification, and an Android 13 emulator update-path check.
+- Build pipeline injects both the Learning Studio and the expanded offline tools into the packaged HTML before browser tests.
+- Browser tests cover each new module's key interaction and confirm account-scoped progress/draft persistence.
+- Static checks confirm the feature panels, lesson/question content, persistence wiring, and native TTS integration exist.
+- Build, signing, emulator update, and physical device testing remain separate gates. No device-level claim is made from browser tests.
 
-Do not call 120.0 released until the latest workflow passes and the signed APK artifact is inspected. The physical Infinix Smart 8 acceptance checklist remains a separate user-device test; CI emulator success does not prove a physical handset test.
+## APK size requirement
 
-## APK size policy
+The user's requested target is approximately 120 MB. The prior signed candidate was about 2.27 MB and did not satisfy that target. No dummy padding or duplicated files will be added. A meaningful size increase must come from substantial, reviewed offline content packs (for example licensed listening audio, speech assets, or illustrated graded readers), not arbitrary filler. Continue feature and regression QA while size work is investigated, but do not label an undersized candidate as the accepted 120 MB release.
 
-The requested 120 MB target is not a reason to add filler, duplicated assets, or unused media. Preserve lightweight offline operation and add real content only when it improves learning. Large optional audio/story/comic packs should be handled as intentional downloads with clear storage controls rather than bundled solely to increase APK size. Record the actual APK size and checksum from the successful artifact.
+## Remaining release gates
 
-## Release decision
+- [ ] Pass the expanded browser suite and all static checks on the latest source.
+- [ ] Review all new exercise content, language accuracy, scoring, and edge cases.
+- [ ] Add meaningful licensed offline content if required to meet the 120 MB package target.
+- [ ] Re-run release compilation, package metadata checks, signature-match verification, and Android 13 update-path smoke test.
+- [ ] Install 120.0 as an update over the existing app on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
+- [ ] Verify login/profile, XP, coins, lesson completion, quiz history, achievements, preferences, and placement results remain intact.
+- [ ] Test native TTS, microphone permission, recording/playback, file chooser, notifications, accessibility settings, and offline access on the physical phone.
+- [ ] Obtain owner acceptance before merging PR #37.
 
-Current status: implementation and CI pipeline are committed to the 120.0 branch; build/test result must be read from the newest matching Actions run before release. Do not merge this branch into the 100.0 base or main until automated validation passes and the device checklist is reviewed.
+## Data protection
+
+Do not uninstall the installed ARDYIL app or clear app data before physical update testing. Keep the previous signed APK as rollback reference until update and learner-data checks are complete.
