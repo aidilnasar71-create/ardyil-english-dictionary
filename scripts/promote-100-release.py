@@ -5,7 +5,7 @@ import re
 import sys
 
 VERSION_NAME = "100.0"
-VERSION_CODE = "10000"
+VERSION_CODE = "10001"
 
 def main() -> int:
     if len(sys.argv) != 3:
