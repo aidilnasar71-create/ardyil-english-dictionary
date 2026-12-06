@@ -19,9 +19,9 @@ Continue ARDYIL without replacing the learning application with a demo, renaming
 
 ### Expanded offline study tools
 - Grammar Clinic: 12 structured A1–B2 lessons with bilingual examples, device TTS playback for examples, checkpoints, and saved topic completion.
-- Vocabulary Master: 36 themed words across daily life, work/study, travel, and feelings. Flashcards expose meaning/examples and maintain a spaced-repetition stage with 1-, 3-, 7-, and 14-day intervals.
-- Listening Dictation: 10 A1–B2 sentences. Learners play device speech, type the sentence they heard, receive exact-match feedback, and save completed items. Speech availability depends on the device's installed English TTS voice.
-- Reading Comprehension: four bilingual passages at A1–B2 with three comprehension questions per passage, per-answer explanations, and saved passage completion.
+- Vocabulary Master: 120 bilingual example words across daily life, work/study, travel, and feelings. Flashcards expose meaning/examples and maintain a spaced-repetition stage with 1-, 3-, 7-, and 14-day intervals, with an explicit due/known review queue.
+- Listening Dictation: 10 A1–B2 sentences with normal and slow playback. Learners play device speech, type the sentence they heard, receive exact-match feedback, and save completed items. Speech availability depends on the device's installed English TTS voice.
+- Reading Comprehension: four bilingual passages with read-aloud and a tested retry flow at A1–B2 with three comprehension questions per passage, per-answer explanations, and saved passage completion.
 - Writing Studio: five guided writing prompts, live word count, basic local writing checklist, example responses, and account-scoped saved drafts. This is a checklist, not AI grammar grading.
 
 ### Persistence and offline operation
