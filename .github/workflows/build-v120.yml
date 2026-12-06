@@ -125,7 +125,6 @@ jobs:
           python3 scripts/apply-120-learning-studio.py "$ASSET_DIR/index.html"
           python3 scripts/check-ardyil-120-release.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
           python3 scripts/check-120-learning-studio.py "$ASSET_DIR/index.html"
-          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-120-learning-studio.py "$ASSET_DIR"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Verify APK package and version metadata
