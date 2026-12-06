@@ -22,6 +22,7 @@ Updated: 7 December 2026 (Asia/Jakarta)
 - Listening Dictation: ten A1–B2 dictation tasks using the existing Android TTS bridge, typed transcription, exact-match feedback, and progress tracking.
 - Reading Comprehension: four bilingual passages with read-aloud and passage retry with three comprehension questions each, feedback, and saved completion.
 - Writing Studio: five guided prompts, live word counter, basic local writing checklist, model examples, and account-scoped drafts. This is not AI grammar grading.
+- Speaking Practice Studio: ten guided A1–B2 speaking prompts with Android TTS, native microphone recording, playback of the latest recording, and account-scoped prompt completion. No automated accent score is claimed.
 
 ## Persistence and offline policy
 - Expansion state is held within `state.ardyil120.expansion` under the current learner's state and uses the existing `save()` function.
@@ -44,7 +45,7 @@ Updated: 7 December 2026 (Asia/Jakarta)
 - A meaningful size increase requires reviewed and licensed offline content, such as substantial listening audio, speech resources, or illustrated graded-reader assets that genuinely improve the app.
 
 ## Release gates
-- [ ] Latest workflow passes expanded browser interactions and static checks.
+- [ ] Latest workflow passes expanded browser interactions and static checks, including vocabulary category normalization and native speaking recorder callbacks.
 - [ ] Review exercise accuracy, scoring, navigation, and edge cases.
 - [ ] Decide and implement a legitimate offline content strategy for the 120 MB target.
 - [ ] Re-run APK compilation, package metadata, signing certificate, and Android 13 update-path checks after final feature changes.
