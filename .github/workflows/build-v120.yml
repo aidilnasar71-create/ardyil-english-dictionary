@@ -193,8 +193,10 @@ jobs:
   sign:
     name: Sign and verify private APK
     needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    # The Android emulator needs VM acceleration; Linux software emulation stalled
+    # on the previous runner. Intel macOS provides Hypervisor.Framework acceleration.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -272,13 +274,14 @@ jobs:
           github-token: ${{ github.token }}
       - name: Install ARDYIL 100.0 then update to 120.0 on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics
           emulator-boot-timeout: 900
           disable-animations: true
@@ -286,24 +289,37 @@ jobs:
             set -eu
             mkdir -p release-diagnostics
             test -s upgrade-baseline/ARDYIL-100.0-Private.apk
+            test -s release-output/ARDYIL-120.0-Private.apk
+            adb wait-for-device
             adb install upgrade-baseline/ARDYIL-100.0-Private.apk
             adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=10001"
             adb install -r release-output/ARDYIL-120.0-Private.apk
             adb shell pm path com.ardyil.ultimate
             adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=12001"
             adb logcat -c
+            adb shell am force-stop com.ardyil.ultimate
             adb shell am start -W -n com.ardyil.ultimate/.MainActivity
             sleep 12
             adb logcat -d -v threadtime > release-diagnostics/ardyil-120-logcat.txt || true
             adb shell dumpsys activity activities > release-diagnostics/ardyil-120-activities.txt || true
+            adb shell dumpsys window windows > release-diagnostics/ardyil-120-windows.txt || true
             adb shell dumpsys package com.ardyil.ultimate > release-diagnostics/ardyil-120-package.txt || true
+            adb exec-out screencap -p > release-diagnostics/ardyil-120-screen.png || true
+            adb shell uiautomator dump /sdcard/ardyil-120-ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ardyil-120-ui.xml release-diagnostics/ardyil-120-ui.xml >/dev/null 2>&1 || true
             APP_PID="$(adb shell pidof com.ardyil.ultimate 2>/dev/null | tr -d '\r' || true)"
+            ACTIVITY_STATE="$(grep -E 'mResumedActivity|topResumedActivity' release-diagnostics/ardyil-120-activities.txt | tail -n 4 || true)"
+            printf '%s\n' "$ACTIVITY_STATE" > release-diagnostics/ardyil-120-resumed-activity.txt
             if [ -z "$APP_PID" ]; then
-              echo "::error::ARDYIL 120.0 process is not alive after launch. Emulator logcat and activity state are saved as diagnostics."
-              grep -E "FATAL EXCEPTION|AndroidRuntime|Process: com\.ardyil\.ultimate|Fatal signal|ANR in|com\.ardyil\.ultimate" release-diagnostics/ardyil-120-logcat.txt | tail -n 160 || true
+              echo "::error::ARDYIL 120.0 process is not alive after launch. Inspect uploaded logcat, activity, window, and screenshot diagnostics."
+              grep -E "FATAL EXCEPTION|AndroidRuntime|Process: com\.ardyil\.ultimate|Fatal signal|ANR in|com\.ardyil\.ultimate" release-diagnostics/ardyil-120-logcat.txt | tail -n 200 || true
               exit 1
             fi
-            echo "ARDYIL 120.0 remained alive after update; PID=$APP_PID"
+            if ! printf '%s' "$ACTIVITY_STATE" | grep -q 'com\.ardyil\.ultimate'; then
+              echo "::error::The ARDYIL 120.0 process exists, but MainActivity was not confirmed as resumed."
+              exit 1
+            fi
+            echo "ARDYIL 120.0 update and launch smoke test passed; PID=$APP_PID"
       - name: Upload Android 13 emulator diagnostics
         if: always()
         uses: actions/upload-artifact@v4
