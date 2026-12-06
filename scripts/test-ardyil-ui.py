@@ -706,13 +706,20 @@ def main() -> int:
             tts_calls = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
             if not any("Dina works at a small bakery" in call[1] for call in tts_calls):
                 raise AssertionError("Reading Comprehension read-aloud did not call the native Android TTS bridge.")
-            page.locator("#a120xReadingChoices [data-a120x-reading-answer='0']").click()
-            if "Benar." not in page.locator("#a120xReadingFeedback").inner_text():
-                raise AssertionError("Reading Comprehension did not validate the correct answer.")
+            for answer in [0, 1, 1]:
+                page.locator(f"#a120xReadingChoices [data-a120x-reading-answer='{answer}']").click()
+                if "Benar." not in page.locator("#a120xReadingFeedback").inner_text():
+                    raise AssertionError("Reading Comprehension did not validate a correct answer.")
+                if answer != 1 or page.locator("#a120xReadingQuestionCount").inner_text() != "PERTANYAAN 3/3":
+                    page.locator("#a120xNextReading").click()
+            page.locator("#a120xNextReading").click()
             expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
-            if expansion_snapshot["reading"]["attempts"] != 1 or expansion_snapshot["reading"]["correct"] != 1:
-                raise AssertionError(f"Reading Comprehension score was not persisted: {expansion_snapshot}")
-            passed.append("120.0 Reading Comprehension: four bilingual passages and checked comprehension questions")
+            if expansion_snapshot["reading"]["attempts"] != 3 or expansion_snapshot["reading"]["correct"] != 3 or expansion_snapshot["reading"]["completed"] != 1:
+                raise AssertionError(f"Reading Comprehension completion was not persisted: {expansion_snapshot}")
+            page.locator("#a120xNextReading").click()
+            if page.locator("#a120xReadingQuestionCount").inner_text() != "PERTANYAAN 1/3":
+                raise AssertionError("Reading Comprehension retry must restart from the first question.")
+            passed.append("120.0 Reading Comprehension: four bilingual passages, read-aloud, scored completion, and retry flow")
 
             page.locator("#ardyil120OpenWriting").click()
             page.locator("#a120xWritingPrompt").select_option("goal")
