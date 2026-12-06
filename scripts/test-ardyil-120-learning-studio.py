@@ -64,7 +64,7 @@ def main() -> int:
               tokens[0].dispatchEvent(new MouseEvent('click',{bubbles:true}));
             }""")
             snapshot = page.evaluate("window.ardyil120LearningSnapshot()")
-            selection = page.locator("#ardyil120BuilderSelection").inner_text()
+            selection = page.locator("#ardyil120BuilderSelection").evaluate("(node) => node.textContent")
             if not selection or selection == "Kata pilihanmu akan muncul di sini.":
                 raise AssertionError("Sentence Builder did not accept a selected word.")
             passed.append("Sentence Builder renders a scrambled word bank and accepts interactive word selection")

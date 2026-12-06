@@ -137,7 +137,7 @@ PANEL = r"""
     </section>
 
     <section class="a120-panel a120-panel" id="ardyil120GrammarPanel" hidden>
-      <div class="a120-panel-top"><div><span class="a120-kicker">10 QUESTIONS · INSTANT FEEDBACK</span><h3>Grammar Sprint</h3><p>Pilih tingkat latihan. Jawab satu per satu dan baca penjelasannya.</p></div><button class="a120-back" type="button" data-120-back>← Ringkasan</button></div>
+      <div class="a120-panel-top"><div><span class="a120-kicker">10 QUESTIONS · INSTANT FEEDBACK</span><h3>Grammar Sprint</h3><p>Pilih tingkat latihan. Sesi campuran berisi 10 soal, sedangkan sesi khusus level berisi enam soal pada bank saat ini.</p></div><button class="a120-back" type="button" data-120-back>← Ringkasan</button></div>
       <label for="ardyil120GrammarLevel"><b style="font-size:11px">Tingkat latihan</b></label>
       <select class="a120-select" id="ardyil120GrammarLevel">
         <option value="all">Campuran A1–B2</option><option value="A1">A1 · Beginner</option><option value="A2">A2 · Elementary</option><option value="B1">B1 · Intermediate</option><option value="B2">B2 · Upper-intermediate</option>
@@ -272,13 +272,18 @@ SCRIPT = r"""
   }
   function el(id){return root.querySelector("#"+id);}
   function setPanel(name){
-    ["Overview","GrammarPanel","BuilderPanel","PlannerPanel"].forEach(function(id){
-      var node=el("ardyil120"+id);
-      if(node)node.hidden=(id!=="Overview"&&id.toLowerCase().indexOf(name.toLowerCase())===-1)||(id==="Overview"&&name!=="overview");
+    var panels={
+      overview:"ardyil120Overview",
+      grammar:"ardyil120GrammarPanel",
+      builder:"ardyil120BuilderPanel",
+      planner:"ardyil120PlannerPanel"
+    };
+    Object.keys(panels).forEach(function(key){
+      var node=el(panels[key]);
+      if(node)node.hidden=(key!==name);
     });
-    if(name==="overview")el("ardyil120Overview").hidden=false;
     root.querySelectorAll("[data-120-panel]").forEach(function(btn){
-      btn.setAttribute("aria-pressed",btn.dataset["120Panel"]===name?"true":"false");
+      btn.setAttribute("aria-pressed",btn.getAttribute("data-120-panel")===name?"true":"false");
     });
   }
   function weeklyDates(){
@@ -314,8 +319,8 @@ SCRIPT = r"""
     grammarRun=null;
     el("ardyil120QuestionArea").hidden=true;
     el("ardyil120StartGrammar").hidden=false;
-    el("ardyil120StartGrammar").textContent="Mulai 10 soal →";
-    setPanel("grammarPanel");
+    el("ardyil120StartGrammar").textContent="Mulai sesi latihan →";
+    setPanel("grammar");
   }
   function renderGrammarQuestion(){
     if(!grammarRun)return;
@@ -336,12 +341,13 @@ SCRIPT = r"""
   function startGrammar(){
     var level=el("ardyil120GrammarLevel").value;
     var pool=questions.filter(function(q){return level==="all"||q.level===level;});
-    if(pool.length<10){
+    if(!pool.length){
       el("ardyil120GrammarFeedback").hidden=false;
-      el("ardyil120GrammarFeedback").textContent="Soal untuk tingkat ini belum cukup untuk satu sesi.";
+      el("ardyil120GrammarFeedback").textContent="Soal untuk tingkat ini belum tersedia.";
       return;
     }
-    grammarRun={items:shuffled(pool).slice(0,10),index:0,score:0,streak:0,answered:false};
+    var sessionSize=Math.min(10,pool.length);
+    grammarRun={items:shuffled(pool).slice(0,sessionSize),index:0,score:0,streak:0,answered:false};
     el("ardyil120StartGrammar").hidden=true;
     el("ardyil120QuestionArea").hidden=false;
     renderGrammarQuestion();
@@ -358,7 +364,7 @@ SCRIPT = r"""
       persist();
     }
     root.querySelectorAll("[data-120-option]").forEach(function(btn){
-      var optionIndex=Number(btn.dataset["120Option"]);
+      var optionIndex=Number(btn.getAttribute("data-120-option"));
       btn.disabled=true;
       if(optionIndex===q.a)btn.classList.add("is-correct");
       else if(optionIndex===index)btn.classList.add("is-wrong");
@@ -374,13 +380,15 @@ SCRIPT = r"""
     if(grammarRun.index<grammarRun.items.length-1){
       grammarRun.index++;renderGrammarQuestion();return;
     }
+    var finalScore=grammarRun.score;
+    var finalTotal=grammarRun.items.length;
     var s=getStore();if(s){s.grammar.sessions++;persist();}
     grammarRun=null;
     el("ardyil120QuestionArea").hidden=false;
     el("ardyil120QuestionCount").textContent="SESI SELESAI";
     el("ardyil120QuestionLevel").textContent="HASIL";
     el("ardyil120QuestionProgress").style.width="100%";
-    el("ardyil120QuestionTitle").textContent="Kamu menjawab "+el("ardyil120GrammarStat").textContent+" benar secara keseluruhan. Sesi 10 soal selesai.";
+    el("ardyil120QuestionTitle").textContent="Hasil sesi: "+finalScore+" dari "+finalTotal+" jawaban benar.";
     el("ardyil120Choices").innerHTML="";
     el("ardyil120GrammarFeedback").hidden=false;
     el("ardyil120GrammarFeedback").textContent="Periksa kembali pembahasan soal. Ulangi latihan pada tingkat yang sama di sesi berikutnya untuk memperkuat ingatan.";
@@ -491,26 +499,29 @@ SCRIPT = r"""
   }
   function openPlanner(){
     selectedDay=dateKey(today());
-    setPanel("plannerPanel");
+    setPanel("planner");
     renderPlanner();
   }
 
   root.addEventListener("click",function(event){
     var button=event.target.closest("button");
     if(!button||!root.contains(button))return;
-    if(button.dataset["120Panel"]){setPanel(button.dataset["120Panel"]);if(button.dataset["120Panel"]==="builder")renderBuilder();if(button.dataset["120Panel"]==="planner")openPlanner();return;}
+    var panelName=button.getAttribute("data-120-panel");
+    if(panelName==="grammar"){openGrammar();return;}
+    if(panelName==="builder"){setPanel("builder");renderBuilder();return;}
+    if(panelName==="planner"){openPlanner();return;}
     if(button.hasAttribute("data-120-back")){setPanel("overview");return;}
     if(button.id==="ardyil120StartGrammar"){startGrammar();return;}
-    if(button.hasAttribute("data-120-option")){answerGrammar(Number(button.dataset["120Option"]));return;}
+    if(button.hasAttribute("data-120-option")){answerGrammar(Number(button.getAttribute("data-120-option")));return;}
     if(button.id==="ardyil120NextGrammar"){nextGrammar();return;}
-    if(button.hasAttribute("data-120-token")){chooseBuilderToken(Number(button.dataset["120Token"]));return;}
+    if(button.hasAttribute("data-120-token")){chooseBuilderToken(Number(button.getAttribute("data-120-token")));return;}
     if(button.id==="ardyil120ResetBuilder"){resetBuilder();return;}
     if(button.id==="ardyil120CheckBuilder"){checkBuilder();return;}
     if(button.id==="ardyil120NextBuilder"){renderBuilder();return;}
     if(button.hasAttribute("data-120-date")){
-      selectedDay=button.dataset["120Date"];renderPlanner();return;
+      selectedDay=button.getAttribute("data-120-date");renderPlanner();return;
     }
-    if(button.hasAttribute("data-120-task")){togglePlannerTask(button.dataset["120Task"]);return;}
+    if(button.hasAttribute("data-120-task")){togglePlannerTask(button.getAttribute("data-120-task"));return;}
   });
 
   function init(){

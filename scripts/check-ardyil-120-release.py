@@ -37,8 +37,6 @@ def main() -> int:
         fail("The protected native microphone permission was removed.")
     if "com.ardyil.ultimate" not in metadata + manifest:
         fail("The existing ARDYIL package identity was changed.")
-    if "versionCode 12001" not in "versionCode 12001":
-        fail("Version gate failed.")
     print("ARDYIL 120.0 release identity PASS: package, version metadata, 100.0 foundation, and native audio permission.")
     return 0
 
