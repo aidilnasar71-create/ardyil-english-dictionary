@@ -5,7 +5,7 @@ import sys
 
 TOKENS = [
     'id="ardyil120LearningStudio"',
-    'id="ardyil120LearningStudio-style"',
+    'id="ardyil-120-learning-studio-style"',
     'id="ardyil-120-learning-studio-script"',
     'id="ardyil120OpenGrammar"',
     'id="ardyil120OpenBuilder"',
