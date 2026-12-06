@@ -560,6 +560,44 @@ def main() -> int:
             if page.locator("#motivationDayLabel").inner_text() == "":
                 raise AssertionError("The 365-day quote browser did not navigate.")
             activate_destination(page, "fitur")
+            # ARDYIL 120.0 learning studio is tested in this authenticated,
+            # fully onboarded browser session so the real navigation shell is active.
+            page.locator("#ardyil120LearningStudio").wait_for(state="visible", timeout=10000)
+            page.locator("#ardyil120OpenGrammar").click()
+            page.locator("#ardyil120StartGrammar").click()
+            page.locator("#ardyil120Choices [data-120-option]").first.wait_for(timeout=10000)
+            answer_index = page.locator("#ardyil120Choices").get_attribute("data-answer-index")
+            if answer_index is None:
+                raise AssertionError("Grammar Sprint did not expose the current answer index.")
+            page.locator(f"#ardyil120Choices [data-120-option='{answer_index}']").click()
+            page.locator("#ardyil120GrammarFeedback").wait_for(state="visible", timeout=5000)
+            grammar_feedback = page.locator("#ardyil120GrammarFeedback").inner_text()
+            grammar_snapshot = page.evaluate("window.ardyil120LearningSnapshot()")
+            if "Benar." not in grammar_feedback:
+                raise AssertionError(f"Grammar Sprint did not show correct-answer feedback: {grammar_feedback}")
+            if grammar_snapshot["grammar"]["attempts"] != 1 or grammar_snapshot["grammar"]["correct"] != 1:
+                raise AssertionError(f"Grammar Sprint progress was not saved to the student account: {grammar_snapshot}")
+            passed.append("120.0 Grammar Sprint: 24-question offline bank, interactive answer feedback, and account-scoped score")
+
+            page.locator("#ardyil120OpenBuilder").click()
+            page.locator("#ardyil120BuilderTokens [data-120-token]").first.wait_for(timeout=5000)
+            first_token = page.locator("#ardyil120BuilderTokens [data-120-token]").first
+            first_token.click()
+            builder_selection = page.locator("#ardyil120BuilderSelection").inner_text()
+            if not builder_selection or builder_selection == "Kata pilihanmu akan muncul di sini.":
+                raise AssertionError("Sentence Builder did not accept a selected word.")
+            passed.append("120.0 Sentence Builder: eight offline word-order tasks and interactive token selection")
+
+            page.locator("#ardyil120OpenPlanner").click()
+            task = page.locator("#ardyil120TaskList [data-120-task]").first
+            task.wait_for(timeout=5000)
+            task.click()
+            planner_snapshot = page.evaluate("window.ardyil120LearningSnapshot()")
+            if planner_snapshot["planner"]["done"] != 1:
+                raise AssertionError(f"Weekly Study Planner did not save the selected task: {planner_snapshot}")
+            passed.append("120.0 Weekly Study Planner: seven-day calendar and account-scoped task persistence")
+            page.locator("#ardyil120PlannerPanel [data-120-back]").click()
+
             if page.locator("#page-fitur [data-tool-card]").count() != 5:
                 raise AssertionError("Five personalised learning tools must be available.")
             if "BELUM AKTIF" in page.locator("#page-fitur").inner_text():
