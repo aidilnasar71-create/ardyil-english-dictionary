@@ -562,6 +562,36 @@ def main() -> int:
             activate_destination(page, "fitur")
             # ARDYIL 120.0 learning studio is tested in this authenticated,
             # fully onboarded browser session so the real navigation shell is active.
+            visibility_diagnostic = page.evaluate("""() => {
+                const node = document.getElementById("ardyil120LearningStudio");
+                const page = document.getElementById("page-fitur");
+                const chain = [];
+                for (let current = node; current && chain.length < 8; current = current.parentElement) {
+                    const style = getComputedStyle(current);
+                    const rect = current.getBoundingClientRect();
+                    chain.push({
+                        tag: current.tagName,
+                        id: current.id,
+                        className: String(current.className || ""),
+                        hidden: current.hidden,
+                        display: style.display,
+                        visibility: style.visibility,
+                        width: Math.round(rect.width),
+                        height: Math.round(rect.height)
+                    });
+                }
+                return {
+                    featurePageClass: page ? page.className : "missing",
+                    featurePageHidden: page ? page.hidden : null,
+                    rootFound: Boolean(node),
+                    rootChain: chain,
+                    goFunction: typeof window.go,
+                    activeAccountId: window.activeAccountId || null,
+                    bodyClass: document.body.className
+                };
+            }""")
+            if not page.locator("#ardyil120LearningStudio").is_visible():
+                print("[ARDYIL_120_VISIBILITY_DIAGNOSTIC] " + json.dumps(visibility_diagnostic, ensure_ascii=False))
             page.locator("#ardyil120LearningStudio").wait_for(state="visible", timeout=10000)
             page.locator("#ardyil120OpenGrammar").click()
             page.locator("#ardyil120StartGrammar").click()
