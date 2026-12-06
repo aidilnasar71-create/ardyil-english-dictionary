@@ -36,13 +36,15 @@ Updated: 7 December 2026 (Asia/Jakarta)
 - Browser regression suite now exercises all five expanded tools and account-scoped persistence.
 - Workflow injects and checks expansion before the browser interaction suite.
 - Feature implementation commits: `affd60ef` (injector), `466f2837` (static checks), `b1296a03` (browser tests), `a3075f99` (workflow wiring).
-- Latest workflow triggered by workflow wiring: [47716058683](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47716058683), run #25. Build/browser validation must be checked before claiming the features pass; the run was in progress at checkpoint update.
+- QA hardening commits: `f75b4df6097902a8dd806cbe1dc29d63f98ff0c9` (static check validates the actual 1/3/7/14-day interval logic) and `1e31aca1c172dc9d2f0b29907b46df53e4b8d1c0` (correct 120-card QA labels).
+- Previous run #25 (`47716058683`) reached project preparation successfully but failed its static expansion check because it searched for a UI sentence instead of the actual interval implementation. The static check is corrected in the commits above.
+- Latest workflow run #51: [47717943962](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47717943962). At checkpoint update, project preparation passed and the offline browser interaction suite was still running; no pass/fail conclusion is claimed.
 
 ## APK size remains unresolved
 - The previous signed candidate is 2,274,639 bytes (about 2.27 MB); it did not meet the requested ~120 MB size.
 - No dummy padding, duplicate assets, or random files will be added to inflate the package.
-- Source preparation and feature tests should continue even while size target remains outstanding; the workflow currently warns on size mismatch instead of blocking feature QA.
-- A meaningful size increase requires reviewed and licensed offline content, such as substantial listening audio, speech resources, or illustrated graded-reader assets that genuinely improve the app.
+- Source preparation and feature tests should continue even while size target remains outstanding; the workflow warns on size mismatch so the QA/build steps can continue. Any artifact outside the 110–130 MiB window is not an accepted 120 MB release.
+- A meaningful size increase requires reviewed and licensed offline content, such as substantial listening audio, speech resources, or illustrated graded-reader assets that genuinely improve the app. No filler files, dummy padding, or duplicated assets are permitted.
 
 ## Release gates
 - [ ] Latest workflow passes expanded browser interactions and static checks, including vocabulary category normalization and native speaking recorder callbacks.
