@@ -252,11 +252,11 @@ jobs:
             exit 1
           fi
           echo "Verified existing ARDYIL signing certificate for in-place updates."
-          APK_BYTES=$(stat -c%s "$SIGNED_APK")
+          APK_BYTES="$(wc -c < "$SIGNED_APK" | tr -d '[:space:]')"
           echo "ARDYIL 120.0 signed APK size: $APK_BYTES bytes (no size cap; feature completeness takes priority)."
           printf 'ARDYIL 120.0 APK size: %s bytes\\nNo APK size cap is enforced; required learning features take priority.\\n' "$APK_BYTES" > release-output/APK-SIZE.txt
           install -m 600 "$SIGNED_APK" release-output/ARDYIL-120.0-Private.apk
-          sha256sum release-output/ARDYIL-120.0-Private.apk | tee release-output/SHA256SUMS.txt
+          shasum -a 256 release-output/ARDYIL-120.0-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
       - name: Upload signed private APK
         uses: actions/upload-artifact@v4
