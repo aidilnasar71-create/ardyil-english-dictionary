@@ -607,7 +607,7 @@ def main() -> int:
     body = html.lower().rfind("</body>")
     html = html[:body] + SCRIPT + "\n" + html[body:]
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL 120.0 feature expansion injected: grammar clinic, 36 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and personal writing drafts.")
+    print("ARDYIL 120.0 feature expansion injected: grammar clinic, 120 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and personal writing drafts.")
     return 0
 
 if __name__ == "__main__":
