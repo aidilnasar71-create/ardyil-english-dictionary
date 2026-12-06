@@ -86,7 +86,7 @@ def main() -> int:
     if "Karakter efek suara" not in html or "Lembut" not in html or "Klasik" not in html or "Ceria" not in html:
         fail("The offline sound-profile selector is incomplete.")
     if "ULTIMATE ENGLISH ACADEMY · 120.0" not in html:
-        fail("The visible application version label was not updated to 57.2.")
+        fail("The visible application version label was not updated to 120.0.")
 
     print("ARDYIL 120.0 static UI check passed: shared control tokens, three themes, text hierarchy, font-size setting, and 22 offline sound cues.")
     return 0
