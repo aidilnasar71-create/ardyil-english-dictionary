@@ -21,6 +21,7 @@ REQUIRED = [
     'id:"passive"',
     'id:"l10"',
     'id:"r04"',
+    'function localDateKey(date)',
     'function reviewVocab(known)',
     'function checkListening()',
     'function answerReading(index)',
