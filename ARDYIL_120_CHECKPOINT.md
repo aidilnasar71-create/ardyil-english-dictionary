@@ -18,9 +18,9 @@ Updated: 7 December 2026 (Asia/Jakarta)
 
 ### Expanded 120.0 tools
 - Grammar Clinic: 12 structured A1–B2 grammar lessons, bilingual examples with TTS, checkpoints, and saved completion.
-- Vocabulary Master: 36 themed words across daily life, work/study, travel, and feelings; flashcards and spaced repetition with 1/3/7/14-day intervals.
+- Vocabulary Master: 120 bilingual example word cards (30 per theme) across daily life, work/study, travel, and feelings; flashcards and spaced repetition with 1/3/7/14-day intervals.
 - Listening Dictation: ten A1–B2 dictation tasks using the existing Android TTS bridge, typed transcription, exact-match feedback, and progress tracking.
-- Reading Comprehension: four bilingual passages with three comprehension questions each, feedback, and saved completion.
+- Reading Comprehension: four bilingual passages with read-aloud and passage retry with three comprehension questions each, feedback, and saved completion.
 - Writing Studio: five guided prompts, live word counter, basic local writing checklist, model examples, and account-scoped drafts. This is not AI grammar grading.
 
 ## Persistence and offline policy
