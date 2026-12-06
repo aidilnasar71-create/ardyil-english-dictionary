@@ -11,6 +11,19 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, _format, *args):
         pass
 
+def activate_destination(page, name: str) -> None:
+    page.locator("#menuToggle").click()
+    page.locator("#navDrawerBackdrop.open").wait_for()
+    destination = page.locator(f'.drawer-link[data-page="{name}"]')
+    destination.locator("xpath=ancestor::details[contains(@class, 'drawer-group')]").evaluate(
+        "(group) => { group.open = true; }"
+    )
+    destination.click()
+    page.wait_for_function(
+        "(name) => document.getElementById('page-' + name).classList.contains('active')",
+        arg=name,
+    )
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: test-ardyil-100-design.py <android-assets-directory>")
@@ -90,6 +103,7 @@ def main() -> int:
                     raise AssertionError(f"{theme} primary button gradient is missing.")
             passed.append("Ivory, Midnight, and Amethyst each resolve distinct colors and premium control styling")
 
+            activate_destination(page, "profil")
             for theme in ("ivory", "midnight", "amethyst"):
                 page.locator("#ardyilThemeSetting").select_option(theme)
                 page.wait_for_function("(theme) => document.body.dataset.ardyilTheme === theme", arg=theme)
