@@ -43,6 +43,7 @@ REQUIRED = [
     'rate=Math.max(0.55,Math.min(1.15,Number(rate)||0.88))',
     'speak(item.text,0.68)',
     'speak(readings[readingIndex].text,0.86)',
+    'if(words.length!==120)',
     'Jadwal bertambah bertahap 1 → 3 → 7 → 14 hari',
 ]
 
@@ -63,7 +64,7 @@ def main() -> int:
     vocab_categories = ['["daily",', '["work",', '["travel",', '["feelings",']
     if any(token not in source for token in vocab_categories):
         raise SystemExit("::error::Vocabulary categories are incomplete.")
-    print("ARDYIL 120.0 expansion verified: 12 grammar lessons, 36 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and account-scoped writing drafts.")
+    print("ARDYIL 120.0 expansion verified: 12 grammar lessons, 120 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and account-scoped writing drafts.")
     return 0
 
 if __name__ == "__main__":
