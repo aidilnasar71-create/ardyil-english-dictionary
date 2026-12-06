@@ -679,7 +679,7 @@ def main() -> int:
             if vocab_snapshot["vocabulary"]["total"] != 120 or vocab_snapshot["vocabulary"]["categories"] != {"daily": 30, "work": 30, "travel": 30, "feelings": 30}:
                 raise AssertionError(f"Vocabulary Master must contain 120 words distributed evenly across its four themes: {vocab_snapshot}")
             if page.locator("#a120xVocabStats").inner_text().find("120") == -1:
-                raise AssertionError("Vocabulary Master must load its 36 offline vocabulary cards.")
+                raise AssertionError("Vocabulary Master must load its 120 offline vocabulary cards.")
             page.locator("#a120xVocabFlip").click()
             page.locator("#a120xVocabKnown").click()
             expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
@@ -688,7 +688,7 @@ def main() -> int:
             page.locator("#a120xVocabFilter").select_option("due")
             if page.locator("#a120xVocabCard").get_attribute("data-pool-size") != "119":
                 raise AssertionError("Vocabulary Master due filter did not remove the card just scheduled for tomorrow.")
-            passed.append("120.0 Vocabulary Master: 36 themed words, due queue, and persisted spaced-repetition intervals")
+            passed.append("120.0 Vocabulary Master: 120 themed words, due queue, and persisted spaced-repetition intervals")
 
             page.locator("#ardyil120OpenListening").click()
             page.locator("#a120xPlayListeningSlow").click()
