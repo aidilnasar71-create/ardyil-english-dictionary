@@ -682,9 +682,16 @@ def main() -> int:
             expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
             if expansion_snapshot["vocabulary"]["reviewed"] != 1:
                 raise AssertionError(f"Vocabulary Master review state was not saved: {expansion_snapshot}")
-            passed.append("120.0 Vocabulary Master: 36 themed words with persisted spaced-repetition intervals")
+            page.locator("#a120xVocabFilter").select_option("due")
+            if page.locator("#a120xVocabCard").get_attribute("data-pool-size") != "35":
+                raise AssertionError("Vocabulary Master due filter did not remove the card just scheduled for tomorrow.")
+            passed.append("120.0 Vocabulary Master: 36 themed words, due queue, and persisted spaced-repetition intervals")
 
             page.locator("#ardyil120OpenListening").click()
+            page.locator("#a120xPlayListeningSlow").click()
+            tts_calls = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
+            if not any(abs(float(call[3]) - 0.68) < 0.001 for call in tts_calls):
+                raise AssertionError("Listening Dictation slow playback did not call the native Android TTS bridge.")
             page.locator("#a120xListeningInput").fill("I work in a small coffee shop.")
             page.locator("#a120xCheckListening").click()
             if "Benar!" not in page.locator("#a120xListeningFeedback").inner_text():
@@ -695,6 +702,10 @@ def main() -> int:
             passed.append("120.0 Listening Dictation: TTS-driven sentence practice, transcription check, and saved progress")
 
             page.locator("#ardyil120OpenReading").click()
+            page.locator("#a120xReadAloud").click()
+            tts_calls = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
+            if not any("Dina works at a small bakery" in call[1] for call in tts_calls):
+                raise AssertionError("Reading Comprehension read-aloud did not call the native Android TTS bridge.")
             page.locator("#a120xReadingChoices [data-a120x-reading-answer='0']").click()
             if "Benar." not in page.locator("#a120xReadingFeedback").inner_text():
                 raise AssertionError("Reading Comprehension did not validate the correct answer.")
