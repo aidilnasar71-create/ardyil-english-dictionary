@@ -593,15 +593,15 @@ SCRIPT = r"""
       player.src=url||"https://appassets.androidplatform.net/recordings/latest.m4a";
       player.hidden=false;
       player.style.display="block";
-      byId("a120xSpeakingStatus").textContent="Rekaman tersimpan. Putar ulang dan evaluasi kejelasan, kelancaran, serta pelafalanmu.";
       renderSpeaking();
+      byId("a120xSpeakingStatus").textContent="Rekaman tersimpan. Putar ulang dan evaluasi kejelasan, kelancaran, serta pelafalanmu.";
     };
     var oldError=window.ardyilNativeRecordError;
     window.ardyilNativeRecordError=function(message){
       if(typeof oldError==="function")oldError(message);
       speakingRecording=false;
-      byId("a120xSpeakingStatus").textContent=message||"Rekaman gagal. Periksa izin mikrofon dan coba lagi.";
       renderSpeaking();
+      byId("a120xSpeakingStatus").textContent=message||"Rekaman gagal. Periksa izin mikrofon dan coba lagi.";
     };
   }
   function startSpeakingRecording(){
