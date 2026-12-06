@@ -675,6 +675,9 @@ def main() -> int:
             passed.append("120.0 Grammar Clinic: 12 bilingual lessons, interactive checkpoints, and saved completion")
 
             page.locator("#ardyil120OpenVocabulary").click()
+            vocab_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if vocab_snapshot["vocabulary"]["total"] != 120 or vocab_snapshot["vocabulary"]["categories"] != {"daily": 30, "work": 30, "travel": 30, "feelings": 30}:
+                raise AssertionError(f"Vocabulary Master must contain 120 words distributed evenly across its four themes: {vocab_snapshot}")
             if page.locator("#a120xVocabStats").inner_text().find("120") == -1:
                 raise AssertionError("Vocabulary Master must load its 36 offline vocabulary cards.")
             page.locator("#a120xVocabFlip").click()
