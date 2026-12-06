@@ -329,11 +329,12 @@ SCRIPT = r"""
   }
 
   // Reading Comprehension.
-  var readingIndex=0,readingQuestionIndex=0,readingScore=0,readingAnswered=false;
+  var readingIndex=0,readingQuestionIndex=0,readingScore=0,readingAnswered=false,readingFinished=false;
   function renderReadingSelector(){
     byId("a120xReadingPassage").innerHTML=readings.map(function(r,i){return '<option value="'+i+'">'+escapeHTML(r.title)+' · '+r.level+'</option>';}).join("");
   }
   function renderReadingQuestion(){
+    readingFinished=false;
     var r=readings[readingIndex],q=r.qs[readingQuestionIndex];
     byId("a120xReadingText").innerHTML='<h4>'+escapeHTML(r.title)+'</h4><small>'+r.level+' · Bacaan bahasa Inggris</small>'+escapeHTML(r.text)+'<div class="a120-actions"><button type="button" class="a120-back" id="a120xReadAloud">🔊 Dengarkan bacaan</button></div><details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Tampilkan terjemahan Indonesia</summary><p>'+escapeHTML(r.translation)+'</p></details>';
     byId("a120xReadingQuestionCount").textContent="PERTANYAAN "+(readingQuestionIndex+1)+"/"+r.qs.length;
@@ -356,11 +357,20 @@ SCRIPT = r"""
   }
   function nextReading(){
     var r=readings[readingIndex];
+    if(readingFinished){
+      readingFinished=false;
+      byId("a120xNextReading").textContent="Pertanyaan berikutnya →";
+      startReading();
+      return;
+    }
     if(readingQuestionIndex<r.qs.length-1){readingQuestionIndex++;renderReadingQuestion();return;}
     var x=getState();if(readingScore>=2&&x.reading.completed.indexOf(r.id)===-1)x.reading.completed.push(r.id);
-    persist();byId("a120xReadingFeedback").textContent="Bacaan selesai. Skor kamu "+readingScore+"/"+r.qs.length+". "+(readingScore>=2?"Bacaan ditandai selesai.":"Coba baca kembali dan ulangi agar pemahamanmu semakin kuat.");
-    byId("a120xNextReading").textContent="Ulangi bacaan";byId("a120xNextReading").onclick=function(){byId("a120xNextReading").textContent="Pertanyaan berikutnya →";startReading();};
+    persist();
+    byId("a120xReadingFeedback").hidden=false;
+    byId("a120xReadingFeedback").textContent="Bacaan selesai. Skor kamu "+readingScore+"/"+r.qs.length+". "+(readingScore>=2?"Bacaan ditandai selesai.":"Coba baca kembali dan ulangi agar pemahamanmu semakin kuat.");
+    byId("a120xNextReading").textContent="Ulangi bacaan";
     byId("a120xNextReading").hidden=false;
+    readingFinished=true;
   }
 
   // Writing Studio.
