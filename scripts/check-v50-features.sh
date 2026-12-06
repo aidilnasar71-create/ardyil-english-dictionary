@@ -116,6 +116,9 @@ require_text "$HTML" 'function filterDrawerItems()'
 require_text "$HTML" 'data-keywords="komik comic webtoon cerita story speaking pronunciation pelafalan audio"'
 require_text "$HTML" 'function getHomeRecommendedLesson()'
 require_text "$HTML" 'function wordQuestDailyChallenge()'
+require_text "$HTML" "const dailyClaimDate=d.state.wordQuestDailyClaimedDate;"
+require_text "$HTML" "dateParts=typeof dailyClaimDate==='string'?dailyClaimDate.match"
+require_text "$HTML" "restored.wordQuestDailyClaimedDate=dateYear+'-'+dateMonth+'-'+dateDay"
 require_text "$HTML" 'function renderWordQuestDaily()'
 require_text "$HTML" 'id="homePersonalFeed"'
 require_text "$HTML" 'id="homeContinueLearning"'
