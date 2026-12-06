@@ -34,6 +34,8 @@ PANELS = r"""
       <div class="a120x-vocab-stats" id="a120xVocabStats"></div>
       <label class="a120x-label" for="a120xVocabCategory">Tema kosakata</label>
       <select class="a120-select" id="a120xVocabCategory"><option value="all">Semua tema</option><option value="daily">Daily life</option><option value="work">Work & study</option><option value="travel">Travel</option><option value="feelings">Feelings</option></select>
+      <label class="a120x-label" for="a120xVocabFilter">Prioritas pengulangan</label>
+      <select class="a120-select" id="a120xVocabFilter"><option value="all">Semua kosakata</option><option value="due">Perlu diulang sekarang</option><option value="known">Sudah dikuasai</option></select>
       <div class="a120x-vocab-card" id="a120xVocabCard"></div>
       <div class="a120-actions">
         <button class="btn soft" type="button" id="a120xVocabAgain">Perlu diulang</button>
@@ -50,7 +52,7 @@ PANELS = r"""
         <div class="a120x-listen-icon">🔊</div>
         <h3>Siap mendengarkan?</h3>
         <p id="a120xListeningPrompt">Tekan tombol putar untuk mendengarkan kalimat.</p>
-        <button class="btn primary" type="button" id="a120xPlayListening">▶ Putar audio</button>
+        <div class="a120-actions"><button class="btn primary" type="button" id="a120xPlayListening">▶ Putar normal</button><button class="btn soft" type="button" id="a120xPlayListeningSlow">▶ Putar pelan</button></div>
       </div>
       <label class="a120x-label" for="a120xListeningInput">Ketik kalimat yang kamu dengar</label>
       <textarea class="a120x-textarea" id="a120xListeningInput" rows="3" placeholder="Write the sentence you hear..."></textarea>
@@ -225,10 +227,11 @@ SCRIPT = r"""
   }
   function openPanel(id){hidePanels();var panel=byId(id);if(panel)panel.hidden=false;}
   function openOverview(){hidePanels();var panel=byId("ardyil120Overview");if(panel)panel.hidden=false;}
-  function speak(text){
+  function speak(text,rate){
+    rate=Math.max(0.55,Math.min(1.15,Number(rate)||0.88));
     try{
-      if(window.ArdyilNative&&typeof window.ArdyilNative.speak==="function"){window.ArdyilNative.speak(text,"en-US",0.88,1);return true;}
-      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=0.88;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);return true;}
+      if(window.ArdyilNative&&typeof window.ArdyilNative.speak==="function"){window.ArdyilNative.speak(text,"en-US",rate,1);return true;}
+      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);return true;}
     }catch(e){console.warn("ARDYIL TTS unavailable",e);}
     return false;
   }
@@ -261,15 +264,21 @@ SCRIPT = r"""
     byId("a120xVocabStats").innerHTML='<div><strong>'+due+'</strong><small>Perlu diulang</small></div><div><strong>'+known+'</strong><small>Sudah hafal</small></div><div><strong>'+words.length+'</strong><small>Total kata</small></div>';
   }
   function buildVocabPool(){
-    var category=byId("a120xVocabCategory").value;
-    vocabPool=words.filter(function(w){return category==="all"||w.category===category;});
+    var category=byId("a120xVocabCategory").value,filter=byId("a120xVocabFilter").value;
+    vocabPool=words.filter(function(w){
+      if(category!=="all"&&w.category!==category)return false;
+      var p=vocabCardState(w);
+      if(filter==="due")return p.dueAt<=todayKey();
+      if(filter==="known")return !!p.known;
+      return true;
+    });
     vocabIndex=0;vocabRevealed=false;renderVocab();
   }
   function renderVocab(){
     var x=getState();if(!x)return;
     vocabStats();
     var card=byId("a120xVocabCard");
-    if(!vocabPool.length){card.textContent="Tidak ada kosakata untuk tema ini.";return;}
+    if(!vocabPool.length){card.textContent="Tidak ada kata pada filter ini. Pilih semua kosakata atau tema lain.";byId("a120xVocabAgain").disabled=true;byId("a120xVocabKnown").disabled=true;return;}
     var word=vocabPool[vocabIndex%vocabPool.length],p=vocabCardState(word);
     card.innerHTML='<div class="a120x-vocab-word">'+escapeHTML(word.word)+'</div><div class="a120x-vocab-example">'+escapeHTML(word.pos)+' · '+escapeHTML(word.category)+'</div>'+(vocabRevealed?'<div class="a120x-vocab-meaning">'+escapeHTML(word.meaning)+'</div><div class="a120x-vocab-example">'+escapeHTML(word.example)+'</div><button type="button" class="a120x-vocab-flip" id="a120xVocabFlip">Sembunyikan arti</button>':'<button type="button" class="a120x-vocab-flip" id="a120xVocabFlip">Lihat arti dan contoh</button>')+'<div class="a120x-vocab-example">Tahap pengulangan: '+p.stage+'/4 · '+(p.dueAt<=todayKey()?'Siap diulang':'Jadwal berikutnya '+p.dueAt)+'</div><div class="a120-actions"><button type="button" class="a120-back" id="a120xVocabSpeak">🔊 Dengarkan kata</button></div>';
     byId("a120xVocabAgain").disabled=!vocabRevealed;
@@ -282,6 +291,7 @@ SCRIPT = r"""
     if(known){p.stage=Math.min(4,(Number(p.stage)||0)+1);p.known=p.stage>=3;p.dueAt=addDays([1,3,7,14][Math.max(0,p.stage-1)]);}
     else{p.stage=0;p.known=false;p.dueAt=todayKey();}
     p.lastReviewed=new Date().toISOString();x.vocabulary.progress[word.id]=p;persist();
+    if(byId("a120xVocabFilter").value==="due"||byId("a120xVocabFilter").value==="known"){buildVocabPool();return;}
     vocabIndex=(vocabIndex+1)%vocabPool.length;vocabRevealed=false;renderVocab();
   }
 
@@ -324,7 +334,7 @@ SCRIPT = r"""
   }
   function renderReadingQuestion(){
     var r=readings[readingIndex],q=r.qs[readingQuestionIndex];
-    byId("a120xReadingText").innerHTML='<h4>'+escapeHTML(r.title)+'</h4><small>'+r.level+' · Bacaan bahasa Inggris</small>'+escapeHTML(r.text)+'<details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Tampilkan terjemahan Indonesia</summary><p>'+escapeHTML(r.translation)+'</p></details>';
+    byId("a120xReadingText").innerHTML='<h4>'+escapeHTML(r.title)+'</h4><small>'+r.level+' · Bacaan bahasa Inggris</small>'+escapeHTML(r.text)+'<div class="a120-actions"><button type="button" class="a120-back" id="a120xReadAloud">🔊 Dengarkan bacaan</button></div><details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Tampilkan terjemahan Indonesia</summary><p>'+escapeHTML(r.translation)+'</p></details>';
     byId("a120xReadingQuestionCount").textContent="PERTANYAAN "+(readingQuestionIndex+1)+"/"+r.qs.length;
     byId("a120xReadingScore").textContent="SKOR "+readingScore;
     byId("a120xReadingProgress").style.width=Math.round((readingQuestionIndex+1)/r.qs.length*100)+"%";
@@ -422,17 +432,20 @@ SCRIPT = r"""
     if(id==="a120xVocabSpeak"){if(vocabPool.length)speak(vocabPool[vocabIndex%vocabPool.length].word);return;}
     if(id==="a120xVocabAgain"){reviewVocab(false);return;}
     if(id==="a120xVocabKnown"){reviewVocab(true);return;}
-    if(id==="a120xPlayListening"){var item=listening[listeningIndex%listening.length];if(!speak(item.text)){byId("a120xListeningFeedback").hidden=false;byId("a120xListeningFeedback").textContent="Suara perangkat tidak tersedia. Periksa mesin Text-to-Speech dan data bahasa English di Android.";}return;}
+    if(id==="a120xPlayListeningSlow"){var item=listening[listeningIndex%listening.length];if(!speak(item.text,0.68)){byId("a120xListeningFeedback").hidden=false;byId("a120xListeningFeedback").textContent="Suara perangkat tidak tersedia. Periksa mesin Text-to-Speech dan data bahasa English di Android.";}return;}
+    if(id==="a120xPlayListening"){var item=listening[listeningIndex%listening.length];if(!speak(item.text,0.88)){byId("a120xListeningFeedback").hidden=false;byId("a120xListeningFeedback").textContent="Suara perangkat tidak tersedia. Periksa mesin Text-to-Speech dan data bahasa English di Android.";}return;}
     if(id==="a120xCheckListening"){checkListening();return;}
     if(id==="a120xShowListeningHint"){var item=listening[listeningIndex%listening.length];byId("a120xListeningFeedback").hidden=false;byId("a120xListeningFeedback").textContent="Petunjuk arti: "+item.meaning;return;}
     if(id==="a120xNextListening"){listeningIndex=(listeningIndex+1)%listening.length;renderListening();return;}
     if(button.hasAttribute("data-a120x-reading-answer")){answerReading(Number(button.getAttribute("data-a120x-reading-answer")));return;}
     if(id==="a120xNextReading"){nextReading();return;}
+    if(id==="a120xReadAloud"){speak(readings[readingIndex].text,0.86);return;}
     if(id==="a120xAnalyzeWriting"){analyzeWriting();return;}
     if(id==="a120xSaveWriting"){saveWriting();return;}
     if(id==="a120xShowWritingExample"){var p=byId("a120xWritingExample");p.hidden=!p.hidden;p.textContent=currentPrompt().example;return;}
   });
   byId("a120xVocabCategory").addEventListener("change",buildVocabPool);
+  byId("a120xVocabFilter").addEventListener("change",buildVocabPool);
   byId("a120xReadingPassage").addEventListener("change",startReading);
   byId("a120xWritingPrompt").addEventListener("change",loadWriting);
   byId("a120xWritingDraft").addEventListener("input",function(){updateWritingCount();byId("a120xWritingSaveState").textContent="Perubahan belum disimpan";});
