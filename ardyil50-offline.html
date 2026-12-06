@@ -4347,6 +4347,8 @@ function speakTutorNarration(text,locale='id-ID'){
   speechSynthesis.speak(utterance);
  }catch(error){console.warn('ARDYIL tutor voice unavailable',error);}
 }
+// Expose the natural tutor voice helper for native bridge integrations and regression tests.
+window.ardyilSpeakTutorNarration=speakTutorNarration;
 function stopArdyilSpeech(){if(window.ArdyilNative&&typeof window.ArdyilNative.stopSpeech==='function')window.ArdyilNative.stopSpeech();if('speechSynthesis'in window)speechSynthesis.cancel()}
 
 const pronunciationBank=[
