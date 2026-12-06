@@ -4708,8 +4708,16 @@ $('importProgress').addEventListener('change',async e=>{
   restored.wordQuestFound=[...new Set((d.state.wordQuestFound||[]).filter(id=>validWordQuestWords.has(id)))].slice(0,100);
   restored.wordQuestCompleted=[...new Set((d.state.wordQuestCompleted||[]).filter(id=>validWordQuestIds.has(id)))].slice(0,5);
   restored.wordQuestBest=Math.max(0,Math.min(100,Number(d.state.wordQuestBest)||0));
-  if(d.state.wordQuestDailyClaimedDate!==undefined&&d.state.wordQuestDailyClaimedDate!==''&&(typeof d.state.wordQuestDailyClaimedDate!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d.state.wordQuestDailyClaimedDate)))throw new Error('Tanggal hadiah Word Quest pada cadangan tidak valid.');
-  restored.wordQuestDailyClaimedDate=typeof d.state.wordQuestDailyClaimedDate==='string'?d.state.wordQuestDailyClaimedDate:'';
+  const dailyClaimDate=d.state.wordQuestDailyClaimedDate;
+  if(dailyClaimDate!==undefined&&dailyClaimDate!==''){
+   const dateParts=typeof dailyClaimDate==='string'?dailyClaimDate.match(/^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})$/):null;
+   if(!dateParts)throw new Error('Tanggal hadiah Word Quest pada cadangan tidak valid.');
+   const dateYear=Number(dateParts[1]),dateMonth=Number(dateParts[2]),dateDay=Number(dateParts[3]);
+   const checkedDate=new Date(dateYear,dateMonth-1,dateDay);
+   if(checkedDate.getFullYear()!==dateYear||checkedDate.getMonth()!==dateMonth-1||checkedDate.getDate()!==dateDay)throw new Error('Tanggal hadiah Word Quest pada cadangan tidak valid.');
+   // todayKey() historically stores unpadded month/day values (YYYY-M-D).
+   restored.wordQuestDailyClaimedDate=dateYear+'-'+dateMonth+'-'+dateDay;
+  }else restored.wordQuestDailyClaimedDate='';
   if(typeof d.state.learnerTrack==='string'&&!allowedTracks.has(d.state.learnerTrack))throw new Error('Jalur belajar pada cadangan tidak valid.');
   if(typeof d.state.fontScale==='string'&&!allowedFontScales.has(d.state.fontScale))throw new Error('Ukuran teks pada cadangan tidak valid.');
   restored.learnerTrack=allowedTracks.has(d.state.learnerTrack)?d.state.learnerTrack:'sd';
