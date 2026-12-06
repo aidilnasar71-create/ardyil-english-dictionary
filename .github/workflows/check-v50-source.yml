@@ -10,6 +10,7 @@ on:
     paths:
       - 'ardyil50-offline.html'
       - 'native-android/**'
+      - 'scripts/integrate-duolingo-system.py'
       - 'scripts/check-v50-features.sh'
       - 'scripts/apply-57-design-system.py'
       - 'scripts/check-ardyil-57-design.py'
@@ -102,6 +103,7 @@ jobs:
           ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
+          python3 scripts/integrate-duolingo-system.py "$ASSET_DIR/index.html"
           python3 scripts/apply-57-design-system.py "$ASSET_DIR/index.html"
           python3 scripts/apply-120-learning-program.py "$ASSET_DIR/index.html"
           python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
