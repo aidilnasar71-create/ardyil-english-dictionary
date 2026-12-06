@@ -305,7 +305,7 @@ jobs:
               issue_number: prNumber,
               body
             });
-      - name: Report APK signing failure on PR
+      - name: Report final 100.0 release validation failure on PR
         if: failure()
         uses: actions/github-script@v7
         with:
@@ -314,10 +314,10 @@ jobs:
             if (!prNumber) return;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              "## ARDYIL 100.0 — APK signing failed",
+              "## ARDYIL 100.0 — release validation did not pass",
               "",
-              "The APK may have built, but signing or signature verification did not complete successfully.",
-              "Do not install an unsigned APK as an update.",
+              "One or more release validation steps failed. Check the job steps to distinguish APK build/signing from emulator infrastructure.",
+              "The signed APK artifact may already have been uploaded if the signing step completed successfully.",
               `Run: ${runUrl}`,
               `Run ID: ${context.runId}`
             ].join("\n");
