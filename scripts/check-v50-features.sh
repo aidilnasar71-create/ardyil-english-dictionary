@@ -52,6 +52,7 @@ require_text "$VERSION_PREPARER" 'versionName -> 120.0'
 require_text "$VERSION_PREPARER" 'versionCode 12000, versionName 120.0.'
 require_text "scripts/apply-120-learning-program.py" "Program Momentum 30 Hari"
 require_text "scripts/check-ardyil-120-features.py" "ARDYIL 120.0 feature check passed"
+require_text "scripts/patch-120-ui-test.py" "ARDYIL 120.0 browser smoke test"
 require_text "$HTML" 'id="page-game"'
 require_text "$HTML" 'function checkWordQuestAnswer()'
 require_text "$HTML" 'function wordQuestSelectLetter(index)'
@@ -681,6 +682,7 @@ node --check "$TEMP_JS"
 # Compile Python utilities without building the Android app.
 python3 -m py_compile "$PATCHER"
 python3 -m py_compile scripts/apply-120-learning-program.py scripts/check-ardyil-120-features.py
+python3 -m py_compile scripts/patch-120-ui-test.py
 python3 -m py_compile scripts/check-dictionary-10k.py
 bash -n "$AUDIO_CHECK"
 
