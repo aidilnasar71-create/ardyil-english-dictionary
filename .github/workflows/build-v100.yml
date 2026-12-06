@@ -124,6 +124,19 @@ jobs:
           python3 scripts/check-ardyil-100-design.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
+      - name: Verify APK package and version metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' | head -n 1)
+          test -n "$APK"
+          BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
+          printf '%s\n' "$BADGING"
+          if ! printf '%s\n' "$BADGING" | grep -Fq "package: name='com.ardyil.ultimate' versionCode='10000' versionName='100.0'"; then
+            echo "::error::APK package identity or 100.0 version metadata is incorrect."
+            exit 1
+          fi
+          echo "Verified package com.ardyil.ultimate, versionName 100.0, versionCode 10000."
       - name: Package unsigned private APK
         shell: bash
         run: |
@@ -210,7 +223,15 @@ jobs:
             --key-pass env:KEYSTORE_PASSWORD \
             --out "$SIGNED_APK" \
             release-input/ARDYIL-100.0-Private-unsigned.apk
-          apksigner verify --verbose --print-certs "$SIGNED_APK"
+          SIGNATURE_REPORT=$(apksigner verify --verbose --print-certs "$SIGNED_APK")
+          printf '%s\n' "$SIGNATURE_REPORT"
+          CERT_SHA256=$(printf '%s\n' "$SIGNATURE_REPORT" | sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')
+          EXPECTED_CERT_SHA256="b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64"
+          if [[ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
+            echo "::error::Signing certificate changed; refusing an APK that may not update the installed ARDYIL release."
+            exit 1
+          fi
+          echo "Verified existing ARDYIL signing certificate for in-place updates."
           APK_BYTES=$(stat -c%s "$SIGNED_APK")
           APK_GUIDE_BYTES=$((100 * 1024 * 1024))
           if [ "$APK_BYTES" -gt "$APK_GUIDE_BYTES" ]; then
