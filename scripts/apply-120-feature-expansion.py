@@ -553,11 +553,11 @@ SCRIPT = r"""
   byId("a120xWritingDraft").addEventListener("input",function(){updateWritingCount();byId("a120xWritingSaveState").textContent="Perubahan belum disimpan";});
   window.ardyil120ExpansionSnapshot=function(){
     var x=getState();if(!x)return null;
-    var progress=x.vocabulary.progress,due=0,known=0;
-    words.forEach(function(w){var p=progress[w.id]||{stage:0,dueAt:todayKey(),known:false};if(p.dueAt<=todayKey())due++;if(p.known)known++;});
+    var progress=x.vocabulary.progress,due=0,known=0,categoryCounts={daily:0,work:0,travel:0,feelings:0};
+    words.forEach(function(w){var p=progress[w.id]||{stage:0,dueAt:todayKey(),known:false};if(p.dueAt<=todayKey())due++;if(p.known)known++;categoryCounts[w.category]=(categoryCounts[w.category]||0)+1;});
     return {
       grammarLessons:{total:grammarTopics.length,completed:x.grammarLessons.completed.length,attempts:x.grammarLessons.attempts,correct:x.grammarLessons.correct},
-      vocabulary:{total:words.length,due:due,known:known,reviewed:Object.keys(progress).length},
+      vocabulary:{total:words.length,categories:categoryCounts,due:due,known:known,reviewed:Object.keys(progress).length},
       listening:{total:listening.length,completed:x.listening.completed.length,attempts:x.listening.attempts},
       reading:{total:readings.length,completed:x.reading.completed.length,attempts:x.reading.attempts,correct:x.reading.correct},
       writing:{drafts:Object.keys(x.writing.drafts).length}
