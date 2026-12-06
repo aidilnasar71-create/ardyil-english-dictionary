@@ -36,7 +36,10 @@ REQUIRED = [
     'x.listening.completed',
     'x.reading.completed',
     'x.writing.drafts[id]',
-    'window.ArdyilNative.speak(text,"en-US",0.88,1)',
+    'window.ArdyilNative.speak(text,"en-US",rate,1)',
+    'rate=Math.max(0.55,Math.min(1.15,Number(rate)||0.88))',
+    'speak(item.text,0.68)',
+    'speak(readings[readingIndex].text,0.86)',
     'Jadwal bertambah bertahap 1 → 3 → 7 → 14 hari',
 ]
 
