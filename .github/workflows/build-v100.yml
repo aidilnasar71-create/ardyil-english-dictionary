@@ -135,7 +135,7 @@ jobs:
             exit 1
           fi
           echo "Verified package com.ardyil.ultimate, versionName 100.0, versionCode 10001."
-          if ! printf '%s\\n' "$BADGING" | grep -Fq "sdkVersion:'23'"; then
+          if ! printf '%s\n' "$BADGING" | grep -Fq "sdkVersion:'23'"; then
             echo "::error::APK minimum SDK must remain compatible with Android 13."
             exit 1
           fi
