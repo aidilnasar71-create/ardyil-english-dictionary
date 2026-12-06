@@ -262,15 +262,15 @@ jobs:
           name: ARDYIL-120.0-Private-APK
           path: release-output/*
           retention-days: 30
-      - name: Download signed ARDYIL 57.2 baseline for real update-path test
+      - name: Download signed ARDYIL 100.0 baseline for real update-path test
         uses: actions/download-artifact@v4
         with:
-          name: ARDYIL-57.2-Private-APK
+          name: ARDYIL-100.0-Private-APK
           path: upgrade-baseline
           repository: ${{ github.repository }}
-          run-id: 47290285406
+          run-id: 47674629482
           github-token: ${{ github.token }}
-      - name: Install ARDYIL 57.2 then update to 120.0 on Android 13 emulator
+      - name: Install ARDYIL 100.0 then update to 120.0 on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -284,9 +284,9 @@ jobs:
           disable-animations: true
           script: |
             set -eu
-            test -s upgrade-baseline/ARDYIL-57.2-Private.apk
-            adb install upgrade-baseline/ARDYIL-57.2-Private.apk
-            adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=5614"
+            test -s upgrade-baseline/ARDYIL-100.0-Private.apk
+            adb install upgrade-baseline/ARDYIL-100.0-Private.apk
+            adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=10001"
             adb install -r release-output/ARDYIL-120.0-Private.apk
             adb shell pm path com.ardyil.ultimate
             adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=12001"
