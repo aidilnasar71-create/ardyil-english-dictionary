@@ -211,8 +211,11 @@ SCRIPT = r"""
     return x;
   }
   function persist(){if(typeof save==="function")save();}
-  function todayKey(){return new Date().toISOString().slice(0,10);}
-  function addDays(days){var d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);}
+  function localDateKey(date){
+    return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  }
+  function todayKey(){return localDateKey(new Date());}
+  function addDays(days){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+days);return localDateKey(d);}
   function norm(s){return String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9'\s]/g," ").replace(/\s+/g," ").trim();}
   function byId(id){return document.getElementById(id);}
   function hidePanels(){
