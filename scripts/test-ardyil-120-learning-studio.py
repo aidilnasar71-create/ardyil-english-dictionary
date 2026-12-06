@@ -36,7 +36,20 @@ def main() -> int:
               localStorage.setItem("ardyil_cinematic_intro_seen_v3", "1");
             """)
             page.goto("http://127.0.0.1:%d/index.html" % server.server_port, wait_until="domcontentloaded")
-            page.wait_for_selector("#ardyil120LearningStudio")
+            # The Learning Studio is intentionally inside the Fitur Belajar page.
+            # Navigate through the same drawer controls a student uses; do not
+            # unhide the page in test code or bypass the app's routing behavior.
+            page.locator("#menuToggle").click()
+            page.locator("#navDrawerBackdrop.open").wait_for()
+            destination = page.locator('.drawer-link[data-page="fitur"]')
+            destination.locator(
+                "xpath=ancestor::details[contains(@class, 'drawer-group')]"
+            ).evaluate("(group) => { group.open = true; }")
+            destination.click()
+            page.wait_for_function(
+                "document.getElementById('page-fitur').classList.contains('active')"
+            )
+            page.wait_for_selector("#ardyil120LearningStudio", state="visible")
             page.wait_for_function("typeof window.ardyil120LearningSnapshot === 'function'")
 
             page.evaluate("""() => {
