@@ -44,6 +44,8 @@ REQUIRED = [
     'speak(item.text,0.68)',
     'speak(readings[readingIndex].text,0.86)',
     'if(words.length!==120)',
+    'categoryCounts={daily:0,work:0,travel:0,feelings:0}',
+    'categories:categoryCounts',
     'Jadwal bertambah bertahap 1 → 3 → 7 → 14 hari',
 ]
 
