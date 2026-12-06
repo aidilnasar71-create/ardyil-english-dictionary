@@ -203,6 +203,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Checkout repository for emulator smoke test
+        uses: actions/checkout@v4
       - name: Set up Android signing tools
         uses: android-actions/setup-android@v3
         with:
@@ -285,56 +287,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics
           emulator-boot-timeout: 900
           disable-animations: true
-          script: |
-            set -eu
-            mkdir -p release-diagnostics
-            test -s upgrade-baseline/ARDYIL-100.0-Private.apk
-            test -s release-output/ARDYIL-120.0-Private.apk
-            adb wait-for-device
-            adb install upgrade-baseline/ARDYIL-100.0-Private.apk
-            adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=10001"
-            adb install -r release-output/ARDYIL-120.0-Private.apk
-            adb shell pm path com.ardyil.ultimate
-            adb shell dumpsys package com.ardyil.ultimate | grep -F "versionCode=12001"
-            adb logcat -c
-            adb shell am force-stop com.ardyil.ultimate
-            adb shell am start -W -n com.ardyil.ultimate/.MainActivity
-            READY=0
-            for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-              adb shell dumpsys activity activities > release-diagnostics/ardyil-120-activities.txt || true
-              if grep -Fq 'com.ardyil.ultimate/.MainActivity' release-diagnostics/ardyil-120-activities.txt \
-                && grep -Fq 'reportedDrawn=true' release-diagnostics/ardyil-120-activities.txt; then
-                READY=1
-                break
-              fi
-              sleep 3
-            done
-            adb shell ps -A > release-diagnostics/ardyil-120-processes.txt || true
-            adb shell dumpsys activity activities > release-diagnostics/ardyil-120-activities.txt || true
-            adb shell dumpsys window windows > release-diagnostics/ardyil-120-windows.txt || true
-            adb shell dumpsys package com.ardyil.ultimate > release-diagnostics/ardyil-120-package.txt || true
-            adb exec-out screencap -p > release-diagnostics/ardyil-120-screen.png || true
-            adb shell uiautomator dump /sdcard/ardyil-120-ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ardyil-120-ui.xml release-diagnostics/ardyil-120-ui.xml >/dev/null 2>&1 || true
-            adb logcat -d -v threadtime > release-diagnostics/ardyil-120-logcat.txt || true
-            ACTIVITY_STATE="$(grep -E 'mResumedActivity|topResumedActivity' release-diagnostics/ardyil-120-activities.txt | tail -n 4 || true)"
-            PROCESS_STATE="$(grep -F 'com.ardyil.ultimate' release-diagnostics/ardyil-120-processes.txt | head -n 4 || true)"
-            printf '%s\n' "$ACTIVITY_STATE" > release-diagnostics/ardyil-120-resumed-activity.txt
-            if [ -z "$PROCESS_STATE" ]; then
-              echo "::error::ARDYIL 120.0 process is not listed after launch. Inspect uploaded logcat and activity diagnostics."
-              grep -E "FATAL EXCEPTION|AndroidRuntime|Process: com\.ardyil\.ultimate|Fatal signal|ANR in" release-diagnostics/ardyil-120-logcat.txt | tail -n 200 || true
-              exit 1
-            fi
-            if ! printf '%s' "$ACTIVITY_STATE" | grep -Fq 'com.ardyil.ultimate/.MainActivity'; then
-              echo "::error::The ARDYIL 120.0 MainActivity was not confirmed as resumed."
-              exit 1
-            fi
-            if [ "$READY" -ne 1 ]; then
-              echo "::error::The ARDYIL 120.0 Activity remained alive but did not report its first draw within 45 seconds."
-              grep -E "FATAL EXCEPTION|AndroidRuntime|Process: com\.ardyil\.ultimate|Fatal signal|ANR in" release-diagnostics/ardyil-120-logcat.txt | tail -n 200 || true
-              exit 1
-            fi
-            echo "ARDYIL 120.0 update and UI first-draw smoke test passed."
+          script: bash scripts/smoke-test-android-v120.sh
       - name: Upload Android 13 emulator diagnostics
         if: always()
         uses: actions/upload-artifact@v4
