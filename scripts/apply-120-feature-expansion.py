@@ -19,6 +19,9 @@ LAUNCH = r"""
       <button class="a120-launch" type="button" id="ardyil120OpenWriting">
         <span class="a120-launch-icon">✍️</span><b>Writing Studio</b><small>Tulis paragraf, simpan draf, dan cek struktur dasar tulisan.</small>
       </button>
+      <button class="a120-launch" type="button" id="ardyil120OpenSpeaking">
+        <span class="a120-launch-icon">🎙️</span><b>Speaking Practice Studio</b><small>Dengarkan prompt, rekam jawaban dengan mikrofon Android, dan putar hasilnya.</small>
+      </button>
 """
 
 PANELS = r"""
@@ -87,6 +90,33 @@ PANELS = r"""
       <div class="a120x-prompt" id="a120xWritingExample" hidden></div>
       <p class="a120-note">Pemeriksaan di sini bersifat checklist dasar di perangkat, bukan penilaian AI atau koreksi grammar menyeluruh. Draf tersimpan secara lokal per akun.</p>
     </section>
+
+    <section class="a120-panel a120x-panel" id="ardyil120SpeakingPanel" hidden>
+      <div class="a120-panel-top"><div><span class="a120-kicker">SPEAK · RECORD · REVIEW</span><h3>Speaking Practice Studio</h3><p>Jawab prompt bahasa Inggris dengan suara sendiri. Dengarkan pertanyaannya, rekam jawaban, lalu putar ulang rekaman untuk mengevaluasi kelancaran dan kejelasan.</p></div><button class="a120-back" type="button" data-a120x-back>← Ringkasan</button></div>
+      <div class="a120-meta"><span id="a120xSpeakingCounter">PROMPT 1/10</span><span id="a120xSpeakingLevel">A1</span></div>
+      <div class="a120-progress"><i id="a120xSpeakingProgress"></i></div>
+      <article class="a120x-speaking-card">
+        <div class="a120-kicker">SPEAKING PROMPT</div>
+        <h3 id="a120xSpeakingQuestion"></h3>
+        <p id="a120xSpeakingGuide"></p>
+        <button type="button" class="a120-back" id="a120xPlaySpeakingPrompt">🔊 Dengarkan pertanyaan</button>
+      </article>
+      <div class="a120x-speaking-status" id="a120xSpeakingStatus" role="status" aria-live="polite">Tekan Mulai rekam ketika kamu siap berbicara.</div>
+      <div class="a120-actions">
+        <button class="btn primary" type="button" id="a120xStartSpeakingRecord">● Mulai rekam</button>
+        <button class="btn soft" type="button" id="a120xStopSpeakingRecord" disabled>■ Selesai rekam</button>
+      </div>
+      <audio id="a120xSpeakingPlayer" controls preload="none" hidden></audio>
+      <div class="a120x-actions">
+        <button type="button" class="a120-back" id="a120xShowSpeakingExample">Lihat contoh jawaban</button>
+      </div>
+      <article class="a120x-prompt" id="a120xSpeakingExample" hidden></article>
+      <div class="a120-actions">
+        <button class="btn soft" type="button" id="a120xPreviousSpeaking">← Sebelumnya</button>
+        <button class="btn primary" type="button" id="a120xNextSpeaking">Prompt berikutnya →</button>
+      </div>
+      <p class="a120-note">Rekaman disimpan secara privat di perangkat. Untuk menjaga penyimpanan, hanya rekaman terbaru yang tersedia untuk diputar; rekaman baru menggantikan file rekaman sebelumnya. Fitur ini tidak memakai pengenalan suara otomatis atau memberi skor pelafalan AI.</p>
+    </section>
 """
 
 STYLE = r"""
@@ -131,6 +161,13 @@ STYLE = r"""
 #ardyil120LearningStudio .a120x-reading h4{margin:0 0 7px;font-size:16px}
 #ardyil120LearningStudio .a120x-reading small{display:block;margin:0 0 10px;color:var(--muted)}
 #ardyil120LearningStudio .a120x-panel :is(button,select,textarea):focus-visible{outline:3px solid var(--ardyil100-focus,var(--accent));outline-offset:3px}
+#ardyil120LearningStudio .a120x-speaking-card{margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+#ardyil120LearningStudio .a120x-speaking-card h3{margin:8px 0;font-size:19px;line-height:1.35}
+#ardyil120LearningStudio .a120x-speaking-card p{margin:6px 0;color:var(--muted);font-size:11px;line-height:1.6}
+#ardyil120LearningStudio .a120x-speaking-status{margin:10px 0;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:11px;line-height:1.55}
+#ardyil120LearningStudio #a120xSpeakingPlayer{width:100%;margin:10px 0}
+#ardyil120LearningStudio #a120xSpeakingPlayer[hidden]{display:none!important}
+#ardyil120LearningStudio .a120x-actions{display:flex;justify-content:center;margin:8px 0}
 @media(max-width:560px){#ardyil120LearningStudio .a120x-topic-grid{grid-template-columns:1fr}}
 </style>
 """
@@ -284,6 +321,19 @@ SCRIPT = r"""
     opinion:{title:"An opinion I want to share",detail:"State your opinion, give two reasons, and finish with a short conclusion.",example:"I believe reading is a useful habit. It introduces new ideas and improves vocabulary. Even ten minutes a day can make a difference."}
   };
 
+  var speakingPrompts=[
+    {id:"sp01",level:"A1",question:"Please introduce yourself. What is your name and what do you do?",guide:"Sebutkan nama, pekerjaan atau kegiatan, tempat tinggal, dan satu hobi.",example:"Hello, my name is Raka. I work as a barista. I live in Bandung, and I enjoy playing the guitar.",translation:"Halo, nama saya Raka. Saya bekerja sebagai barista. Saya tinggal di Bandung dan suka bermain gitar."},
+    {id:"sp02",level:"A1",question:"What do you usually do in the morning?",guide:"Ceritakan rutinitas pagi menggunakan Present Simple dan penanda waktu.",example:"I usually wake up at six. I take a shower, prepare breakfast, and go to work.",translation:"Saya biasanya bangun pukul enam. Saya mandi, menyiapkan sarapan, lalu pergi bekerja."},
+    {id:"sp03",level:"A1",question:"What food or drink do you enjoy, and why?",guide:"Sebutkan makanan atau minuman favorit dan berikan dua alasan sederhana.",example:"I enjoy fried rice because it is delicious and easy to find. I usually eat it for lunch.",translation:"Saya suka nasi goreng karena rasanya enak dan mudah ditemukan. Saya biasanya memakannya saat makan siang."},
+    {id:"sp04",level:"A2",question:"Describe a place you like to visit in your city.",guide:"Jelaskan lokasi, suasana, kegiatan yang bisa dilakukan, dan alasan kamu menyukainya.",example:"I like visiting the city park. It is quiet in the morning, and I can walk there with my friends.",translation:"Saya suka mengunjungi taman kota. Tempat itu tenang pada pagi hari, dan saya bisa berjalan-jalan bersama teman."},
+    {id:"sp05",level:"A2",question:"Tell me about something useful you learned recently.",guide:"Gunakan Past Simple untuk menjelaskan hal yang dipelajari dan manfaatnya.",example:"Last week, I learned how to organise my study time. It helped me finish my tasks earlier.",translation:"Minggu lalu, saya belajar mengatur waktu belajar. Itu membantu saya menyelesaikan tugas lebih awal."},
+    {id:"sp06",level:"B1",question:"Describe a challenge you faced and how you handled it.",guide:"Susun jawaban menjadi situasi, tindakan yang kamu lakukan, dan hasilnya.",example:"I once had to finish an important task in a short time. I made a simple plan, focused on the main work, and asked for help when necessary.",translation:"Saya pernah harus menyelesaikan tugas penting dalam waktu singkat. Saya membuat rencana sederhana, fokus pada pekerjaan utama, dan meminta bantuan saat diperlukan."},
+    {id:"sp07",level:"B1",question:"If you had a free month, what would you do and why?",guide:"Gunakan Second Conditional untuk membayangkan rencana hipotetis.",example:"If I had a free month, I would travel around Indonesia. I would visit new places and practise speaking English with other travellers.",translation:"Jika saya punya waktu luang sebulan, saya akan berkeliling Indonesia. Saya akan mengunjungi tempat baru dan berlatih berbicara bahasa Inggris dengan wisatawan lain."},
+    {id:"sp08",level:"B1",question:"Do you think technology makes learning easier? Explain your opinion.",guide:"Sampaikan pendapat, dua alasan, dan satu contoh pengalaman.",example:"I think technology makes learning easier because information is more accessible. For example, I can practise English with offline lessons on my phone.",translation:"Menurut saya teknologi membuat belajar lebih mudah karena informasi lebih mudah diakses. Contohnya, saya bisa berlatih bahasa Inggris dengan pelajaran offline di ponsel."},
+    {id:"sp09",level:"B2",question:"Talk about a decision that changed the way you work or study.",guide:"Jelaskan kondisi sebelumnya, keputusan yang diambil, dan dampak jangka panjangnya.",example:"I decided to plan my week every Sunday. At first it felt unnecessary, but it gradually helped me prioritise important work and reduce last-minute stress.",translation:"Saya memutuskan merencanakan minggu setiap hari Minggu. Awalnya terasa tidak perlu, tetapi lama-kelamaan membantu saya menentukan prioritas dan mengurangi stres mendadak."},
+    {id:"sp10",level:"B2",question:"What personal skill would you like to improve over the next year?",guide:"Jelaskan keterampilan, alasan, rencana latihan, dan cara mengukur kemajuan.",example:"I would like to improve my public speaking. I plan to practise short talks every week, record myself, and review my clarity and confidence over time.",translation:"Saya ingin meningkatkan kemampuan berbicara di depan umum. Saya berencana berlatih berbicara singkat setiap minggu, merekam diri sendiri, lalu meninjau kejelasan dan rasa percaya diri dari waktu ke waktu."}
+  ];
+
   function escapeHTML(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
   function getState(){
     if(typeof state==="undefined"||!state||typeof state!=="object")return null;
@@ -301,6 +351,9 @@ SCRIPT = r"""
     if(!Array.isArray(x.reading.completed))x.reading.completed=[];
     if(!x.writing||typeof x.writing!=="object")x.writing={drafts:{}};
     if(!x.writing.drafts||typeof x.writing.drafts!=="object")x.writing.drafts={};
+    if(!x.speaking||typeof x.speaking!=="object")x.speaking={completed:[],attempts:0,lastPrompt:"",lastRecordedAt:""};
+    if(!Array.isArray(x.speaking.completed))x.speaking.completed=[];
+    x.speaking.attempts=Math.max(0,Number(x.speaking.attempts)||0);
     return x;
   }
   function persist(){if(typeof save==="function")save();}
@@ -313,7 +366,7 @@ SCRIPT = r"""
   function byId(id){return document.getElementById(id);}
   function hidePanels(){
     ["ardyil120Overview","ardyil120GrammarPanel","ardyil120BuilderPanel","ardyil120PlannerPanel",
-     "ardyil120GrammarClinicPanel","ardyil120VocabularyPanel","ardyil120ListeningPanel","ardyil120ReadingPanel","ardyil120WritingPanel"].forEach(function(id){var el=byId(id);if(el)el.hidden=true;});
+     "ardyil120GrammarClinicPanel","ardyil120VocabularyPanel","ardyil120ListeningPanel","ardyil120ReadingPanel","ardyil120WritingPanel","ardyil120SpeakingPanel"].forEach(function(id){var el=byId(id);if(el)el.hidden=true;});
     root.querySelectorAll("[data-120-panel]").forEach(function(btn){btn.setAttribute("aria-pressed","false");});
   }
   function openPanel(id){hidePanels();var panel=byId(id);if(panel)panel.hidden=false;}
@@ -496,6 +549,79 @@ SCRIPT = r"""
     saveWriting();
   }
 
+  // Speaking Practice Studio reuses the protected native recorder bridge.
+  var speakingIndex=0,speakingRecording=false;
+  function renderSpeaking(){
+    var item=speakingPrompts[speakingIndex],x=getState();
+    byId("a120xSpeakingCounter").textContent="PROMPT "+(speakingIndex+1)+"/"+speakingPrompts.length;
+    byId("a120xSpeakingLevel").textContent=item.level;
+    byId("a120xSpeakingProgress").style.width=Math.round((speakingIndex+1)/speakingPrompts.length*100)+"%";
+    byId("a120xSpeakingQuestion").textContent=item.question;
+    byId("a120xSpeakingGuide").textContent=item.guide;
+    byId("a120xSpeakingExample").hidden=true;
+    byId("a120xSpeakingExample").innerHTML="<b>Contoh jawaban</b><p>"+escapeHTML(item.example)+"</p><small>"+escapeHTML(item.translation)+"</small>";
+    var completed=x.speaking.completed.indexOf(item.id)!==-1;
+    byId("a120xSpeakingStatus").textContent=completed?"Prompt ini pernah direkam. Kamu boleh merekam ulang untuk memperbaiki jawaban.":"Siapkan jawabanmu, lalu tekan Mulai rekam.";
+    byId("a120xStartSpeakingRecord").disabled=speakingRecording;
+    byId("a120xStopSpeakingRecord").disabled=!speakingRecording;
+    byId("a120xPreviousSpeaking").disabled=speakingRecording||speakingIndex===0;
+    byId("a120xNextSpeaking").disabled=speakingRecording||speakingIndex===speakingPrompts.length-1;
+    byId("a120xNextSpeaking").textContent=speakingIndex===speakingPrompts.length-1?"Prompt terakhir":"Prompt berikutnya →";
+  }
+  function bindNativeRecorderCallbacks(){
+    var oldStarted=window.ardyilNativeRecordStarted;
+    window.ardyilNativeRecordStarted=function(message){
+      if(typeof oldStarted==="function")oldStarted(message);
+      speakingRecording=true;
+      byId("a120xSpeakingStatus").textContent="Mikrofon aktif. Ucapkan jawabanmu dengan tempo nyaman.";
+      byId("a120xStartSpeakingRecord").disabled=true;
+      byId("a120xStopSpeakingRecord").disabled=false;
+      byId("a120xPreviousSpeaking").disabled=true;
+      byId("a120xNextSpeaking").disabled=true;
+    };
+    var oldComplete=window.ardyilNativeRecordComplete;
+    window.ardyilNativeRecordComplete=function(url){
+      if(typeof oldComplete==="function")oldComplete(url);
+      speakingRecording=false;
+      var x=getState(),item=speakingPrompts[speakingIndex];
+      x.speaking.attempts++;
+      if(x.speaking.completed.indexOf(item.id)===-1)x.speaking.completed.push(item.id);
+      x.speaking.lastPrompt=item.id;
+      x.speaking.lastRecordedAt=new Date().toISOString();
+      persist();
+      var player=byId("a120xSpeakingPlayer");
+      player.src=url||"https://appassets.androidplatform.net/recordings/latest.m4a";
+      player.hidden=false;
+      player.style.display="block";
+      byId("a120xSpeakingStatus").textContent="Rekaman tersimpan. Putar ulang dan evaluasi kejelasan, kelancaran, serta pelafalanmu.";
+      renderSpeaking();
+    };
+    var oldError=window.ardyilNativeRecordError;
+    window.ardyilNativeRecordError=function(message){
+      if(typeof oldError==="function")oldError(message);
+      speakingRecording=false;
+      byId("a120xSpeakingStatus").textContent=message||"Rekaman gagal. Periksa izin mikrofon dan coba lagi.";
+      renderSpeaking();
+    };
+  }
+  function startSpeakingRecording(){
+    if(!window.ArdyilNative||typeof window.ArdyilNative.startRecording!=="function"){
+      byId("a120xSpeakingStatus").textContent="Perekam Android tidak tersedia pada lingkungan ini.";
+      return;
+    }
+    byId("a120xSpeakingStatus").textContent="Meminta izin mikrofon atau menyiapkan perekaman...";
+    window.ArdyilNative.startRecording();
+  }
+  function stopSpeakingRecording(){
+    if(!speakingRecording)return;
+    if(window.ArdyilNative&&typeof window.ArdyilNative.stopRecording==="function"){
+      window.ArdyilNative.stopRecording();
+    }else{
+      byId("a120xSpeakingStatus").textContent="Kontrol perekaman Android tidak tersedia.";
+    }
+  }
+  bindNativeRecorderCallbacks();
+
   root.addEventListener("click",function(event){
     var button=event.target.closest("button");if(!button||!root.contains(button))return;
     var id=button.id;
@@ -504,7 +630,8 @@ SCRIPT = r"""
       ardyil120OpenVocabulary:"ardyil120VocabularyPanel",
       ardyil120OpenListening:"ardyil120ListeningPanel",
       ardyil120OpenReading:"ardyil120ReadingPanel",
-      ardyil120OpenWriting:"ardyil120WritingPanel"
+      ardyil120OpenWriting:"ardyil120WritingPanel",
+      ardyil120OpenSpeaking:"ardyil120SpeakingPanel"
     };
     if(opens[id]){
       openPanel(opens[id]);
@@ -513,11 +640,19 @@ SCRIPT = r"""
       if(id==="ardyil120OpenListening")renderListening();
       if(id==="ardyil120OpenReading"){renderReadingSelector();startReading();}
       if(id==="ardyil120OpenWriting")loadWriting();
+      if(id==="ardyil120OpenSpeaking")renderSpeaking();
+      if(speakingRecording)stopSpeakingRecording();
       return;
     }
-    if(button.hasAttribute("data-a120x-back")){openOverview();return;}
+    if(button.hasAttribute("data-a120x-back")){if(speakingRecording)stopSpeakingRecording();openOverview();return;}
     if(button.hasAttribute("data-a120x-topic")){showGrammarTopic(button.getAttribute("data-a120x-topic"));return;}
     if(button.hasAttribute("data-a120x-speak")){speak(button.getAttribute("data-a120x-speak"));return;}
+    if(id==="a120xPlaySpeakingPrompt"){speak(speakingPrompts[speakingIndex].question,0.9);return;}
+    if(id==="a120xStartSpeakingRecord"){startSpeakingRecording();return;}
+    if(id==="a120xStopSpeakingRecord"){stopSpeakingRecording();return;}
+    if(id==="a120xShowSpeakingExample"){byId("a120xSpeakingExample").hidden=!byId("a120xSpeakingExample").hidden;return;}
+    if(id==="a120xPreviousSpeaking"){if(speakingIndex>0){speakingIndex--;renderSpeaking();}return;}
+    if(id==="a120xNextSpeaking"){if(speakingIndex<speakingPrompts.length-1){speakingIndex++;renderSpeaking();}return;}
     if(button.hasAttribute("data-a120x-grammar-answer")){
       var topic=grammarTopics.find(function(t){return t.id===currentGrammar;});if(!topic)return;
       var selected=Number(button.getAttribute("data-a120x-grammar-answer")),correct=selected===topic.a,x=getState();
@@ -560,7 +695,8 @@ SCRIPT = r"""
       vocabulary:{total:words.length,categories:categoryCounts,due:due,known:known,reviewed:Object.keys(progress).length},
       listening:{total:listening.length,completed:x.listening.completed.length,attempts:x.listening.attempts},
       reading:{total:readings.length,completed:x.reading.completed.length,attempts:x.reading.attempts,correct:x.reading.correct},
-      writing:{drafts:Object.keys(x.writing.drafts).length}
+      writing:{drafts:Object.keys(x.writing.drafts).length},
+      speaking:{total:speakingPrompts.length,completed:x.speaking.completed.length,attempts:x.speaking.attempts,lastPrompt:x.speaking.lastPrompt,lastRecordedAt:x.speaking.lastRecordedAt}
     };
   };
   // Keep the legacy overview counters and the original three modules unchanged.
@@ -607,7 +743,7 @@ def main() -> int:
     body = html.lower().rfind("</body>")
     html = html[:body] + SCRIPT + "\n" + html[body:]
     path.write_text(html, encoding="utf-8")
-    print("ARDYIL 120.0 feature expansion injected: grammar clinic, 120 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, and personal writing drafts.")
+    print("ARDYIL 120.0 feature expansion injected: grammar clinic, 120 spaced-repetition vocabulary cards, 10 listening dictations, 4 reading passages, personal writing drafts, and 10 native-microphone speaking prompts.")
     return 0
 
 if __name__ == "__main__":
