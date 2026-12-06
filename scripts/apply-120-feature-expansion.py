@@ -333,6 +333,7 @@ SCRIPT = r"""
     {id:"sp09",level:"B2",question:"Talk about a decision that changed the way you work or study.",guide:"Jelaskan kondisi sebelumnya, keputusan yang diambil, dan dampak jangka panjangnya.",example:"I decided to plan my week every Sunday. At first it felt unnecessary, but it gradually helped me prioritise important work and reduce last-minute stress.",translation:"Saya memutuskan merencanakan minggu setiap hari Minggu. Awalnya terasa tidak perlu, tetapi lama-kelamaan membantu saya menentukan prioritas dan mengurangi stres mendadak."},
     {id:"sp10",level:"B2",question:"What personal skill would you like to improve over the next year?",guide:"Jelaskan keterampilan, alasan, rencana latihan, dan cara mengukur kemajuan.",example:"I would like to improve my public speaking. I plan to practise short talks every week, record myself, and review my clarity and confidence over time.",translation:"Saya ingin meningkatkan kemampuan berbicara di depan umum. Saya berencana berlatih berbicara singkat setiap minggu, merekam diri sendiri, lalu meninjau kejelasan dan rasa percaya diri dari waktu ke waktu."}
   ];
+  if(speakingPrompts.length!==10)throw new Error("Speaking Practice Studio requires exactly 10 guided prompts.");
 
   function escapeHTML(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
   function getState(){
