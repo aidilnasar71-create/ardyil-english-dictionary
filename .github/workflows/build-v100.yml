@@ -113,8 +113,8 @@ jobs:
           test -s "$ASSET_DIR/kamus.html"
           python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
           python3 scripts/patch-duolingo-ui-regression.py scripts/test-ardyil-ui.py
-          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-100-design.py "$ASSET_DIR"
+          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
       - name: Promote and verify ARDYIL 100.0 identity
         shell: bash
         run: |
