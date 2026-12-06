@@ -246,7 +246,7 @@ def main() -> int:
         raise SystemExit(f"Packaged HTML not found: {path}")
     html = path.read_text(encoding="utf-8")
     if 'id="mistakeReviewDashboardCard"' not in html:
-        raise SystemExit("ARDYIL 57.2 dashboard anchor was not found; refusing an unsafe injection.")
+        raise SystemExit("ARDYIL 120.0 dashboard anchor was not found; refusing an unsafe injection.")
     if 'id="ardyil-120-learning-program-style"' in html or 'id="ardyil-120-learning-program-script"' in html:
         raise SystemExit("ARDYIL 120.0 learning program is already injected; refusing a duplicate.")
     if "</head>" not in html or "</body>" not in html:
