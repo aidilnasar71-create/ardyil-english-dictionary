@@ -166,16 +166,27 @@ def main() -> int:
                 raise AssertionError("The new intro version must not be marked complete before the learner starts.")
             narration = page.evaluate("""() => {
                 window.__ardyilNativeCalls.length = 0;
-                if (typeof speakTutorNarration !== "function") return null;
-                speakTutorNarration(
+                const diagnostic = {
+                    helperType: typeof window.speakTutorNarration,
+                    nativeBridge: Boolean(window.ArdyilNative),
+                    nativeSpeakType: typeof window.ArdyilNative?.speak,
+                    autoVoice: window.state?.autoVoice ?? null
+                };
+                if (typeof window.speakTutorNarration !== "function") return {diagnostic};
+                window.speakTutorNarration(
                     "Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.",
                     "id-ID"
                 );
-                return window.__ardyilNativeCalls.find(call =>
-                    call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"));
+                return {
+                    diagnostic,
+                    calls: window.__ardyilNativeCalls.slice(),
+                    narration: window.__ardyilNativeCalls.find(call =>
+                        call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))
+                };
             }""")
+            narration = narration.get("narration") if narration else None
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
-                raise AssertionError(f"Natural tutor narration helper did not forward the expected Android TTS profile: {narration}")
+                raise AssertionError(f"Natural tutor narration helper did not forward the expected Android TTS profile. Diagnostic: {json.dumps(narration, ensure_ascii=False)}")
 
             # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
             page.locator("#splashNext").click()
