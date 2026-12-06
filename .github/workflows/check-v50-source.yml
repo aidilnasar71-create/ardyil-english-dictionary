@@ -22,6 +22,7 @@ on:
       - 'scripts/check-dictionary-10k.py'
       - 'scripts/apply-120-learning-program.py'
       - 'scripts/check-ardyil-120-features.py'
+      - 'scripts/patch-120-ui-test.py'
       - '.github/workflows/check-v50-source.yml'
   push:
     branches:
@@ -105,6 +106,7 @@ jobs:
           python3 scripts/apply-120-learning-program.py "$ASSET_DIR/index.html"
           python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
           python3 scripts/check-ardyil-120-features.py "$ASSET_DIR/index.html"
+          python3 scripts/patch-120-ui-test.py scripts/test-ardyil-ui.py
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
           python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
