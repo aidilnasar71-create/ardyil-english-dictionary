@@ -675,7 +675,7 @@ def main() -> int:
             passed.append("120.0 Grammar Clinic: 12 bilingual lessons, interactive checkpoints, and saved completion")
 
             page.locator("#ardyil120OpenVocabulary").click()
-            if page.locator("#a120xVocabStats").inner_text().find("36") == -1:
+            if page.locator("#a120xVocabStats").inner_text().find("120") == -1:
                 raise AssertionError("Vocabulary Master must load its 36 offline vocabulary cards.")
             page.locator("#a120xVocabFlip").click()
             page.locator("#a120xVocabKnown").click()
@@ -683,7 +683,7 @@ def main() -> int:
             if expansion_snapshot["vocabulary"]["reviewed"] != 1:
                 raise AssertionError(f"Vocabulary Master review state was not saved: {expansion_snapshot}")
             page.locator("#a120xVocabFilter").select_option("due")
-            if page.locator("#a120xVocabCard").get_attribute("data-pool-size") != "35":
+            if page.locator("#a120xVocabCard").get_attribute("data-pool-size") != "119":
                 raise AssertionError("Vocabulary Master due filter did not remove the card just scheduled for tomorrow.")
             passed.append("120.0 Vocabulary Master: 36 themed words, due queue, and persisted spaced-repetition intervals")
 
