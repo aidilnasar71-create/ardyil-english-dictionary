@@ -23,6 +23,7 @@ Continue ARDYIL without replacing the learning application with a demo, renaming
 - Listening Dictation: 10 A1–B2 sentences with normal and slow playback. Learners play device speech, type the sentence they heard, receive exact-match feedback, and save completed items. Speech availability depends on the device's installed English TTS voice.
 - Reading Comprehension: four bilingual passages with read-aloud and a tested retry flow at A1–B2 with three comprehension questions per passage, per-answer explanations, and saved passage completion.
 - Writing Studio: five guided writing prompts, live word count, basic local writing checklist, example responses, and account-scoped saved drafts. This is a checklist, not AI grammar grading.
+- Speaking Practice Studio: 10 guided A1–B2 speaking prompts, native Android TTS for prompt playback, native microphone recording, latest-recording playback, and account-scoped prompt completion. The app retains only the most recent audio file and does not claim automatic pronunciation scoring.
 
 ### Persistence and offline operation
 - New module state is stored under `state.ardyil120.expansion`, within the existing active learner state and existing `save()` persistence path.
