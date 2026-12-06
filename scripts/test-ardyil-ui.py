@@ -164,16 +164,17 @@ def main() -> int:
                 raise AssertionError("An update from a previously seen intro must show the complete new intro.")
             if page.evaluate("localStorage.getItem('ardyil_cinematic_intro_seen_v3')") is not None:
                 raise AssertionError("The new intro version must not be marked complete before the learner starts.")
-            narration = page.evaluate("""() => {
+            tts_result = page.evaluate("""() => {
                 window.__ardyilNativeCalls.length = 0;
                 const diagnostic = {
-                    helperType: typeof window.speakTutorNarration,
+                    helperType: typeof window.ardyilSpeakTutorNarration,
                     nativeBridge: Boolean(window.ArdyilNative),
                     nativeSpeakType: typeof window.ArdyilNative?.speak,
-                    autoVoice: window.state?.autoVoice ?? null
+                    autoVoice: typeof state !== "undefined" ? state.autoVoice : null,
+                    pageErrors: window.__ardyilTestPageErrors || []
                 };
-                if (typeof window.speakTutorNarration !== "function") return {diagnostic};
-                window.speakTutorNarration(
+                if (typeof window.ardyilSpeakTutorNarration !== "function") return {diagnostic};
+                window.ardyilSpeakTutorNarration(
                     "Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.",
                     "id-ID"
                 );
@@ -184,9 +185,9 @@ def main() -> int:
                         call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))
                 };
             }""")
-            narration = narration.get("narration") if narration else None
+            narration = tts_result.get("narration") if tts_result else None
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
-                raise AssertionError(f"Natural tutor narration helper did not forward the expected Android TTS profile. Diagnostic: {json.dumps(narration, ensure_ascii=False)}")
+                raise AssertionError(f"Natural tutor narration helper did not forward the expected Android TTS profile. Diagnostic: {json.dumps(tts_result, ensure_ascii=False)}")
 
             # The first scene hooks attention; the second scene is a hands-on S-V-O mini lesson.
             page.locator("#splashNext").click()
