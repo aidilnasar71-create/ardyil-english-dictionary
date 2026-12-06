@@ -278,6 +278,7 @@ SCRIPT = r"""
     var x=getState();if(!x)return;
     vocabStats();
     var card=byId("a120xVocabCard");
+    card.setAttribute("data-pool-size",String(vocabPool.length));
     if(!vocabPool.length){card.textContent="Tidak ada kata pada filter ini. Pilih semua kosakata atau tema lain.";byId("a120xVocabAgain").disabled=true;byId("a120xVocabKnown").disabled=true;return;}
     var word=vocabPool[vocabIndex%vocabPool.length],p=vocabCardState(word);
     card.innerHTML='<div class="a120x-vocab-word">'+escapeHTML(word.word)+'</div><div class="a120x-vocab-example">'+escapeHTML(word.pos)+' · '+escapeHTML(word.category)+'</div>'+(vocabRevealed?'<div class="a120x-vocab-meaning">'+escapeHTML(word.meaning)+'</div><div class="a120x-vocab-example">'+escapeHTML(word.example)+'</div><button type="button" class="a120x-vocab-flip" id="a120xVocabFlip">Sembunyikan arti</button>':'<button type="button" class="a120x-vocab-flip" id="a120xVocabFlip">Lihat arti dan contoh</button>')+'<div class="a120x-vocab-example">Tahap pengulangan: '+p.stage+'/4 · '+(p.dueAt<=todayKey()?'Siap diulang':'Jadwal berikutnya '+p.dueAt)+'</div><div class="a120-actions"><button type="button" class="a120-back" id="a120xVocabSpeak">🔊 Dengarkan kata</button></div>';
