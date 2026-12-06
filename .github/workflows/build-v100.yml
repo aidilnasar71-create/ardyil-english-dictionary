@@ -101,10 +101,7 @@ jobs:
             exit 1
           fi
           echo "Verified no MP4/M4V assets will be packaged."
-          python3 scripts/promote-100-release.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
-          python3 scripts/check-ardyil-100-design.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
-          python3 scripts/apply-100-upgrade.py "$ASSET_DIR/index.html"
-          python3 scripts/check-100-upgrade.py "$ASSET_DIR/index.html"
+
       - name: Run offline browser interaction and theme contrast tests
         shell: bash
         run: |
@@ -116,6 +113,10 @@ jobs:
           test -s "$ASSET_DIR/index.html"
           test -s "$ASSET_DIR/kamus.html"
           python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
+          python3 scripts/promote-100-release.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
+          python3 scripts/check-ardyil-100-design.py "$PROJECT_DIR" "$ASSET_DIR/index.html"
+          python3 scripts/apply-100-upgrade.py "$ASSET_DIR/index.html"
+          python3 scripts/check-100-upgrade.py "$ASSET_DIR/index.html"
           python3 scripts/patch-duolingo-ui-regression.py scripts/test-ardyil-ui.py
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-100-design.py "$ASSET_DIR"
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
