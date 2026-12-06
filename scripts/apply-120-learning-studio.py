@@ -552,9 +552,12 @@ def main() -> int:
     html = path.read_text(encoding="utf-8")
     if html.count('id="ardyil-120-learning-studio-style"') or html.count('id="ardyil-120-learning-studio-script"') or html.count('id="ardyil120LearningStudio"'):
         raise SystemExit("ARDYIL 120.0 learning studio markers already exist; refusing duplicate injection.")
-    anchor = '  <div class="surface release-feedback">'
+    anchor = ' <h2 class="release-section-title">Alat belajar personal</h2>'
     if html.count(anchor) != 1:
-        raise SystemExit("Unique Fitur Belajar insertion point was not found.")
+        raise SystemExit(
+            "Unique Fitur Belajar heading was not found "
+            f"(matches={html.count(anchor)})."
+        )
     html = html.replace(anchor, PANEL + "\n" + anchor, 1)
     head = html.lower().find("</head>")
     if head < 0:
