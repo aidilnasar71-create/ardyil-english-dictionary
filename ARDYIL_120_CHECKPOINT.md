@@ -45,6 +45,17 @@ Workflow run: [47684833598](https://github.com/aidilnasar71-create/ardyil-englis
 - [x] Signed APK SHA-256: `5d0772f6ea4346b46cab747f20949b58743ccbd37a4c5f1eedaa2c417ee5b870`.
 - [x] Release signing certificate SHA-256 expected and accepted by the workflow: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`.
 
+## Latest pipeline investigation — 7 December 2026
+
+The original run #15 installed the 100.0 baseline and updated it to 120.0 successfully. Its diagnostic ActivityManager dump showed `com.ardyil.ultimate/.MainActivity` in RESUMED state with a live process record. That run did not prove the WebView had completed its first draw; its smoke-test command failed because the emulator action split a multi-line shell conditional into separate commands.
+
+Additional CI corrections:
+- Run #16 confirmed the existing signing certificate SHA-256, but its macOS signing job stopped at the Linux-only `stat -c%s` command. Size and checksum commands were made cross-platform.
+- The sign job now uses the Intel macOS runner for Android emulator virtualization.
+- The emulator smoke test now lives in `scripts/smoke-test-android-v120.sh`, called as one command. It checks the 100.0 → 120.0 in-place update, process presence, resumed MainActivity, and WebView first draw within 45 seconds, while retaining logcat, activity, package, process, UI-dump, and screenshot diagnostics.
+- Latest workflow source commit: `a7aaf615daf434d3a0d6e6b0bafd80fdc8f14466`.
+- Latest validation run: [47690055024](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47690055024), run #20. The build/browser validation is still in progress at this checkpoint; no final emulator pass is claimed.
+
 ## Remaining release gates
 - [ ] Complete the Android 13 emulator in-place update test: install signed 100.0 baseline (versionCode 10001), update with signed 120.0 (versionCode 12001), then launch the app. The test was still running when this checkpoint was written; no pass is claimed here.
 - [ ] Install 120.0 as an update over the existing ARDYIL app on Infinix Smart 8 / Android 13 without uninstalling or clearing app data.
