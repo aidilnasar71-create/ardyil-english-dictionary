@@ -57,7 +57,7 @@ REQUIRED = [
     'speaking:{total:speakingPrompts.length',
     'categoryCounts={daily:0,work:0,travel:0,feelings:0}',
     'categories:categoryCounts',
-    'Jadwal bertambah bertahap 1 → 3 → 7 → 14 hari',
+    'addDays([1,3,7,14][Math.max(0,p.stage-1)])',
 ]
 
 def main() -> int:
