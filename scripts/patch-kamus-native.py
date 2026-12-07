@@ -511,13 +511,13 @@ if dictionary_stage2_marker not in s:
     entry_count_display = f"{len(dictionary_entries):,}".replace(",", ".")
     category_count_display = f"{category_count:,}".replace(",", ".")
     s, entry_badges = re.subn(
-        r'(<span class="hero-stat"><b>)[^<]+(</b>\\s*entri</span>)',
+        r'(<span class="hero-stat"><b>)[^<]+(</b>\s*entri</span>)',
         lambda match: f"{match.group(1)}{entry_count_display}{match.group(2)}",
         s,
         count=1,
     )
     s, category_badges = re.subn(
-        r'(<span class="hero-stat"><b>)[^<]+(</b>\\s*kategori</span>)',
+        r'(<span class="hero-stat"><b>)[^<]+(</b>\s*kategori</span>)',
         lambda match: f"{match.group(1)}{category_count_display}{match.group(2)}",
         s,
         count=1,
