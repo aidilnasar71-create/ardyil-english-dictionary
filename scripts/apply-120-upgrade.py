@@ -14,7 +14,7 @@ body[data-ardyil-theme] #ardyil120CommandCenter{
   position:relative;isolation:isolate;overflow:hidden;margin:18px 0 24px;
   padding:clamp(17px,3vw,26px);border:1px solid var(--line);border-radius:26px;
   background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--accent-soft) 65%,var(--paper)));
-  color:var(--ink);box-shadow:var(--shadow)
+  color:var(--ink);box-shadow:0 14px 32px rgba(15,10,28,.10)
 }
 body[data-ardyil-theme] #ardyil120CommandCenter:before{
   content:"";position:absolute;z-index:-1;width:230px;height:230px;border-radius:50%;
@@ -47,7 +47,7 @@ body[data-ardyil-theme] .ardyil120-grid{
 }
 body[data-ardyil-theme] .ardyil120-focus{
   min-width:0;padding:19px;border-radius:21px;
-  background:linear-gradient(135deg,var(--navy),color-mix(in srgb,var(--accent2) 32%,var(--navy)));
+  background:linear-gradient(135deg,#211b32,#4a3a5e);
   color:#fff;box-shadow:0 12px 26px rgba(20,15,32,.13)
 }
 body[data-ardyil-theme] .ardyil120-focus-label{
