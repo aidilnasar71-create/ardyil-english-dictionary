@@ -312,8 +312,13 @@ SCRIPT = r"""
     button.addEventListener('click', () => {
       const setting=byId('ardyilThemeSetting');
       if(!setting) return;
-      setting.value=button.dataset.ardyil120Theme;
-      setting.dispatchEvent(new Event('change',{bubbles:true}));
+      const theme=button.dataset.ardyil120Theme;
+      setting.value=theme;
+      if(typeof state!=='undefined' && state) state.designTheme=theme;
+      if(typeof applyExperiencePreferences==='function') applyExperiencePreferences();
+      if(typeof save==='function') save();
+      else setting.dispatchEvent(new Event('change',{bubbles:true}));
+      if(typeof toast==='function') toast('Tema ARDYIL diperbarui.');
       renderArdyil120ControlCenter();
     });
   });
