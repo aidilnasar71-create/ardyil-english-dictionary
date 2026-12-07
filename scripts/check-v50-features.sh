@@ -47,9 +47,9 @@ require_text "$NATIVE" 'textToSpeech.setPitch(1.0f);'
 require_text "$HTML" 'id="appSplash"'
 require_text "$HTML" 'id="dashboardAnalytics"'
 require_text "$HTML" 'id="page-dashboard"'
-require_text "$VERSION_PREPARER" 'versionCode -> 12000'
+require_text "$VERSION_PREPARER" 'versionCode -> 12002'
 require_text "$VERSION_PREPARER" 'versionName -> 120.0'
-require_text "$VERSION_PREPARER" 'versionCode 12000, versionName 120.0.'
+require_text "$VERSION_PREPARER" 'versionCode 12002, versionName 120.0.'
 require_text "scripts/apply-120-learning-program.py" "Program Momentum 30 Hari"
 require_text "scripts/check-ardyil-120-features.py" "ARDYIL 120.0 feature check passed"
 require_text "scripts/patch-120-ui-test.py" "ARDYIL 120.0 browser smoke test"
