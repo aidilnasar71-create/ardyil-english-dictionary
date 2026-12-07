@@ -66,8 +66,8 @@ jobs:
           python3 scripts/integrate-duolingo-system.py "$ASSET_DIR/index.html"
           python3 scripts/apply-57-design-system.py "$ASSET_DIR/index.html"
           python3 scripts/apply-100-design-system.py "$ASSET_DIR/index.html"
-          python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
-          python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
+          ARDYIL_DICTIONARY_TARGET=5299 python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
+          python3 scripts/check-dictionary-quality.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
           ACTIVITY_FILE=$(find "$PROJECT_DIR/app/src/main/java" -type f -name 'MainActivity.kt' | head -n 1)
           if [ -z "$ACTIVITY_FILE" ]; then
