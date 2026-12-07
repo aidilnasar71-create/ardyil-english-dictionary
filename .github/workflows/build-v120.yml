@@ -286,6 +286,7 @@ jobs:
           run-id: 47674629482
           github-token: ${{ github.token }}
       - name: Install ARDYIL 100.0 then update to 120.0 on Android 13 emulator
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
