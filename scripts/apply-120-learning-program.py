@@ -252,7 +252,13 @@ def main() -> int:
     if "</head>" not in html or "</body>" not in html:
         raise SystemExit("HTML document closing tags are missing.")
     html = html.replace("</head>", STYLE + "\n</head>", 1)
-    html = html.replace("</body>", SCRIPT + "\n</body>", 1)
+    # The certificate HTML is embedded in a JavaScript string and contains its own
+    # literal </body>. Insert before the document's final closing body tag, not the
+    # first textual occurrence, or the injected script corrupts the main app script.
+    body_end = html.rfind("</body>")
+    if body_end < 0:
+        raise SystemExit("HTML body closing tag was not found for the learning-program injection.")
+    html = html[:body_end] + SCRIPT + "\n" + html[body_end:]
     path.write_text(html, encoding="utf-8")
     print("ARDYIL 120.0 Momentum 30-day program injected into the offline academy.")
     return 0
