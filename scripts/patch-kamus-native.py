@@ -522,7 +522,7 @@ if dictionary_stage2_marker not in s:
         s,
         count=1,
     )
-    if entry_badges != 1 or category_badges != 1:
+    if 'class="hero-stats"' in s and (entry_badges != 1 or category_badges != 1):
         raise SystemExit("Ringkasan jumlah entri/kategori kamus tidak dapat diperbarui.")
     s = s.replace(
         "count.textContent='4.000 entri tersimpan';",
