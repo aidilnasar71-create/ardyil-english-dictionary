@@ -284,7 +284,7 @@ SCRIPT = r"""
 
     const theme = document.body.dataset.ardyilTheme || 'ivory';
     document.querySelectorAll('[data-ardyil-120-theme]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.ardyil120Theme===theme));
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-ardyil-120-theme')===theme));
     });
   }
 
@@ -306,13 +306,13 @@ SCRIPT = r"""
   }
 
   document.querySelectorAll('[data-ardyil-120-action]').forEach(button => {
-    button.addEventListener('click', () => runAction(button.dataset.ardyil120Action));
+    button.addEventListener('click', () => runAction(button.getAttribute('data-ardyil-120-action')));
   });
   document.querySelectorAll('[data-ardyil-120-theme]').forEach(button => {
     button.addEventListener('click', () => {
       const setting=byId('ardyilThemeSetting');
       if(!setting) return;
-      const theme=button.dataset.ardyil120Theme;
+      const theme=button.getAttribute('data-ardyil-120-theme');
       setting.value=theme;
       if(typeof state!=='undefined' && state) state.designTheme=theme;
       if(typeof applyExperiencePreferences==='function') applyExperiencePreferences();
