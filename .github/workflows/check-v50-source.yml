@@ -1,4 +1,4 @@
-name: Validate ARDYIL 57.2 Source and Storage Integrity (No APK)
+name: Validate ARDYIL 120.0 Source and Storage Integrity (No APK)
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
       - 'native-android/**'
       - 'scripts/check-v50-features.sh'
       - 'scripts/apply-57-design-system.py'
+      - 'scripts/apply-120-upgrade.py'
       - 'scripts/check-ardyil-57-design.py'
       - 'scripts/test-storage-foundation.js'
       - 'scripts/test-ardyil-ui.py'
@@ -32,6 +33,7 @@ on:
       - feature/ardyil-57-0-design-system-sound
       - feature/ardyil-57-1-quiz-contrast
       - feature/ardyil-57-2-accessibility
+      - feature/ardyil-120-0-premium-control-center
     paths:
       - 'ardyil50-offline.html'
       - 'ARDYIL_50_Online_Android_Project_Source.zip'
@@ -39,6 +41,7 @@ on:
       - 'AndroidManifest.xml'
       - 'scripts/check-v50-features.sh'
       - 'scripts/apply-57-design-system.py'
+      - 'scripts/apply-120-upgrade.py'
       - 'scripts/check-ardyil-57-design.py'
       - 'scripts/test-storage-foundation.js'
       - 'scripts/check-audio-core.sh'
@@ -65,7 +68,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate ARDYIL 57.2 source
+      - name: Validate ARDYIL 120.0 source
         shell: bash
         run: |
           set -euo pipefail
@@ -97,6 +100,7 @@ jobs:
           test -s "$ASSET_DIR/kamus.html"
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
           python3 scripts/apply-57-design-system.py "$ASSET_DIR/index.html"
+          python3 scripts/apply-120-upgrade.py "$ASSET_DIR/index.html"
           python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
           python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
