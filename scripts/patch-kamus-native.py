@@ -501,6 +501,29 @@ if dictionary_stage2_marker not in s:
 
     updated_json = json.dumps(dictionary_entries, ensure_ascii=False, separators=(",", ":"))
     s = s[:data_match.start(2)] + updated_json + s[data_match.end(2):]
+
+    # Keep the visible dictionary summary tied to the actual packaged dataset.
+    category_count = len({
+        str(item.get("category", "")).strip()
+        for item in dictionary_entries
+        if isinstance(item, dict) and str(item.get("category", "")).strip()
+    })
+    entry_count_display = f"{len(dictionary_entries):,}".replace(",", ".")
+    category_count_display = f"{category_count:,}".replace(",", ".")
+    s, entry_badges = re.subn(
+        r'(<span class="hero-stat"><b>)[^<]+(</b>\s*entri</span>)',
+        lambda match: f"{match.group(1)}{entry_count_display}{match.group(2)}",
+        s,
+        count=1,
+    )
+    s, category_badges = re.subn(
+        r'(<span class="hero-stat"><b>)[^<]+(</b>\s*kategori</span>)',
+        lambda match: f"{match.group(1)}{category_count_display}{match.group(2)}",
+        s,
+        count=1,
+    )
+    if 'class="hero-stats"' in s and (entry_badges != 1 or category_badges != 1):
+        raise SystemExit("Ringkasan jumlah entri/kategori kamus tidak dapat diperbarui.")
     s = s.replace(
         "count.textContent='4.000 entri tersimpan';",
         "count.textContent=DICTIONARY.length.toLocaleString('id-ID')+' entri tersimpan';",

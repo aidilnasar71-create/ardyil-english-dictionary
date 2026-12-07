@@ -72,6 +72,13 @@ def main() -> int:
         asset_dir / "kamus.html",
         asset_dir / "ardyil-logo.svg",
     ]
+    html_source = (asset_dir / "index.html").read_text(encoding="utf-8")
+    print("[ARDYIL_120_SOURCE_DIAGNOSTIC] " + json.dumps({
+        "file_has_root": 'id="ardyil120LearningStudio"' in html_source,
+        "root_count": html_source.count('id="ardyil120LearningStudio"'),
+        "file_has_script": 'id="ardyil-120-learning-studio-script"' in html_source,
+        "file_size": len(html_source),
+    }, ensure_ascii=False))
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("Required browser test assets are missing: " + ", ".join(missing))
@@ -90,7 +97,28 @@ def main() -> int:
             context = browser.new_context(viewport={"width": 360, "height": 800})
             page = context.new_page()
             page.on("pageerror", lambda error: page_errors.append(str(error) + " | " + str(getattr(error, "stack", ""))))
-            page.add_init_script("window.__ardyilTestPageErrors = []")
+            page.add_init_script("window.__ardyilTestPageErrors = []; window.__ardyil120MutationLog = [];")
+            page.add_init_script("""
+                (() => {
+                  const has120 = (node) => {
+                    if (!node || node.nodeType !== 1) return false;
+                    return node.id === "ardyil120LearningStudio" ||
+                      Boolean(node.querySelector && node.querySelector("#ardyil120LearningStudio"));
+                  };
+                  const observer = new MutationObserver((records) => {
+                    for (const record of records) {
+                      for (const node of record.addedNodes) {
+                        if (has120(node)) window.__ardyil120MutationLog.push("added");
+                      }
+                      for (const node of record.removedNodes) {
+                        if (has120(node)) window.__ardyil120MutationLog.push("removed");
+                      }
+                    }
+                  });
+                  observer.observe(document, {childList: true, subtree: true});
+                  window.__ardyil120ObserverReady = true;
+                })();
+            """)
             page.on("pageerror", lambda error: page.evaluate("(message) => window.__ardyilTestPageErrors.push(message)", str(error) + " | " + str(getattr(error, "stack", ""))))
             page.add_init_script(
                 """
@@ -560,6 +588,170 @@ def main() -> int:
             if page.locator("#motivationDayLabel").inner_text() == "":
                 raise AssertionError("The 365-day quote browser did not navigate.")
             activate_destination(page, "fitur")
+            # ARDYIL 120.0 learning studio is tested in this authenticated,
+            # fully onboarded browser session so the real navigation shell is active.
+            visibility_diagnostic = page.evaluate("""() => {
+                const node = document.getElementById("ardyil120LearningStudio");
+                const page = document.getElementById("page-fitur");
+                const chain = [];
+                for (let current = node; current && chain.length < 8; current = current.parentElement) {
+                    const style = getComputedStyle(current);
+                    const rect = current.getBoundingClientRect();
+                    chain.push({
+                        tag: current.tagName,
+                        id: current.id,
+                        className: String(current.className || ""),
+                        hidden: current.hidden,
+                        display: style.display,
+                        visibility: style.visibility,
+                        width: Math.round(rect.width),
+                        height: Math.round(rect.height)
+                    });
+                }
+                return {
+                    featurePageClass: page ? page.className : "missing",
+                    featurePageHidden: page ? page.hidden : null,
+                    rootFound: Boolean(node),
+                    rootInDocumentHTML: document.documentElement.innerHTML.includes("ardyil120LearningStudio"),
+                    rootTextInFeaturePage: Boolean(page && page.innerHTML.includes("ardyil120LearningStudio")),
+                    mutationLog: window.__ardyil120MutationLog || [],
+                    pageHtmlStart: page ? page.innerHTML.slice(0, 550) : "missing",
+                    rootChain: chain,
+                    goFunction: typeof window.go,
+                    activeAccountId: window.activeAccountId || null,
+                    bodyClass: document.body.className
+                };
+            }""")
+            if not page.locator("#ardyil120LearningStudio").is_visible():
+                print("[ARDYIL_120_VISIBILITY_DIAGNOSTIC] " + json.dumps(visibility_diagnostic, ensure_ascii=False))
+            page.locator("#ardyil120LearningStudio").wait_for(state="visible", timeout=10000)
+            page.locator("#ardyil120OpenGrammar").click()
+            page.locator("#ardyil120StartGrammar").click()
+            page.locator("#ardyil120Choices [data-120-option]").first.wait_for(timeout=10000)
+            answer_index = page.locator("#ardyil120Choices").get_attribute("data-answer-index")
+            if answer_index is None:
+                raise AssertionError("Grammar Sprint did not expose the current answer index.")
+            page.locator(f"#ardyil120Choices [data-120-option='{answer_index}']").click()
+            page.locator("#ardyil120GrammarFeedback").wait_for(state="visible", timeout=5000)
+            grammar_feedback = page.locator("#ardyil120GrammarFeedback").inner_text()
+            grammar_snapshot = page.evaluate("window.ardyil120LearningSnapshot()")
+            if "Benar." not in grammar_feedback:
+                raise AssertionError(f"Grammar Sprint did not show correct-answer feedback: {grammar_feedback}")
+            if grammar_snapshot["grammar"]["attempts"] != 1 or grammar_snapshot["grammar"]["correct"] != 1:
+                raise AssertionError(f"Grammar Sprint progress was not saved to the student account: {grammar_snapshot}")
+            passed.append("120.0 Grammar Sprint: 24-question offline bank, interactive answer feedback, and account-scoped score")
+
+            page.locator("#ardyil120OpenBuilder").click()
+            page.locator("#ardyil120BuilderTokens [data-120-token]").first.wait_for(timeout=5000)
+            first_token = page.locator("#ardyil120BuilderTokens [data-120-token]").first
+            first_token.click()
+            builder_selection = page.locator("#ardyil120BuilderSelection").inner_text()
+            if not builder_selection or builder_selection == "Kata pilihanmu akan muncul di sini.":
+                raise AssertionError("Sentence Builder did not accept a selected word.")
+            passed.append("120.0 Sentence Builder: eight offline word-order tasks and interactive token selection")
+
+            page.locator("#ardyil120OpenPlanner").click()
+            task = page.locator("#ardyil120TaskList [data-120-task]").first
+            task.wait_for(timeout=5000)
+            task.click()
+            planner_snapshot = page.evaluate("window.ardyil120LearningSnapshot()")
+            if planner_snapshot["planner"]["done"] != 1:
+                raise AssertionError(f"Weekly Study Planner did not save the selected task: {planner_snapshot}")
+            passed.append("120.0 Weekly Study Planner: seven-day calendar and account-scoped task persistence")
+            page.locator("#ardyil120PlannerPanel [data-120-back]").click()
+
+            # Expanded 120.0 offline tools: lessons, spaced repetition, dictation, reading, and writing.
+            page.locator("#ardyil120OpenGrammarClinic").click()
+            if page.locator("#a120xGrammarTopics .a120x-topic").count() != 12:
+                raise AssertionError("Grammar Clinic must expose 12 structured A1-B2 lessons.")
+            page.locator("#a120xGrammarTopics .a120x-topic").first.click()
+            page.locator("#a120xGrammarLesson [data-a120x-grammar-answer='2']").click()
+            if "Benar." not in page.locator("#a120xGrammarFeedback").inner_text():
+                raise AssertionError("Grammar Clinic checkpoint did not validate a correct answer.")
+            page.locator("#a120xMarkGrammarDone").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["grammarLessons"]["completed"] != 1:
+                raise AssertionError(f"Grammar Clinic topic completion was not persisted: {expansion_snapshot}")
+            passed.append("120.0 Grammar Clinic: 12 bilingual lessons, interactive checkpoints, and saved completion")
+
+            page.locator("#ardyil120OpenVocabulary").click()
+            vocab_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if vocab_snapshot["vocabulary"]["total"] != 120 or vocab_snapshot["vocabulary"]["categories"] != {"daily": 30, "work": 30, "travel": 30, "feelings": 30}:
+                raise AssertionError(f"Vocabulary Master must contain 120 words distributed evenly across its four themes: {vocab_snapshot}")
+            if page.locator("#a120xVocabStats").inner_text().find("120") == -1:
+                raise AssertionError("Vocabulary Master must load its 120 offline vocabulary cards.")
+            page.locator("#a120xVocabFlip").click()
+            page.locator("#a120xVocabKnown").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["vocabulary"]["reviewed"] != 1:
+                raise AssertionError(f"Vocabulary Master review state was not saved: {expansion_snapshot}")
+            page.locator("#a120xVocabFilter").select_option("due")
+            if page.locator("#a120xVocabCard").get_attribute("data-pool-size") != "119":
+                raise AssertionError("Vocabulary Master due filter did not remove the card just scheduled for tomorrow.")
+            passed.append("120.0 Vocabulary Master: 120 themed words, due queue, and persisted spaced-repetition intervals")
+
+            page.locator("#ardyil120OpenListening").click()
+            page.locator("#a120xPlayListeningSlow").click()
+            tts_calls = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
+            if not any(abs(float(call[3]) - 0.68) < 0.001 for call in tts_calls):
+                raise AssertionError("Listening Dictation slow playback did not call the native Android TTS bridge.")
+            page.locator("#a120xListeningInput").fill("I work in a small coffee shop.")
+            page.locator("#a120xCheckListening").click()
+            if "Benar!" not in page.locator("#a120xListeningFeedback").inner_text():
+                raise AssertionError("Listening Dictation did not accept the matching transcription.")
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["listening"]["completed"] != 1:
+                raise AssertionError(f"Listening Dictation completion was not saved: {expansion_snapshot}")
+            passed.append("120.0 Listening Dictation: TTS-driven sentence practice, transcription check, and saved progress")
+
+            page.locator("#ardyil120OpenReading").click()
+            page.locator("#a120xReadAloud").click()
+            tts_calls = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
+            if not any("Dina works at a small bakery" in call[1] for call in tts_calls):
+                raise AssertionError("Reading Comprehension read-aloud did not call the native Android TTS bridge.")
+            for answer in [0, 1, 1]:
+                page.locator(f"#a120xReadingChoices [data-a120x-reading-answer='{answer}']").click()
+                if "Benar." not in page.locator("#a120xReadingFeedback").inner_text():
+                    raise AssertionError("Reading Comprehension did not validate a correct answer.")
+                if answer != 1 or page.locator("#a120xReadingQuestionCount").inner_text() != "PERTANYAAN 3/3":
+                    page.locator("#a120xNextReading").click()
+            page.locator("#a120xNextReading").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["reading"]["attempts"] != 3 or expansion_snapshot["reading"]["correct"] != 3 or expansion_snapshot["reading"]["completed"] != 1:
+                raise AssertionError(f"Reading Comprehension completion was not persisted: {expansion_snapshot}")
+            page.locator("#a120xNextReading").click()
+            if page.locator("#a120xReadingQuestionCount").inner_text() != "PERTANYAAN 1/3":
+                raise AssertionError("Reading Comprehension retry must restart from the first question.")
+            passed.append("120.0 Reading Comprehension: four bilingual passages, read-aloud, scored completion, and retry flow")
+
+            page.locator("#ardyil120OpenWriting").click()
+            page.locator("#a120xWritingPrompt").select_option("goal")
+            page.locator("#a120xWritingDraft").fill("My goal is to improve my English. I will practise listening every morning and write a short paragraph each evening. I also want to speak with more confidence.")
+            page.locator("#a120xSaveWriting").click()
+            page.locator("#a120xAnalyzeWriting").click()
+            expansion_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if expansion_snapshot["writing"]["drafts"] != 1:
+                raise AssertionError(f"Writing Studio draft was not saved to the student account: {expansion_snapshot}")
+            passed.append("120.0 Writing Studio: five prompts, word counter, local checklist, and saved drafts")
+            page.locator("#ardyil120WritingPanel [data-a120x-back]").click()
+
+            page.locator("#ardyil120OpenSpeaking").click()
+            page.locator("#a120xPlaySpeakingPrompt").click()
+            speaking_tts = page.evaluate("window.__ardyilNativeCalls.filter(call => call[0] === 'speak')")
+            if not any("Please introduce yourself" in call[1] for call in speaking_tts):
+                raise AssertionError("Speaking Practice prompt playback did not use native TTS.")
+            page.locator("#a120xStartSpeakingRecord").click()
+            if "Mikrofon aktif" not in page.locator("#a120xSpeakingStatus").inner_text():
+                raise AssertionError("Speaking Practice did not receive the native recording-start callback.")
+            page.locator("#a120xStopSpeakingRecord").click()
+            speaking_snapshot = page.evaluate("window.ardyil120ExpansionSnapshot()")
+            if speaking_snapshot["speaking"]["attempts"] != 1 or speaking_snapshot["speaking"]["completed"] != 1:
+                raise AssertionError(f"Speaking Practice completion was not saved to the active learner account: {speaking_snapshot}")
+            if page.locator("#a120xSpeakingPlayer").get_attribute("src") != "https://appassets.androidplatform.net/recordings/latest.m4a":
+                raise AssertionError("Speaking Practice did not expose the native saved recording for playback.")
+            passed.append("120.0 Speaking Practice Studio: ten guided prompts, Android TTS, native microphone recording, playback, and account-scoped completion")
+            page.locator("#ardyil120SpeakingPanel [data-a120x-back]").click()
+
             if page.locator("#page-fitur [data-tool-card]").count() != 5:
                 raise AssertionError("Five personalised learning tools must be available.")
             if "BELUM AKTIF" in page.locator("#page-fitur").inner_text():
