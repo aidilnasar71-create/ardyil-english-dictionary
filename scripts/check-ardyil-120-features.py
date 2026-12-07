@@ -125,7 +125,23 @@ def main() -> int:
         finally:
             Path(inline_path).unlink(missing_ok=True)
         if syntax.returncode != 0:
-            fail(f"Packaged inline JavaScript block #{index} has a syntax error:\n" + (syntax.stderr or syntax.stdout))
+            diagnostic = syntax.stderr or syntax.stdout
+            match = re.search(r'\.js:(\d+)', diagnostic)
+            if match:
+                line_number = int(match.group(1))
+                source_lines = body.splitlines()
+                source_line = source_lines[line_number - 1] if 0 < line_number <= len(source_lines) else ""
+                diagnostic_lines = diagnostic.splitlines()
+                caret_line = next((line for line in diagnostic_lines if "^" in line), "")
+                column = caret_line.find("^") if caret_line else -1
+                start = max(0, column - 70) if column >= 0 else 0
+                end = min(len(source_line), column + 70) if column >= 0 else min(140, len(source_line))
+                excerpt = repr(source_line[start:end])
+                fail(
+                    f"Packaged inline JavaScript block #{index}, line {line_number}, "
+                    f"column {column} has a syntax error near {excerpt}:\n{diagnostic}"
+                )
+            fail(f"Packaged inline JavaScript block #{index} has a syntax error:\n{diagnostic}")
 
     print(
         "ARDYIL 120.0 feature check passed: 30 unique daily sessions, "
