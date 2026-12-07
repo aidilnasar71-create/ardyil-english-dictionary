@@ -24,6 +24,8 @@
 
 ## ARDYIL 120.0 additions
 
+- [ ] Dictionary summary displays 5,299 curated bilingual entries across 52 categories; no synthetic adjective+noun filler is present.
+- [ ] Search by English term and Indonesian meaning returns the expected entry, and A–Z navigation covers every letter.
 - [ ] Open Fitur Belajar → Ruang Belajar Pintar.
 - [ ] Grammar Sprint opens in mixed mode and can complete a 10-question session.
 - [ ] A1, A2, B1, and B2 filters open their available six-question sessions.
