@@ -579,7 +579,7 @@ def main() -> int:
             theme_shortcuts = page.locator("#ardyil120CommandCenter [data-ardyil-120-theme]")
             if theme_shortcuts.count() != 3:
                 raise AssertionError("The 120.0 quick theme selector must expose all three premium themes.")
-            theme_shortcuts.locator('[data-ardyil-120-theme="amethyst"]').click()
+            page.locator('#ardyil120CommandCenter [data-ardyil-120-theme="amethyst"]').click()
             page.wait_for_function("document.body.dataset.ardyilTheme === 'amethyst'", timeout=5000)
             if page.locator('#ardyil120CommandCenter [data-ardyil-120-theme="amethyst"]').get_attribute("aria-pressed") != "true":
                 raise AssertionError("The selected 120.0 theme shortcut did not update its pressed state.")
