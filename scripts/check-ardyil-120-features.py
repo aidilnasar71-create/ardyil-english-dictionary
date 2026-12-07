@@ -95,6 +95,38 @@ def main() -> int:
     if result.returncode != 0:
         fail("JavaScript syntax validation failed:\n" + (result.stderr or result.stdout))
 
+    # Parse every executable inline JavaScript block in the exact packaged WebView HTML.
+    inline_scripts = re.findall(
+        r'<script\b([^>]*)>([\s\S]*?)</script\s*>',
+        html,
+        flags=re.IGNORECASE,
+    )
+    executable_scripts = [
+        (index, body)
+        for index, (attributes, body) in enumerate(inline_scripts, start=1)
+        if body.strip()
+        and not re.search(
+            r'\btype\s*=\s*["\'](?:application/json|application/ld\+json|text/template)["\']',
+            attributes,
+            re.IGNORECASE,
+        )
+    ]
+    for index, body in executable_scripts:
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as temp:
+            temp.write(body)
+            inline_path = temp.name
+        try:
+            syntax = subprocess.run(
+                ["node", "--check", inline_path],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        finally:
+            Path(inline_path).unlink(missing_ok=True)
+        if syntax.returncode != 0:
+            fail(f"Packaged inline JavaScript block #{index} has a syntax error:\n" + (syntax.stderr or syntax.stdout))
+
     print(
         "ARDYIL 120.0 feature check passed: 30 unique daily sessions, "
         "five weeks, offline-only execution, account-persisted checklist, "
