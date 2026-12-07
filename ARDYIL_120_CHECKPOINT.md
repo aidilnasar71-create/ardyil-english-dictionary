@@ -77,3 +77,11 @@ Never uninstall the installed app or clear application data during update testin
 - Packaged application assets are approximately 2.79 MB uncompressed: academy HTML 1,187,009 bytes; dictionary HTML 1,602,054 bytes; logo and media manifest approximately 2.5 KB.
 - These checks confirm a compact offline-oriented candidate, **not** the requested approximately 120 MB APK size. The target cannot be reached responsibly by adding arbitrary or duplicated files; a reviewed and licensed offline audio/reader/media library is still required.
 - A 20-minute timeout was added to the Android 13 emulator update step in `.github/workflows/build-v120.yml` so a hung emulator cannot leave the release workflow indefinitely pending. The new workflow run is tracked separately.
+
+
+## Dictionary quality correction — 7 December 2026
+- Code review of the previously packaged 10,000-item dictionary found 4,701 entries created by mechanically combining modifiers with nouns. Examples included non-idiomatic combinations such as `basic person` → `dasar orang`; uniqueness alone did not make these useful learner translations.
+- ARDYIL 120.0 now sets `ARDYIL_DICTIONARY_TARGET=5299`, retaining 5,299 bilingual entries made from the base dictionary, curated extensions, word inflections, word-family forms, and listed variants. The separate 10,000-example Sentence Pattern Library is not changed.
+- Added `scripts/check-dictionary-quality.py` to verify the exact entry count, bilingual fields, normalized uniqueness, at least 45 categories, A–Z coverage, allowed source types, and matching visible counts. The native dictionary patch now updates the entry/category badges dynamically.
+- A local content simulation passed with 5,299 entries, 52 categories, no normalized duplicates, complete A–Z coverage, and no `offline-composition` entries. This is not a substitute for the CI/browser check.
+- Build workflow now packages the curated 5,299-entry dictionary. Latest CI run [47721852229](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47721852229) is pending; do not claim the new APK passed until it completes.
