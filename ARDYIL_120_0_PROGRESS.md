@@ -36,6 +36,15 @@ The 120.0 build pipeline continues to package the existing ARDYIL source and nat
 
 The Android package identity and signing certificate must remain compatible with existing installations. Expected certificate SHA-256: b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64.
 
+## Dictionary content quality correction
+
+- ARDYIL 120.0 packages 5,299 bilingual dictionary entries across 52 categories, with A–Z coverage.
+- The package target is set through `ARDYIL_DICTIONARY_TARGET=5299`. It retains base entries, reviewed extensions, inflections, word-family forms, and known variants.
+- The 4,701 machine-composed adjective+noun filler entries from the earlier 10,000-item bank are excluded because combinations such as “basic person” were not idiomatic English/Indonesian translations.
+- The separate 10,000-example Sentence Pattern Library is unchanged; it is not represented as 10,000 dictionary headwords.
+- The visible dictionary entry/category badges are generated from the actual packaged dataset. CI validates count, bilingual fields, uniqueness, categories, A–Z coverage, and absence of the synthetic filler.
+- This is a dictionary-quality correction, not removal of the Grammar Sprint, Learning Studio, or other 120.0 modules. Final browser QA for the 5,299-entry package is pending.
+
 ## Automated validation
 
 - Build pipeline injects both the Learning Studio and the expanded offline tools into the packaged HTML before browser tests.
