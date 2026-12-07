@@ -58,3 +58,13 @@ Updated: 7 December 2026 (Asia/Jakarta)
 
 ## Data protection
 Never uninstall the installed app or clear application data during update testing. Keep the previous signed APK as rollback reference until in-place update and data preservation have passed.
+
+
+## Release evidence update — 7 December 2026
+- The current foundation candidate was built by workflow run [47717943962](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47717943962) from commit `1e31aca1c172dc9d2f0b29907b46df53e4b8d1c0`.
+- Android project preparation, static checks, offline browser interaction/theme checks, APK compilation, package metadata checks, signing, and certificate SHA-256 comparison completed successfully.
+- Signed artifact: `ARDYIL-120.0-Private-APK`; signed APK size: 2,295,119 bytes; SHA-256: `a00ff5524fa0dd4844bc48970eab08e56055cc4da2807a5ace0dc787651ac086`.
+- Signing certificate matched the existing ARDYIL release certificate: `b2f92639eee821658b1d3852c547a0d05793983d04050a41536f73875a403e64`.
+- The Android 13 emulator update-path step (install 100.0, update in place to 120.0, confirm first draw) was still in progress at the time of this update. Do not mark this gate passed until its workflow result is completed successfully.
+- The signed candidate remains approximately 2.3 MB and is **not** accepted as meeting the requested 120 MB package-size target. No padding, duplicate assets, or unlicensed media may be added to force the number.
+- Physical installation/update and learner-data preservation on the user's Infinix Smart 8 / Android 13 remain unverified. Keep PR #37 draft and do not merge.
