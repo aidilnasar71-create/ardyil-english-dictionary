@@ -359,7 +359,7 @@ def main() -> int:
 
     html=html.replace(VERSION_LABEL_OLD,VERSION_LABEL_NEW,1)
     html=html.replace(HOME_ANCHOR,SECTION+"\n"+HOME_ANCHOR,1)
-    head_close=html.rfind("</head>")
+    head_close=html.find("</head>")
     if head_close<0:
         fail("The document head is incomplete.")
     html=html[:head_close]+STYLE+"\n"+html[head_close:]
