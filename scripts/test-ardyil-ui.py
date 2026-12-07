@@ -571,6 +571,24 @@ def main() -> int:
                 raise AssertionError("Beranda must expose five direct interactive quick-launch actions.")
             if page.locator("#homePersonalFeed").count() != 1:
                 raise AssertionError("The personalised learning feed is missing.")
+            if page.locator("#ardyil120CommandCenter").count() != 1:
+                raise AssertionError("The ARDYIL 120.0 Learning Control Center is missing from Beranda.")
+            for metric in ("#ardyil120Completed", "#ardyil120Xp", "#ardyil120Due", "#ardyil120Streak", "#ardyil120InsightText"):
+                if not page.locator(metric).inner_text().strip():
+                    raise AssertionError(f"Learning Control Center metric is empty: {metric}")
+            theme_shortcuts = page.locator("#ardyil120CommandCenter [data-ardyil-120-theme]")
+            if theme_shortcuts.count() != 3:
+                raise AssertionError("The 120.0 quick theme selector must expose all three premium themes.")
+            theme_shortcuts.locator('[data-ardyil-120-theme="amethyst"]').click()
+            page.wait_for_function("document.body.dataset.ardyilTheme === 'amethyst'", timeout=5000)
+            if page.locator('#ardyil120CommandCenter [data-ardyil-120-theme="amethyst"]').get_attribute("aria-pressed") != "true":
+                raise AssertionError("The selected 120.0 theme shortcut did not update its pressed state.")
+            page.locator('#ardyil120CommandCenter [data-ardyil-120-theme="ivory"]').click()
+            page.wait_for_function("document.body.dataset.ardyilTheme === 'ivory'", timeout=5000)
+            page.locator('#ardyil120CommandCenter [data-ardyil-120-action="journey"]').click()
+            page.wait_for_function("document.getElementById('page-map').classList.contains('active')", timeout=5000)
+            activate_destination(page, "home")
+            passed.append("ARDYIL 120.0 Learning Control Center: account-aware metrics, three persisted theme shortcuts, and route action")
             passed.append("dashboard mandiri, pusat alat belajar, dan beranda personal tanpa tombol kategori")
 
             activate_tool(page, "review")
