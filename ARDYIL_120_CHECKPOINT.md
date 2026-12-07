@@ -68,3 +68,12 @@ Never uninstall the installed app or clear application data during update testin
 - The Android 13 emulator update-path step (install 100.0, update in place to 120.0, confirm first draw) was still in progress at the time of this update. Do not mark this gate passed until its workflow result is completed successfully.
 - The signed candidate remains approximately 2.3 MB and is **not** accepted as meeting the requested 120 MB package-size target. No padding, duplicate assets, or unlicensed media may be added to force the number.
 - Physical installation/update and learner-data preservation on the user's Infinix Smart 8 / Android 13 remain unverified. Keep PR #37 draft and do not merge.
+
+
+## Independent APK content QA — 7 December 2026
+- Extracted the exact signed APK artifact and checked the packaged `assets/index.html` and `assets/kamus.html`.
+- Node.js syntax validation passed for all 9 inline JavaScript blocks (8 academy blocks and 1 dictionary block); no parse failures were found.
+- No external `src=` or `href=` URLs were found in either packaged HTML file. The only non-SVG URL in the academy source is the Android app-assets recording playback URI.
+- Packaged application assets are approximately 2.79 MB uncompressed: academy HTML 1,187,009 bytes; dictionary HTML 1,602,054 bytes; logo and media manifest approximately 2.5 KB.
+- These checks confirm a compact offline-oriented candidate, **not** the requested approximately 120 MB APK size. The target cannot be reached responsibly by adding arbitrary or duplicated files; a reviewed and licensed offline audio/reader/media library is still required.
+- A 20-minute timeout was added to the Android 13 emulator update step in `.github/workflows/build-v120.yml` so a hung emulator cannot leave the release workflow indefinitely pending. The new workflow run is tracked separately.
