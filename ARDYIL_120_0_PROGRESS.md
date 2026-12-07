@@ -45,6 +45,16 @@ The Android package identity and signing certificate must remain compatible with
 - The visible dictionary entry/category badges are generated from the actual packaged dataset. CI validates count, bilingual fields, uniqueness, categories, A–Z coverage, and absence of the synthetic filler.
 - This is a dictionary-quality correction, not removal of the Grammar Sprint, Learning Studio, or other 120.0 modules. Final browser QA for the 5,299-entry package is pending.
 
+## Latest curated 120.0 build evidence — 7 December 2026
+
+- Workflow run [47721984641](https://github.com/aidilnasar71-create/ardyil-english-dictionary/actions/runs/47721984641) passed Android source preparation, the full offline browser interaction/theme regression suite, APK compilation, package/version metadata verification, APK signing, and signer certificate continuity verification.
+- Signed artifact: `ARDYIL-120.0-Private-APK` (artifact ID `16018360700`).
+- Signed APK size: 2,254,159 bytes (approximately 2.15 MiB), still far below the owner's 120 MB target.
+- Signed APK SHA-256: `7858c988247b4596fbd6ad4a9b05630ddafa2fa06eaa3718a1009db2900a15d3`.
+- The packaged dictionary was extracted again from the signed APK and passed the 5,299-entry / 52-category / A–Z / no-synthetic-composition quality validator.
+- The same workflow's Android 13 in-place upgrade/first-draw smoke test (100.0 → 120.0) remains in progress. Do not call release fully accepted until it passes.
+- Physical update and learner-data preservation on the user's Infinix Smart 8 / Android 13 are not yet performed in this chat.
+
 ## Automated validation
 
 - Build pipeline injects both the Learning Studio and the expanded offline tools into the packaged HTML before browser tests.
