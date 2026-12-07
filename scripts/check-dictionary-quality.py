@@ -21,7 +21,7 @@ if len(sys.argv) != 2:
 
 source = Path(sys.argv[1]).read_text(encoding="utf-8")
 match = re.search(
-    r'<script\\b[^>]*\\bid=["\\']dictionaryData["\\'][^>]*>([\\s\\S]*?)</script\\s*>',
+    r"""<script\b[^>]*\bid=["']dictionaryData["'][^>]*>([\s\S]*?)</script\s*>""",
     source,
     re.IGNORECASE,
 )
