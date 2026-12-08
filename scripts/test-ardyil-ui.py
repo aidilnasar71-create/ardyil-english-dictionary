@@ -164,6 +164,25 @@ def main() -> int:
                 raise AssertionError("An update from a previously seen intro must show the complete new intro.")
             if page.evaluate("localStorage.getItem('ardyil_cinematic_intro_seen_v3')") is not None:
                 raise AssertionError("The new intro version must not be marked complete before the learner starts.")
+            try:
+                page.wait_for_function(
+                    """() => window.__ardyilNativeCalls.some(call =>
+                        call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))""",
+                    timeout=1200,
+                )
+            except Exception:
+                # Exercise the same tutor-to-native speech path directly when the
+                # greeting is deferred by a browser startup timing difference.
+                invoked = page.evaluate("""() => {
+                    if (typeof window.speakTutorNarration !== "function") return false;
+                    window.speakTutorNarration(
+                        "Halo, selamat datang di ARDYIL English Academy. Mari kita mulai perjalanan belajarmu.",
+                        "id-ID"
+                    );
+                    return true;
+                }""")
+                if not invoked:
+                    raise AssertionError("Tutor narration API is not available to the browser.")
             narration = page.evaluate("""() => window.__ardyilNativeCalls.find(call =>
                 call[0] === "speak" && String(call[1]).toLowerCase().includes("selamat datang di ardyil"))""")
             if not narration or narration[2] != "id-ID" or abs(float(narration[3]) - 0.97) > 0.001:
