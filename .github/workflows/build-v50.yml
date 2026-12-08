@@ -1,4 +1,4 @@
-name: Build and sign ARDYIL 57.2 Private APK
+name: Build and sign ARDYIL 125.0 Private APK
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ on:
       - 'native-android/**'
       - 'android-app-icon/**'
       - '.github/workflows/build-v50.yml'
-    branches: [main, 'feature/ardyil-56-8-word-connect-contrast', 'feature/ardyil-56-8-world-quest', 'feature/ardyil-56-9-duolingo-navigation', 'feature/ardyil-57-0-design-system-sound', 'feature/ardyil-57-1-quiz-contrast', 'feature/ardyil-57-2-accessibility']
+    branches: [main, 'feature/ardyil-56-8-word-connect-contrast', 'feature/ardyil-56-8-world-quest', 'feature/ardyil-56-9-duolingo-navigation', 'feature/ardyil-57-0-design-system-sound', 'feature/ardyil-57-1-quiz-contrast', 'feature/ardyil-57-2-accessibility', 'feature/ardyil-125-0-upgrade']
 
 permissions:
   contents: read
@@ -64,6 +64,8 @@ jobs:
           cp ardyil50-offline.html "$ASSET_DIR/index.html"
           python3 scripts/integrate-duolingo-system.py "$ASSET_DIR/index.html"
           python3 scripts/apply-57-design-system.py "$ASSET_DIR/index.html"
+          python3 scripts/apply-125-upgrade.py "$ASSET_DIR/index.html"
+          python3 scripts/check-v125-upgrade.py "$ASSET_DIR/index.html"
           python3 scripts/patch-kamus-native.py "$ASSET_DIR/kamus.html"
           python3 scripts/check-dictionary-10k.py "$ASSET_DIR/kamus.html"
           cp ardyil-logo.svg "$ASSET_DIR/ardyil-logo.svg"
@@ -113,6 +115,7 @@ jobs:
           python3 scripts/check-ardyil-57-design.py "$ASSET_DIR/index.html"
           python3 scripts/patch-duolingo-ui-regression.py scripts/test-ardyil-ui.py
           "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-ui.py "$ASSET_DIR"
+          "$RUNNER_TEMP/ardyil-ui-venv/bin/python" scripts/test-ardyil-125-ui.py "$ASSET_DIR"
       - name: Build release APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Package unsigned private APK
@@ -122,13 +125,13 @@ jobs:
           mkdir -p release-input
           APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' | head -n 1)
           test -n "$APK"
-          cp "$APK" release-input/ARDYIL-57.2-Private-unsigned.apk
+          cp "$APK" release-input/ARDYIL-125.0-Private-unsigned.apk
           ls -lh release-input/*
       - name: Upload unsigned private APK
         uses: actions/upload-artifact@v4
         with:
-          name: ARDYIL-57.2-Private-unsigned
-          path: release-input/ARDYIL-57.2-Private-unsigned.apk
+          name: ARDYIL-125.0-Private-unsigned
+          path: release-input/ARDYIL-125.0-Private-unsigned.apk
           retention-days: 14
       - name: Report APK build failure on PR
         if: failure()
@@ -139,7 +142,7 @@ jobs:
             if (!prNumber) return;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              "## ARDYIL 57.2 — APK build failed",
+              "## ARDYIL 125.0 — APK build failed",
               "",
               "The Android APK build job did not complete successfully.",
               `Run: ${runUrl}`,
@@ -177,7 +180,7 @@ jobs:
       - name: Download unsigned APK
         uses: actions/download-artifact@v4
         with:
-          name: ARDYIL-57.2-Private-unsigned
+          name: ARDYIL-125.0-Private-unsigned
           path: release-input
       - name: Sign and verify APK
         env:
@@ -188,9 +191,9 @@ jobs:
           set -euo pipefail
           : "${KEYSTORE_BASE64:?Missing GitHub secret ARDYIL_KEYSTORE_BASE64}"
           : "${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
-          test -s release-input/ARDYIL-57.2-Private-unsigned.apk
+          test -s release-input/ARDYIL-125.0-Private-unsigned.apk
           KEYSTORE_FILE="$RUNNER_TEMP/ardyil-release.jks"
-          SIGNED_APK="$RUNNER_TEMP/ARDYIL-57.2-Private.apk"
+          SIGNED_APK="$RUNNER_TEMP/ARDYIL-125.0-Private.apk"
           mkdir -p release-output
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           test -s "$KEYSTORE_FILE"
@@ -200,22 +203,22 @@ jobs:
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
             --out "$SIGNED_APK" \
-            release-input/ARDYIL-57.2-Private-unsigned.apk
+            release-input/ARDYIL-125.0-Private-unsigned.apk
           apksigner verify --verbose --print-certs "$SIGNED_APK"
           APK_BYTES=$(stat -c%s "$SIGNED_APK")
           APK_GUIDE_BYTES=$((100 * 1024 * 1024))
           if [ "$APK_BYTES" -gt "$APK_GUIDE_BYTES" ]; then
             echo "::warning::Signed APK is above the 100 MiB planning guide: $APK_BYTES bytes. Continue the release; do not remove learning features just to meet a size target."
           fi
-          echo "ARDYIL 57.2 signed APK size: $APK_BYTES bytes (planning guide: $APK_GUIDE_BYTES bytes; feature completeness takes priority)."
-          printf 'ARDYIL 57.2 APK size: %s bytes\\nPlanning guide: %s bytes\\nSize is advisory; required features take priority.\\n' "$APK_BYTES" "$APK_GUIDE_BYTES" > release-output/APK-SIZE.txt
-          install -m 600 "$SIGNED_APK" release-output/ARDYIL-57.2-Private.apk
-          sha256sum release-output/ARDYIL-57.2-Private.apk | tee release-output/SHA256SUMS.txt
+          echo "ARDYIL 125.0 signed APK size: $APK_BYTES bytes (planning guide: $APK_GUIDE_BYTES bytes; feature completeness takes priority)."
+          printf 'ARDYIL 125.0 APK size: %s bytes\\nPlanning guide: %s bytes\\nSize is advisory; required features take priority.\\n' "$APK_BYTES" "$APK_GUIDE_BYTES" > release-output/APK-SIZE.txt
+          install -m 600 "$SIGNED_APK" release-output/ARDYIL-125.0-Private.apk
+          sha256sum release-output/ARDYIL-125.0-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
       - name: Upload signed private APK
         uses: actions/upload-artifact@v4
         with:
-          name: ARDYIL-57.2-Private-APK
+          name: ARDYIL-125.0-Private-APK
           path: release-output/*
           retention-days: 30
       - name: Report signed APK artifact on PR
@@ -227,10 +230,10 @@ jobs:
             if (!prNumber) return;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              "## ARDYIL 57.2 — Signed APK build succeeded",
+              "## ARDYIL 125.0 — Signed APK build succeeded",
               "",
               "The release workflow built the APK and verified its Android signature.",
-              "Artifact: `ARDYIL-57.2-Private-APK`",
+              "Artifact: `ARDYIL-125.0-Private-APK`",
               `Run: ${runUrl}`,
               `Run ID: ${context.runId}`,
               "",
@@ -251,7 +254,7 @@ jobs:
             if (!prNumber) return;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              "## ARDYIL 57.2 — APK signing failed",
+              "## ARDYIL 125.0 — APK signing failed",
               "",
               "The APK may have built, but signing or signature verification did not complete successfully.",
               "Do not install an unsigned APK as an update.",
