@@ -223,7 +223,8 @@ jobs:
           install -m 600 "$SIGNED_APK" release-output/ARDYIL-57.3-Private.apk
           sha256sum release-output/ARDYIL-57.3-Private.apk | tee release-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
-      - name: Publish signed APK to private Academy storage when admin upload credentials are configured
+      - name: Upload signed ARDYIL 57.3 APK to private Academy storage
+        id: publish-private
         shell: bash
         env:
           MANUAL_PAYMENT_ADMIN_TOKEN: ${{ secrets.MANUAL_PAYMENT_ADMIN_TOKEN }}
@@ -231,8 +232,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${MANUAL_PAYMENT_ADMIN_TOKEN:-}" ]; then
-            echo "::notice::Private Academy storage upload skipped: GitHub secret MANUAL_PAYMENT_ADMIN_TOKEN is not configured. Use the Admin File Manager to upload the signed APK."
-            exit 0
+            echo "::error::MANUAL_PAYMENT_ADMIN_TOKEN is required. Configure the GitHub Actions secret before publishing."
+            exit 1
           fi
           RESPONSE="$RUNNER_TEMP/ardyil-private-upload.json"
           HTTP_STATUS="$(curl --silent --show-error --output "$RESPONSE" --write-out '%{http_code}' \
@@ -242,13 +243,47 @@ jobs:
             --form "files=@release-output/ARDYIL-57.3-Private.apk;filename=ardyil-english-academy-57.2.apk;type=application/vnd.android.package-archive" \
             "https://mxyrcuxmppuoglvmimjx.supabase.co/functions/v1/academy-api/manual-admin/apps")"
           if [ "$HTTP_STATUS" != "200" ] || ! jq -e '.uploaded | any(.name == "ardyil-english-academy-57.2.apk")' "$RESPONSE" >/dev/null; then
-            echo "::warning::Signed APK was built and stored as a GitHub artifact, but the optional private bucket upload did not complete. Review Admin File Manager before changing the storefront catalog."
+            echo "::error::ARDYIL 57.3 APK was built, but private storage upload was not verified."
             cat "$RESPONSE"
-            exit 0
+            exit 1
           fi
-          echo "Signed ARDYIL 57.3 APK uploaded to the private Academy bucket under the existing product storage path."
+          echo "uploaded=true" >> "$GITHUB_OUTPUT"
+          echo "Verified ARDYIL 57.3 upload to the private Academy bucket."
+
+      - name: Publish ARDYIL 57.3 release and issue update keys
+        if: steps.publish-private.outputs.uploaded == 'true'
+        shell: bash
+        env:
+          MANUAL_PAYMENT_ADMIN_TOKEN: ${{ secrets.MANUAL_PAYMENT_ADMIN_TOKEN }}
+          ADA_PUBLISHABLE_KEY: sb_publishable_qrMeqUYhuJGx6W-tuWqKdA_VboZQm3m
+        run: |
+          set -euo pipefail
+          PAYLOAD="$(jq -n \
+            --arg productId "ardyil-english-academy" \
+            --arg version "57.3" \
+            --arg title "ARDYIL English Academy 57.3 — Pembaruan aplikasi" \
+            --arg summary "Pembaruan aplikasi ARDYIL English Academy dengan paket rilis dan pemeriksaan lisensi pembaruan." \
+            --arg releaseNotes "APK ARDYIL English Academy 57.3 berhasil dibangun, ditandatangani, dan diverifikasi. File disimpan pada objek privat produk yang sudah ada." \
+            --arg minAndroid "Android 6.0+" \
+            '{productId:$productId,version:$version,title:$title,summary:$summary,releaseNotes:$releaseNotes,minAndroid:$minAndroid,publish:true}')"
+          RESPONSE="$RUNNER_TEMP/ardyil-release-publish.json"
+          HTTP_STATUS="$(curl --silent --show-error --output "$RESPONSE" --write-out '%{http_code}' \
+            --request POST \
+            --header "apikey: $ADA_PUBLISHABLE_KEY" \
+            --header "Authorization: Bearer $MANUAL_PAYMENT_ADMIN_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$PAYLOAD" \
+            "https://mxyrcuxmppuoglvmimjx.supabase.co/functions/v1/academy-api/manual-admin/releases")"
+          if [ "$HTTP_STATUS" != "201" ] \
+             || ! jq -e '.release.is_published == true and .licenseIssuance != null and .licenseIssuance.failed == 0' "$RESPONSE" >/dev/null; then
+            echo "::error::ARDYIL APK is in private storage, but release publication or update-key issuance was not verified."
+            cat "$RESPONSE"
+            exit 1
+          fi
+          jq '{version:.release.version, licenseIssuance:.licenseIssuance, message:.message}' "$RESPONSE"
 
       - name: Upload signed private APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ARDYIL-57.3-Private-APK
