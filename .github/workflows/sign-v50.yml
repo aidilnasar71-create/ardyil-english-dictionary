@@ -1,18 +1,13 @@
 name: Sign ARDYIL v50 Release APK
 
 on:
-  workflow_run:
-    workflows:
-      - "Build and sign ARDYIL 57.3 Private APK"
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       build_run_id:
         description: "Successful unsigned build run ID"
         required: true
+        default: "51507564194"
         type: string
-
 permissions:
   actions: read
   contents: read
@@ -79,7 +74,7 @@ jobs:
 
           apksigner verify --verbose --print-certs "$SIGNED_FILE"
           install -m 600 "$SIGNED_FILE" apk-output/ARDYIL-57.3-Private.apk
-          sha256sum apk-output/ARDYIL-50-Offline-Release.apk | tee apk-output/SHA256SUMS.txt
+          sha256sum apk-output/ARDYIL-57.3-Private.apk | tee apk-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
 
       - name: Upload signed release APK
