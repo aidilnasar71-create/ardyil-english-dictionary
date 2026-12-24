@@ -2,6 +2,19 @@ package com.ardyil.dictionary;
 
 import android.Manifest;
 import android.app.Activity;
+import java.util.UUID;
+import java.nio.charset.StandardCharsets;
+import java.net.URL;
+import java.net.HttpURLConnection;
+import android.widget.Toast;
+import android.widget.TextView;
+import android.widget.LinearLayout;
+import android.widget.EditText;
+import android.widget.Button;
+import android.view.Gravity;
+import android.text.InputType;
+import android.text.InputFilter;
+import android.app.AlertDialog;
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -88,6 +101,14 @@ public class MainActivity extends Activity {
             "https://" + APP_ASSET_HOST + "/recordings/latest.m4a";
 
     private WebView webView;
+    private FrameLayout appRoot;
+    private Bundle pendingRestoreState;
+    private boolean appContentLoaded = false;
+    private static final String LICENSE_API = "https://mxyrcuxmppuoglvmimjx.supabase.co/functions/v1/academy-api";
+    private static final String LICENSE_PUBLISHABLE_KEY = "sb_publishable_qrMeqUYhuJGx6W-tuWqKdA_VboZQm3m";
+    private static final String LICENSE_PREFS = "ardyil_license";
+    private static final String LICENSE_INSTALL_ID = "installation_id";
+    private static final long OFFLINE_GRACE_MS = 7L * 24L * 60L * 60L * 1000L;
     private PermissionRequest pendingAudioRequest;
     private byte[] pendingExportBytes;
     private String pendingExportName = "ardyil-export.bin";
@@ -186,12 +207,270 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
-        setContentView(root);
+        appRoot = root;
+        pendingRestoreState = savedInstanceState;
+        setContentView(createLicenseLoadingView());
+        beginLicenseGate();
+    }
 
-        if (savedInstanceState == null) {
+
+    private View createLicenseLoadingView() {
+        TextView screen = new TextView(this);
+        screen.setText("MEMERIKSA LISENSI ARDYIL ENGLISH ACADEMY…");
+        screen.setTextColor(Color.rgb(235, 238, 255));
+        screen.setTextSize(14);
+        screen.setGravity(Gravity.CENTER);
+        screen.setBackgroundColor(Color.rgb(23, 21, 43));
+        return screen;
+    }
+
+    private String getLicenseInstallationId() {
+        SharedPreferences prefs = getSharedPreferences(LICENSE_PREFS, MODE_PRIVATE);
+        String id = prefs.getString(LICENSE_INSTALL_ID, "");
+        if (id != null && id.matches("[A-Za-z0-9-]{16,100}")) return id;
+        String generated = UUID.randomUUID().toString();
+        prefs.edit().putString(LICENSE_INSTALL_ID, generated).commit();
+        return generated;
+    }
+
+    private String getInstalledVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+            return "0.0.0";
+        }
+    }
+
+    private JSONObject createLicensePayload() throws Exception {
+        JSONObject payload = new JSONObject();
+        payload.put("productId", "ardyil-english-academy");
+        payload.put("installationId", getLicenseInstallationId());
+        payload.put("installedVersion", getInstalledVersionName());
+        return payload;
+    }
+
+    private JSONObject postLicenseJson(String path, JSONObject payload) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(LICENSE_API + path).openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(12000);
+            connection.setReadTimeout(12000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("apikey", LICENSE_PUBLISHABLE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + LICENSE_PUBLISHABLE_KEY);
+            byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
+            connection.setFixedLengthStreamingMode(body.length);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(body);
+                output.flush();
+            }
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            if (stream == null) throw new Exception("Server lisensi tidak memberikan respons.");
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            stream.close();
+            JSONObject response = new JSONObject(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
+            if (status < 200 || status >= 300) {
+                throw new Exception(response.optString("error", "Permintaan lisensi ditolak."));
+            }
+            return response;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    private void beginLicenseGate() {
+        if (isFinishing()) return;
+        setContentView(createLicenseLoadingView());
+        new Thread(() -> {
+            try {
+                JSONObject result = postLicenseJson("/license/validate", createLicensePayload());
+                runOnUiThread(() -> handleLicenseValidation(result));
+            } catch (Exception error) {
+                runOnUiThread(() -> handleLicenseNetworkError(error));
+            }
+        }, "ardyil-license-check").start();
+    }
+
+    private void handleLicenseValidation(JSONObject result) {
+        if (isFinishing()) return;
+        if (!result.optBoolean("active", false)) {
+            if (result.optBoolean("needsActivation", false)) {
+                showLicenseCodeDialog(true,
+                        "Masukkan kunci awal pembelian dari Member Area untuk mengaktifkan ARDYIL pada perangkat ini.");
+            } else {
+                showLicenseFailure(result.optString("message", "Lisensi belum aktif atau telah dicabut."));
+            }
+            return;
+        }
+
+        getSharedPreferences(LICENSE_PREFS, MODE_PRIVATE).edit()
+                .putBoolean("active", true)
+                .putLong("last_online_validation", System.currentTimeMillis())
+                .apply();
+
+        String latestVersion = result.optString("latestVersion", "");
+        if (!latestVersion.isEmpty() && result.optBoolean("updateKeyRequired", false)) {
+            showLicenseCodeDialog(false,
+                    "Pembaruan ARDYIL versi " + latestVersion + " memerlukan kunci update satu kali dari Member Area.");
+            return;
+        }
+
+        if (result.optBoolean("updateRequired", false) && result.optBoolean("updateUnlocked", false)) {
+            String url = result.optString("downloadUrl", "");
+            if (!url.isEmpty()) openSignedUpdate(url);
+        }
+        loadLicensedApp();
+    }
+
+    private void loadLicensedApp() {
+        if (isFinishing() || appRoot == null || webView == null) return;
+        setContentView(appRoot);
+        if (appContentLoaded) return;
+        appContentLoaded = true;
+        Bundle restore = pendingRestoreState;
+        pendingRestoreState = null;
+        if (restore == null || webView.restoreState(restore) == null) {
             webView.loadUrl(START_URL);
-        } else if (webView.restoreState(savedInstanceState) == null) {
-            webView.loadUrl(START_URL);
+        }
+    }
+
+    private void handleLicenseNetworkError(Exception error) {
+        if (isFinishing()) return;
+        SharedPreferences prefs = getSharedPreferences(LICENSE_PREFS, MODE_PRIVATE);
+        long lastOnline = prefs.getLong("last_online_validation", 0L);
+        boolean active = prefs.getBoolean("active", false);
+        if (active && lastOnline > 0L
+                && System.currentTimeMillis() - lastOnline <= OFFLINE_GRACE_MS) {
+            Toast.makeText(this,
+                    "Server lisensi tidak terjangkau. Akses offline sementara masih aktif.",
+                    Toast.LENGTH_LONG).show();
+            loadLicensedApp();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Pemeriksaan lisensi gagal")
+                .setMessage("Aktivasi pertama memerlukan koneksi internet. "
+                        + (error == null ? "" : error.getMessage()))
+                .setCancelable(false)
+                .setPositiveButton("Coba lagi", (dialog, which) -> beginLicenseGate())
+                .setNegativeButton("Keluar", (dialog, which) -> finish())
+                .show();
+    }
+
+    private void showLicenseFailure(String message) {
+        if (isFinishing()) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Lisensi ARDYIL")
+                .setMessage(message)
+                .setCancelable(false)
+                .setPositiveButton("Periksa lagi", (dialog, which) -> beginLicenseGate())
+                .setNegativeButton("Keluar", (dialog, which) -> finish())
+                .show();
+    }
+
+    private void showLicenseCodeDialog(boolean initialKey, String message) {
+        if (isFinishing()) return;
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (22 * getResources().getDisplayMetrics().density);
+        content.setPadding(pad, pad / 2, pad, 0);
+
+        TextView instructions = new TextView(this);
+        instructions.setText(message);
+        instructions.setTextColor(Color.rgb(61, 61, 90));
+        instructions.setTextSize(13);
+        content.addView(instructions);
+
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("64 karakter kunci lisensi");
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(64)});
+        input.setTextColor(Color.rgb(35, 31, 67));
+        input.setPadding(10, 14, 10, 14);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = pad / 2;
+        content.addView(input, params);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(initialKey ? "Aktivasi ARDYIL" : "Buka pembaruan ARDYIL")
+                .setView(content)
+                .setCancelable(false)
+                .setPositiveButton(initialKey ? "Aktifkan aplikasi" : "Gunakan kunci update", null)
+                .setNegativeButton("Keluar", (d, which) -> finish())
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            positive.setOnClickListener(view -> {
+                String key = input.getText() == null ? "" : input.getText().toString()
+                        .trim().replaceAll("[\\s-]", "").toLowerCase(Locale.ROOT);
+                if (!key.matches("[a-f0-9]{64}")) {
+                    input.setError("Kunci harus terdiri dari 64 karakter yang valid.");
+                    return;
+                }
+                positive.setEnabled(false);
+                positive.setText("Memeriksa…");
+                new Thread(() -> {
+                    try {
+                        JSONObject payload = createLicensePayload();
+                        payload.put("licenseKey", key);
+                        JSONObject activation = postLicenseJson("/license/activate", payload);
+                        runOnUiThread(() -> {
+                            if (isFinishing()) return;
+                            getSharedPreferences(LICENSE_PREFS, MODE_PRIVATE).edit()
+                                    .putBoolean("active", true)
+                                    .putLong("last_online_validation", System.currentTimeMillis())
+                                    .apply();
+                            dialog.dismiss();
+                            if (initialKey) {
+                                beginLicenseGate();
+                            } else {
+                                String downloadUrl = activation.optString("downloadUrl", "");
+                                if (downloadUrl.isEmpty()) {
+                                    showLicenseFailure("Kunci tercatat, tetapi file pembaruan belum tersedia. Hubungi dukungan.");
+                                    return;
+                                }
+                                openSignedUpdate(downloadUrl);
+                                loadLicensedApp();
+                            }
+                        });
+                    } catch (Exception error) {
+                        runOnUiThread(() -> {
+                            if (isFinishing()) return;
+                            positive.setEnabled(true);
+                            positive.setText(initialKey ? "Aktifkan aplikasi" : "Gunakan kunci update");
+                            instructions.setText(error.getMessage() == null
+                                    ? "Kunci belum dapat digunakan. Coba periksa kembali."
+                                    : error.getMessage());
+                        });
+                    }
+                }, "ardyil-license-activate").start();
+            });
+        });
+        dialog.show();
+    }
+
+    private void openSignedUpdate(String downloadUrl) {
+        try {
+            Uri uri = Uri.parse(downloadUrl);
+            if (!"https".equalsIgnoreCase(uri.getScheme())
+                    || !"mxyrcuxmppuoglvmimjx.supabase.co".equalsIgnoreCase(uri.getHost())) {
+                throw new IllegalArgumentException("Alamat pembaruan tidak dikenali.");
+            }
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception error) {
+            Toast.makeText(this,
+                    "Tautan pembaruan tidak dapat dibuka. Unduh melalui Member Area.",
+                    Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1194,6 +1473,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (!appContentLoaded) { finish(); return; }
         if (webView == null || isFinishing()) {
             super.onBackPressed();
             return;
