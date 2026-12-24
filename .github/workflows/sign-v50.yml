@@ -1,12 +1,16 @@
 name: Sign ARDYIL v50 Release APK
 
 on:
+  workflow_run:
+    workflows:
+      - "Build and sign ARDYIL 57.3 Private APK"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       build_run_id:
         description: "Successful unsigned build run ID"
         required: true
-        default: "46500751523"
         type: string
 
 permissions:
@@ -15,6 +19,7 @@ permissions:
 
 jobs:
   sign:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Set up Java 17
@@ -31,22 +36,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager --install "build-tools;35.0.0"
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+          sdkmanager --install "build-tools;36.0.0"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Download successful unsigned APK artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          BUILD_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.build_run_id }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p apk-input
           gh run download "$BUILD_RUN_ID" \
             --repo "$GITHUB_REPOSITORY" \
-            --name "ARDYIL-50-Offline-Release-unsigned" \
+            --name "ARDYIL-57.3-Private-unsigned" \
             --dir apk-input
-          test -s apk-input/ARDYIL-50-Offline-Release-unsigned.apk
+          test -s apk-input/ARDYIL-57.3-Private-unsigned.apk
 
       - name: Sign and verify release APK
         env:
@@ -59,7 +64,7 @@ jobs:
           : "${KEYSTORE_PASSWORD:?Missing GitHub secret ARDYIL_KEYSTORE_PASSWORD}"
 
           KEYSTORE_FILE="$RUNNER_TEMP/ardyil-release.jks"
-          SIGNED_FILE="$RUNNER_TEMP/ARDYIL-50-Offline-Release.apk"
+          SIGNED_FILE="$RUNNER_TEMP/ARDYIL-57.3-Private.apk"
           mkdir -p apk-output
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           test -s "$KEYSTORE_FILE"
@@ -70,16 +75,16 @@ jobs:
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
             --out "$SIGNED_FILE" \
-            apk-input/ARDYIL-50-Offline-Release-unsigned.apk
+            apk-input/ARDYIL-57.3-Private-unsigned.apk
 
           apksigner verify --verbose --print-certs "$SIGNED_FILE"
-          install -m 600 "$SIGNED_FILE" apk-output/ARDYIL-50-Offline-Release.apk
+          install -m 600 "$SIGNED_FILE" apk-output/ARDYIL-57.3-Private.apk
           sha256sum apk-output/ARDYIL-50-Offline-Release.apk | tee apk-output/SHA256SUMS.txt
           rm -f "$KEYSTORE_FILE"
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ARDYIL-50-Offline-Release-signed
+          name: ARDYIL-57.3-Private-signed
           path: apk-output/*
           retention-days: 30
