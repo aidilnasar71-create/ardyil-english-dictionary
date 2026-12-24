@@ -227,7 +227,7 @@ jobs:
         shell: bash
         env:
           MANUAL_PAYMENT_ADMIN_TOKEN: ${{ secrets.MANUAL_PAYMENT_ADMIN_TOKEN }}
-          ADA_PUBLISHABLE_KEY: sb_publishable_qrMeqUYhuJGx6W-tuWqKdA_VboZQm3
+          ADA_PUBLISHABLE_KEY: sb_publishable_qrMeqUYhuJGx6W-tuWqKdA_VboZQm3m
         run: |
           set -euo pipefail
           if [ -z "${MANUAL_PAYMENT_ADMIN_TOKEN:-}" ]; then
