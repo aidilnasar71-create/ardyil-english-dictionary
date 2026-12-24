@@ -231,6 +231,7 @@ jobs:
           ADA_PUBLISHABLE_KEY: sb_publishable_qrMeqUYhuJGx6W-tuWqKdA_VboZQm3m
         run: |
           set -euo pipefail
+          MANUAL_PAYMENT_ADMIN_TOKEN="$(printf '%s' "$MANUAL_PAYMENT_ADMIN_TOKEN" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           if [ -z "${MANUAL_PAYMENT_ADMIN_TOKEN:-}" ]; then
             echo "::error::MANUAL_PAYMENT_ADMIN_TOKEN is required. Configure the GitHub Actions secret before publishing."
             exit 1
@@ -258,6 +259,7 @@ jobs:
           ADA_PUBLISHABLE_KEY: sb_publishable_qrMeqUYhuJGx6W-tuWqKdA_VboZQm3m
         run: |
           set -euo pipefail
+          MANUAL_PAYMENT_ADMIN_TOKEN="$(printf '%s' "$MANUAL_PAYMENT_ADMIN_TOKEN" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           PAYLOAD="$(jq -n \
             --arg productId "ardyil-english-academy" \
             --arg version "57.3" \
