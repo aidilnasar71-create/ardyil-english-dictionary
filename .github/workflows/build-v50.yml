@@ -98,13 +98,16 @@ jobs:
           bash scripts/check-v50-features.sh ardyil50-offline.html native-android/MainActivity.java "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           echo "Verified private ARDYIL release source, Android audio bridge, and local notification scheduling."
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          VIDEO_COUNT="$(find "$ASSET_DIR" -type f \( -iname '*.mp4' -o -iname '*.m4v' \) | wc -l | tr -d ' ')"
-          if [ "$VIDEO_COUNT" -gt 0 ]; then
-            find "$ASSET_DIR" -type f \( -iname '*.mp4' -o -iname '*.m4v' \) -delete
-            echo "Excluded $VIDEO_COUNT legacy MP4/M4V files from the temporary build package; the video-free ARDYIL release specification and repository source remain unchanged."
+          mapfile -d '' VIDEO_FILES < <(find "$ASSET_DIR" \( -type f -o -type l \) \( -iname '*.mp4' -o -iname '*.m4v' \) -print0)
+          if [ "${#VIDEO_FILES[@]}" -gt 0 ]; then
+            printf 'Excluding legacy video asset from temporary APK package: %s\n' "${VIDEO_FILES[@]}"
+            for VIDEO_FILE in "${VIDEO_FILES[@]}"; do
+              rm -f -- "$VIDEO_FILE"
+            done
           fi
-          if find "$ASSET_DIR" -type f \( -iname '*.mp4' -o -iname '*.m4v' \) -print -quit | grep -q .; then
-            echo "::error::MP4/M4V assets are still present after packaging filter."
+          mapfile -d '' REMAINING_VIDEO_FILES < <(find "$ASSET_DIR" \( -type f -o -type l \) \( -iname '*.mp4' -o -iname '*.m4v' \) -print0)
+          if [ "${#REMAINING_VIDEO_FILES[@]}" -gt 0 ]; then
+            printf '::error::Video assets remain in temporary package: %s\n' "${REMAINING_VIDEO_FILES[@]}"
             exit 1
           fi
           echo "Verified no MP4/M4V assets will be packaged."
