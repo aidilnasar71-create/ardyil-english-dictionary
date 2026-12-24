@@ -1,4 +1,4 @@
-name: Validate ARDYIL 57.2 Source and Storage Integrity (No APK)
+name: Validate ARDYIL 57.3 Source and Storage Integrity (No APK)
 
 on:
   workflow_dispatch:
@@ -16,6 +16,7 @@ on:
       - 'scripts/test-storage-foundation.js'
       - 'scripts/test-ardyil-ui.py'
       - 'scripts/prepare-playstore-build.sh'
+      - 'scripts/patch-license-manifest.py'
       - '.github/workflows/build-v50.yml'
       - 'scripts/check-audio-core.sh'
       - 'scripts/patch-kamus-native.py'
@@ -65,7 +66,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate ARDYIL 57.2 source
+      - name: Validate ARDYIL 57.3 source
         shell: bash
         run: |
           set -euo pipefail
